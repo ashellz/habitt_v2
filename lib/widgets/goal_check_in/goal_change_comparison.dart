@@ -60,6 +60,8 @@ class GoalChangeComparison extends StatelessWidget {
               final column = (width - _arrowSize) / 2;
               // the new value's column: from the right half to the middle
               final left = _lerp(column + _arrowSize, (width - column) / 2, t);
+              // the old value is gone before the new one reaches it
+              final out = (t / 0.45).clamp(0.0, 1.0);
 
               return Stack(
                 children: [
@@ -68,9 +70,9 @@ class GoalChangeComparison extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Opacity(
-                          opacity: 1 - t,
+                          opacity: 1 - out,
                           child: Transform.translate(
-                            offset: Offset(-16 * t, 0),
+                            offset: Offset(-24 * out, 0),
                             child: _column(
                               Text(
                                 currentLabel,
@@ -85,9 +87,9 @@ class GoalChangeComparison extends StatelessWidget {
                         ),
                       ),
                       Opacity(
-                        opacity: 1 - t,
+                        opacity: 1 - out,
                         child: Transform.scale(
-                          scale: 1 - 0.4 * t,
+                          scale: 1 - 0.4 * out,
                           child: Container(
                             width: _arrowSize,
                             height: _arrowSize,
@@ -119,17 +121,24 @@ class GoalChangeComparison extends StatelessWidget {
                       child: _column(
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
-                          transitionBuilder:
-                              (child, animation) => FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween(
-                                    begin: const Offset(0, 0.6),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              ),
+                          // the new label rises in, the old one just fades
+                          transitionBuilder: (child, animation) {
+                            final incoming =
+                                child.key == ValueKey<bool>(applied);
+                            return FadeTransition(
+                              opacity: animation,
+                              child:
+                                  incoming
+                                      ? SlideTransition(
+                                        position: Tween(
+                                          begin: const Offset(0, 0.6),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      )
+                                      : child,
+                            );
+                          },
                           child: Text(
                             applied ? appliedLabel : suggestedLabel,
                             key: ValueKey(applied),

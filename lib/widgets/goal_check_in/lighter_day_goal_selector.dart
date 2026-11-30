@@ -83,19 +83,21 @@ class LighterDayGoalSelector extends StatelessWidget {
                 ),
 
               // ─── Labels ─────────────────────────────────────────
-              Row(
-                children: [
-                  for (var i = 0; i < values.length; i++)
-                    Expanded(
-                      child: _option(
-                        cp,
-                        label: labels[i],
-                        isSelected: i == selectedIndex,
-                        completes: i == completingIndex,
-                        onTap: () => onSelect(values[i]),
+              Positioned.fill(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < values.length; i++)
+                      Expanded(
+                        child: _option(
+                          cp,
+                          label: labels[i],
+                          isSelected: i == selectedIndex,
+                          completes: i == completingIndex,
+                          onTap: () => onSelect(values[i]),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           );
@@ -118,6 +120,8 @@ class LighterDayGoalSelector extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.max,
         spacing: 4,
         children: [
           Flexible(
