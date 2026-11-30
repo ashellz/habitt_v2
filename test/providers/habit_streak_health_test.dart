@@ -115,6 +115,16 @@ void main() {
       expect(provider.consecutiveMissesFor(1), 0);
     });
 
+    test('read from the days without assignStreaks (same-day cold start)',
+        () async {
+      // assignStreaks runs for every habit only on the first open of a new
+      // day; a cold start later that day must still see the misses
+      await seedHistory([_Outcome.completed, _Outcome.miss, _Outcome.miss]);
+      final provider = await createInitializedProvider();
+
+      expect(provider.consecutiveMissesFor(1), 2);
+    });
+
     test('misses since the last completion are counted', () async {
       await seedHistory([_Outcome.completed, _Outcome.miss, _Outcome.miss]);
       final provider = await createInitializedProvider();
