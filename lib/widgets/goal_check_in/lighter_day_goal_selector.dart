@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/widgets/default/checkmark.dart';
 import 'package:provider/provider.dart';
 
 /// The today's-goal choices on the lighter-day sheet: a pill track with a
 /// sliding indicator, like MultipleOptionSelector. The value that completes
 /// today straight away ([completingValue], the progress already logged) looks
-/// like a completed habit card: the accent tint and a check, and the
-/// indicator turns accent when it is picked.
+/// carries the habit card's check (off, on once picked) and the indicator
+/// turns accent when it is picked.
 class LighterDayGoalSelector extends StatelessWidget {
   const LighterDayGoalSelector({
     super.key,
@@ -51,20 +52,6 @@ class LighterDayGoalSelector extends StatelessWidget {
           final optionWidth = constraints.maxWidth / values.length;
           return Stack(
             children: [
-              // ─── Completed tint behind the completing value ─────
-              if (completingIndex != -1)
-                Align(
-                  alignment: _alignmentOf(completingIndex),
-                  child: Container(
-                    width: optionWidth,
-                    decoration: BoxDecoration(
-                      color: cp.mainTint,
-                      border: Border.all(color: cp.mainBorder),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                  ),
-                ),
-
               // ─── Sliding indicator ──────────────────────────────
               if (selectedIndex != -1)
                 AnimatedAlign(
@@ -114,7 +101,7 @@ class LighterDayGoalSelector extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final color =
-        isSelected ? cp.bg : (completes ? cp.main : cp.lightGreyText);
+        isSelected ? cp.bg : cp.lightGreyText;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -137,13 +124,9 @@ class LighterDayGoalSelector extends StatelessWidget {
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
+          // the habit card's own check: off until this value is picked
           if (completes)
-            TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: color),
-              duration: _duration,
-              builder:
-                  (context, c, _) => Icon(Icons.check_rounded, size: 16, color: c),
-            ),
+            SizedBox(width: 18, height: 18, child: Checkmark(value: isSelected)),
         ],
       ),
     );

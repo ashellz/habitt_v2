@@ -151,8 +151,9 @@ class GoalSuggestionCard extends StatelessWidget {
             appliedLabel:
                 isLower ? loc.goalCheckInLowered : loc.goalCheckInRaised,
             newValue: suggested,
-            // fixed colours, not the theme accent: green up, red down
-            changeColor: isLower ? cp.fail : cp.progressGreen,
+            // fixed colours, not the theme accent: green up, orange (like
+            // the partial days above) down, never a warning red
+            changeColor: isLower ? cp.mid : cp.progressGreen,
             applied: status == GoalCardStatus.applied,
           ),
 
