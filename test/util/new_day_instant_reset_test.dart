@@ -276,4 +276,26 @@ void main() {
     expect(live(2).completed, isFalse);
     expect(await lastOpenedPref(), contains(_k(today)));
   });
+
+  // A same-day check used to wait for a running sync. Stuck in the background
+  // past midnight, it then saved the new day from habits it had never cleared
+  // and marked today as checked, leaving the previous day's progress on it.
+  test('a same-day check does not wait for a running sync', () async {
+    final opened = DateTime.now();
+    await boot(lastOpened: opened);
+    runningSync(); // never ends
+    final recordedBefore = daysBox.get(_k(today))?.timestamp;
+
+    var done = false;
+    final check = updateLastOpenedDate(p, sp, st).then((_) => done = true);
+    await pumpEventQueue();
+
+    expect(done, isTrue);
+    await check;
+    // nothing touched: the habits, today's record, the last opened date
+    expect(live(1).completed, isTrue);
+    expect(live(2).completed, isTrue);
+    expect(daysBox.get(_k(today))?.timestamp, recordedBefore);
+    expect(await lastOpenedPref(), opened.toString());
+  });
 }
