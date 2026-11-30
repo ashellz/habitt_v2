@@ -5,8 +5,8 @@ import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/services/lighter_day_policy.dart';
 import 'package:habitt/util/goal_value_format.dart';
 import 'package:habitt/widgets/default/accent_svg.dart';
-import 'package:habitt/widgets/default/multiple_option_selector.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
+import 'package:habitt/widgets/goal_check_in/lighter_day_goal_selector.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:provider/provider.dart';
 
@@ -92,7 +92,7 @@ class _LighterDaySheetState extends State<LighterDaySheet> {
       titleIcon: TextIcon(habit.iconPath, size: 26),
       title: title,
       desc: desc,
-      secondaryButtonLabel: loc.lighterDayKeep(fmt(offer.usualGoal)),
+      secondaryButtonLabel: loc.lighterDayClose,
       primaryButtonLabel: primaryLabel,
       primaryButtonEnabled: isSave || selected != null,
       onPrimaryButtonPressed: () async {
@@ -152,18 +152,17 @@ class _LighterDaySheetState extends State<LighterDaySheet> {
                   ),
 
                   // ─── Values ───────────────────────────────────────
-                  MultipleOptionSelector<int>(
-                    labels: [
-                      for (final v in offer.values)
-                        v == offer.progress
-                            ? loc.lighterDayDoneOption(
-                              formatGoalValue(habit, v, loc, withLabel: false),
-                            )
-                            : fmt(v),
-                    ],
+                  // the logged progress completes today at once: shown
+                  // like a completed habit (tint + check), no extra label
+                  LighterDayGoalSelector(
+                    labels: [for (final v in offer.values) fmt(v)],
                     values: offer.values,
-                    selectedValue: selected,
-                    allowDeselect: false,
+                    selected: selected,
+                    completingValue:
+                        offer.progress > 0 &&
+                                offer.values.contains(offer.progress)
+                            ? offer.progress
+                            : null,
                     onSelect: (v) => setState(() => _selected = v),
                   ),
                 ],
