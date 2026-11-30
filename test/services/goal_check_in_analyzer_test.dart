@@ -66,6 +66,19 @@ void main() {
       expect(s.daysPastGoal, 9);
     });
 
+    test('a fully missed day does not block the raise', () {
+      // one day with nothing logged: the below-goal days are all zeros, which
+      // is all-or-nothing, but that only rules out lowering
+      final days = goalHistory(
+        [30, 32, 28, 30, 35, 30, 25, 30, 0, 31, 30, 28, 30, 33],
+        goal: 20,
+      );
+      expect(GoalCheckInAnalyzer.isAllOrNothing(days), isTrue);
+      final s = _amount(days, 20)!;
+      expect(s.direction, GoalDirection.raise);
+      expect(s.suggestedValue, 30);
+    });
+
     test('meets the goal exactly every day: nothing', () {
       final days = goalHistory(List.filled(14, 6), goal: 6);
       expect(_amount(days, 6), isNull);
