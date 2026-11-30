@@ -192,16 +192,33 @@ Future<void> checkForNewDay(
   }
   late final Future<void> check;
   check = () async {
+    // Still the last opened day: nothing to do, and nothing to wait for. A
+    // same-day check used to wait for a running sync anyway; one stuck in the
+    // background held it past midnight, and it then saved the new day from
+    // habits it had never cleared (cleared below only when the day had
+    // already changed at the start), marking today as checked with the
+    // previous day's progress on it.
+    if (_isSameDay(lastOpenedDate, DateTime.now())) return;
+
     // Today starts empty right away (live habits only, see
     // HabitProvider.startNewDay); what writes day records waits for a
     // running sync below. A sync that was stuck used to keep yesterday's
     // completions on today until it ended.
+    var cleared = false;
     if (_isForwardNewDay(lastOpenedDate)) {
       await habitProvider.startNewDay(lastOpenedDate);
+      cleared = true;
     }
     if (NewDayGate._sync != null) {
       debugPrint("[NEWDAY] waiting for the running sync");
       await NewDayGate.waitForRunningSync();
+    }
+    // The day can still change during the wait (the clock was set back and
+    // the wait ran past midnight): today is saved from the live habits below,
+    // so they're cleared first.
+    if (!cleared && _isForwardNewDay(lastOpenedDate)) {
+      debugPrint("[NEWDAY] day changed while waiting, clearing today");
+      await habitProvider.startNewDay(lastOpenedDate);
     }
     await _checkForNewDay(
       prefs,
@@ -216,6 +233,9 @@ Future<void> checkForNewDay(
   NewDayGate._check = check;
   return check;
 }
+
+bool _isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
 
 bool _isForwardNewDay(DateTime lastOpenedDate) {
   final now = DateTime.now();
