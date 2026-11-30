@@ -1429,5 +1429,10 @@
   "wearOpenOnPhone": "Otvori Habitt na telefonu",
   "wearHealthNote": "Ažurira se iz Health Connecta na telefonu",
   "wearLogOnPhone": "Ovo zabilježi na telefonu",
-  "wearUpdateNeededBody": "Ažuriraj Habitt na telefonu i satu da bi sinhronizacija nastavila raditi."
+  "wearUpdateNeededBody": "Ažuriraj Habitt na telefonu i satu da bi sinhronizacija nastavila raditi.",
+  "goalCheckInRaise": "Povećaj",
+  "goalCheckInLower": "Smanji",
+  "goalCheckInRaised": "Povećano",
+  "goalCheckInLowered": "Smanjeno",
+  "lighterDayClose": "Zatvori"
 }

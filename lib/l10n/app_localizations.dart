@@ -6927,6 +6927,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update Habitt on your phone and watch to keep syncing.'**
   String get wearUpdateNeededBody;
+
+  /// Weekly check-in card button: raise the usual goal to the suggested value shown above it
+  ///
+  /// In en, this message translates to:
+  /// **'Raise'**
+  String get goalCheckInRaise;
+
+  /// Weekly check-in card button: lower the usual goal to the suggested value shown above it
+  ///
+  /// In en, this message translates to:
+  /// **'Lower'**
+  String get goalCheckInLower;
+
+  /// Weekly check-in card: label above the new goal once it was raised
+  ///
+  /// In en, this message translates to:
+  /// **'Raised'**
+  String get goalCheckInRaised;
+
+  /// Weekly check-in card: label above the new goal once it was lowered
+  ///
+  /// In en, this message translates to:
+  /// **'Lowered'**
+  String get goalCheckInLowered;
+
+  /// Lighter-day sheet: close without changing today's goal
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get lighterDayClose;
 }
 
 class _AppLocalizationsDelegate

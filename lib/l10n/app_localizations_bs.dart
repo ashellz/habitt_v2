@@ -4123,4 +4123,19 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Ažuriraj Habitt na telefonu i satu da bi sinhronizacija nastavila raditi.';
+
+  @override
+  String get goalCheckInRaise => 'Povećaj';
+
+  @override
+  String get goalCheckInLower => 'Smanji';
+
+  @override
+  String get goalCheckInRaised => 'Povećano';
+
+  @override
+  String get goalCheckInLowered => 'Smanjeno';
+
+  @override
+  String get lighterDayClose => 'Zatvori';
 }

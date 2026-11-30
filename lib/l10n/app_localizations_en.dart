@@ -4123,4 +4123,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Update Habitt on your phone and watch to keep syncing.';
+
+  @override
+  String get goalCheckInRaise => 'Raise';
+
+  @override
+  String get goalCheckInLower => 'Lower';
+
+  @override
+  String get goalCheckInRaised => 'Raised';
+
+  @override
+  String get goalCheckInLowered => 'Lowered';
+
+  @override
+  String get lighterDayClose => 'Close';
 }

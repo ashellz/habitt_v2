@@ -4130,4 +4130,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Senkronizasyonun sürmesi için Habitt\'i telefonunda ve saatinde güncelle.';
+
+  @override
+  String get goalCheckInRaise => 'Artır';
+
+  @override
+  String get goalCheckInLower => 'Düşür';
+
+  @override
+  String get goalCheckInRaised => 'Artırıldı';
+
+  @override
+  String get goalCheckInLowered => 'Düşürüldü';
+
+  @override
+  String get lighterDayClose => 'Kapat';
 }

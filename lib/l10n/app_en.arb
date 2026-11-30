@@ -1512,5 +1512,15 @@
   "wearLogOnPhone": "Log this one on your phone",
   "wearUpdateNeededBody": "Update Habitt on your phone and watch to keep syncing.",
   "@wearOpenOnPhone": {"description": "Wear OS app before the phone app sent any data"},
-  "@wearLogOnPhone": {"description": "Wear OS: tapping a habit that can only be logged on the phone (bedtime, wake time)"}
+  "@wearLogOnPhone": {"description": "Wear OS: tapping a habit that can only be logged on the phone (bedtime, wake time)"},
+  "goalCheckInRaise": "Raise",
+  "goalCheckInLower": "Lower",
+  "goalCheckInRaised": "Raised",
+  "goalCheckInLowered": "Lowered",
+  "lighterDayClose": "Close",
+  "@goalCheckInRaise": {"description": "Weekly check-in card button: raise the usual goal to the suggested value shown above it"},
+  "@goalCheckInLower": {"description": "Weekly check-in card button: lower the usual goal to the suggested value shown above it"},
+  "@goalCheckInRaised": {"description": "Weekly check-in card: label above the new goal once it was raised"},
+  "@goalCheckInLowered": {"description": "Weekly check-in card: label above the new goal once it was lowered"},
+  "@lighterDayClose": {"description": "Lighter-day sheet: close without changing today's goal"}
 }

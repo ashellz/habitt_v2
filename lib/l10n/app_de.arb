@@ -1439,5 +1439,10 @@
   "wearOpenOnPhone": "Öffne Habitt auf deinem Handy",
   "wearHealthNote": "Wird aus Health Connect auf deinem Handy aktualisiert",
   "wearLogOnPhone": "Trag das auf deinem Handy ein",
-  "wearUpdateNeededBody": "Aktualisiere Habitt auf deinem Handy und deiner Uhr, um weiter zu synchronisieren."
+  "wearUpdateNeededBody": "Aktualisiere Habitt auf deinem Handy und deiner Uhr, um weiter zu synchronisieren.",
+  "goalCheckInRaise": "Erhöhen",
+  "goalCheckInLower": "Senken",
+  "goalCheckInRaised": "Erhöht",
+  "goalCheckInLowered": "Gesenkt",
+  "lighterDayClose": "Schließen"
 }

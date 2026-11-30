@@ -4150,4 +4150,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Actualiza Habitt en tu teléfono y tu reloj para seguir sincronizando.';
+
+  @override
+  String get goalCheckInRaise => 'Subir';
+
+  @override
+  String get goalCheckInLower => 'Bajar';
+
+  @override
+  String get goalCheckInRaised => 'Subido';
+
+  @override
+  String get goalCheckInLowered => 'Bajado';
+
+  @override
+  String get lighterDayClose => 'Cerrar';
 }
