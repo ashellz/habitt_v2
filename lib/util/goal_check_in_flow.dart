@@ -29,11 +29,33 @@ class GoalCheckInFlow {
   static void requestLighterDay(int habitId) => requestedHabit.value = habitId;
 
   Timer? _debounce;
+  Timer? _retry;
   bool _sheetOpen = false;
   bool _evaluating = false;
 
+  /// How soon an evaluation held back by a busy app (backup starting or
+  /// syncing, the streak moment) runs again.
+  static const Duration retryDelay = Duration(seconds: 1);
+
+  /// How long the sheets stay away after the streak moment asked for a store
+  /// review: the system prompt can't be waited for, and its own
+  /// inactive → resumed would otherwise bring a sheet up right under it.
+  static const Duration afterReviewPause = Duration(minutes: 10);
+
   void dispose() {
     _debounce?.cancel();
+    _retry?.cancel();
+  }
+
+  // The streak moment raises its gate on every launch and resume, right
+  // before the main page's own evaluation runs, and the backup finishes
+  // starting up after the first one. Neither tells anyone when it is done,
+  // so try again shortly instead of waiting for the next habit change.
+  void _retryLater(BuildContext context, bool Function() isActive) {
+    _retry?.cancel();
+    _retry = Timer(retryDelay, () {
+      scheduleEvaluation(context, isActive: isActive, immediate: true);
+    });
   }
 
   void scheduleEvaluation(
@@ -65,10 +87,14 @@ class GoalCheckInFlow {
     final backupProvider = context.read<BackupProvider>();
     if (!backupProvider.isInitialized ||
         backupProvider.syncState == SyncState.syncing) {
+      _retryLater(context, isActive);
       return;
     }
     // the streak celebration takes precedence, the two sheets never overlap
-    if (context.read<StateProvider>().streakCelebrationPendingOrActive) return;
+    if (context.read<StateProvider>().streakCelebrationPendingOrActive) {
+      _retryLater(context, isActive);
+      return;
+    }
 
     _evaluating = true;
     try {
@@ -80,6 +106,12 @@ class GoalCheckInFlow {
           context.read<NotificationsProvider>(),
         ),
       );
+      // the notification above still gets scheduled; only the sheets wait
+      final reviewAskedAt = context.read<StateProvider>().reviewAskedAt;
+      if (reviewAskedAt != null &&
+          DateTime.now().difference(reviewAskedAt) < afterReviewPause) {
+        return;
+      }
       final store = await GoalCheckInStore.load();
       if (!_canProceed(context, isActive)) return;
       final now = DateTime.now();

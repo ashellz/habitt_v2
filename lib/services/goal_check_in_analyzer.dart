@@ -198,10 +198,15 @@ class GoalCheckInAnalyzer {
     if (currentGoal <= 0) return null;
     final qual = qualifying(days, currentGoal);
     if (qual.length < minDays) return null;
-    if (isAllOrNothing(qual)) return null;
 
     final full = _evaluate(qual, currentGoal, isDuration, lowerLighterDays);
     if (full == null || blocked.contains(full.direction)) return null;
+    // done fully or not at all: a smaller goal is the wrong advice. Only for
+    // lowering: a habit that goes past its goal and missed a day or two
+    // outright still gets its raise.
+    if (full.direction == GoalDirection.lower && isAllOrNothing(qual)) {
+      return null;
+    }
 
     final recent = qual.sublist(
       qual.length > recentDays ? qual.length - recentDays : 0,

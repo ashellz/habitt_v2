@@ -35,14 +35,14 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 **Rules** (`GoalCheckInAnalyzer`):
 
-- *All-or-nothing* → no suggestion: ≥ 60% of the below-goal days had nothing logged and fewer than 2 were partial. A smaller goal is the wrong advice for a habit that's done fully or not at all; the evening "a short one today?" offer covers those days.
+- *All-or-nothing* → no **lower** suggestion: ≥ 60% of the below-goal days had nothing logged and fewer than 2 were partial. A smaller goal is the wrong advice for a habit that's done fully or not at all; the evening "a short one today?" offer covers those days. It never blocks a raise: a habit that usually goes past its goal and missed a day or two outright still gets one.
 - *Lower*: hit rate < 40%, or ≥ 3 lighter days. Value: median of the non-zero values (only the non-zero **below-goal** days when the lighter days alone triggered it), rounded down to a clean step, must be < goal and > 0.
 - *Raise*: hit rate ≥ 85% and ≥ 1.2× the goal on ≥ 60% of days. Value: median, capped at 1.5× the goal, rounded down, must be > goal.
 - *Agreement*: the same rule must hold on the most recent 7 qualifying days (≥ 4 of them; lighter-day threshold 2 there).
 
 **Clean steps** (`GoalSteps`): amounts 1 below 10, 5 below 100, else 10. Durations 1 min below 10 min, 5 min below 2 h, else 15 min. Lighter-day values use the step for the **usual goal's** size.
 
-**When it shows** (`GoalCheckInFlow`): on main page open / resume / habit changes (debounced like the old flow, same guards: backup initialised and not syncing, no streak celebration, no other check-in sheet open), when `goal_check_in_last_shown` is 7+ days old or missing, and only if at least one habit has a suggestion. Nothing to suggest doesn't restart the clock. The lighter-day sheet goes first when both are due.
+**When it shows** (`GoalCheckInFlow`): on main page open / resume / habit changes (debounced like the old flow, same guards: backup initialised and not syncing, no streak celebration, no other check-in sheet open). An evaluation held back by the backup or the streak moment (which raises its gate on every launch and resume, right before the main page evaluates) runs again after `GoalCheckInFlow.retryDelay` (1 s) instead of waiting for the next habit change. After the streak moment asks for a store review (`StateProvider.reviewAskedAt`) the sheets wait `GoalCheckInFlow.afterReviewPause` (10 min): the system prompt can't be waited for and would otherwise land on top of a sheet. The 20:25 notification is still refreshed, when `goal_check_in_last_shown` is 7+ days old or missing, and only if at least one habit has a suggestion. Nothing to suggest doesn't restart the clock. The lighter-day sheet goes first when both are due.
 
 **Actions**: Apply sets the usual goal (`HabitProvider.updateHabit`) and starts a 14-day cooldown for **both** directions. Not now starts a 14-day cooldown for that direction. Undo (while the sheet is open) restores the old goal / clears the cooldown. Apply all applies every open card. Later / close records nothing.
 
@@ -51,7 +51,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 **Eligible** (`LighterDayPolicy.evaluate`): required, amount/duration, due today, not completed / skipped / paused, no lighter goal yet today, usual goal ≥ 2 steps, lighter days left this week, and one reason:
 
 1. the previous scheduled day was missed or partial,
-2. the habit's streak has misses (`HabitProvider.consecutiveMissesFor` > 0 on a running streak),
+2. the habit's streak has misses (`HabitProvider.consecutiveMissesFor` > 0 on a running streak; read from the past days when `assignStreaks` hasn't run yet this session, e.g. a cold start later the same day),
 3. hit rate over the qualifying recent days < 50% (≥ 4 days).
 
 **Streak ends tonight** (always qualifies, ignores the reasons and the allowance): nothing logged today and either the habit's own streak is at `kStreakMissTolerance` misses, or the perfect-days streak is (`StatsProvider.perfectDaysTailMisses`). A no-progress day would be the 3rd miss and break it. With lighter days left: the normal offer, titled "Your N-day streak ends tonight". With none left: the **save streak** variant, "Log any amount to keep your N-day streak", opening the log progress dialog: a partial day is neutral for the streak, so it survives without growing and no allowance is used.

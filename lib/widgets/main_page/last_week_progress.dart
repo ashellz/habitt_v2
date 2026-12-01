@@ -799,6 +799,9 @@ class PartialArcPainter extends CustomPainter {
       canvas.drawArc(arcRect, startAngle, sweepAngle, false, fgPaint);
       return;
     }
+    // butt caps: the square caps above reach strokeWidth / 2 past each end,
+    // which on this small arc closed the gaps and drew a solid line
+    fgPaint.strokeCap = StrokeCap.butt;
     const dashes = 6;
     final step = totalAngle / dashes;
     canvas.drawArc(arcRect, startAngle, sweepAngle, false, bgPaint);

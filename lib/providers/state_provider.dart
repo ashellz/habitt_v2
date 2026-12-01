@@ -740,6 +740,12 @@ class StateProvider extends ChangeNotifier {
   // notify listeners (it is a transient coordination flag, not UI state).
   bool streakCelebrationPendingOrActive = false;
 
+  // In-memory only: when the streak moment last asked iOS / Android for a
+  // store review. The system prompt tells the app nothing about when it
+  // closes, so the goal check-in sheets keep clear of it for a while
+  // (GoalCheckInFlow.afterReviewPause) instead of opening under it.
+  DateTime? reviewAskedAt;
+
   toggleOptional() {
     _isOptional = !_isOptional;
     notifyListeners();

@@ -63,8 +63,19 @@ class HabitProvider extends ChangeNotifier {
 
   final Map<int, int> _habitConsecutiveMisses = {};
 
-  int consecutiveMissesFor(int habitId) =>
-      _habitConsecutiveMisses[habitId] ?? 0;
+  // Filled by [assignStreaks], which runs for every habit only on the first
+  // open of a new day. After a cold start later the same day the map is
+  // empty, so a habit not in it yet gets its misses read from its past days
+  // here (read-only, nothing saved) instead of reporting 0.
+  int consecutiveMissesFor(int habitId) {
+    final cached = _habitConsecutiveMisses[habitId];
+    if (cached != null) return cached;
+    final habit = _liveHabit(habitId);
+    if (habit == null) return 0;
+    final misses = _scanStreak(habit, _pastDaysNewestFirst()).tailMisses;
+    _habitConsecutiveMisses[habitId] = misses;
+    return misses;
+  }
 
   StreakHealth streakHealthFor(Habit habit) {
     final today = _normalizeDate(DateTime.now());
@@ -2988,17 +2999,91 @@ class HabitProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> assignStreaks([int? onlyHabitId]) async {
-    // debugPrint("Assigning streaks");
-
-    final sortedDays = daysBox.values.toList();
-    // Getting all days from the database and sorting them from newest to oldest
-    sortedDays.sort((a, b) => b.date.compareTo(a.date));
-
+  // Past days only (today and any future days dropped: left behind if the
+  // device clock was moved ahead and back, they would count as misses),
+  // newest first.
+  List<Day> _pastDaysNewestFirst() {
     final today = _normalizeDate(DateTime.now());
-    // Removing today and any future days (left behind if the device clock was
-    // moved ahead and back), which would otherwise count as misses.
-    sortedDays.removeWhere((day) => !_normalizeDate(day.date).isBefore(today));
+    return daysBox.values
+        .where((day) => _normalizeDate(day.date).isBefore(today))
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+  }
+
+  // Walks [habit]'s past days newest first: its current streak, its longest
+  // streak (at least [Habit.longestStreak]) and the misses since the last
+  // completion (the tolerance spent, see kStreakMissTolerance).
+  ({int streak, int longest, int tailMisses}) _scanStreak(
+    Habit habit,
+    List<Day> pastDaysNewestFirst,
+  ) {
+    int streak = 0;
+    int longestStreak = habit.longestStreak;
+    int consecutiveMisses = 0;
+
+    // Misses since the most recent day that reset tolerance, stopped counting after 3 consecutive misses
+    int tailMisses = 0;
+    bool tailSettled = false;
+
+    for (final day in pastDaysNewestFirst) {
+      final normalizedDay = _normalizeDate(day.date);
+
+      Habit? dayHabit;
+      // We get the correct habit
+      for (final candidate in day.habits) {
+        if (candidate.id == habit.id) {
+          dayHabit = candidate;
+          break;
+        }
+      }
+
+      if (dayHabit == null) {
+        continue;
+      }
+
+      final appears = _appearedOnPastDay(habit, dayHabit, normalizedDay);
+      if (!appears && !dayHabit.hasAnyProgress()) {
+        // If it doesn't appear on this day and has no progress, we skip
+        // it, it doesn't affect the streak
+        continue;
+      }
+
+      // If it's completed we reset misses counter and increase streak
+      if (dayHabit.completed) {
+        streak++;
+        consecutiveMisses = 0;
+        tailSettled = true;
+        if (streak >= longestStreak) {
+          longestStreak = streak;
+        }
+      } else {
+        // If it doesn't have any progress we increment misses counter
+
+        if (dayHabit.hasTrackingType) {
+          if (dayHabit.tracksAmount) {
+            if (dayHabit.amountCompleted > 0) {
+              continue;
+            }
+          } else if (dayHabit.tracksDuration) {
+            if (dayHabit.durationCompleted > 0) {
+              continue;
+            }
+          }
+        }
+
+        consecutiveMisses++;
+        if (!tailSettled) tailMisses++;
+        if (consecutiveMisses >= 3) {
+          // If there are 3 or more consecutive misses, we break the loop
+          break;
+        }
+      }
+    }
+    return (streak: streak, longest: longestStreak, tailMisses: tailMisses);
+  }
+
+  Future<void> assignStreaks([int? onlyHabitId]) async {
+    final sortedDays = _pastDaysNewestFirst();
 
     final currentHabits = habitBox.values;
 
@@ -3006,74 +3091,10 @@ class HabitProvider extends ChangeNotifier {
       if (onlyHabitId != null && habit.id != onlyHabitId) {
         continue;
       }
-      // debugPrint("Checking habit: ${habit.name}");
+      final scan = _scanStreak(habit, sortedDays);
 
-      int streak = 0;
-      int longestStreak = habit.longestStreak;
-      int consecutiveMisses = 0;
-
-      // Misses since the most recent day that reset tolerance, stopped counting after 3 consecutive misses
-      int tailMisses = 0;
-      bool tailSettled = false;
-
-      for (final day in sortedDays) {
-        final normalizedDay = _normalizeDate(day.date);
-
-        Habit? dayHabit;
-        // We get the correct habit
-        for (final candidate in day.habits) {
-          if (candidate.id == habit.id) {
-            dayHabit = candidate;
-            break;
-          }
-        }
-
-        if (dayHabit == null) {
-          continue;
-        }
-
-        final appears = _appearedOnPastDay(habit, dayHabit, normalizedDay);
-        if (!appears && !dayHabit.hasAnyProgress()) {
-          // If it doesn't appear on this day and has no progress, we skip
-          // it, it doesn't affect the streak
-          continue;
-        }
-
-        // If it's completed we reset misses counter and increase streak
-        if (dayHabit.completed) {
-          streak++;
-          consecutiveMisses = 0;
-          tailSettled = true;
-          if (streak >= longestStreak) {
-            longestStreak = streak;
-          }
-        } else {
-          // If it doesn't have any progress we increment misses counter
-
-          if (dayHabit.hasTrackingType) {
-            if (dayHabit.tracksAmount) {
-              if (dayHabit.amountCompleted > 0) {
-                continue;
-              }
-            } else if (dayHabit.tracksDuration) {
-              if (dayHabit.durationCompleted > 0) {
-                continue;
-              }
-            }
-          }
-
-          consecutiveMisses++;
-          if (!tailSettled) tailMisses++;
-          if (consecutiveMisses >= 3) {
-            // If there are 3 or more consecutive misses, we break the loop
-            break;
-          }
-        }
-      }
-
-      _habitConsecutiveMisses[habit.id] = tailMisses;
-      habit.updateStreak(streak: streak, longestStreak: longestStreak);
-      // debugPrint("Streak: $streak, Longest Streak: $longestStreak");
+      _habitConsecutiveMisses[habit.id] = scan.tailMisses;
+      habit.updateStreak(streak: scan.streak, longestStreak: scan.longest);
       await habit.save();
     }
 

@@ -84,6 +84,7 @@ Future<void> runStreakMoment(BuildContext context) async {
       await Future<void>.delayed(_kReviewDelay);
       // never over a ringing alarm page
       await AlarmScreenService.waitUntilClosed();
+      stateProvider.reviewAskedAt = DateTime.now();
       await FeedbackService.requestReview();
     }
   } finally {
