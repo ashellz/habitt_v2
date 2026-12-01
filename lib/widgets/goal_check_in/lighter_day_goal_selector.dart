@@ -124,9 +124,19 @@ class LighterDayGoalSelector extends StatelessWidget {
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
-          // the habit card's own check: off until this value is picked
+          // the habit card's check: off until this value is picked, then the
+          // inverted "on" one (dark circle, accent tick) like the habit
+          // details button, since the plain one vanishes on the accent pill.
+          // Checkmark's secondary set is flipped: value false gives "on".
           if (completes)
-            SizedBox(width: 18, height: 18, child: Checkmark(value: isSelected)),
+            SizedBox(
+              width: 18,
+              height: 18,
+              child:
+                  isSelected
+                      ? const Checkmark(value: false, secondaryCheckmarks: true)
+                      : const Checkmark(value: false),
+            ),
         ],
       ),
     );
