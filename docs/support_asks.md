@@ -94,6 +94,9 @@ path. The celebration is always on; there is no preference for it. Steps:
    opened by tapping a habit (home screen widget or notification), the
    celebration first waits for that tap's Log progress dialog to close
    (`NotificationActionHandler.waitUntilTapHandled`), so it never covers it.
+   Requesting the review stamps `StateProvider.reviewAskedAt` (in memory); the
+   goal check-in sheets stay away for 10 minutes after it, since the system
+   prompt can't be waited for (see `goal_check_in.md`).
 
 Net effect: at the first 7-day streak, or once a user has 7 days of use and 10
 completions (whichever comes first; the engagement route can show at launch or

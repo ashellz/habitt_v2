@@ -37,6 +37,11 @@ class GoalCheckInFlow {
   /// syncing, the streak moment) runs again.
   static const Duration retryDelay = Duration(seconds: 1);
 
+  /// How long the sheets stay away after the streak moment asked for a store
+  /// review: the system prompt can't be waited for, and its own
+  /// inactive → resumed would otherwise bring a sheet up right under it.
+  static const Duration afterReviewPause = Duration(minutes: 10);
+
   void dispose() {
     _debounce?.cancel();
     _retry?.cancel();
@@ -101,6 +106,12 @@ class GoalCheckInFlow {
           context.read<NotificationsProvider>(),
         ),
       );
+      // the notification above still gets scheduled; only the sheets wait
+      final reviewAskedAt = context.read<StateProvider>().reviewAskedAt;
+      if (reviewAskedAt != null &&
+          DateTime.now().difference(reviewAskedAt) < afterReviewPause) {
+        return;
+      }
       final store = await GoalCheckInStore.load();
       if (!_canProceed(context, isActive)) return;
       final now = DateTime.now();
