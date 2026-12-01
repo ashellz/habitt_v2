@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/default/accent_svg.dart';
 import 'package:provider/provider.dart';
@@ -9,8 +11,9 @@ import 'package:provider/provider.dart';
 /// applied the current value and the arrow fade out to the left, the new value
 /// glides to the middle with a small pop, its label turns into "Raised" /
 /// "Lowered" and the panel takes a faint tint of [changeColor]. Undo plays it
-/// backwards.
-class GoalChangeComparison extends StatelessWidget {
+/// backwards. A light tap starts the change and a firmer one lands with the
+/// pop; Undo gets a selection click.
+class GoalChangeComparison extends StatefulWidget {
   const GoalChangeComparison({
     super.key,
     required this.currentLabel,
@@ -36,13 +39,51 @@ class GoalChangeComparison extends StatelessWidget {
   static const Duration duration = Duration(milliseconds: 550);
 
   @override
+  State<GoalChangeComparison> createState() => _GoalChangeComparisonState();
+}
+
+class _GoalChangeComparisonState extends State<GoalChangeComparison> {
+  Timer? _popHaptic;
+
+  @override
+  void didUpdateWidget(GoalChangeComparison oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.applied == widget.applied) return;
+    _popHaptic?.cancel();
+    if (widget.applied) {
+      HapticFeedback.lightImpact();
+      // the pop peaks halfway through the glide
+      _popHaptic = Timer(
+        GoalChangeComparison.duration ~/ 2,
+        HapticFeedback.mediumImpact,
+      );
+    } else {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  @override
+  void dispose() {
+    _popHaptic?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final currentLabel = widget.currentLabel;
+    final currentValue = widget.currentValue;
+    final suggestedLabel = widget.suggestedLabel;
+    final appliedLabel = widget.appliedLabel;
+    final newValue = widget.newValue;
+    final changeColor = widget.changeColor;
+    final applied = widget.applied;
+    const arrowSize = GoalChangeComparison._arrowSize;
     final cp = context.watch<ColorProvider>();
     final base = cp.isDark ? cp.bg : cp.field;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(end: applied ? 1 : 0),
-      duration: duration,
+      duration: GoalChangeComparison.duration,
       curve: Curves.easeInOutCubic,
       builder: (context, t, _) {
         return Container(
@@ -57,9 +98,9 @@ class GoalChangeComparison extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final column = (width - _arrowSize) / 2;
+              final column = (width - arrowSize) / 2;
               // the new value's column: from the right half to the middle
-              final left = _lerp(column + _arrowSize, (width - column) / 2, t);
+              final left = _lerp(column + arrowSize, (width - column) / 2, t);
               // the old value is gone before the new one reaches it
               final out = (t / 0.45).clamp(0.0, 1.0);
 
@@ -91,8 +132,8 @@ class GoalChangeComparison extends StatelessWidget {
                         child: Transform.scale(
                           scale: 1 - 0.4 * out,
                           child: Container(
-                            width: _arrowSize,
-                            height: _arrowSize,
+                            width: arrowSize,
+                            height: arrowSize,
                             padding: const EdgeInsets.all(9),
                             decoration: BoxDecoration(
                               color: cp.isDark ? cp.field : cp.bg,

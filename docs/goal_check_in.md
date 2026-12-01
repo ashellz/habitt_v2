@@ -75,8 +75,8 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 ## How it looks
 
 - Habit card: a completed lighter day shows `LighterDayBadge` (dashed ring + check) instead of the filled checkmark, and "Usual goal X" next to the progress text.
-- Weekly card: buttons read just **Raise** / **Lower** (the panel above shows the values). The suggested value is Habitt green for a raise and orange (`cp.mid`, like the partial days) for a lower, fixed whatever the theme. Apply animates the panel (current value and arrow fade out, the new value glides to the middle under "Raised" / "Lowered", faint tint); Undo is a small secondary button and plays it back.
-- Lighter-day sheet: the value equal to today's progress (completes at once) carries the habit card's check (`Checkmark`: off, on once picked), and the selection turns accent on it. The secondary button is **Close**.
+- Weekly card: buttons read just **Raise** / **Lower** (the panel above shows the values). The suggested value is Habitt green for a raise and orange (`cp.mid`, like the partial days) for a lower, fixed whatever the theme. Apply animates the panel (current value and arrow fade out, the new value glides to the middle under "Raised" / "Lowered", faint tint); Undo is a small secondary button and plays it back. Haptics: a light impact when the change starts, a medium one at the pop, a selection click on Undo.
+- Lighter-day sheet: the value equal to today's progress (completes at once) carries the habit card's check at the pill's right edge, label centred (`Checkmark`: off, the inverted on once picked), and the selection turns accent on it. The secondary button is **Close**.
 - Home week strip: the day's arc is dashed when every habit is done and at least one with a lighter goal (`HabitProvider.dayHasLighterGoal`).
 
 ## Local state keys
