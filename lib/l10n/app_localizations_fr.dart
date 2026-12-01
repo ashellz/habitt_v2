@@ -4162,4 +4162,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Mets à jour Habitt sur ton téléphone et ta montre pour continuer la synchronisation.';
+
+  @override
+  String get goalCheckInRaise => 'Monter';
+
+  @override
+  String get goalCheckInLower => 'Baisser';
+
+  @override
+  String get goalCheckInRaised => 'Monté';
+
+  @override
+  String get goalCheckInLowered => 'Baissé';
+
+  @override
+  String get lighterDayClose => 'Fermer';
 }

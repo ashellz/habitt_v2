@@ -6,8 +6,8 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/services/goal_check_in_analyzer.dart';
 import 'package:habitt/util/goal_value_format.dart';
-import 'package:habitt/widgets/default/accent_svg.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/goal_check_in/goal_change_comparison.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:provider/provider.dart';
 
@@ -143,130 +143,65 @@ class GoalSuggestionCard extends StatelessWidget {
             ],
           ),
 
-          // ─── Current → Suggested ──────────────────────────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: cp.isDark ? cp.bg : cp.field,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                _value(loc.current, fmt(suggestion.currentValue), cp, false),
-                Container(
-                  width: 32,
-                  height: 32,
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: cp.isDark ? cp.field : cp.bg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const AccentSvg('assets/images/new-svg/arrow.svg'),
-                ),
-                _value(loc.suggested, suggested, cp, true),
-              ],
-            ),
+          // ─── Current → Suggested / Raised / Lowered ───────────
+          GoalChangeComparison(
+            currentLabel: loc.current,
+            currentValue: fmt(suggestion.currentValue),
+            suggestedLabel: loc.suggested,
+            appliedLabel:
+                isLower ? loc.goalCheckInLowered : loc.goalCheckInRaised,
+            newValue: suggested,
+            // fixed colours, not the theme accent: green up, orange (like
+            // the partial days above) down, never a warning red
+            changeColor: isLower ? cp.mid : cp.progressGreen,
+            applied: status == GoalCardStatus.applied,
           ),
 
           // ─── Actions ──────────────────────────────────────────
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            child:
-                status == GoalCardStatus.open
-                    ? Row(
-                      key: const ValueKey('open'),
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      spacing: 8,
-                      children: [
-                        NewDefaultButton.secondarySmall(
-                          width: null,
-                          onPressed: onNotNow,
-                          label: loc.goalCheckInNotNow,
-                        ),
-                        Flexible(
-                          child: NewDefaultButton.primarySmall(
-                            width: null,
-                            onPressed: onApply,
-                            label:
-                                isLower
-                                    ? loc.goalCheckInLowerTo(suggested)
-                                    : loc.goalCheckInRaiseTo(suggested),
-                          ),
-                        ),
-                      ],
-                    )
-                    : SizedBox(
-                      key: const ValueKey('closed'),
-                      height: 36,
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          if (status == GoalCardStatus.applied)
-                            Icon(
-                              Icons.check_circle_rounded,
-                              color: cp.main,
-                              size: 18,
-                            ),
-                          Expanded(
-                            child: Text(
-                              status == GoalCardStatus.applied
-                                  ? (isLower
-                                      ? loc.goalCheckInLoweredTo(suggested)
-                                      : loc.goalCheckInRaisedTo(suggested))
-                                  : loc.goalCheckInSkipped,
-                              style: TextStyle(
-                                color: cp.greyText,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: onUndo,
-                            child: Text(
-                              loc.goalCheckInUndo,
-                              style: TextStyle(
-                                color: cp.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
+            child: SizedBox(
+              key: ValueKey(status),
+              height: 36,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: switch (status) {
+                  GoalCardStatus.open => [
+                    NewDefaultButton.secondarySmall(
+                      width: null,
+                      onPressed: onNotNow,
+                      label: loc.goalCheckInNotNow,
+                    ),
+                    NewDefaultButton.primarySmall(
+                      width: null,
+                      onPressed: onApply,
+                      label:
+                          isLower ? loc.goalCheckInLower : loc.goalCheckInRaise,
+                    ),
+                  ],
+                  GoalCardStatus.applied => [_undo(loc)],
+                  GoalCardStatus.skipped => [
+                    Expanded(
+                      child: Text(
+                        loc.goalCheckInSkipped,
+                        style: TextStyle(color: cp.greyText, fontSize: 14),
                       ),
                     ),
+                    _undo(loc),
+                  ],
+                },
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _value(String label, String value, ColorProvider cp, bool accent) {
-    return Expanded(
-      child: Column(
-        spacing: 2,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color:
-                  accent
-                      ? cp.main
-                      : (cp.isDark ? cp.lightGreyText : cp.greyText),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: accent ? cp.main : cp.text,
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _undo(AppLocalizations loc) => NewDefaultButton.secondarySmall(
+    width: null,
+    onPressed: onUndo,
+    label: loc.goalCheckInUndo,
+  );
 }

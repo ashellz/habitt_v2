@@ -15,7 +15,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 | `lib/services/goal_check_in_notifications.dart` | Schedules / cancels the 20:25 notification (today + a tentative one for tomorrow). |
 | `lib/services/pending_day_goal_queue.dart` | Durable queue for the notification's "Count it" button (background isolate → app). |
 | `lib/util/goal_check_in_flow.dart` | When the sheets show on the main page; applies the weekly sheet's actions. |
-| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard`, `LighterDaySheet`, `LighterDayBadge` (dashed check). |
+| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalChangeComparison`, the animated Current → Raised / Lowered panel), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
 | `Habit.dayGoal` | Today's lighter goal, day-state. |
 
 ## Today's goal (`Habit.dayGoal`)
@@ -75,6 +75,8 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 ## How it looks
 
 - Habit card: a completed lighter day shows `LighterDayBadge` (dashed ring + check) instead of the filled checkmark, and "Usual goal X" next to the progress text.
+- Weekly card: buttons read just **Raise** / **Lower** (the panel above shows the values). The suggested value is Habitt green for a raise and orange (`cp.mid`, like the partial days) for a lower, fixed whatever the theme. Apply animates the panel (current value and arrow fade out, the new value glides to the middle under "Raised" / "Lowered", faint tint); Undo is a small secondary button and plays it back. Haptics: a light impact when the change starts, a medium one at the pop, a selection click on Undo.
+- Lighter-day sheet: the value equal to today's progress (completes at once) carries the habit card's check next to its label (`Checkmark`: off, the inverted on once picked), and the selection turns accent on it. The secondary button is **Close**.
 - Home week strip: the day's arc is dashed when every habit is done and at least one with a lighter goal (`HabitProvider.dayHasLighterGoal`).
 
 ## Local state keys

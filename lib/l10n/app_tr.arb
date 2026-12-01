@@ -1103,5 +1103,10 @@
   "wearOpenOnPhone": "Habitt'i telefonunda aç",
   "wearHealthNote": "Telefonundaki Health Connect'ten güncellenir",
   "wearLogOnPhone": "Bunu telefonunda kaydet",
-  "wearUpdateNeededBody": "Senkronizasyonun sürmesi için Habitt'i telefonunda ve saatinde güncelle."
+  "wearUpdateNeededBody": "Senkronizasyonun sürmesi için Habitt'i telefonunda ve saatinde güncelle.",
+  "goalCheckInRaise": "Artır",
+  "goalCheckInLower": "Düşür",
+  "goalCheckInRaised": "Artırıldı",
+  "goalCheckInLowered": "Düşürüldü",
+  "lighterDayClose": "Kapat"
 }

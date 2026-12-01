@@ -4149,4 +4149,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get wearUpdateNeededBody =>
       'Atualize o Habitt no seu celular e relógio para continuar sincronizando.';
+
+  @override
+  String get goalCheckInRaise => 'Subir';
+
+  @override
+  String get goalCheckInLower => 'Baixar';
+
+  @override
+  String get goalCheckInRaised => 'Subido';
+
+  @override
+  String get goalCheckInLowered => 'Baixado';
+
+  @override
+  String get lighterDayClose => 'Fechar';
 }
