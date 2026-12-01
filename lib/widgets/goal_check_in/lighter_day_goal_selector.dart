@@ -105,12 +105,13 @@ class LighterDayGoalSelector extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      // the label stays centred, the check sits at the pill's right edge
-      child: Stack(
-        alignment: Alignment.center,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.max,
+        spacing: 4,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: completes ? 30 : 8),
+          Flexible(
             child: AnimatedDefaultTextStyle(
               duration: _duration,
               curve: Curves.easeOutCubic,
@@ -128,19 +129,13 @@ class LighterDayGoalSelector extends StatelessWidget {
           // details button, since the plain one vanishes on the accent pill.
           // Checkmark's secondary set is flipped: value false gives "on".
           if (completes)
-            Positioned(
-              right: 10,
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child:
-                    isSelected
-                        ? const Checkmark(
-                          value: false,
-                          secondaryCheckmarks: true,
-                        )
-                        : const Checkmark(value: false),
-              ),
+            SizedBox(
+              width: 18,
+              height: 18,
+              child:
+                  isSelected
+                      ? const Checkmark(value: false, secondaryCheckmarks: true)
+                      : const Checkmark(value: false),
             ),
         ],
       ),
