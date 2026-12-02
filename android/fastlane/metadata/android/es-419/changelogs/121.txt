@@ -1,3 +1,1 @@
-Novedad: widgets para la pantalla de inicio. Tu racha, el progreso de hoy y el siguiente hábito, siempre a la vista.
-Novedad: app para Wear OS. Completa y registra los hábitos de hoy desde tu reloj.
-Además, mejoras en la app y corrección de errores.
+Nuevos widgets para la pantalla de inicio: racha, progreso y próximos hábitos siempre a la vista. Nueva app para Wear OS: completa y registra los hábitos de hoy directamente desde tu reloj. Esta actualización también incluye mejoras y corrección de errores.

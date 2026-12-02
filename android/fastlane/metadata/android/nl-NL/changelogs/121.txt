@@ -1,3 +1,1 @@
-Nieuw: widgets voor je beginscherm. Je reeks, de voortgang van vandaag en je volgende gewoonte altijd in beeld.
-Nieuw: Wear OS-app. Voltooi en log de gewoonten van vandaag vanaf je horloge.
-Ook app-verbeteringen en bugfixes.
+Nieuwe widgets voor je beginscherm: reeks, voortgang en volgende gewoontes altijd in beeld. Nieuwe Wear OS-app: voltooi en registreer de gewoontes van vandaag direct vanaf je horloge. Deze update bevat ook verbeteringen en bugfixes.

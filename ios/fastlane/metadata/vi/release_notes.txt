@@ -1,3 +1,1 @@
-Mới: tiện ích màn hình chính. Theo dõi chuỗi ngày, tiến độ hôm nay và thói quen tiếp theo ngay trên màn hình chính.
-Mới: ứng dụng Apple Watch. Hoàn thành và ghi lại thói quen hôm nay ngay trên cổ tay.
-Ngoài ra còn có các cải tiến ứng dụng và sửa lỗi.
+Thêm widget màn hình chính: chuỗi ngày, tiến độ và thói quen tiếp theo luôn trong tầm mắt. Ứng dụng Apple Watch mới: hoàn thành và ghi lại thói quen hôm nay ngay trên đồng hồ. Bản cập nhật này cũng bao gồm các cải tiến và sửa lỗi.

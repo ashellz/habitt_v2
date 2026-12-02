@@ -1,3 +1,1 @@
-Novo: widgeti za početni zaslon. Niz, današnji napredak i sljedeća navika uvijek na vidiku.
-Novo: Apple Watch aplikacija. Dovrši i bilježi današnje navike izravno sa zapešća.
-Također poboljšanja aplikacije i ispravci grešaka.
+Dodani widgeti za početni zaslon: streak, napredak i sljedeće navike uvijek na vidiku. Nova Apple Watch aplikacija: pogledaj i bilježi današnje navike direktno sa sata. Također poboljšanja aplikacije i ispravci grešaka.

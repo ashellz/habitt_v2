@@ -1,3 +1,1 @@
-Novo: widgeti za početni zaslon. Niz, današnji napredak i sljedeća navika uvijek na vidiku.
-Novo: Wear OS aplikacija. Dovrši i bilježi današnje navike izravno sa sata.
-Također poboljšanja aplikacije i ispravci grešaka.
+Dodani widgeti za početni zaslon: streak, napredak i sljedeće navike uvijek na vidiku. Nova Wear OS aplikacija: pogledaj i bilježi današnje navike direktno sa sata. Također poboljšanja aplikacije i ispravci grešaka.

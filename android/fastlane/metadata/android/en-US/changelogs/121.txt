@@ -1,3 +1,1 @@
-New: home screen widgets. Keep your streak, today's progress and what's up next on your home screen.
-New: Wear OS app. Complete and log today's habits right from your watch.
-Plus app improvements and bug fixes.
+Added home screen widgets: streak, progress and next up habits on your home screen. New Wear OS app: complete and log today's habits right from your watch. This update also includes app improvements and bug fixes.

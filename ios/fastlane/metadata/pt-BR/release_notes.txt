@@ -1,3 +1,1 @@
-Novidade: widgets para a tela inicial. Sua sequência, o progresso de hoje e o próximo hábito sempre à vista.
-Novidade: app para Apple Watch. Conclua e registre os hábitos de hoje direto do pulso.
-Além de melhorias no app e correções de bugs.
+Novos widgets na tela inicial: sequência, progresso e próximos hábitos sempre à vista. Novo app para Apple Watch: conclua e registre os hábitos de hoje direto do seu relógio. Esta atualização também traz melhorias e correções de bugs.

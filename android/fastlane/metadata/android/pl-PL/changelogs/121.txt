@@ -1,3 +1,1 @@
-Nowość: widżety na ekran główny. Twoja seria, dzisiejsze postępy i kolejny nawyk zawsze na widoku.
-Nowość: aplikacja na Wear OS. Wykonuj i zapisuj dzisiejsze nawyki prosto z zegarka.
-Dodatkowo ulepszenia aplikacji i poprawki błędów.
+Nowe widżety na ekran główny: seria, postęp i kolejne nawyki zawsze na widoku. Nowa aplikacja na Wear OS: wykonuj i zapisuj dzisiejsze nawyki prosto z zegarka. Ta aktualizacja zawiera też ulepszenia i poprawki błędów.

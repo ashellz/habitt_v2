@@ -1,3 +1,1 @@
-Yeni: ana ekran widget'ları. Serini, bugünkü ilerlemeni ve sıradaki alışkanlığını ana ekranında gör.
-Yeni: Wear OS uygulaması. Bugünkü alışkanlıklarını doğrudan saatinden tamamla ve kaydet.
-Ayrıca uygulama iyileştirmeleri ve hata düzeltmeleri.
+Ana ekran widget'ları eklendi: seri, ilerleme ve sıradaki alışkanlıklar her zaman gözünün önünde. Yeni Wear OS uygulaması: bugünkü alışkanlıklarını doğrudan saatinden tamamla ve kaydet. Bu güncelleme ayrıca uygulama iyileştirmeleri ve hata düzeltmeleri içeriyor.

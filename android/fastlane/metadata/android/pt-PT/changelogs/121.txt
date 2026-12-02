@@ -1,3 +1,1 @@
-Novidade: widgets para o ecrã principal. A sua sequência, o progresso de hoje e o próximo hábito sempre à vista.
-Novidade: app para Wear OS. Conclua e registe os hábitos de hoje a partir do relógio.
-Além de melhorias na app e correções de erros.
+Novos widgets no ecrã principal: sequência, progresso e próximos hábitos sempre à vista. Nova app para Wear OS: conclua e registe os hábitos de hoje diretamente no relógio. Esta atualização inclui também melhorias e correções de erros.
