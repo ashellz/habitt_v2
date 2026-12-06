@@ -25,6 +25,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 - Stats (`StatsProvider`, `HabitStatsProvider`, the strength score) and the analyzer keep the usual goal and the real logged values. A lighter day still counts as **completed** everywhere (streaks, perfect days, completion rate), because `completed` is true.
 - `Habit.setDayGoal(goal)` sets it, stamps `timestamps['dayGoal']` and re-evaluates `completed`. `HabitProvider.setTodayGoal(id, goal, {context})` is the app entry point: saves the habit and today's `Day`, updates period counters, notifications and the perfect-days streak, like logging progress.
 - Editing the usual goal to at or below the lighter goal, or changing the tracking type, clears it.
+- Logging progress that reaches the **usual** goal (`updateHabitAmountCompleted` / `updateHabitDurationCompleted`, or tapping complete, which fills the usual goal) clears it too (stamping `timestamps['dayGoal']`), so the day is a normal one again: no lighter badge or "Usual goal" text, and it no longer counts toward the weekly lighter-day allowance. Lowering it again sets a new one.
 - Day-state: in `dayStateKeys`, merged with the day's progress, reset at rollover, kept in `Day` snapshots so history knows the day was lighter. See `backup_system.md`.
 
 ## Weekly check-in

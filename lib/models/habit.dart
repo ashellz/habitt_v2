@@ -222,6 +222,22 @@ class Habit extends HiveObject {
     }
   }
 
+  /// Drops today's lighter goal once the logged progress reaches the usual
+  /// goal, so the day is a normal one again. Lowering it again later sets a
+  /// new one. Call before re-evaluating [completed].
+  void _clearDayGoalIfUsualGoalMet() {
+    if (!hasDayGoal) return;
+    final usual =
+        trackingType == HabitTrackingType.duration ? duration : amount;
+    final done =
+        trackingType == HabitTrackingType.duration
+            ? durationCompleted
+            : amountCompleted;
+    if (done < usual) return;
+    dayGoal = 0;
+    timestamps['dayGoal'] = DateTime.now().toUtc();
+  }
+
   bool hasAnyProgress() {
     return completed || amountCompleted > 0 || durationCompleted > 0;
   }
@@ -869,6 +885,7 @@ class Habit extends HiveObject {
     timestamps['skipped'] = DateTime.now().toUtc();
     timestamps['amountCompleted'] = DateTime.now().toUtc();
     timestamps['durationCompleted'] = DateTime.now().toUtc();
+    _clearDayGoalIfUsualGoalMet();
   }
 
   Future<void> skipHabit() async {
@@ -881,6 +898,8 @@ class Habit extends HiveObject {
   /// habit it is 0, so this is the plain `>=` comparison.
   void updateHabitAmountCompleted(int amountCompleted) {
     final bool wasCompleted = completed;
+    this.amountCompleted = amountCompleted;
+    _clearDayGoalIfUsualGoalMet();
     if (amountCompleted >= effectiveAmount - effectiveToleranceMinutes) {
       completed = true;
     } else if (completed) {
@@ -889,12 +908,13 @@ class Habit extends HiveObject {
     if (completed != wasCompleted) {
       timestamps['completed'] = DateTime.now().toUtc();
     }
-    this.amountCompleted = amountCompleted;
     timestamps['amountCompleted'] = DateTime.now().toUtc();
   }
 
   void updateHabitDurationCompleted(int durationCompleted) {
     final bool wasCompleted = completed;
+    this.durationCompleted = durationCompleted;
+    _clearDayGoalIfUsualGoalMet();
     if (durationCompleted >= effectiveDuration) {
       completed = true;
     } else if (completed) {
@@ -903,7 +923,6 @@ class Habit extends HiveObject {
     if (completed != wasCompleted) {
       timestamps['completed'] = DateTime.now().toUtc();
     }
-    this.durationCompleted = durationCompleted;
     timestamps['durationCompleted'] = DateTime.now().toUtc();
   }
 
@@ -1148,8 +1167,7 @@ class Habit extends HiveObject {
       'isPaused': isPaused,
       if (!forDay) ...{
         if (pausedRanges.isNotEmpty)
-          'pausedRanges':
-              pausedRanges.map((t) => t.toIso8601String()).toList(),
+          'pausedRanges': pausedRanges.map((t) => t.toIso8601String()).toList(),
         'deletedAt': deletedAt?.toIso8601String(),
         'insightPopstonedUntil': insightPopstonedUntil?.toIso8601String(),
         'localizedNames': localizedNames,
