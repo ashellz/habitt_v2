@@ -252,7 +252,8 @@ class _ActionProgressIcon extends StatelessWidget {
 
     return NewHabitProgress(
       habit: habit,
-      color: cp.bg,
+      // the completed button is dark, so the lighter-day check needs the accent
+      color: habit.completed ? cp.main : cp.bg,
       extraTapArea: false,
       secondaryCheckmarks: true,
     );
