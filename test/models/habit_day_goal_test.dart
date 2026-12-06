@@ -91,7 +91,9 @@ void main() {
       final local =
           _reading()
             ..setDayGoal(18 * 60)
-            ..timestamps['dayGoal'] = DateTime.utc(2026, 11, 25, 20);
+            ..timestamps['dayGoal'] = DateTime.utc(2026, 11, 25, 20)
+            // setDayGoal completes the habit and stamps the real clock
+            ..timestamps['completed'] = DateTime.utc(2026, 11, 25, 20);
       final incoming =
           _reading(done: 10 * 60)
             ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 9);
