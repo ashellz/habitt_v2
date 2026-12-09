@@ -218,8 +218,73 @@ class ICloudStorageAdapter implements CloudStorageAdapter {
     }
   }
 
+  // ── Watching for other devices' files ────────────────────────────────────
+
+  bool _watching = false;
+  StreamSubscription<List<ICloudFile>>? _watchSub;
+  Set<String>? _watchedNames;
+  Timer? _watchDebounce;
+
+  /// While the app runs, calls [onChange] shortly after a backup or delta file
+  /// appears in or leaves the backup folder (iCloud delivering another
+  /// device's change, or a compaction), so the sync can pull it right away
+  /// instead of at the next periodic check. Attribute-only updates (download
+  /// or upload progress) don't count. Files whose name [isOwn] accepts (this
+  /// device's deltas) are ignored. Starting it twice does nothing; [dispose]
+  /// stops it.
+  void watchRemoteChanges(
+    void Function() onChange, {
+    bool Function(String name)? isOwn,
+  }) {
+    if (_watching) return;
+    _watching = true;
+
+    Set<String> namesOf(List<ICloudFile> files) =>
+        files
+            .where((f) => f.relativePath.startsWith('$_folder/'))
+            .map((f) => f.relativePath.split('/').last)
+            .where(
+              (n) =>
+                  (n.contains('habitt-delta') || n.contains('habitt-backup')) &&
+                  !(isOwn?.call(n) ?? false),
+            )
+            .toSet();
+
+    ICloudStorage.gather(
+          containerId: _containerId,
+          onUpdate: (stream) {
+            _watchSub = stream.listen(
+              (files) {
+                final names = namesOf(files);
+                final previous = _watchedNames;
+                _watchedNames = names;
+                if (previous == null || setEquals(previous, names)) return;
+                _watchDebounce?.cancel();
+                _watchDebounce = Timer(const Duration(seconds: 2), onChange);
+              },
+              onError: (Object e) => debugPrint('[iCloud] watch error: $e'),
+            );
+          },
+        )
+        .then((files) => _watchedNames ??= namesOf(files))
+        .catchError((Object e) {
+          // no watcher: the periodic check still picks changes up
+          debugPrint('[iCloud] could not watch for changes: $e');
+          _watching = false;
+          return <String>{};
+        });
+  }
+
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    _watchDebounce?.cancel();
+    _watchDebounce = null;
+    // cancelling the stream stops the native query
+    await _watchSub?.cancel();
+    _watchSub = null;
+    _watchedNames = null;
+    _watching = false;
+  }
 
   /// Returns true if [e] is the iCloud "not available" platform error
   /// (container invalid, user not signed in, or iCloud disabled in Settings).

@@ -2337,15 +2337,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncSpeedFastDescription =>
-      '5 sn sonra senkronize eder\n30 sn\'de bir kontrol eder';
+      '2 sn sonra senkronize eder\n15 sn\'de bir kontrol eder';
 
   @override
   String get syncSpeedFastHint =>
-      'Değişiklikler 5 saniye sonra yüklenir ve verilerin her 30 saniyede bir yenilenir.';
+      'Değişiklikler 2 saniye sonra yüklenir ve verilerin her 15 saniyede bir yenilenir.';
 
   @override
   String get syncSpeedOptimizedDescription =>
-      '15 sn sonra senkronize eder\n2 dk\'da bir kontrol eder';
+      '5 sn sonra senkronize eder\n30 sn\'de bir kontrol eder';
 
   @override
   String get syncSpeedOptimizedHint =>

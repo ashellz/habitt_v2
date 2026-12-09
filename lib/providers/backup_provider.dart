@@ -59,10 +59,12 @@ enum BackupBackend { googleDrive, iCloud }
 
 /// How aggressively the app syncs in the background.
 enum SyncSpeed {
-  /// Upload delta immediately after a change; poll for remote changes every 5 min.
+  /// Upload a delta 2 s after the last change; poll for remote changes
+  /// every 15 s while the app is open.
   fast,
 
-  /// Upload delta 15 s after the last change; poll for remote changes every 20 min.
+  /// Upload a delta 5 s after the last change; poll for remote changes
+  /// every 30 s while the app is open. The default.
   optimized,
 }
 
@@ -74,7 +76,7 @@ enum SyncMode {
   full,
 
   /// upload only: skips checking for remote changes, just uploads own delta
-  /// used by the 15 second timer after changes - auto sync
+  /// used by the debounce timer after changes - auto sync
   uploadOnly,
 
   /// delta cycle without compaction: downloads remote deltas + uploads own delta,
@@ -180,6 +182,18 @@ class BackupProvider extends ChangeNotifier {
 
   DateTime? get _cloudListingCursor =>
       _lastSyncTime?.subtract(_kCloudClockSlack);
+
+  /// The cursor for listing other devices' deltas and full backups. Null on
+  /// iCloud: an iCloud file carries the content change date of the device
+  /// that wrote it, not the time it reached this one, so a file iCloud
+  /// delivers late (minutes, sometimes more) looks older than the last sync
+  /// and a cursor would skip it for good. iCloud filters its listings on the
+  /// device anyway, so it lists every file and skips by applied id instead
+  /// (deltas expire after 7 days and compaction clears them, so the list
+  /// stays short). Drive's modified time is the server's upload time, so the
+  /// cursor stays there.
+  DateTime? get _remoteListingCursor =>
+      _activeBackend == BackupBackend.iCloud ? null : _cloudListingCursor;
 
   // Set to true when the Drive has data encrypted with the old passphrase
   // system. The UI surfaces a migration prompt in this state.
@@ -392,21 +406,14 @@ class BackupProvider extends ChangeNotifier {
     _outdatedPeerVersionDetected = false;
   }
 
-  /// True when the last successful sync was more than 5 minutes ago (or never).
-  /// Used by the resume lifecycle handler to decide whether a full sync cycle
-  /// is warranted or just an upload flush.
-  bool get isSyncStale =>
-      _lastSyncTime == null ||
-      DateTime.now().difference(_lastSyncTime!) > const Duration(minutes: 5);
-
   /// Backoff interval for the periodic sync timer. Doubles on each consecutive
   /// failure, capped at [_kMaxBackoffDuration]. Resets to the base interval on
   /// any successful sync.
   Duration get _currentBackoffInterval {
     final base =
         _syncSpeed == SyncSpeed.fast
-            ? const Duration(seconds: 30)
-            : const Duration(minutes: 2);
+            ? const Duration(seconds: 15)
+            : const Duration(seconds: 30);
     if (_consecutiveSyncFailures == 0) return base;
     final factor = 1 << _consecutiveSyncFailures.clamp(0, 10);
     final backed = base * factor;
@@ -498,8 +505,8 @@ class BackupProvider extends ChangeNotifier {
         final lastAppliedId = prefs.getString(_kLastAppliedBackupIdKey);
         if (lastAppliedId != latest.id &&
             modifiedTime != null &&
-            (_cloudListingCursor == null ||
-                modifiedTime.isAfter(_cloudListingCursor!))) {
+            (_remoteListingCursor == null ||
+                modifiedTime.isAfter(_remoteListingCursor!))) {
           _syncHasBackup = true;
           weight += 10;
         }
@@ -509,7 +516,7 @@ class BackupProvider extends ChangeNotifier {
     try {
       final allFiles = await _adapter!.listFiles(
         nameContains: 'habitt-delta',
-        modifiedAfter: _cloudListingCursor,
+        modifiedAfter: _remoteListingCursor,
       );
       final prefs = await SharedPreferences.getInstance();
       final appliedRaw = prefs.getString(_kAppliedDeltaIdsKey);
@@ -557,18 +564,18 @@ class BackupProvider extends ChangeNotifier {
     _autoSyncTimer?.cancel();
 
     if (_syncSpeed == SyncSpeed.fast) {
-      // Fast mode: debounce for 5 s to batch rapid changes.
+      // Fast mode: debounce for 2 s to batch rapid changes.
       _hasPendingSync = true;
-      _autoSyncTimer = Timer(const Duration(seconds: 5), () {
+      _autoSyncTimer = Timer(const Duration(seconds: 2), () {
         _hasPendingSync = false;
         performSync(false, SyncMode.uploadOnly).catchError((e) {
           debugPrint('Auto-sync (fast) failed: $e');
         });
       });
     } else {
-      // Optimized mode: debounce for 15 s to batch rapid changes.
+      // Optimized mode: debounce for 5 s to batch rapid changes.
       _hasPendingSync = true;
-      _autoSyncTimer = Timer(const Duration(seconds: 15), () {
+      _autoSyncTimer = Timer(const Duration(seconds: 5), () {
         _hasPendingSync = false;
         performSync(false, SyncMode.uploadOnly).catchError((e) {
           debugPrint('Auto-sync failed: $e');
@@ -578,8 +585,8 @@ class BackupProvider extends ChangeNotifier {
   }
 
   /// Flush any pending debounce-timer sync immediately. Called when the app is
-  /// about to be suspended (AppLifecycleState.paused) so optimized-mode changes
-  /// aren't lost if the user leaves before the 15-second timer fires.
+  /// about to be suspended (AppLifecycleState.paused) so changes aren't lost
+  /// if the user leaves before the debounce timer fires.
   void flushPendingSyncIfNeeded() {
     if (!_hasPendingSync) return;
     _autoSyncTimer?.cancel();
@@ -593,7 +600,7 @@ class BackupProvider extends ChangeNotifier {
   /// Starts a recurring timer that pulls remote changes from other devices
   /// while the app is in the foreground.
   ///
-  /// Interval: 30 s for [SyncSpeed.fast], 2 min for [SyncSpeed.optimized],
+  /// Interval: 15 s for [SyncSpeed.fast], 30 s for [SyncSpeed.optimized],
   /// doubled on each consecutive failure up to [_kMaxBackoffDuration].
   void _startPeriodicSync() {
     _periodicSyncTimer?.cancel();
@@ -607,6 +614,49 @@ class BackupProvider extends ChangeNotifier {
       performSync(false, SyncMode.full).catchError((e) {
         debugPrint('Periodic sync failed: $e');
       });
+    });
+
+    // iCloud tells us when another device's file lands, so pull it then
+    // rather than at the next periodic check.
+    final adapter = _adapter;
+    if (adapter is ICloudStorageAdapter) {
+      adapter.watchRemoteChanges(
+        _onRemoteFilesChanged,
+        // read when asked: the device id may load after the watch starts
+        isOwn: (name) {
+          final deviceId = _localMetadata?.deviceId ?? '';
+          final shortMyId =
+              deviceId.length >= 8 ? deviceId.substring(0, 8) : deviceId;
+          return shortMyId.isNotEmpty && name.contains(shortMyId);
+        },
+      );
+    }
+  }
+
+  Timer? _remoteChangeRetryTimer;
+
+  /// A backup or delta file appeared in or left the iCloud folder: run a sync
+  /// cycle to pull it. If a sync is running or an upload is pending, tries
+  /// again a little later (the running one may have listed the folder before
+  /// the file landed); the periodic check is the fallback either way.
+  void _onRemoteFilesChanged() {
+    _remoteChangeRetryTimer?.cancel();
+    _remoteChangeRetryTimer = null;
+    if (_activeBackend != BackupBackend.iCloud ||
+        _adapter == null ||
+        !_isAutoSyncEnabled ||
+        _pendingRestoreDecision) {
+      return;
+    }
+    if (_isSyncBusy || _hasPendingSync) {
+      _remoteChangeRetryTimer = Timer(
+        const Duration(seconds: 5),
+        _onRemoteFilesChanged,
+      );
+      return;
+    }
+    performSync(false, SyncMode.full).catchError((e) {
+      debugPrint('Sync after an iCloud change failed: $e');
     });
   }
 
@@ -2284,7 +2334,7 @@ class BackupProvider extends ChangeNotifier {
     }
 
     // Skip if the backup predates our last successful sync (nothing new).
-    final cursor = _cloudListingCursor;
+    final cursor = _remoteListingCursor;
     if (cursor != null && !modifiedTime.isAfter(cursor)) {
       debugPrint(
         '[SYNC] _checkAndApplyNewerBackup: SKIP — backup ($modifiedTime) is not newer than lastSyncTime ($_lastSyncTime, less clock slack).',
@@ -2326,7 +2376,7 @@ class BackupProvider extends ChangeNotifier {
     // Pass modifiedTime hint so Drive can filter server-side; iCloud filters client-side.
     final allFiles = await _adapter!.listFiles(
       nameContains: 'habitt-delta',
-      modifiedAfter: _cloudListingCursor,
+      modifiedAfter: _remoteListingCursor,
     );
     debugPrint(
       '[SYNC] _downloadAndApplyPendingDeltas: ${allFiles.length} delta file(s) found.',

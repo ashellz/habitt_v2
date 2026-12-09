@@ -80,15 +80,12 @@ class _HomePageState extends State<HomePage>
 
         categoryProvider.reorderCategoriesBasedOnTime();
 
-        // If the app was only briefly backgrounded, we skip the full Drive check
-        // (which looks for newer full backups and all remote deltas). Just
-        // flush any pending local upload instead. The periodic timer and the
-        // next stale resume will catch compaction / new deltas within 30s–2min.
-        if (backupProvider.isSyncStale) {
-          await backupProvider.performSync();
-        } else {
-          await backupProvider.performSync(false, SyncMode.uploadOnly);
-        }
+        // Always look for other devices' changes on resume, however briefly
+        // the app was away: switching from the phone to the tablet and back
+        // should show what was done there right away. The full cycle also
+        // uploads anything pending here. With nothing new it's a couple of
+        // listing calls, and the progress overlay stays hidden.
+        await backupProvider.performSync();
         if (!mounted) {
           return;
         }

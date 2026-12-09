@@ -2338,15 +2338,15 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get syncSpeedFastDescription =>
-      'Sinhronizuje nakon 5 sek.\nProvjerava svakih 30 sek.';
+      'Sinhronizuje nakon 2 sek.\nProvjerava svakih 15 sek.';
 
   @override
   String get syncSpeedFastHint =>
-      'Promjene se prenose nakon 5 sekundi, a podaci se osvježavaju svakih 30 sekundi.';
+      'Promjene se prenose nakon 2 sekunde, a podaci se osvježavaju svakih 15 sekundi.';
 
   @override
   String get syncSpeedOptimizedDescription =>
-      'Sinhronizuje nakon 15 sek.\nProvjerava svakih 2 min.';
+      'Sinhronizuje nakon 5 sek.\nProvjerava svakih 30 sek.';
 
   @override
   String get syncSpeedOptimizedHint =>

@@ -3919,19 +3919,19 @@ abstract class AppLocalizations {
   /// No description provided for @syncSpeedFastDescription.
   ///
   /// In en, this message translates to:
-  /// **'Syncs after 5s\nChecks every 30 s'**
+  /// **'Syncs after 2 s\nChecks every 15 s'**
   String get syncSpeedFastDescription;
 
   /// No description provided for @syncSpeedFastHint.
   ///
   /// In en, this message translates to:
-  /// **'Changes upload after 5 seconds and your data is refreshed every 30 seconds.'**
+  /// **'Changes upload after 2 seconds and your data is refreshed every 15 seconds.'**
   String get syncSpeedFastHint;
 
   /// No description provided for @syncSpeedOptimizedDescription.
   ///
   /// In en, this message translates to:
-  /// **'Syncs after 15 s\nChecks every 2 min'**
+  /// **'Syncs after 5 s\nChecks every 30 s'**
   String get syncSpeedOptimizedDescription;
 
   /// No description provided for @syncSpeedOptimizedHint.

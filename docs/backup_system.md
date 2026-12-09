@@ -112,7 +112,9 @@ The cursor is when the last successful sync **started** (`_syncCycleStartedAt`, 
 - **Local writes during a sync** (Health sync runs alongside the sync on app open) were older than the new cursor, so no delta ever carried them; only the next full backup did.
 - **A delta or full backup another device uploaded during this sync** had a cloud modified time older than the new cursor, so the next listing (`modifiedAfter`) never returned it.
 
-The delta export uses the cursor as is (local timestamps against the local clock). Cloud listings, the delta listing and the newer-full-backup check, use `_cloudListingCursor`: the cursor less `_kCloudClockSlack` (2 min), because cloud modified times come from the server's clock. Already-applied deltas are skipped by id and own deltas by device id, so the overlap costs nothing.
+The delta export uses the cursor as is (local timestamps against the local clock). Cloud listings, the delta listing and the newer-full-backup check, use `_remoteListingCursor`. On Drive that is `_cloudListingCursor`: the cursor less `_kCloudClockSlack` (2 min), because cloud modified times come from the server's clock. Already-applied deltas are skipped by id and own deltas by device id, so the overlap costs nothing.
+
+**No cursor on iCloud.** An iCloud file carries the content change date of the device that wrote it, not the time it reached this device. When iCloud delivered another device's delta later than the 2-minute slack, after this device had already synced past its date, the cursor filtered it out of every later listing, and the change only arrived with the next full backup. So on iCloud `_remoteListingCursor` is null: the delta listing returns every delta in the folder and skips the ones already applied by id (deltas expire after 7 days and compaction clears them, so the list stays short; iCloud filters on the device anyway, so this costs no extra requests). The newer-full-backup check relies on `_kLastAppliedBackupIdKey` alone: the latest backup is merged unless it is the one last applied (or this device's own upload, recorded by `_rotateOldBackups`). Merging is per-field newest-wins, so merging a backup again changes nothing.
 
 Because the cursor is earlier than this device's own full-backup upload, `_uploadBackupToCloud` records the backup it just uploaded as the last applied one (`_rotateOldBackups(uploadedName:)` → `_kLastAppliedBackupIdKey`), so the next sync's `_checkAndApplyNewerBackup` doesn't download this device's own data back.
 
@@ -303,7 +305,7 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 
 | Mode | Trigger | What it does |
 |---|---|---|
-| `full` | App launch, stale resume (>5 min), "Back Up Now" | Check remote → download deltas/full backup → upload delta or full |
+| `full` | App launch, every resume, periodic timer, iCloud file change, "Back Up Now" | Check remote → download deltas/full backup → upload delta or full |
 | `uploadOnly` | Auto-sync after local change | Skip remote check, only upload delta |
 | `syncOnly` | "Sync Now" button | Download deltas + upload delta, no compaction |
 
@@ -311,8 +313,10 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 
 | Speed | Upload debounce | Periodic poll | Who uses it |
 |---|---|---|---|
-| `fast` | 5 s | 30 s | Power users |
-| `optimized` | 15 s | 2 min | Default |
+| `fast` | 2 s | 15 s | Power users |
+| `optimized` | 5 s | 30 s | Default |
+
+The periodic poll only runs while the app is open. These were 5 s / 30 s and 15 s / 2 min: with a phone and a tablet open together a change took up to ~2¼ min to show on the other one. A poll that finds nothing costs a few listing calls and shows no progress overlay (`_maybeShowSyncOverlay` only shows for incoming work or uploads).
 
 ---
 
@@ -345,24 +349,28 @@ Errors that end a sync instead of being skipped:
 2. Check if Drive scope was revoked (`driveAccessToken` returns null) → sign-out + notification. Errors (offline etc.) keep the account; sync retries later. The Firebase `reload()` check only signs out on `user-not-found` / `user-disabled`, not on network errors.
 3. Call `_syncKeyWithDrive()` to ensure encryption key is consistent
 4. If signed in: `performSync(force: true)` → forced full sync
-5. Start periodic timer (30 s or 2 min)
+5. Start periodic timer (15 s or 30 s) and, on iCloud, the file watcher (below)
 
 ### 2. User Makes a Change (`scheduleAutoSync()`)
-1. Start debounce timer (5 s or 15 s)
+1. Start debounce timer (2 s or 5 s)
 2. If app goes to background before timer fires → flush immediately
 3. On timer fire: `performSync(false, SyncMode.uploadOnly)`
 
 ### 3. Periodic Timer
-- Fires every 30 s (fast) or 2 min (optimized) when there are no failures
+- Fires every 15 s (fast) or 30 s (optimized) when there are no failures
 - Backs off exponentially on consecutive `performSync` failures (doubles each time, max 30 min), resets to normal interval on next success
 - Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, not signed in
 - Calls `performSync(false, SyncMode.full)`
 
 ### 4. App Resume (`didChangeAppLifecycleState(resumed)`)
-- If `isSyncStale` (last sync > 5 min ago or never): `performSync()` — full cycle
-- If recently synced (< 5 min): `performSync(false, SyncMode.uploadOnly)` — only flush pending local upload; skip Drive read pass
+- Always `performSync()`: a full cycle, which also uploads anything pending here.
 
-The 5-minute stale threshold means the full-backup check (needed to detect compaction by another device) still runs on any meaningful resume, while rapid app-switches avoid unnecessary Drive API calls. The periodic timer catches compaction within 30 s–2 min regardless.
+It used to only flush the pending upload when the last sync was under 5 minutes old (`isSyncStale`, removed). Switching from the phone to the tablet and back within those minutes then showed nothing new until the next periodic check. With nothing new, the full cycle is a few listing calls.
+
+### 4b. iCloud File Watcher
+While iCloud is the backend, `_startPeriodicSync` also starts `ICloudStorageAdapter.watchRemoteChanges` (once per adapter; `dispose` stops it). It keeps an `NSMetadataQuery` running through the plugin's `gather(onUpdate:)` and calls `_onRemoteFilesChanged` 2 s after the set of backup / delta file names in `habitt_backups/` changes. Updates that only change attributes (download or upload progress) and this device's own deltas don't count. `_onRemoteFilesChanged` runs a full cycle; if a sync is running or an upload is pending it tries again 5 s later. The periodic timer is the fallback. Drive has no equivalent without a server (its change notifications go to a webhook), so Drive relies on the poll.
+
+The local `icloud_storage` copy's update handler uses `guard let` for its stream handler: an update queued on the main queue before the listener cancelled could run after the handler was removed and crash on the force unwrap.
 
 ### 5. Manual Actions
 - **"Back Up Now"** → `backupNow()` → `performSync(force: true)` + UI spinner

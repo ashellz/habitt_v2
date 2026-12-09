@@ -2354,15 +2354,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncSpeedFastDescription =>
-      'Nach 5 Sek. synchronisieren\nAlle 30 Sek. prüfen';
+      'Nach 2 Sek. synchronisieren\nAlle 15 Sek. prüfen';
 
   @override
   String get syncSpeedFastHint =>
-      'Änderungen werden nach 5 Sekunden hochgeladen und die Daten alle 30 Sekunden aktualisiert.';
+      'Änderungen werden nach 2 Sekunden hochgeladen und die Daten alle 15 Sekunden aktualisiert.';
 
   @override
   String get syncSpeedOptimizedDescription =>
-      'Nach 15 Sek. synchronisieren\nAlle 2 Min. prüfen';
+      'Nach 5 Sek. synchronisieren\nAlle 30 Sek. prüfen';
 
   @override
   String get syncSpeedOptimizedHint =>
