@@ -86,7 +86,7 @@ class _LighterDaySheetState extends State<LighterDaySheet> {
             ? loc.saveStreakLog
             : (countsNow
                 ? loc.lighterDayCountIt
-                : loc.lighterDaySetTo(fmt(selected ?? offer.usualGoal)));
+                : loc.apply);
 
     return NewDefaultDialog(
       titleIcon: TextIcon(habit.iconPath, size: 26),
