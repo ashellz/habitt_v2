@@ -1,1 +1,1 @@
-Nowe widżety na ekran główny: seria, postęp i kolejne nawyki zawsze na widoku. Nowa aplikacja na Apple Watch: wykonuj i zapisuj dzisiejsze nawyki prosto z zegarka. Ta aktualizacja zawiera też ulepszenia i poprawki błędów.
+Poprawki błędów związanych z ostatnią aktualizacją.

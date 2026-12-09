@@ -1,1 +1,1 @@
-Novos widgets no ecrã principal: sequência, progresso e próximos hábitos sempre à vista. Nova app para Apple Watch: conclua e registe os hábitos de hoje diretamente no relógio. Esta atualização inclui também melhorias e correções de erros.
+Correções de bugs relacionadas à última atualização.

@@ -1,1 +1,1 @@
-Nouveaux widgets pour l'écran d'accueil : série, progression et prochaines habitudes toujours sous les yeux. Nouvelle app Apple Watch : validez et enregistrez les habitudes du jour directement depuis votre montre. Cette mise à jour inclut aussi des améliorations et des corrections de bugs.
+Corrections de bugs concernant la dernière mise à jour.

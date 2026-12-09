@@ -1,1 +1,1 @@
-Nuovi widget per la schermata Home: serie, progressi e prossime abitudini sempre sotto gli occhi. Nuova app per Apple Watch: completa e registra le abitudini di oggi direttamente dall'orologio. Questo aggiornamento include anche miglioramenti e correzioni di bug.
+Correzioni di bug relativi all'ultimo aggiornamento.

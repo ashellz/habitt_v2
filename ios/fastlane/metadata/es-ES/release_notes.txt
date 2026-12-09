@@ -1,1 +1,1 @@
-Nuevos widgets para la pantalla de inicio: racha, progreso y próximos hábitos siempre a la vista. Nueva app para Apple Watch: completa y registra los hábitos de hoy directamente desde tu reloj. Esta actualización también incluye mejoras y corrección de errores.
+Correcciones de errores relacionadas con la última actualización.
