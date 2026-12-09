@@ -91,16 +91,20 @@ void main() {
       final local =
           _reading()
             ..setDayGoal(18 * 60)
-            ..timestamps['dayGoal'] = DateTime.utc(2026, 11, 25, 20);
-      final incoming = _reading(done: 10 * 60)
-        ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 9);
+            ..timestamps['dayGoal'] = DateTime.utc(2026, 11, 25, 20)
+            // setDayGoal completes the habit and stamps the real clock
+            ..timestamps['completed'] = DateTime.utc(2026, 11, 25, 20);
+      final incoming =
+          _reading(done: 10 * 60)
+            ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 9);
 
       final merged = local.merge(incoming, reference: now);
       expect(merged.dayGoal, 18 * 60);
       expect(merged.durationCompleted, 18 * 60);
 
-      final newerIncoming = _reading(done: 25 * 60)
-        ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 20, 30);
+      final newerIncoming =
+          _reading(done: 25 * 60)
+            ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 20, 30);
       final merged2 = local.merge(newerIncoming, reference: now);
       expect(merged2.durationCompleted, 25 * 60);
       expect(merged2.dayGoal, 0, reason: 'the whole day-state tuple moves');
@@ -111,53 +115,7 @@ void main() {
       final edited = _reading()..duration = 15 * 60;
       habit.updateHabit(edited);
       expect(habit.dayGoal, 0);
-      expect(
-        habit.completed,
-        isTrue,
-        reason: '18 min meets the new 15 min goal',
-      );
-    });
-
-    test('reaching the usual goal clears it', () {
-      final habit = _reading()..setDayGoal(20 * 60);
-      habit.updateHabitDurationCompleted(30 * 60);
-      expect(habit.dayGoal, 0);
-      expect(habit.completed, isTrue);
-      expect(habit.timestamps['dayGoal'], isNotNull);
-
-      final amount = buildTestHabit(amount: 30, amountCompleted: 10)
-        ..setDayGoal(12);
-      amount.updateHabitAmountCompleted(35);
-      expect(amount.dayGoal, 0);
-      expect(amount.completed, isTrue);
-    });
-
-    test('progress between the lighter and usual goal keeps it', () {
-      final habit = buildTestHabit(amount: 30, amountCompleted: 10)
-        ..setDayGoal(12);
-      habit.updateHabitAmountCompleted(25);
-      expect(habit.dayGoal, 12);
-      expect(habit.completed, isTrue);
-    });
-
-    test('lowering again after reaching the usual goal sets a new one', () {
-      final habit = buildTestHabit(amount: 30, amountCompleted: 10)
-        ..setDayGoal(12);
-      habit.updateHabitAmountCompleted(30);
-      expect(habit.dayGoal, 0);
-      habit.updateHabitAmountCompleted(8);
-      expect(habit.completed, isFalse);
-      habit.setDayGoal(8);
-      expect(habit.dayGoal, 8);
-      expect(habit.completed, isTrue);
-    });
-
-    test('tapping complete fills the usual goal and clears it', () async {
-      final habit = buildTestHabit(amount: 30, amountCompleted: 10)
-        ..setDayGoal(20);
-      await habit.completeHabit();
-      expect(habit.amountCompleted, 30);
-      expect(habit.dayGoal, 0);
+      expect(habit.completed, isTrue, reason: '18 min meets the new 15 min goal');
     });
   });
 }

@@ -348,7 +348,7 @@ void main() {
       expect(snap['strings']['today'], isNotEmpty);
       expect(snap['strings']['optional'], isNotEmpty);
       expect(snap['strings']['watchShowHabits'], 'Prikaži navike');
-      expect(snap['strings']['watchOfTarget'], 'od %@');
+      expect(snap['strings']['watchOfTarget'], '/%@');
       expect(
         snap['strings']['wearHealthNote'],
         'Ažurira se iz Health Connecta na telefonu',
