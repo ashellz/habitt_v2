@@ -2,12 +2,12 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 
 ## 0. Infrastructure
 
-- [ ] 0.1 Add `firebase.json` blocks for Firestore, Storage, Functions, emulators; add `firestore.indexes.json`
-- [ ] 0.2 Write `firestore.rules` (owner-only paths, size caps, field validation, access check placeholder for Phase 5) — base on plan §8
-- [ ] 0.3 Write `storage.rules` (owner-only, 50 MiB backups, 10 MiB delta blobs)
-- [ ] 0.4 Create `functions/` (TypeScript, Node 22, `europe-west1`): `deleteUserAccount`, `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (confirm the v2 auth-delete trigger exists; else use v1)
-- [ ] 0.5 Emulator test suite for rules and functions
-- [ ] 0.6 Configure TTL policies on `deltas.expiresAt` and `pairing.expiresAt`
+- [x] 0.1 Add `firebase.json` blocks for Firestore, Storage, Functions, emulators; add `firestore.indexes.json`
+- [x] 0.2 Write `firestore.rules` (owner-only paths, size caps, field validation, access check placeholder for Phase 5) — base on plan §8
+- [x] 0.3 Write `storage.rules` (owner-only, 50 MiB backups, 10 MiB delta blobs)
+- [x] 0.4 Create `functions/` (TypeScript, Node 22, `europe-west1`): `deleteUserAccount`, `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (confirm the v2 auth-delete trigger exists; else use v1)
+- [x] 0.5 Emulator test suite for rules and functions
+- [x] 0.6 Configure TTL policies on `deltas.expiresAt` and `pairing.expiresAt` (declared in `firestore.indexes.json`; take effect with the 0.7 deploy)
 - [ ] 0.7 Deploy rules + functions to the project (Blaze + Firestore `europe-west1` + EU bucket `habit-tracker-df84b.appspot.com` already done; needs owner's Firebase CLI login and OK before deploying)
 
 ## 1. Sign-in, keys, pairing

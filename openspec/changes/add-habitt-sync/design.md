@@ -50,6 +50,17 @@ Each phase ends with its exit check passed. Phases 0–2 are code/infra; the own
 | **5. Subscription** (must ship ≥ 30 days before `freeUntil`) | Paid access | Store products + RevenueCat entitlement; `Purchases.logIn(uid)`; RevenueCat webhook → Cloud Function writes `users/{uid}/access`; rules check access; paywall + notices (30/7/1 days, access ended); scheduled function deleting data 30 days after access ends; update `docs/support_asks.md`, `CLAUDE.md`, `tos.md` (auto-renew terms) | Test subscriber syncs after `freeUntil`; test non-subscriber gets notices, is blocked, and is deleted after grace in a test project |
 | *Later* | Not v1 | FCM wake pushes (D2), Shared Habits, optional "stronger privacy" mode for Drive, key rotation, removed-device blocking (D7) | — |
 
+## Phase 0 notes (2026-12-10)
+
+Where the Phase 0 code differs from the plan (§4, §8, §9) beyond decisions D2/D7:
+
+- **Access hook:** `hasSyncAccess(uid)` (in both `firestore.rules` and `storage.rules`) returns `true` today. It gates only creating/updating sync data (`sync/*`, `devices`, `deltas`, `backups`, Storage uploads). Deletes, `public/keys`, `meta/keyRecovery` and `pairing` are never gated, so a user without access can still clean up and set up keys. Phase 5 changes only that function body.
+- **Stricter rules than the plan:** document IDs for `deltas`, `backups`, `pairing` must match `[A-Za-z0-9_-]{1,64}` (they become Storage file names); an inline delta's `sizeBytes` must equal its payload length; a pairing update may change only `state`, `pubA`, `nonce`, `ciphertext`, `tag`; a code-mode session needs an 8-char Crockford code and `pubB`, a QR session has neither; `devices.createdAt` is fixed after create; `sync/state` has no `lastPushSentAt` (no FCM).
+- **`cleanupDeletedUser` is a 1st-gen function** (`firebase-functions/v1` `auth.user().onDelete`): 2nd gen still has only blocking `before*` auth triggers, no "user deleted" event.
+- **Apple revocation:** the app passes a fresh `appleAuthCode` (from re-auth) to `deleteUserAccount`; the function swaps it for a refresh token and revokes it. Credentials come from one JSON secret `APPLE_SIGN_IN` (`teamId`, `keyId`, `clientId`, `privateKey`); `{}` means "skip". Revocation failures never block the deletion. `deleteUserAccount` requires a sign-in within the last 5 minutes (`requires-recent-login`).
+- **App Check:** `deleteUserAccount` checks and consumes App Check tokens (`consumeAppCheckToken`, so Phase 2 should call it with a limited-use token) but only rejects missing tokens once the `ENFORCE_APP_CHECK` constant in `functions/src/index.ts` is `true` (`false` now; flip and redeploy at GA, task 4.1).
+- **TTL policies** are declared in `firestore.indexes.json` (`fieldOverrides` with `ttl: true`, indexing off for `expiresAt`), so they deploy with `firebase deploy --only firestore:indexes`; no separate `gcloud` step.
+
 ## Risks / Trade-offs
 
 - `backup_provider.dart` (~3,000 lines) is the core state machine → keep Drive/iCloud paths behind capability flags with defaults that change nothing; run existing tests on every step.
