@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Habitt Sync — Cloud Storage security rules.
+// Only the owner can read/write their own encrypted files; everything else is
+// denied. Files are immutable (new backup = new file). See
+// docs/realtime_sync_plan.md §8.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Phase 5 (subscription) hook, mirrors hasSyncAccess() in firestore.rules.
+    // Always true while Habitt Sync is free. Only uploads are gated.
+    function hasSyncAccess(uid) {
+      return true;
+    }
+
+    function canUpload(uid, maxBytes) {
+      return isOwner(uid)
+        && hasSyncAccess(uid)
+        && resource == null // new files only, never overwrite
+        && request.resource.size > 0
+        && request.resource.size <= maxBytes;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Full encrypted backups (max 50 MiB).
+    match /users/{uid}/backups/{fileName} {
+      allow read, delete: if isOwner(uid);
+      allow create: if canUpload(uid, 50 * 1024 * 1024)
+        && fileName.matches('^[a-zA-Z0-9_-]{1,64}[.]habitt$');
+      allow update: if false;
+    }
+
+    // Delta blobs too big to store inline in Firestore (max 10 MiB).
+    match /users/{uid}/delta_blobs/{fileName} {
+      allow read, delete: if isOwner(uid);
+      allow create: if canUpload(uid, 10 * 1024 * 1024)
+        && fileName.matches('^[a-zA-Z0-9_-]{1,64}[.]habittd$');
+      allow update: if false;
+    }
+  }
+}

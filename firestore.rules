@@ -1,0 +1,248 @@
+rules_version = '2';
+
+// Habitt Sync — Firestore security rules.
+//
+// Everything lives under users/{uid}/ and only the signed-in owner can touch it
+// (one exception: public/keys is readable by any signed-in user, kept ready for
+// future sharing). The server only ever sees ciphertext and routing metadata.
+// Anything not matched below is denied.
+//
+// Design: docs/realtime_sync_plan.md §4/§8, decisions in
+// openspec/changes/add-habitt-sync/design.md (D2: no FCM fields, D7: no
+// per-write "device still registered" check).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ──────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Phase 5 (subscription) hook — the ONLY place access is decided.
+    // Today Habitt Sync is free, so this is always true. Phase 5 replaces the
+    // body with: before the server-set `freeUntil`, or users/{uid}/access is
+    // active. It gates creating/updating sync data (sync/*, devices, deltas,
+    // backups). Deletes, keys and pairing are never gated, so a user can always
+    // clean up and set up keys.
+    function hasSyncAccess(uid) {
+      return true;
+    }
+
+    function canWriteSyncData(uid) {
+      return isOwner(uid) && hasSyncAccess(uid);
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function isStringOfSize(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isDeviceId(value) {
+      return isStringOfSize(value, 8, 64);
+    }
+
+    // Optional field: absent/null, or bytes of at most maxBytes.
+    function optionalBytes(field, maxBytes) {
+      return data().get(field, null) == null
+        || (data()[field] is bytes && data()[field].size() <= maxBytes);
+    }
+
+    function optionalString(field, maxLen) {
+      return data().get(field, null) == null || isStringOfSize(data()[field], 1, maxLen);
+    }
+
+    function optionalTimestamp(field) {
+      return data().get(field, null) == null || data()[field] is timestamp;
+    }
+
+    // Document IDs that also become Storage file names.
+    function isSafeId(id) {
+      return id.matches('^[a-zA-Z0-9_-]{1,64}$');
+    }
+
+    // Inline delta payload cap: 750 KiB (larger deltas spill to Storage).
+    function maxInlineDeltaBytes() {
+      return 768000;
+    }
+
+    // ─── Deny by default ──────────────────────────────────────────────────
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{uid} {
+
+      // Public keys — any signed-in user may read (future sharing), owner writes.
+      match /public/keys {
+        allow read: if isSignedIn();
+        allow delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && data().keys().hasOnly(['pubEnc', 'pubSig', 'keySig', 'keyVersion', 'updatedAt'])
+          && isStringOfSize(data().pubEnc, 1, 128)
+          && isStringOfSize(data().pubSig, 1, 128)
+          && isStringOfSize(data().keySig, 1, 256)
+          && data().keyVersion is int
+          && data().keyVersion >= 1
+          && data().updatedAt == request.time;
+      }
+
+      // Key bundle wrapped by the Recovery Code — owner only.
+      match /meta/keyRecovery {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && data().keys().hasOnly(['version', 'keyVersion', 'salt', 'nonce', 'ciphertext', 'tag', 'updatedAt'])
+          && data().version == 1
+          && data().keyVersion is int
+          && data().keyVersion >= 1
+          && isStringOfSize(data().salt, 1, 64)
+          && isStringOfSize(data().nonce, 1, 64)
+          && isStringOfSize(data().ciphertext, 1, 4096)
+          && isStringOfSize(data().tag, 1, 64)
+          && data().updatedAt == request.time;
+      }
+
+      // Encrypted sync metadata (replaces Drive's metadata.meta).
+      match /sync/metadata {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if canWriteSyncData(uid)
+          && data().keys().hasOnly(['payload', 'deviceId', 'serverTime'])
+          && data().payload is bytes
+          && data().payload.size() <= 16384
+          && isDeviceId(data().deviceId)
+          && data().serverTime == request.time;
+      }
+
+      // Compaction lease + pointer to the newest full backup.
+      match /sync/state {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if canWriteSyncData(uid)
+          && data().keys().hasOnly(['compactingBy', 'compactingUntil', 'latestBackupId'])
+          && (data().get('compactingBy', null) == null || isDeviceId(data().compactingBy))
+          && optionalTimestamp('compactingUntil')
+          && optionalString('latestBackupId', 64);
+      }
+
+      // Paired devices (list + diagnostics). No FCM token in v1.
+      match /devices/{deviceId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if canWriteSyncData(uid)
+          && isDeviceId(deviceId)
+          && data().keys().hasOnly(['deviceId', 'platform', 'encryptedLabel', 'appVersion', 'createdAt', 'lastSeenAt'])
+          && data().deviceId == deviceId
+          && data().platform in ['ios', 'android', 'web', 'macos', 'windows', 'linux']
+          && optionalBytes('encryptedLabel', 1024)
+          && isStringOfSize(data().appVersion, 1, 32)
+          && data().lastSeenAt == request.time
+          && (
+            (resource == null && data().createdAt == request.time)
+            || (resource != null && data().createdAt == resource.data.createdAt)
+          );
+      }
+
+      // Encrypted deltas: inline payload (<= 750 KiB) or a pointer to a
+      // Storage blob. Immutable once written; TTL on expiresAt.
+      match /deltas/{deltaId} {
+        allow read, delete: if isOwner(uid);
+        allow update: if false;
+        allow create: if canWriteSyncData(uid)
+          && isSafeId(deltaId)
+          && data().keys().hasOnly([
+            'name', 'deviceId', 'shortDeviceId', 'version', 'compressed',
+            'sizeBytes', 'payload', 'storagePath', 'serverTime', 'expiresAt'
+          ])
+          && isStringOfSize(data().name, 1, 128)
+          && isDeviceId(data().deviceId)
+          && isStringOfSize(data().shortDeviceId, 1, 16)
+          && data().version == 3
+          && data().compressed is bool
+          && data().sizeBytes is int
+          && data().sizeBytes > 0
+          && data().sizeBytes <= 10485760
+          && (
+            // Inline: payload present, no storage path, size matches.
+            (data().get('payload', null) is bytes
+              && data().payload.size() <= maxInlineDeltaBytes()
+              && data().payload.size() == data().sizeBytes
+              && data().get('storagePath', null) == null)
+            ||
+            // Spilled: no payload, path points at this delta's own blob.
+            (data().get('payload', null) == null
+              && data().get('storagePath', null) == 'users/' + uid + '/delta_blobs/' + deltaId + '.habittd')
+          )
+          && data().serverTime == request.time
+          && data().expiresAt is timestamp
+          && data().expiresAt > request.time
+          && data().expiresAt <= request.time + duration.value(8, 'd');
+      }
+
+      // Full backup index (ciphertext lives in Storage). Immutable.
+      match /backups/{backupId} {
+        allow read, delete: if isOwner(uid);
+        allow update: if false;
+        allow create: if canWriteSyncData(uid)
+          && isSafeId(backupId)
+          && data().keys().hasOnly([
+            'name', 'deviceId', 'version', 'compressed', 'sizeBytes',
+            'storagePath', 'supersedesUpToServerTime', 'serverTime'
+          ])
+          && isStringOfSize(data().name, 1, 128)
+          && isDeviceId(data().deviceId)
+          && data().version == 2
+          && data().compressed is bool
+          && data().sizeBytes is int
+          && data().sizeBytes > 0
+          && data().sizeBytes <= 52428800
+          && data().storagePath == 'users/' + uid + '/backups/' + backupId + '.habitt'
+          && optionalTimestamp('supersedesUpToServerTime')
+          && data().serverTime == request.time;
+      }
+
+      // Short-lived pairing sessions (TTL on expiresAt). The new device creates
+      // the session; an existing device of the same user finds it (by id from
+      // the QR code, or by querying `code` within this uid) and fills in the
+      // encrypted key bundle.
+      match /pairing/{sessionId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isSafeId(sessionId)
+          && data().keys().hasOnly(['state', 'mode', 'code', 'pubB', 'createdAt', 'expiresAt'])
+          && data().state == 'waiting'
+          && (
+            (data().mode == 'qr'
+              && data().get('code', null) == null
+              && data().get('pubB', null) == null)
+            || (data().mode == 'code'
+              && data().get('code', null) is string
+              && data().code.matches('^[0-9A-HJKMNP-TV-Z]{8}$')
+              && isStringOfSize(data().get('pubB', null), 1, 128))
+          )
+          && data().createdAt == request.time
+          && data().expiresAt is timestamp
+          && data().expiresAt > request.time
+          && data().expiresAt <= request.time + duration.value(10, 'm');
+        allow update: if isOwner(uid)
+          && resource.data.expiresAt > request.time
+          && data().keys().hasOnly([
+            'state', 'mode', 'code', 'pubB', 'pubA', 'nonce', 'ciphertext', 'tag',
+            'createdAt', 'expiresAt'
+          ])
+          // Only the exchange fields may change; the session's identity stays.
+          && data().diff(resource.data).affectedKeys().hasOnly(['state', 'pubA', 'nonce', 'ciphertext', 'tag'])
+          && data().state in ['confirming', 'delivered']
+          && (data().get('pubA', null) == null || isStringOfSize(data().pubA, 1, 128))
+          && (data().get('nonce', null) == null || isStringOfSize(data().nonce, 1, 64))
+          && (data().get('ciphertext', null) == null || isStringOfSize(data().ciphertext, 1, 4096))
+          && (data().get('tag', null) == null || isStringOfSize(data().tag, 1, 64));
+      }
+    }
+  }
+}
