@@ -28,6 +28,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.2 `lib/services/habitt_sync_adapter.dart`: listeners, in-memory delta buffer, server-time cursor, 750 KiB spill, `count()`, compaction lease, timeouts
 - [ ] 2.3 Gzip-before-encrypt option in `BackupService` (`compressed` flag, backward compatible)
 - [ ] 2.4 `BackupProvider`: `BackupBackend.habittSync`, `SyncMode.realtimeDelta`, remote change handling, 1.5 s debounce, no periodic timer while listener healthy, capability-driven key sync / TTL sweep / device list, compaction skip
+- [ ] 2.4a Errors: a rejected write (Firestore/Storage `permission-denied`, e.g. a rules mismatch) shows the existing generic sync error and is logged; no special UI. Phase 5 adds its own "access ended" message for writes rejected by the access check
 - [ ] 2.5 `home_page.dart`: detach/attach listeners on pause/resume, no overlay for live deltas
 - [ ] 2.6 Backend switching flows (Drive/iCloud ↔ Habitt Sync) and restore choice dialog with backend enum
 - [ ] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
