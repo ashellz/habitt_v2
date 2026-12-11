@@ -35,7 +35,8 @@ const ENFORCE_APP_CHECK = false;
 
 /**
  * Sign in with Apple credentials as JSON:
- * {"teamId","keyId","clientId","privateKey"}. Set to {} to skip revocation.
+ * {"teamId","keyId","clientId" (bundle ID),"servicesId","privateKey"}.
+ * Set to {} to skip revocation.
  */
 const APPLE_SIGN_IN = defineJsonSecret<AppleSignInConfig>("APPLE_SIGN_IN");
 
@@ -71,9 +72,12 @@ export const deleteUserAccount = onCall(
     const user = await auth.getUser(uid);
     const hasApple = user.providerData.some((p) => p.providerId === "apple.com");
     let appleRevoked = false;
-    const code = (request.data as { appleAuthCode?: unknown } | null)?.appleAuthCode;
+    // appleAuthCode: fresh code from re-auth. appleWebFlow: true when it came
+    // from the Android/web flow (issued for the Services ID).
+    const input = (request.data ?? {}) as { appleAuthCode?: unknown; appleWebFlow?: unknown };
+    const code = input.appleAuthCode;
     if (hasApple && typeof code === "string" && code.length > 0) {
-      appleRevoked = await revokeAppleSignIn(appleConfig(), code);
+      appleRevoked = await revokeAppleSignIn(appleConfig(), code, input.appleWebFlow === true);
     }
 
     await deleteUserData(uid);
