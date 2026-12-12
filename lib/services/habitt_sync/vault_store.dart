@@ -129,38 +129,45 @@ class FirestoreVaultStore implements VaultStore {
     return WrappedKeyBundle(keyVersion: keyVersion, salt: salt, data: sealed);
   }
 
+  // The transactions below report a conflict as their result instead of
+  // throwing: on Android the plugin can replace an exception thrown inside a
+  // transaction with a meaningless "unknown" one.
+
   @override
-  Future<void> create(String uid, VaultKeys keys) => _db
-      .runTransaction((tx) async {
-        final public = await tx.get(_publicRef(uid));
-        final recovery = await tx.get(_recoveryRef(uid));
-        if (public.exists || recovery.exists) {
-          if (public.exists &&
-              recovery.exists &&
-              _parsePublic(public.data()) == keys.publicKeys) {
-            return;
+  Future<void> create(String uid, VaultKeys keys) async {
+    final ok = await _db
+        .runTransaction((tx) async {
+          final public = await tx.get(_publicRef(uid));
+          final recovery = await tx.get(_recoveryRef(uid));
+          if (public.exists || recovery.exists) {
+            return public.exists &&
+                recovery.exists &&
+                _parsePublic(public.data()) == keys.publicKeys;
           }
-          throw const VaultExistsException();
-        }
-        tx.set(_publicRef(uid), _publicMap(keys));
-        tx.set(_recoveryRef(uid), _recoveryMap(keys.recovery));
-      }, timeout: _timeout)
-      .timeout(_timeout);
+          tx.set(_publicRef(uid), _publicMap(keys));
+          tx.set(_recoveryRef(uid), _recoveryMap(keys.recovery));
+          return true;
+        }, timeout: _timeout)
+        .timeout(_timeout);
+    if (!ok) throw const VaultExistsException();
+  }
 
   @override
   Future<void> replaceRecovery(
     String uid,
     WrappedKeyBundle recovery, {
     required HabittPublicKeys expected,
-  }) => _db
-      .runTransaction((tx) async {
-        final public = await tx.get(_publicRef(uid));
-        if (_parsePublic(public.data()) != expected) {
-          throw const VaultChangedException();
-        }
-        tx.set(_recoveryRef(uid), _recoveryMap(recovery));
-      }, timeout: _timeout)
-      .timeout(_timeout);
+  }) async {
+    final ok = await _db
+        .runTransaction((tx) async {
+          final public = await tx.get(_publicRef(uid));
+          if (_parsePublic(public.data()) != expected) return false;
+          tx.set(_recoveryRef(uid), _recoveryMap(recovery));
+          return true;
+        }, timeout: _timeout)
+        .timeout(_timeout);
+    if (!ok) throw const VaultChangedException();
+  }
 
   @override
   Future<void> reset(String uid, VaultKeys keys) async {

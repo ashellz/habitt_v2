@@ -50,6 +50,26 @@ void main() {
       );
     });
 
+    test('empty fields say which one is missing', () async {
+      final auth = service();
+      await expectLater(
+        auth.signInWithEmail(' ', 'secret1'),
+        _failsWith(HabittAuthError.invalidEmail),
+      );
+      await expectLater(
+        auth.signInWithEmail('a@b.c', ''),
+        _failsWith(HabittAuthError.wrongCredentials),
+      );
+      await expectLater(
+        auth.createEmailAccount('a@b.c', ''),
+        _failsWith(HabittAuthError.weakPassword),
+      );
+      await expectLater(
+        auth.sendPasswordReset(''),
+        _failsWith(HabittAuthError.invalidEmail),
+      );
+    });
+
     test("a reset doesn't tell whether the account exists", () async {
       await service().sendPasswordReset('nobody@b.c');
       expect(firebase.calls, ['reset nobody@b.c']);

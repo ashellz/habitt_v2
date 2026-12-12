@@ -157,8 +157,8 @@ class HabittAuthService {
 
   Future<void> signInWithEmail(String email, String password) => _signIn(
     () => _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
+      email: _filled(email.trim(), HabittAuthError.invalidEmail),
+      password: _filled(password, HabittAuthError.wrongCredentials),
     ),
   );
 
@@ -167,8 +167,8 @@ class HabittAuthService {
   Future<void> createEmailAccount(String email, String password) async {
     await _signIn(
       () => _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
+        email: _filled(email.trim(), HabittAuthError.invalidEmail),
+        password: _filled(password, HabittAuthError.weakPassword),
       ),
     );
     try {
@@ -193,7 +193,9 @@ class HabittAuthService {
   /// has an account. Doesn't affect the encryption keys.
   Future<void> sendPasswordReset(String email) => _guard(() async {
     try {
-      await _auth.sendPasswordResetEmail(email: email.trim());
+      await _auth.sendPasswordResetEmail(
+        email: _filled(email.trim(), HabittAuthError.invalidEmail),
+      );
     } on FirebaseAuthException catch (e) {
       if (e.code != 'user-not-found') rethrow;
     }
@@ -261,7 +263,7 @@ class HabittAuthService {
             await user.linkWithCredential(
               EmailAuthProvider.credential(
                 email: user.email!,
-                password: password!,
+                password: _filled(password, HabittAuthError.weakPassword),
               ),
             );
         }
@@ -313,7 +315,7 @@ class HabittAuthService {
         await user.reauthenticateWithCredential(
           EmailAuthProvider.credential(
             email: user.email!,
-            password: password ?? '',
+            password: _filled(password, HabittAuthError.wrongCredentials),
           ),
         );
       case null:
@@ -422,6 +424,12 @@ class HabittAuthService {
   }
 
   // --- Errors --------------------------------------------------------------
+
+  /// Firebase answers an empty field with an error that says nothing about it.
+  static String _filled(String? value, HabittAuthError ifEmpty) =>
+      value == null || value.isEmpty
+          ? throw HabittAuthException(ifEmpty, 'empty')
+          : value;
 
   static Future<T> _guard<T>(Future<T> Function() action) async {
     try {
