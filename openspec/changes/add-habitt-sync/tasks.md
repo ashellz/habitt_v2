@@ -51,10 +51,10 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 
 ## 5. Subscription (ship ≥ 30 days before `freeUntil`)
 
-- [ ] 5.1 RevenueCat: `Purchases.logIn(firebaseUid)` when signed in; entitlement check in the app
-- [ ] 5.2 Cloud Function: RevenueCat webhook → `users/{uid}/access` (active, expiresAt, accessEndedAt)
+- [ ] 5.1 RevenueCat: anonymous app user ID before sign-in, `Purchases.logIn(firebaseUid)` when signed in; `plus` entitlement check in the app
+- [ ] 5.2 Cloud Function: RevenueCat webhook → `users/{uid}/access` (active, expiresAt, accessEndedAt); a lifetime purchase sets active with no expiry
 - [ ] 5.3 Rules: allow Habitt Sync writes only if before `freeUntil` or access active
-- [ ] 5.4 Paywall and notices (30/7/1 days, access ended) — in-app banner/sheet, respecting the support-ask budget where it applies
+- [ ] 5.4 Paywall per D9 (skippable, no account, plans side by side with the trial on each: yearly 1 month, monthly 1 week, lifetime; shown once after onboarding, then only on tapping a Plus feature) and notices (30/7/1 days, access ended) — in-app banner/sheet, respecting the support-ask budget where it applies
 - [ ] 5.5 Scheduled function: delete server data 30 days after access ended (keep Auth user)
 - [ ] 5.6 Update `docs/support_asks.md`, `CLAUDE.md` (feature gating), `tos.md` auto-renew terms
 - [ ] 5.7 End-to-end test in a test Firebase project with sandbox purchases
