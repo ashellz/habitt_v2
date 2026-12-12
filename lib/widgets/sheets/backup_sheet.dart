@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -12,6 +13,9 @@ import 'package:habitt/widgets/backup/backup_signed_in_section.dart';
 import 'package:habitt/widgets/backup/backup_signed_out_section.dart';
 import 'package:habitt/widgets/backup/backup_top_section.dart';
 import 'package:habitt/widgets/dialogs/pin_dialog.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
+import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
 class BackupSheet extends StatefulWidget {
@@ -128,6 +132,24 @@ class _BackupSheetState extends State<BackupSheet> {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    if (kHabittSyncEnabled)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: HabittSyncCard(
+                          rows: [
+                            ProfileOption(
+                              cp: cp,
+                              text: loc.habittSyncTitle,
+                              svgPath: 'assets/images/new-svg/backup.svg',
+                              onTap:
+                                  () => showHabittSyncSheet(
+                                    context,
+                                    const HabittSyncSheet(),
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
                     if (!bp.isLoggedIn)
                       BackupSignedOutSection(
                         onAfterSignIn: _checkAndShowPinDialog,

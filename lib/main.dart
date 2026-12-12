@@ -22,6 +22,7 @@ import 'package:habitt/providers/language_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/providers/theme_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
+import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/habit_stats_provider.dart';
 import 'package:habitt/providers/health_provider.dart';
 import 'package:habitt/providers/notifications_provider.dart';
@@ -298,6 +299,10 @@ Future<void> main() async {
         ChangeNotifierProvider<ProfileImageProvider>.value(
           value: profileImageProvider,
         ),
+
+        // HabittSyncProvider: no dependencies, created when its sheet opens.
+        if (kHabittSyncEnabled)
+          ChangeNotifierProvider(create: (_) => HabittSyncProvider(prefs: prefs)),
 
         // 5. BackupProvider: Depends on HabitProvider for post-merge refresh.
         ChangeNotifierProxyProvider<HabitProvider, BackupProvider>(

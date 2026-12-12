@@ -179,15 +179,16 @@ class ProfileOption extends StatelessWidget {
                   fit: BoxFit.contain,
                 ),
               ),
-            Text(
-              text,
-              style: TextStyle(
-                color: textColor ?? cp.text,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: textColor ?? cp.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            Spacer(),
             if (isLoading)
               SizedBox(
                 width: 18,

@@ -4177,4 +4177,307 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lighterDayClose => 'Schließen';
+
+  @override
+  String get habittSyncTitle => 'Habitt Sync';
+
+  @override
+  String get habittSyncDesc =>
+      'Halte deine Gewohnheiten auf all deinen Geräten gleich. Sie sind verschlüsselt, und nur deine Geräte können sie lesen.';
+
+  @override
+  String habittSyncContinueAs(String email) {
+    return 'Als $email fortfahren';
+  }
+
+  @override
+  String get habittSyncSignInWithApple => 'Mit Apple anmelden';
+
+  @override
+  String get habittSyncSignInWithEmail => 'Mit E-Mail anmelden';
+
+  @override
+  String get habittSyncSignIn => 'Anmelden';
+
+  @override
+  String get habittSyncCreateAccount => 'Konto erstellen';
+
+  @override
+  String get habittSyncPassword => 'Passwort';
+
+  @override
+  String get habittSyncNewHere => 'Neu hier? Konto erstellen';
+
+  @override
+  String get habittSyncHaveAccount => 'Schon ein Konto? Anmelden';
+
+  @override
+  String get habittSyncForgotPassword => 'Passwort vergessen?';
+
+  @override
+  String get habittSyncResetSent =>
+      'Falls es zu dieser E-Mail ein Konto gibt, haben wir dorthin einen Link zum Zurücksetzen des Passworts geschickt.';
+
+  @override
+  String habittSyncVerifyDesc(String email) {
+    return 'Wir haben einen Link an $email geschickt. Öffne ihn und komm dann hierher zurück.';
+  }
+
+  @override
+  String get habittSyncVerifyDone => 'Ich habe den Link geöffnet';
+
+  @override
+  String get habittSyncVerifyNotYet =>
+      'Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.';
+
+  @override
+  String get habittSyncVerifyResend => 'Erneut senden';
+
+  @override
+  String get habittSyncEmailSent => 'E-Mail gesendet';
+
+  @override
+  String get habittSyncUseOtherAccount => 'Anderes Konto verwenden';
+
+  @override
+  String get habittSyncSetUpDesc =>
+      'Deine Gewohnheiten werden mit einem Schlüssel verschlüsselt, der auf diesem Gerät erstellt wird. Du bekommst auch einen Wiederherstellungscode, falls du deine Geräte verlierst.';
+
+  @override
+  String get habittSyncSetUp => 'Einrichten';
+
+  @override
+  String get habittSyncRecoveryCode => 'Wiederherstellungscode';
+
+  @override
+  String get habittSyncRecoveryCodeDesc =>
+      'Bewahre ihn sicher auf. Wenn du deine Geräte verlierst, bekommst du deine synchronisierten Gewohnheiten nur damit zurück. Wir können ihn nicht für dich wiederherstellen.';
+
+  @override
+  String get habittSyncCopy => 'Kopieren';
+
+  @override
+  String get habittSyncCopied => 'Kopiert';
+
+  @override
+  String get habittSyncSavedIt =>
+      'Ich habe meinen Wiederherstellungscode gespeichert';
+
+  @override
+  String get habittSyncContinue => 'Weiter';
+
+  @override
+  String get habittSyncNewCode => 'Neuen Code erstellen';
+
+  @override
+  String get habittSyncNewCodeDesc =>
+      'Er ersetzt deinen alten Wiederherstellungscode, der nicht mehr funktioniert, sobald du fortfährst.';
+
+  @override
+  String get habittSyncCodeReplaced =>
+      'Dein Wiederherstellungscode wurde auf einem anderen Gerät geändert und kann hier nicht angezeigt werden.';
+
+  @override
+  String get habittSyncUnlockTitle => 'Habitt Sync entsperren';
+
+  @override
+  String get habittSyncUnlockDesc =>
+      'Dieses Konto hat bereits synchronisierte Gewohnheiten. Um sie zu lesen, verbinde dieses Gerät mit einem, das Habitt Sync schon nutzt.';
+
+  @override
+  String get habittSyncKeysReplaced =>
+      'Habitt Sync wurde auf einem anderen Gerät neu gestartet. Verbinde dieses Gerät erneut.';
+
+  @override
+  String get habittSyncLinkThis => 'Mit anderem Gerät verbinden';
+
+  @override
+  String get habittSyncUseRecoveryCode => 'Wiederherstellungscode verwenden';
+
+  @override
+  String get habittSyncRecoveryInvalid =>
+      'Das ist kein gültiger Wiederherstellungscode. Prüfe auf Tippfehler.';
+
+  @override
+  String get habittSyncRecoveryWrong =>
+      'Das ist nicht der aktuelle Wiederherstellungscode dieses Kontos.';
+
+  @override
+  String get habittSyncHaveNeither => 'Ich habe beides nicht';
+
+  @override
+  String get habittSyncStartOver => 'Neu beginnen';
+
+  @override
+  String get habittSyncStartOverDesc =>
+      'Ohne ein anderes Gerät oder den Wiederherstellungscode kann niemand die synchronisierten Gewohnheiten lesen, auch wir nicht. Ein Neubeginn löscht sie endgültig von unseren Servern. Gewohnheiten auf diesem Gerät bleiben. Deine anderen Geräte müssen neu verbunden werden.';
+
+  @override
+  String get habittSyncPinUnlockDesc =>
+      'Gib die PIN ein, die du auf diesem Gerät festgelegt hast.';
+
+  @override
+  String get habittSyncForgotPin => 'PIN vergessen?';
+
+  @override
+  String get habittSyncPinDesc =>
+      'Habitt Sync fragt auf diesem Gerät bei jedem App-Start danach. Wenn du sie vergisst, verbinde das Gerät neu oder nutze deinen Wiederherstellungscode.';
+
+  @override
+  String get habittSyncThisDeviceLinked => 'Dieses Gerät ist verbunden';
+
+  @override
+  String get habittSyncLinkAnother => 'Weiteres Gerät verbinden';
+
+  @override
+  String get habittSyncShowQrDesc =>
+      'Öffne Habitt Sync auf einem Gerät, das es schon nutzt, wähle „Weiteres Gerät verbinden“ und scanne das hier.';
+
+  @override
+  String get habittSyncShowCodeDesc =>
+      'Öffne Habitt Sync auf einem Gerät, das es schon nutzt, wähle „Weiteres Gerät verbinden“ und gib diesen Code ein.';
+
+  @override
+  String get habittSyncUseCode => 'Stattdessen einen Code verwenden';
+
+  @override
+  String get habittSyncUseQr => 'Stattdessen einen QR-Code verwenden';
+
+  @override
+  String get habittSyncScanDesc =>
+      'Melde dich auf dem neuen Gerät bei Habitt Sync an und wähle „Mit anderem Gerät verbinden“. Scanne dann den angezeigten QR-Code.';
+
+  @override
+  String get habittSyncEnterCodeDesc =>
+      'Melde dich auf dem neuen Gerät bei Habitt Sync an, wähle „Mit anderem Gerät verbinden“, dann „Stattdessen einen Code verwenden“. Gib den Code hier ein.';
+
+  @override
+  String get habittSyncCode => 'Code';
+
+  @override
+  String get habittSyncNoCamera =>
+      'Die Kamera kann nicht verwendet werden. Erlaube sie in den Geräteeinstellungen oder nutze stattdessen einen Code.';
+
+  @override
+  String get habittSyncCompareDesc => 'Zeigen beide Geräte diese Zahl?';
+
+  @override
+  String get habittSyncYes => 'Ja';
+
+  @override
+  String get habittSyncNo => 'Nein';
+
+  @override
+  String get habittSyncConfirmOther =>
+      'Bestätige es jetzt auf dem anderen Gerät.';
+
+  @override
+  String get habittSyncLinkedDone => 'Gerät verbunden';
+
+  @override
+  String get habittSyncTryAgain => 'Erneut versuchen';
+
+  @override
+  String get habittSyncPairConnection =>
+      'Verbindung fehlgeschlagen. Prüfe dein Internet und ob Datum und Uhrzeit auf diesem Gerät stimmen.';
+
+  @override
+  String get habittSyncPairExpired => 'Der Code ist abgelaufen.';
+
+  @override
+  String get habittSyncPairCancelled =>
+      'Das Verbinden wurde auf dem anderen Gerät abgebrochen.';
+
+  @override
+  String get habittSyncPairInvalidQr => 'Das ist kein QR-Code von Habitt Sync.';
+
+  @override
+  String get habittSyncPairNotFound =>
+      'Kein Gerät wartet mit diesem Code. Prüfe den Code und ob beide Geräte dasselbe Konto nutzen.';
+
+  @override
+  String get habittSyncPairTampered =>
+      'Die Geräte stimmten nicht überein, deshalb wurde nichts geteilt. Versuche es erneut.';
+
+  @override
+  String get habittSyncPairWrongKeys =>
+      'Das andere Gerät muss zuerst neu verbunden werden. Nutze ein anderes Gerät oder deinen Wiederherstellungscode.';
+
+  @override
+  String get habittSyncErrorNetwork =>
+      'Verbindung fehlgeschlagen. Prüfe dein Internet und versuche es erneut.';
+
+  @override
+  String get habittSyncErrorUnknown =>
+      'Etwas ist schiefgelaufen. Bitte versuche es erneut.';
+
+  @override
+  String get habittSyncErrorCredentials => 'E-Mail oder Passwort falsch.';
+
+  @override
+  String get habittSyncErrorInvalidEmail =>
+      'Gib eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get habittSyncErrorEmailInUse =>
+      'Zu dieser E-Mail gibt es schon ein Konto. Melde dich stattdessen an.';
+
+  @override
+  String get habittSyncErrorWeakPassword => 'Wähle ein längeres Passwort.';
+
+  @override
+  String get habittSyncErrorTooMany =>
+      'Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.';
+
+  @override
+  String get habittSyncErrorOtherMethod =>
+      'Zu dieser E-Mail gibt es schon ein Konto. Melde dich wie zuvor an, dann wird diese Anmeldung hinzugefügt.';
+
+  @override
+  String get habittSyncErrorLinkedElsewhere =>
+      'Diese Anmeldung wird schon von einem anderen Habitt-Konto verwendet.';
+
+  @override
+  String get habittSyncErrorWrongAccount =>
+      'Das ist ein anderes Konto. Verwende das, mit dem du angemeldet bist.';
+
+  @override
+  String get habittSyncErrorVaultExists =>
+      'Habitt Sync wurde gerade auf einem anderen Gerät eingerichtet. Verbinde dieses damit.';
+
+  @override
+  String get habittSyncAddGoogle => 'Google-Anmeldung hinzufügen';
+
+  @override
+  String get habittSyncAddApple => 'Apple-Anmeldung hinzufügen';
+
+  @override
+  String get habittSyncAddPassword => 'Passwort hinzufügen';
+
+  @override
+  String habittSyncAddPasswordDesc(String email) {
+    return 'Dann kannst du dich auch mit $email und diesem Passwort anmelden.';
+  }
+
+  @override
+  String get habittSyncMethodAdded => 'Anmeldung hinzugefügt';
+
+  @override
+  String get habittSyncDisconnect => 'Habitt Sync trennen';
+
+  @override
+  String get habittSyncDisconnectDesc =>
+      'Gewohnheiten auf diesem Gerät bleiben. Um es hier wieder einzuschalten, brauchst du ein anderes verbundenes Gerät oder deinen Wiederherstellungscode.';
+
+  @override
+  String get habittSyncDeleteDesc =>
+      'Löscht dein Konto und alles Synchronisierte endgültig von unseren Servern. Gewohnheiten auf diesem Gerät bleiben.';
+
+  @override
+  String get habittSyncDeleteDescDrive =>
+      'Das Google-Drive-Backup nutzt dasselbe Konto und wird getrennt. Die Backup-Dateien in deinem Drive bleiben.';
+
+  @override
+  String get habittSyncSignInAgain =>
+      'Zur Bestätigung musst du dich noch einmal anmelden.';
 }
