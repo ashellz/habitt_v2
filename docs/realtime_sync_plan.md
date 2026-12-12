@@ -125,6 +125,8 @@ Every Habitt Sync user has a **Key Bundle** generated client-side using `Random.
 5. **Device A** updates `users/{uid}/pairing/{sessionId}` with `{state: "delivered", pubA: ephA_pub, nonce, ciphertext, tag}`.
 6. **Device B** receives the update, computes the same `pairKey` using `ephB_priv`, `pubA`, and its local `qrSecret`, decrypts & verifies the GCM tag (proving the sender knew `qrSecret` — any server MITM fails authentication), stores the Key Bundle in local secure storage, and deletes `users/{uid}/pairing/{sessionId}`.
 
+> **Superseded:** as written below, a dishonest server could try keys until the digits match. The built flow adds a commitment step and confirmation on both devices, see `openspec/changes/add-habitt-sync/design.md` → Phase 1 notes.
+
 **Fallback flow — Short code + 6-digit SAS (desktop without camera, or remote devices):**
 
 1. **Device B** writes `{state: "waiting", code: "<8-char Crockford Base32>", pubB: ephB_pub, expiresAt: now + 5 min}` to `users/{uid}/pairing/{sessionId}` and displays the 8-char code.

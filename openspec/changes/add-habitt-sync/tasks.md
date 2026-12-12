@@ -12,16 +12,16 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 
 ## 1. Sign-in, keys, pairing
 
-- [ ] 1.1 Add packages: `cloud_firestore`, `firebase_storage`, `firebase_app_check`, `sign_in_with_apple`, `qr_flutter`, `mobile_scanner` (check Firebase version alignment)
-- [ ] 1.2 `lib/services/habitt_auth_service.dart`: Google identity-only, Apple (nonce), email + password, verification, reset, linking, re-auth
-- [ ] 1.3 `lib/services/habitt_key_manager.dart`: key bundle generation/storage, Recovery Code encode/decode + wrap/unwrap, public keys upload
-- [ ] 1.4 Pairing state machine: QR flow and short code + 6-digit check
-- [ ] 1.5 Local PIN lock for the Habitt Sync key (no server calls)
-- [ ] 1.6 iCloud Keychain convenience (D3) — only if small; else note follow-up
-- [ ] 1.7 UI: sign-in sheet, Recovery Code sheet, show QR / scan QR / enter code sheets, "Unlock Habitt Sync" prompt
-- [ ] 1.8 Native: camera usage strings (iOS/macOS), Android camera permission, Sign in with Apple entitlement
-- [ ] 1.9 Unit tests: wrap/unwrap round trip, wrong code, tampered pairing, 6-digit match
-- [ ] 1.10 On the live project, delete a test account with `deleteUserAccount` (one Apple user too) and confirm its Firestore, Storage and Auth data are gone and the Apple grant is revoked
+- [x] 1.1 Add packages: `cloud_firestore`, `firebase_storage`, `firebase_app_check`, `sign_in_with_apple`, `qr_flutter`, `mobile_scanner` (check Firebase version alignment)
+- [x] 1.2 `lib/services/habitt_auth_service.dart`: Google identity-only, Apple (nonce), email + password, verification, reset, linking, re-auth
+- [x] 1.3 `lib/services/habitt_key_manager.dart`: key bundle generation/storage, Recovery Code encode/decode + wrap/unwrap, public keys upload
+- [x] 1.4 Pairing state machine: QR flow and short code + 6-digit check
+- [x] 1.5 Local PIN lock for the Habitt Sync key (no server calls)
+- [x] 1.6 iCloud Keychain convenience (D3) — done for iPhone/iPad; macOS is a follow-up (needs a real Mac)
+- [x] 1.7 UI: sign-in sheet, Recovery Code sheet, show QR / scan QR / enter code sheets, "Unlock Habitt Sync" prompt
+- [x] 1.8 Native: camera usage strings (iOS/macOS), Android camera permission, Sign in with Apple entitlement
+- [x] 1.9 Unit tests: wrap/unwrap round trip, wrong code, tampered pairing, 6-digit match
+- [ ] 1.10 On the live project, delete a test account with `deleteUserAccount` (one Apple user too) and confirm its Firestore, Storage and Auth data are gone and the Apple grant is revoked. Steps in `design.md` → "Trying it on two phones"
 
 ## 2. Sync engine
 

@@ -61,6 +61,58 @@ Where the Phase 0 code differs from the plan (§4, §8, §9) beyond decisions D2
 - **App Check:** `deleteUserAccount` checks and consumes App Check tokens (`consumeAppCheckToken`, so Phase 2 should call it with a limited-use token) but only rejects missing tokens once the `ENFORCE_APP_CHECK` constant in `functions/src/index.ts` is `true` (`false` now; flip and redeploy at GA, task 4.1).
 - **TTL policies** are declared in `firestore.indexes.json` (`fieldOverrides` with `ttl: true`, indexing off for `expiresAt`), so they deploy with `firebase deploy --only firestore:indexes`; no separate `gcloud` step.
 
+## Phase 1 notes (2026-12-12)
+
+Everything is behind the compile-time flag `kHabittSyncEnabled` (`lib/config/feature_flags.dart`), off by default. Turn it on with `--dart-define=HABITT_SYNC=true`. With it off, no Firestore / App Check start-up runs, the provider isn't registered and nothing shows in the app.
+
+**Where things are:** `lib/services/habitt_auth_service.dart`, `lib/services/habitt_key_manager.dart`, `lib/services/habitt_sync/` (crypto, Recovery Code, vault and pairing stores, pairing roles), `lib/providers/habitt_sync_provider.dart` (which step this device is at), `lib/widgets/habitt_sync/` (sheets). Entry point: a row in the Backup & Sync sheet.
+
+### Pairing protocol (replaces the plan's short-code flow)
+
+**Short code: problem in the plan.** The new device (B) published its public key right away and only six digits were compared. A dishonest server sitting in between could try about a million keys of its own, in seconds, until both screens showed the same digits. The fix is a commitment, so the server has to choose its keys before it can know the digits:
+
+| Step | Who | Writes (`state`) |
+|---|---|---|
+| 1 | B | `waiting`: `code`, `commitB` = SHA-256 of (uid, session id, pubB). Not pubB itself |
+| 2 | A (has the keys, typed the code) | `joined`: `pubA` |
+| 3 | B | `revealed`: `pubB`. A checks it against `commitB`, or stops |
+| 4 | both | show the six digits; the user confirms on **both** devices |
+| 5 | A, after its confirmation | `delivered`: `nonce`, `ciphertext`, `tag` |
+
+An attacker gets one blind 1-in-a-million try per session, and a miss shows as different digits. B has to be confirmed too: with only A confirming, the server could hand B a vault of its own making. B also refuses a session that skips a step or changes a key, and installs nothing unless the bundle matches `public/keys`.
+
+**QR: rechecked, not affected.** `pubB` and a 128-bit secret go from B's screen to A's camera and never touch the server; nothing short is compared. The steps are `waiting` → `delivered`.
+
+`firestore.rules` enforces exactly these steps and fields (34 emulator tests pass). **This rules change is not deployed.** Until it is, QR linking works against the live project and short-code linking is refused. No shipped app uses pairing, so deploying it breaks nothing: `npx -y firebase-tools@latest deploy --only firestore:rules --project habit-tracker-df84b`.
+
+### Formats (fixed by `test/fixtures/habitt_sync_vectors.dart`, computed independently with Node)
+
+`F[...]` = each field as UTF-8 or raw bytes, prefixed with its length (4 bytes, big endian). AES-256-GCM with a random 12-byte nonce everywhere.
+
+- Recovery Code: 16 random bytes + check byte `SHA256("habitt-recovery-check-v1" ‖ entropy)[0]`, Crockford Base32, 7×4 characters. Wrap key: `HKDF(entropy, salt, "habitt-recovery-v1:" + uid)`; AAD `F[uid, "keyRecovery", keyVersion]`.
+- `keySig`: Ed25519 over `F["habitt-public-keys-v1", uid, keyVersion, pubEnc]`.
+- Pairing: commitment `SHA256(F["habitt-pair-commit-v1", uid, sid, pubB])`; transcript `SHA256(F["habitt-pair-v1", mode, uid, sid, pubA, pubB])`; digits `HKDF(ecdh, transcript, "habitt-pair-digits-v1", 8 bytes) mod 10^6`; key `HKDF(ecdh ‖ qrSecret, transcript, "habitt-pair-key-v1")`; AAD = transcript.
+- QR content: `habitt://pair?v=1&sid=…&pub=…&s=…`.
+
+### Other decisions
+
+- **An existing vault is never overwritten.** Creating a vault is a transaction that fails when other keys are there (writing the same keys again is fine, for a retry). Replacing the Recovery Code checks that the vault is still the same. Only "Start over", after a warning and a newly saved Recovery Code, replaces keys, with `keyVersion` + 1.
+- **The Recovery Code stays with the key bundle** on linked devices, so it can be shown again (spec). It isn't inside the copy it unlocks. If it was replaced on another device, this device says so instead of showing an old one.
+- **D3 done for iPhone and iPad.** A copy in iCloud Keychain (slot `habitt_sync_keys_icloud_<uid>`) is used only if it matches `public/keys`. macOS left out: it needs the app's keychain group checked on a real Mac. Follow-up. Disconnecting leaves the iCloud copy; deleting the account or starting over removes or replaces it.
+- **PIN:** local only, needed once per app start; the PIN itself is never stored. Forgotten PIN: link again or use the Recovery Code.
+- **One Firebase session for Drive and Habitt Sync.** Habitt Sync never signs in over an existing session, it offers to continue with that account. The pref `habitt_sync_uid` marks that the user turned Habitt Sync on here. Disconnecting keeps the session while Drive uses it. *For Phase 2:* connecting Drive with a different Google account, or disconnecting Drive, still changes the shared session (`BackupProvider` is unchanged) and turns Habitt Sync off on that device until the user signs in again.
+- **Apple revocation:** on iOS/macOS as planned (`appleAuthCode`). On Android/web the Firebase SDK hands the app an access token and not a code, so the app revokes it itself with `FirebaseAuth.revokeAccessToken` before calling `deleteUserAccount`. `appleWebFlow` stays supported by the function but isn't used.
+- **Firestore transactions return a conflict instead of throwing it.** On Android the plugin can replace an exception thrown inside a transaction with an "unknown" error (seen against the emulator). Do the same in Phase 2.
+- **Not in Phase 1:** writing `devices` documents (2.7) and the "Unlock Habitt Sync" prompt on the home page (2.5); the same prompt is the Habitt Sync sheet itself for now.
+
+### Trying it on two phones (and task 1.10)
+
+1. Build for both phones with `--dart-define=HABITT_SYNC=true`.
+2. Phone 1: profile → Backup & Sync → Habitt Sync → sign in with a **test** account → Set up → save the Recovery Code.
+3. Phone 2: sign in with the same account → Link with another device (shows a QR code).
+4. Phone 1: Link another device → scan it. Both say "Device linked". For the short code, choose "Use a code instead" on both (needs the rules change deployed).
+5. Account deletion (1.10): on one phone, Delete account. In the Firebase console check that the user is gone from Authentication, `users/<uid>` from Firestore and `users/<uid>/` from Storage. Repeat with an Apple account on an iPhone, and check that Habitt is gone from iPhone Settings → your name → Sign in with Apple.
+
 ## Risks / Trade-offs
 
 - `backup_provider.dart` (~3,000 lines) is the core state machine → keep Drive/iCloud paths behind capability flags with defaults that change nothing; run existing tests on every step.
