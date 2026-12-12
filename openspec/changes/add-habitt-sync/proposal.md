@@ -13,7 +13,7 @@ Full research and reasoning: [`docs/realtime_sync_plan.md`](../../../docs/realti
 - Sign-in: Google (no Drive permission), Sign in with Apple, email + password. Same Firebase account as Drive backup.
 - Storage: small changes in Cloud Firestore, full backups in Cloud Storage, region `europe-west1`. Data compressed before encryption.
 - Firebase security rules, App Check, Cloud Functions for cleanup and account deletion.
-- **Subscription:** free for everyone during a launch period (1–3 months), then requires Habitt Plus (which also carries other features). The paywall can be skipped, needs no account and offers store free trials: 1 month on yearly, 1 week on monthly. Users are warned in advance; if they don't subscribe, server data is deleted after a grace period. Local data on the device is never touched.
+- **Subscription:** free for everyone during a launch period (about 1 month), then requires Habitt Plus (which also carries other features). The paywall can be skipped, needs no account and offers store free trials: 1 month on yearly, 1 week on monthly. There is no advance warning: when the free period ends, the paywall asks sync users to subscribe; if they don't, server data is deleted after a grace period. Local data on the device is never touched.
 - In-app **Delete account**, plus a public web page for deletion requests (Google Play requirement).
 - Privacy policy, terms, website and store listing updates.
 - **BREAKING (policy, not code):** the app will gate a feature behind a subscription for the first time, and will store (encrypted) user data on our own Firebase project. `CLAUDE.md`, `privacy.md`, `tos.md` and the website must say so.
@@ -23,7 +23,7 @@ Full research and reasoning: [`docs/realtime_sync_plan.md`](../../../docs/realti
 ### New Capabilities
 - `habitt-sync-encryption`: key generation, device pairing, Recovery Code, local PIN lock, iCloud Keychain convenience.
 - `habitt-sync-realtime`: the Firestore/Storage sync backend, listeners, compaction, backend switching, account deletion.
-- `habitt-sync-subscription`: free launch period, subscription entitlement, advance notice, grace period and server data deletion.
+- `habitt-sync-subscription`: free launch period, subscription entitlement, Habitt Plus paywall, access-ended paywall, grace period and server data deletion.
 
 ### Modified Capabilities
 <!-- No existing specs in openspec/specs yet. Backup behaviour lives in docs/backup_system.md and is extended, not changed, for Drive/iCloud. -->
