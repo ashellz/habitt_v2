@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive_api;
-import 'package:habitt/firebase_options.dart';
 import 'package:habitt/models/backup_data.dart';
 import 'package:habitt/models/backup_metadata.dart';
 import 'package:habitt/models/drive_backup_file.dart';
@@ -21,6 +20,7 @@ import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/cloud_stall.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
 import 'package:habitt/services/drive_storage_adapter.dart';
+import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/icloud_storage_adapter.dart';
 import 'package:habitt/util/day_merge.dart';
 import 'package:habitt/util/update_last_date.dart';
@@ -739,11 +739,7 @@ class BackupProvider extends ChangeNotifier {
     );
 
     try {
-      await _googleSignIn.initialize(
-        clientId: DefaultFirebaseOptions.ios.iosClientId,
-        serverClientId:
-            '752709751941-vt92fpp7ge9gs8cs4rrnlvrkk84aekmc.apps.googleusercontent.com',
-      );
+      await ensureGoogleSignInInitialized();
 
       final prefs = await SharedPreferences.getInstance();
       _isAutoSyncEnabled = prefs.getBool(_kAutoSyncEnabledKey) ?? true;

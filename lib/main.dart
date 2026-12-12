@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/firebase_options.dart';
 import 'package:habitt/hive/hive_adapters.dart';
 import 'package:habitt/hive/hive_registrar.g.dart';
@@ -42,6 +43,7 @@ import 'package:habitt/services/notification_sounds.dart';
 import 'package:habitt/services/pending_completion_queue.dart';
 import 'package:habitt/services/pending_day_goal_queue.dart';
 import 'package:habitt/services/habit_route_tracker.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_bootstrap.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,6 +175,7 @@ Future<void> main() async {
   await NotificationActionHandler.registerListeners();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (kHabittSyncEnabled) await HabittSyncBootstrap.init();
 
   // init backup provider, not awaited so it doesn't freeze splash
   // homepage makes sure its initalized before performing sync
