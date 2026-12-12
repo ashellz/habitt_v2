@@ -2,13 +2,13 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 
 ## 0. Infrastructure
 
-- [ ] 0.1 Add `firebase.json` blocks for Firestore, Storage, Functions, emulators; add `firestore.indexes.json`
-- [ ] 0.2 Write `firestore.rules` (owner-only paths, size caps, field validation, access check placeholder for Phase 5) — base on plan §8
-- [ ] 0.3 Write `storage.rules` (owner-only, 50 MiB backups, 10 MiB delta blobs)
-- [ ] 0.4 Create `functions/` (TypeScript, Node 22, `europe-west1`): `deleteUserAccount`, `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (confirm the v2 auth-delete trigger exists; else use v1)
-- [ ] 0.5 Emulator test suite for rules and functions
-- [ ] 0.6 Configure TTL policies on `deltas.expiresAt` and `pairing.expiresAt`
-- [ ] 0.7 Deploy rules + functions to the project (Blaze + Firestore `europe-west1` + EU bucket `habit-tracker-df84b.appspot.com` already done; needs owner's Firebase CLI login and OK before deploying)
+- [x] 0.1 Add `firebase.json` blocks for Firestore, Storage, Functions, emulators; add `firestore.indexes.json`
+- [x] 0.2 Write `firestore.rules` (owner-only paths, size caps, field validation, access check placeholder for Phase 5) — base on plan §8
+- [x] 0.3 Write `storage.rules` (owner-only, 50 MiB backups, 10 MiB delta blobs)
+- [x] 0.4 Create `functions/` (TypeScript, Node 22, `europe-west1`): `deleteUserAccount`, `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (confirm the v2 auth-delete trigger exists; else use v1)
+- [x] 0.5 Emulator test suite for rules and functions
+- [x] 0.6 Configure TTL policies on `deltas.expiresAt` and `pairing.expiresAt` (declared in `firestore.indexes.json`; take effect with the 0.7 deploy)
+- [x] 0.7 Deploy rules, TTL, storage rules and functions to `habit-tracker-df84b` (done 2026-12-12; all four functions live in `europe-west1`). Deleting a real account end to end is still to be checked on the live project, see 1.10
 
 ## 1. Sign-in, keys, pairing
 
@@ -21,6 +21,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 1.7 UI: sign-in sheet, Recovery Code sheet, show QR / scan QR / enter code sheets, "Unlock Habitt Sync" prompt
 - [ ] 1.8 Native: camera usage strings (iOS/macOS), Android camera permission, Sign in with Apple entitlement
 - [ ] 1.9 Unit tests: wrap/unwrap round trip, wrong code, tampered pairing, 6-digit match
+- [ ] 1.10 On the live project, delete a test account with `deleteUserAccount` (one Apple user too) and confirm its Firestore, Storage and Auth data are gone and the Apple grant is revoked
 
 ## 2. Sync engine
 
@@ -28,6 +29,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.2 `lib/services/habitt_sync_adapter.dart`: listeners, in-memory delta buffer, server-time cursor, 750 KiB spill, `count()`, compaction lease, timeouts
 - [ ] 2.3 Gzip-before-encrypt option in `BackupService` (`compressed` flag, backward compatible)
 - [ ] 2.4 `BackupProvider`: `BackupBackend.habittSync`, `SyncMode.realtimeDelta`, remote change handling, 1.5 s debounce, no periodic timer while listener healthy, capability-driven key sync / TTL sweep / device list, compaction skip
+- [ ] 2.4a Errors: a rejected write (Firestore/Storage `permission-denied`, e.g. a rules mismatch) shows the existing generic sync error and is logged; no special UI. Phase 5 adds its own "access ended" message for writes rejected by the access check
 - [ ] 2.5 `home_page.dart`: detach/attach listeners on pause/resume, no overlay for live deltas
 - [ ] 2.6 Backend switching flows (Drive/iCloud ↔ Habitt Sync) and restore choice dialog with backend enum
 - [ ] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
