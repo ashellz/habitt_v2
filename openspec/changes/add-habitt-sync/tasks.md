@@ -16,7 +16,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [x] 1.2 `lib/services/habitt_auth_service.dart`: Google identity-only, Apple (nonce), email + password, verification, reset, linking, re-auth
 - [x] 1.3 `lib/services/habitt_key_manager.dart`: key bundle generation/storage, Recovery Code encode/decode + wrap/unwrap, public keys upload
 - [x] 1.4 Pairing state machine: QR flow and short code + 6-digit check
-- [x] 1.5 Local PIN lock for the Habitt Sync key (no server calls)
+- [x] 1.5 ~~Local PIN lock for the Habitt Sync key~~ removed again, Habitt Sync has no PIN (D9)
 - [x] 1.6 iCloud Keychain convenience (D3) — done for iPhone/iPad; macOS is a follow-up (needs a real Mac)
 - [x] 1.7 UI: sign-in sheet, Recovery Code sheet, show QR / scan QR / enter code sheets, "Unlock Habitt Sync" prompt
 - [x] 1.8 Native: camera usage strings (iOS/macOS), Android camera permission, Sign in with Apple entitlement
@@ -36,6 +36,9 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
 - [ ] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
 - [ ] 2.10 Tests: adapter with fake Firestore, `BackupProvider` concurrency, Drive/iCloud regression; manual two-device test
+- [ ] 2.11 Login, sign up and forgot password pages from Figma (nodes and changes in `ui.md`), light and dark, replacing `habitt_sync_sign_in.dart`; Name field uses the existing `name` pref; add the "confirm your email" page. **Do this first in Phase 2**, the designs are ready
+- [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
+- [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
 
 ## 3. Docs, legal, beta
 

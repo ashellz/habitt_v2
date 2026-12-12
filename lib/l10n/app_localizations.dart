@@ -7192,24 +7192,6 @@ abstract class AppLocalizations {
   /// **'Without another device or the Recovery Code, nobody can read the synced habits, not even us. Starting over deletes them from our servers for good. Habits on this device stay. Your other devices have to be linked again.'**
   String get habittSyncStartOverDesc;
 
-  /// Habitt Sync is behind the PIN set on this device
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the PIN you set on this device.'**
-  String get habittSyncPinUnlockDesc;
-
-  /// Button, leads to linking again or the Recovery Code
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot PIN?'**
-  String get habittSyncForgotPin;
-
-  /// Dialog for setting a PIN that protects Habitt Sync on this device only
-  ///
-  /// In en, this message translates to:
-  /// **'Habitt Sync asks for it on this device each time the app starts. If you forget it, link the device again or use your Recovery Code.'**
-  String get habittSyncPinDesc;
-
   /// Status: this device has the key
   ///
   /// In en, this message translates to:

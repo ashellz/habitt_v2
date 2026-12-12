@@ -4273,16 +4273,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without another device or the Recovery Code, nobody can read the synced habits, not even us. Starting over deletes them from our servers for good. Habits on this device stay. Your other devices have to be linked again.';
 
   @override
-  String get habittSyncPinUnlockDesc => 'Enter the PIN you set on this device.';
-
-  @override
-  String get habittSyncForgotPin => 'Forgot PIN?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync asks for it on this device each time the app starts. If you forget it, link the device again or use your Recovery Code.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'This device is linked';
 
   @override

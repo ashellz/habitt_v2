@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:habitt/services/habitt_sync/habitt_crypto.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
@@ -13,9 +12,7 @@ enum LocalKeyState {
   /// No key: pair with another device or use the Recovery Code.
   none,
 
-  /// A key protected by a PIN that hasn't been entered since the app started.
-  locked,
-
+  /// The key is here and ready to use.
   unlocked,
 }
 
@@ -39,7 +36,8 @@ class RecoveryException implements Exception {
 }
 
 /// Owns the Habitt Sync keys of each account on this device: creating them,
-/// keeping them in the keychain, the Recovery Code and the local PIN lock.
+/// keeping them in the keychain and the Recovery Code. There is no PIN: that's
+/// for the Drive, iCloud and local backups only.
 ///
 /// Separate from the Drive/iCloud backup key (`habitt_backup_key`): every slot
 /// here is named after the account's uid and nothing else is read or written.
@@ -47,9 +45,6 @@ class HabittKeyManager {
   HabittKeyManager({KeyStorage? storage, VaultStore? vault})
     : _storage = storage ?? const SecureKeyStorage(),
       _vault = vault ?? FirestoreVaultStore();
-
-  static const minPinLength = 4;
-  static const _pinIterations = 200000;
 
   final KeyStorage _storage;
   final VaultStore _vault;
@@ -64,14 +59,13 @@ class HabittKeyManager {
 
   // --- This device's copy --------------------------------------------------
 
-  /// The unlocked keys, or null when there are none or the PIN is needed.
+  /// The unlocked keys, or null when there are none (or [loadLocal] wasn't called).
   HabittKeyBundle? unlockedBundle(String uid) => _open[uid];
 
   Future<LocalKeyState> loadLocal(String uid) async {
     if (_open.containsKey(uid)) return LocalKeyState.unlocked;
     final record = await _readLocal(uid);
     if (record == null) return LocalKeyState.none;
-    if (record['pin'] != null) return LocalKeyState.locked;
     try {
       _open[uid] = HabittKeyBundle.decode(
         base64Decode(record['bundle'] as String),
@@ -81,9 +75,6 @@ class HabittKeyManager {
       return LocalKeyState.none;
     }
   }
-
-  Future<bool> hasPin(String uid) async =>
-      (await _readLocal(uid))?['pin'] != null;
 
   Future<Map<String, dynamic>?> _readLocal(String uid) async {
     final stored = await _storage.read(_localSlot(uid));
@@ -104,9 +95,9 @@ class HabittKeyManager {
     _open[uid] = bundle;
   }
 
-  /// Saves [bundle] on this device (without a PIN) once it's certain that it
-  /// opens the account's vault. Throws [VaultChangedException] otherwise.
-  /// Replaces an older copy here, with or without a PIN.
+  /// Saves [bundle] on this device, replacing an older copy, once it's certain
+  /// that it opens the account's vault. Throws [VaultChangedException]
+  /// otherwise.
   Future<void> install(String uid, HabittKeyBundle bundle) async {
     if (!await matchesVault(uid, bundle)) throw const VaultChangedException();
     await _writeLocal(uid, bundle);
@@ -303,134 +294,21 @@ class HabittKeyManager {
   }
 
   /// Makes [code] the Recovery Code from now on; the previous one stops
-  /// working. Synced data is not re-encrypted. [pin] is needed while the PIN
-  /// lock is on; throws [WrongPinException], changing nothing, if it's wrong.
-  Future<void> replaceRecoveryCode(
-    String uid,
-    RecoveryCode code, {
-    String? pin,
-  }) async {
+  /// working. Synced data is not re-encrypted.
+  Future<void> replaceRecoveryCode(String uid, RecoveryCode code) async {
     final bundle = _requireOpen(uid).withRecoveryCode(code);
-    // With a PIN lock the stored copy has to be wrapped again, so check the
-    // PIN before anything changes.
-    final locked = await hasPin(uid);
-    if (locked && (pin == null || !await checkPin(uid, pin))) {
-      throw const WrongPinException();
-    }
     await _vault.replaceRecovery(
       uid,
       await wrapForRecovery(uid, bundle, code),
       expected: await bundle.publicKeys(),
     );
-    if (locked) {
-      await _writeLocked(uid, bundle, pin!);
-    } else {
-      await _writeLocal(uid, bundle);
-    }
+    await _writeLocal(uid, bundle);
     await _writeSynced(uid, bundle);
   }
 
   HabittKeyBundle _requireOpen(String uid) {
     final bundle = _open[uid];
-    if (bundle == null) throw StateError('Habitt Sync is locked');
+    if (bundle == null) throw StateError('Habitt Sync: no key here');
     return bundle;
   }
-
-  // --- PIN lock ------------------------------------------------------------
-  // Only ever changes this device's stored copy; never contacts the server.
-
-  Future<void> _writeLocked(
-    String uid,
-    HabittKeyBundle bundle,
-    String pin,
-  ) async {
-    final salt = HabittCrypto.randomBytes(16);
-    final sealed = await HabittCrypto.seal(
-      bundle.encode(),
-      key: await _pinKey(pin, salt, _pinIterations),
-      aad: _pinAad(uid),
-    );
-    await _storage.write(
-      _localSlot(uid),
-      jsonEncode({
-        'v': 1,
-        'pin': {
-          'salt': base64Encode(salt),
-          'iterations': _pinIterations,
-          ...sealed.toMap(),
-        },
-      }),
-    );
-    _open[uid] = bundle;
-  }
-
-  Future<HabittKeyBundle?> _openWithPin(String uid, String pin) async {
-    final locked = (await _readLocal(uid))?['pin'];
-    if (locked is! Map<String, dynamic>) return null;
-    final sealed = SealedData.fromMap(locked);
-    if (sealed == null) return null;
-    try {
-      final clear = await HabittCrypto.open(
-        sealed,
-        key: await _pinKey(
-          pin,
-          base64Decode(locked['salt'] as String),
-          locked['iterations'] as int,
-        ),
-        aad: _pinAad(uid),
-      );
-      return HabittKeyBundle.decode(clear);
-    } on HabittDecryptException {
-      return null;
-    }
-  }
-
-  /// Turns the PIN lock on, or changes it. The keys must be unlocked; to
-  /// change a PIN, check the old one with [checkPin] first.
-  Future<void> setPin(String uid, String pin) async {
-    if (pin.length < minPinLength) throw ArgumentError('PIN too short');
-    await _writeLocked(uid, _requireOpen(uid), pin);
-  }
-
-  Future<bool> checkPin(String uid, String pin) async =>
-      await _openWithPin(uid, pin) != null;
-
-  /// Turns the PIN lock off. False when [pin] is wrong.
-  Future<bool> removePin(String uid, String pin) async {
-    final bundle = await _openWithPin(uid, pin);
-    if (bundle == null) return false;
-    await _writeLocal(uid, bundle);
-    return true;
-  }
-
-  /// False when [pin] is wrong.
-  Future<bool> unlockWithPin(String uid, String pin) async {
-    final bundle = await _openWithPin(uid, pin);
-    if (bundle == null) return false;
-    _open[uid] = bundle;
-    return true;
-  }
-
-  static Uint8List _pinAad(String uid) =>
-      HabittCrypto.encodeFields([uid, 'localPin']);
-
-  static Future<Uint8List> _pinKey(
-    String pin,
-    List<int> salt,
-    int iterations,
-  ) async {
-    final key = await Pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: iterations,
-      bits: 256,
-    ).deriveKey(secretKey: SecretKey(utf8.encode(pin)), nonce: salt);
-    return Uint8List.fromList(await key.extractBytes());
-  }
-}
-
-class WrongPinException implements Exception {
-  const WrongPinException();
-
-  @override
-  String toString() => 'WrongPinException';
 }

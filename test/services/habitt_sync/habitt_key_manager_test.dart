@@ -43,7 +43,6 @@ void main() {
   test('Drive backup slots are never touched', () async {
     storage.local['habitt_backup_key'] = 'drive';
     await keys.createVault(_uid, keys.prepareVault());
-    await keys.setPin(_uid, '1234');
     await keys.forgetEverywhere(_uid);
     expect(storage.local, {'habitt_backup_key': 'drive'});
   });
@@ -171,54 +170,6 @@ void main() {
       throwsA(isA<VaultChangedException>()),
     );
     expect(other.local, isEmpty);
-  });
-
-  group('PIN lock', () {
-    test('locks, unlocks, changes and goes away without the server', () async {
-      final bundle = keys.prepareVault();
-      await keys.createVault(_uid, bundle);
-      vault.calls = 0;
-
-      await keys.setPin(_uid, '1234');
-      expect(await keys.hasPin(_uid), isTrue);
-      expect(storage.local.values.single, isNot(contains('bundle')));
-
-      var restarted = device(storage);
-      expect(await restarted.loadLocal(_uid), LocalKeyState.locked);
-      expect(restarted.unlockedBundle(_uid), isNull);
-      expect(await restarted.unlockWithPin(_uid, '1235'), isFalse);
-      expect(await restarted.unlockWithPin(_uid, '1234'), isTrue);
-      expect(restarted.unlockedBundle(_uid)!.encode(), bundle.encode());
-
-      await restarted.setPin(_uid, '567890');
-      expect(await restarted.checkPin(_uid, '1234'), isFalse);
-      expect(await restarted.removePin(_uid, '1234'), isFalse);
-      expect(await restarted.removePin(_uid, '567890'), isTrue);
-      restarted = device(storage);
-      expect(await restarted.loadLocal(_uid), LocalKeyState.unlocked);
-
-      expect(vault.calls, 0);
-    });
-
-    test('a new Recovery Code keeps the lock and needs the PIN', () async {
-      await keys.createVault(_uid, keys.prepareVault());
-      await keys.setPin(_uid, '1234');
-      final before = vault.vaults[_uid]!.recovery;
-      final code = RecoveryCode.generate();
-      await expectLater(
-        keys.replaceRecoveryCode(_uid, code, pin: '9999'),
-        throwsA(isA<WrongPinException>()),
-      );
-      expect(vault.vaults[_uid]!.recovery, same(before));
-      await keys.replaceRecoveryCode(_uid, code, pin: '1234');
-      final restarted = device(storage);
-      expect(await restarted.loadLocal(_uid), LocalKeyState.locked);
-      expect(await restarted.unlockWithPin(_uid, '1234'), isTrue);
-      expect(
-        restarted.unlockedBundle(_uid)!.recoveryCode!.formatted,
-        code.formatted,
-      );
-    });
   });
 
   group('iCloud Keychain', () {

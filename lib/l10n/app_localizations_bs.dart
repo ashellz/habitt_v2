@@ -4273,17 +4273,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Bez drugog uređaja ili koda za oporavak niko ne može pročitati sinhronizovane navike, pa ni mi. Početak ispočetka ih trajno briše s naših servera. Navike na ovom uređaju ostaju. Ostale uređaje treba ponovo povezati.';
 
   @override
-  String get habittSyncPinUnlockDesc =>
-      'Upiši PIN koji je postavljen na ovom uređaju.';
-
-  @override
-  String get habittSyncForgotPin => 'Zaboravljen PIN?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync će ga na ovom uređaju tražiti pri svakom pokretanju aplikacije. Ako ga zaboraviš, ponovo poveži uređaj ili koristi kod za oporavak.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'Ovaj uređaj je povezan';
 
   @override

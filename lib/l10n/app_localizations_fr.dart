@@ -4312,17 +4312,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sans un autre appareil ni le code de récupération, personne ne peut lire les habitudes synchronisées, pas même nous. Recommencer les supprime définitivement de nos serveurs. Les habitudes de cet appareil restent. Tes autres appareils devront être associés de nouveau.';
 
   @override
-  String get habittSyncPinUnlockDesc =>
-      'Saisis le code PIN défini sur cet appareil.';
-
-  @override
-  String get habittSyncForgotPin => 'Code PIN oublié ?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync le demandera sur cet appareil à chaque démarrage de l\'app. Si tu l\'oublies, associe de nouveau l\'appareil ou utilise ton code de récupération.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'Cet appareil est associé';
 
   @override

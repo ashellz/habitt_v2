@@ -4307,17 +4307,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza un altro dispositivo o il codice di recupero nessuno può leggere le abitudini sincronizzate, nemmeno noi. Ricominciare le elimina per sempre dai nostri server. Le abitudini su questo dispositivo restano. Gli altri dispositivi dovranno essere collegati di nuovo.';
 
   @override
-  String get habittSyncPinUnlockDesc =>
-      'Inserisci il PIN impostato su questo dispositivo.';
-
-  @override
-  String get habittSyncForgotPin => 'PIN dimenticato?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync lo chiederà su questo dispositivo a ogni avvio dell\'app. Se lo dimentichi, collega di nuovo il dispositivo o usa il codice di recupero.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'Questo dispositivo è collegato';
 
   @override

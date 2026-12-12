@@ -4,11 +4,10 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_sync/recovery_code.dart';
-import 'package:habitt/util/show_dialog_sheet.dart';
+import 'package:habitt/widgets/default/animated_checkbox.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_text_field.dart';
-import 'package:habitt/widgets/dialogs/pin_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:provider/provider.dart';
 
@@ -74,13 +73,9 @@ class _SaveRecoveryCodeSheetState extends State<SaveRecoveryCodeSheet> {
             child: Row(
               children: [
                 IgnorePointer(
-                  child: Checkbox(
-                    value: _saved,
-                    onChanged: (_) {},
-                    activeColor: cp.main,
-                    side: BorderSide(color: cp.greyText, width: 1.5),
-                  ),
+                  child: AnimatedCheckbox(value: _saved, onChanged: (_) {}),
                 ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     loc.habittSyncSavedIt,
@@ -119,31 +114,13 @@ class _ViewRecoveryCodeSheetState extends State<ViewRecoveryCodeSheet> {
   Future<void> _makeNew() async {
     final sync = context.read<HabittSyncProvider>();
     final loc = AppLocalizations.of(context)!;
-    String? pin;
-    if (sync.hasPin) {
-      await showDialogSheet<bool>(
-        context: context,
-        builder:
-            (_) => PinDialog(
-              title: loc.habittSyncNewCode,
-              desc: loc.habittSyncPinUnlockDesc,
-              buttonLabel: loc.habittSyncContinue,
-              onConfirm: (entered) async {
-                if (!await sync.checkPin(entered)) return false;
-                pin = entered;
-                return true;
-              },
-            ),
-      );
-      if (pin == null || !mounted) return;
-    }
     final code = RecoveryCode.generate();
     final replaced = await showHabittSyncSheet<bool>(
       context,
       SaveRecoveryCodeSheet(
         code: code,
         note: loc.habittSyncNewCodeDesc,
-        onSaved: () => sync.replaceRecoveryCode(code, pin: pin),
+        onSaved: () => sync.replaceRecoveryCode(code),
       ),
     );
     if (replaced == true && mounted) {

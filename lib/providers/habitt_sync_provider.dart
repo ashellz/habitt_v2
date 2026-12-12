@@ -29,9 +29,6 @@ enum HabittSyncStage {
   /// Recovery Code or start over.
   needsKey,
 
-  /// The key is here, behind the PIN.
-  locked,
-
   ready,
 
   /// Couldn't find out (offline); [HabittSyncProvider.refresh] tries again.
@@ -80,9 +77,6 @@ class HabittSyncProvider extends ChangeNotifier {
   bool get keysReplaced => _keysReplaced;
   bool _keysReplaced = false;
 
-  bool get hasPin => _hasPin;
-  bool _hasPin = false;
-
   String? get email => auth.currentUser?.email;
 
   /// While [HabittSyncStage.signedOut]: the account Drive backup is signed in
@@ -121,10 +115,7 @@ class HabittSyncProvider extends ChangeNotifier {
 
     try {
       final local = await keys.loadLocal(uid);
-      final hasPin = await keys.hasPin(uid);
       if (stale()) return;
-      _hasPin = hasPin;
-      if (local == LocalKeyState.locked) return _show(HabittSyncStage.locked);
 
       if (local == LocalKeyState.unlocked) {
         // Usable right away, also offline. Then make sure the vault wasn't
@@ -249,31 +240,8 @@ class HabittSyncProvider extends ChangeNotifier {
   /// Null when it was replaced on another device.
   Future<RecoveryCode?> currentRecoveryCode() => keys.currentRecoveryCode(_uid);
 
-  Future<void> replaceRecoveryCode(RecoveryCode code, {String? pin}) =>
-      keys.replaceRecoveryCode(_uid, code, pin: pin);
-
-  // --- PIN -----------------------------------------------------------------
-
-  Future<bool> checkPin(String pin) => keys.checkPin(_uid, pin);
-
-  Future<bool> unlockWithPin(String pin) async {
-    if (!await keys.unlockWithPin(_uid, pin)) return false;
-    await refresh();
-    return true;
-  }
-
-  Future<void> setPin(String pin) async {
-    await keys.setPin(_uid, pin);
-    _hasPin = true;
-    notifyListeners();
-  }
-
-  Future<bool> removePin(String pin) async {
-    if (!await keys.removePin(_uid, pin)) return false;
-    _hasPin = false;
-    notifyListeners();
-    return true;
-  }
+  Future<void> replaceRecoveryCode(RecoveryCode code) =>
+      keys.replaceRecoveryCode(_uid, code);
 
   // --- Pairing -------------------------------------------------------------
 

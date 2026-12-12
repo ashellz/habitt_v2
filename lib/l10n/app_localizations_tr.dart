@@ -4280,16 +4280,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Başka bir cihaz veya kurtarma kodu olmadan senkronize alışkanlıkları kimse okuyamaz, biz bile. Baştan başlamak onları sunucularımızdan kalıcı olarak siler. Bu cihazdaki alışkanlıklar kalır. Diğer cihazlarını tekrar bağlaman gerekir.';
 
   @override
-  String get habittSyncPinUnlockDesc => 'Bu cihazda belirlediğin PIN\'i gir.';
-
-  @override
-  String get habittSyncForgotPin => 'PIN\'i mi unuttun?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync bu cihazda uygulama her açıldığında onu sorar. Unutursan cihazı tekrar bağla ya da kurtarma kodunu kullan.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'Bu cihaz bağlı';
 
   @override

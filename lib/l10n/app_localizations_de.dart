@@ -4313,17 +4313,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne ein anderes Gerät oder den Wiederherstellungscode kann niemand die synchronisierten Gewohnheiten lesen, auch wir nicht. Ein Neubeginn löscht sie endgültig von unseren Servern. Gewohnheiten auf diesem Gerät bleiben. Deine anderen Geräte müssen neu verbunden werden.';
 
   @override
-  String get habittSyncPinUnlockDesc =>
-      'Gib die PIN ein, die du auf diesem Gerät festgelegt hast.';
-
-  @override
-  String get habittSyncForgotPin => 'PIN vergessen?';
-
-  @override
-  String get habittSyncPinDesc =>
-      'Habitt Sync fragt auf diesem Gerät bei jedem App-Start danach. Wenn du sie vergisst, verbinde das Gerät neu oder nutze deinen Wiederherstellungscode.';
-
-  @override
   String get habittSyncThisDeviceLinked => 'Dieses Gerät ist verbunden';
 
   @override

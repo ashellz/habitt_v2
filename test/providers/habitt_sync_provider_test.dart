@@ -147,20 +147,6 @@ void main() {
     expect(first.sync.keysReplaced, isTrue);
   });
 
-  test('the PIN is asked for after a restart, without the server', () async {
-    final d = await linkedDevice();
-    final calls = vault.calls;
-    await d.sync.setPin('1234');
-    expect(vault.calls, calls);
-
-    final restarted = d.start();
-    await pumpEventQueue();
-    expect(restarted.stage, HabittSyncStage.locked);
-    expect(await restarted.unlockWithPin('0000'), isFalse);
-    expect(await restarted.unlockWithPin('1234'), isTrue);
-    expect(restarted.stage, HabittSyncStage.ready);
-  });
-
   test('disconnecting keeps the Drive session and the vault', () async {
     final d = await linkedDevice(drive: true);
     await d.sync.disconnect();

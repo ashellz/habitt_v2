@@ -7,7 +7,6 @@ import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/dialogs/pin_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_confirm_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_sign_in.dart';
@@ -29,7 +28,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     with TickerProviderStateMixin {
   late final _overlay = StatusOverlayPopupController(vsync: this);
   bool _busy = false;
-  bool _forgotPin = false;
   String? _error;
 
   HabittSyncProvider get _sync => context.read<HabittSyncProvider>();
@@ -102,7 +100,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
 
   void _unlocked() {
     if (!mounted) return;
-    setState(() => _forgotPin = false);
     _toast(AppLocalizations.of(context)!.habittSyncLinkedDone);
   }
 
@@ -135,21 +132,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     });
   }
 
-  Future<void> _unlockWithPin() async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (_) => PinDialog(
-            title: loc.habittSyncUnlockTitle,
-            desc: loc.habittSyncPinUnlockDesc,
-            buttonLabel: loc.unlockAction,
-            onConfirm: sync.unlockWithPin,
-          ),
-    );
-  }
-
   // --- A linked device -----------------------------------------------------
 
   Future<void> _linkAnother() async {
@@ -159,54 +141,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
       const LinkAnotherDeviceSheet(),
     );
     if (linked == true) _toast(loc.habittSyncLinkedDone);
-  }
-
-  Future<void> _setPin() async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    if (sync.hasPin) {
-      final checked = await showDialogSheet<bool>(
-        context: context,
-        builder:
-            (_) => PinDialog(
-              title: loc.changePin,
-              desc: loc.habittSyncPinUnlockDesc,
-              buttonLabel: loc.habittSyncContinue,
-              onConfirm: sync.checkPin,
-            ),
-      );
-      if (checked != true || !mounted) return;
-    }
-    final set = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (_) => PinDialog(
-            title: loc.setPin,
-            desc: loc.habittSyncPinDesc,
-            buttonLabel: loc.save,
-            onConfirm: (pin) async {
-              await sync.setPin(pin);
-              return true;
-            },
-          ),
-    );
-    if (set == true) _toast(loc.pinSetSuccess);
-  }
-
-  Future<void> _removePin() async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    final removed = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (_) => PinDialog(
-            title: loc.removePin,
-            desc: loc.habittSyncPinUnlockDesc,
-            buttonLabel: loc.removePin,
-            onConfirm: sync.removePin,
-          ),
-    );
-    if (removed == true) _toast(loc.pinRemovedSuccess);
   }
 
   Future<void> _addMethod(HabittSignInMethod method) async {
@@ -285,9 +219,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final sync = context.watch<HabittSyncProvider>();
-    final needsKey =
-        sync.stage == HabittSyncStage.needsKey ||
-        (sync.stage == HabittSyncStage.locked && _forgotPin);
+    final needsKey = sync.stage == HabittSyncStage.needsKey;
 
     return HabittSyncFrame(
       title: needsKey ? loc.habittSyncUnlockTitle : loc.habittSyncTitle,
@@ -299,8 +231,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         HabittSyncStage.noVault => loc.habittSyncSetUpDesc,
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
-        _ when needsKey => loc.habittSyncUnlockDesc,
-        HabittSyncStage.locked => loc.habittSyncPinUnlockDesc,
+        HabittSyncStage.needsKey => loc.habittSyncUnlockDesc,
         _ => null,
       },
       children: [
@@ -314,16 +245,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
                 NewDefaultButton.primary(
                   label: loc.habittSyncSetUp,
                   onPressed: _setUp,
-                ),
-              ],
-              HabittSyncStage.locked => [
-                NewDefaultButton.primary(
-                  label: loc.unlockAction,
-                  onPressed: _unlockWithPin,
-                ),
-                HabittSyncLink(
-                  label: loc.habittSyncForgotPin,
-                  onTap: () => setState(() => _forgotPin = true),
                 ),
               ],
               HabittSyncStage.ready => _ready(cp, loc, sync),
@@ -346,7 +267,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         if (const {
           HabittSyncStage.noVault,
           HabittSyncStage.needsKey,
-          HabittSyncStage.locked,
           HabittSyncStage.ready,
         }.contains(sync.stage)) ...[
           const SizedBox(height: 24),
@@ -462,14 +382,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
                 () =>
                     showHabittSyncSheet(context, const ViewRecoveryCodeSheet()),
           ),
-          ProfileOption(
-            cp: cp,
-            text: sync.hasPin ? loc.changePin : loc.setPin,
-            svgPath: 'assets/images/new-svg/pin.svg',
-            onTap: _setPin,
-          ),
-          if (sync.hasPin)
-            ProfileOption(cp: cp, text: loc.removePin, onTap: _removePin),
         ],
       ),
       if (missing.isNotEmpty) ...[
