@@ -8,7 +8,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [x] 0.4 Create `functions/` (TypeScript, Node 22, `europe-west1`): `deleteUserAccount`, `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (confirm the v2 auth-delete trigger exists; else use v1)
 - [x] 0.5 Emulator test suite for rules and functions
 - [x] 0.6 Configure TTL policies on `deltas.expiresAt` and `pairing.expiresAt` (declared in `firestore.indexes.json`; take effect with the 0.7 deploy)
-- [ ] 0.7 Deploy rules + functions to the project (Blaze + Firestore `europe-west1` + EU bucket `habit-tracker-df84b.appspot.com` already done; needs owner's Firebase CLI login and OK before deploying)
+- [x] 0.7 Deploy rules, TTL, storage rules and functions to `habit-tracker-df84b` (done 2026-12-12; all four functions live in `europe-west1`). Deleting a real account end to end is still to be checked on the live project, see 1.10
 
 ## 1. Sign-in, keys, pairing
 
@@ -21,6 +21,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 1.7 UI: sign-in sheet, Recovery Code sheet, show QR / scan QR / enter code sheets, "Unlock Habitt Sync" prompt
 - [ ] 1.8 Native: camera usage strings (iOS/macOS), Android camera permission, Sign in with Apple entitlement
 - [ ] 1.9 Unit tests: wrap/unwrap round trip, wrong code, tampered pairing, 6-digit match
+- [ ] 1.10 On the live project, delete a test account with `deleteUserAccount` (one Apple user too) and confirm its Firestore, Storage and Auth data are gone and the Apple grant is revoked
 
 ## 2. Sync engine
 
