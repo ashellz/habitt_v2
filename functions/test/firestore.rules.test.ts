@@ -241,61 +241,100 @@ describe("firestore.rules: other owner docs", () => {
 });
 
 describe("firestore.rules: pairing", () => {
+  const KEY = "A".repeat(43) + "=";
   const codeSession = () => ({
     state: "waiting",
     mode: "code",
     code: "7K3M9QXZ",
-    pubB: "cHViQg==",
+    commitB: KEY,
     createdAt: serverTimestamp(),
     expiresAt: inMinutes(5),
   });
+  const qrSession = () => ({
+    state: "waiting",
+    mode: "qr",
+    createdAt: serverTimestamp(),
+    expiresAt: inMinutes(5),
+  });
+  const bundle = { nonce: "bm9uY2U=", ciphertext: "Y2lwaGVy", tag: "dGFn" };
+  const session = (db: Firestore, id = "s1") => doc(db, `users/${ALICE}/pairing/${id}`);
 
-  it("new device creates, existing device finds it by code and delivers", async () => {
+  it("code: found by code, then commit -> pubA -> pubB -> bundle", async () => {
     const db = dbAs(ALICE);
-    await assertSucceeds(setDoc(doc(db, `users/${ALICE}/pairing/s1`), codeSession()));
+    await assertSucceeds(setDoc(session(db), codeSession()));
     const found = await assertSucceeds(
       getDocs(query(collection(db, `users/${ALICE}/pairing`), where("code", "==", "7K3M9QXZ"))),
     );
     if (found.size !== 1) throw new Error(`expected 1 session, got ${found.size}`);
-    await assertSucceeds(
-      updateDoc(doc(db, `users/${ALICE}/pairing/s1`), {
-        state: "delivered", pubA: "cHViQQ==", nonce: "bm9uY2U=", ciphertext: "Y2lwaGVy", tag: "dGFn",
-      }),
-    );
-    await assertSucceeds(deleteDoc(doc(db, `users/${ALICE}/pairing/s1`)));
+    await assertSucceeds(updateDoc(session(db), { state: "joined", pubA: KEY }));
+    await assertSucceeds(updateDoc(session(db), { state: "revealed", pubB: KEY }));
+    await assertSucceeds(updateDoc(session(db), { state: "delivered", ...bundle }));
+    await assertSucceeds(deleteDoc(session(db)));
+  });
+
+  it("code: pubB cannot be published before pubA is fixed", async () => {
+    const db = dbAs(ALICE);
+    await assertFails(setDoc(session(db), { ...codeSession(), pubB: KEY }));
+    await assertFails(setDoc(session(db), { ...codeSession(), commitB: null }));
+    await assertSucceeds(setDoc(session(db), codeSession()));
+    await assertFails(updateDoc(session(db), { state: "revealed", pubB: KEY }));
+    await assertFails(updateDoc(session(db), { state: "joined", pubA: KEY, pubB: KEY }));
+    await assertFails(updateDoc(session(db), { state: "joined" }));
+  });
+
+  it("code: no step can be skipped, repeated or undone", async () => {
+    const db = dbAs(ALICE);
+    await assertSucceeds(setDoc(session(db), codeSession()));
+    await assertFails(updateDoc(session(db), { state: "delivered", pubA: KEY, ...bundle }));
+    await assertSucceeds(updateDoc(session(db), { state: "joined", pubA: KEY }));
+    // a second device joining, or pubA being swapped
+    await assertFails(updateDoc(session(db), { state: "joined", pubA: "B".repeat(44) }));
+    await assertFails(updateDoc(session(db), { state: "delivered", ...bundle }));
+    await assertFails(updateDoc(session(db), { state: "revealed", pubB: KEY, pubA: "B".repeat(44) }));
+    await assertSucceeds(updateDoc(session(db), { state: "revealed", pubB: KEY }));
+    await assertFails(updateDoc(session(db), { state: "revealed", pubB: "B".repeat(44) }));
+    await assertFails(updateDoc(session(db), { state: "delivered", ...bundle, commitB: "B".repeat(44) }));
+    await assertFails(updateDoc(session(db), { state: "delivered" }));
+    await assertSucceeds(updateDoc(session(db), { state: "delivered", ...bundle }));
+    await assertFails(updateDoc(session(db), { state: "delivered", ...bundle, ciphertext: "eA==" }));
+    await assertFails(updateDoc(session(db), { state: "waiting" }));
   });
 
   it("another user cannot look up or answer a session", async () => {
-    await assertSucceeds(setDoc(doc(dbAs(ALICE), `users/${ALICE}/pairing/s1`), codeSession()));
+    await assertSucceeds(setDoc(session(dbAs(ALICE)), codeSession()));
     const bob = dbAs(BOB);
     await assertFails(getDocs(query(collection(bob, `users/${ALICE}/pairing`), where("code", "==", "7K3M9QXZ"))));
-    await assertFails(updateDoc(doc(bob, `users/${ALICE}/pairing/s1`), { state: "delivered", ciphertext: "x" }));
+    await assertFails(updateDoc(session(bob), { state: "joined", pubA: KEY }));
   });
 
   it("rejects long expiry, bad code, and changing the session identity", async () => {
     const db = dbAs(ALICE);
-    await assertFails(setDoc(doc(db, `users/${ALICE}/pairing/s2`), { ...codeSession(), expiresAt: inMinutes(60) }));
-    await assertFails(setDoc(doc(db, `users/${ALICE}/pairing/s3`), { ...codeSession(), code: "short" }));
-    await assertSucceeds(setDoc(doc(db, `users/${ALICE}/pairing/s1`), codeSession()));
-    await assertFails(updateDoc(doc(db, `users/${ALICE}/pairing/s1`), { state: "delivered", expiresAt: inMinutes(9) }));
-    await assertFails(updateDoc(doc(db, `users/${ALICE}/pairing/s1`), { state: "waiting" }));
+    await assertFails(setDoc(session(db, "s2"), { ...codeSession(), expiresAt: inMinutes(60) }));
+    await assertFails(setDoc(session(db, "s3"), { ...codeSession(), code: "short" }));
+    await assertFails(setDoc(session(db, "s4"), { ...codeSession(), state: "joined" }));
+    await assertSucceeds(setDoc(session(db), codeSession()));
+    await assertFails(updateDoc(session(db), { state: "joined", pubA: KEY, expiresAt: inMinutes(9) }));
+    await assertFails(updateDoc(session(db), { state: "joined", pubA: KEY, code: "7K3M9QXA" }));
   });
 
-  it("qr sessions carry no code", async () => {
+  it("qr: carries no code or keys, and is answered in one step", async () => {
     const db = dbAs(ALICE);
-    await assertSucceeds(
-      setDoc(doc(db, `users/${ALICE}/pairing/q1`), {
-        state: "waiting", mode: "qr", createdAt: serverTimestamp(), expiresAt: inMinutes(5),
-      }),
-    );
+    await assertFails(setDoc(session(db, "q0"), { ...qrSession(), code: "7K3M9QXZ" }));
+    await assertFails(setDoc(session(db, "q0"), { ...qrSession(), commitB: KEY }));
+    await assertFails(setDoc(session(db, "q0"), { ...qrSession(), pubB: KEY }));
+    await assertSucceeds(setDoc(session(db, "q1"), qrSession()));
+    await assertFails(updateDoc(session(db, "q1"), { state: "joined", pubA: KEY }));
+    await assertFails(updateDoc(session(db, "q1"), { state: "delivered", ...bundle }));
+    await assertSucceeds(updateDoc(session(db, "q1"), { state: "delivered", pubA: KEY, ...bundle }));
+    await assertFails(updateDoc(session(db, "q1"), { state: "delivered", pubA: "B".repeat(44), ...bundle }));
   });
 
   it("expired sessions cannot be answered", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore() as unknown as Firestore, `users/${ALICE}/pairing/old`), {
+      await setDoc(session(ctx.firestore() as unknown as Firestore, "old"), {
         state: "waiting", mode: "qr", createdAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(Date.now() - 1000),
       });
     });
-    await assertFails(updateDoc(doc(dbAs(ALICE), `users/${ALICE}/pairing/old`), { state: "delivered", ciphertext: "x" }));
+    await assertFails(updateDoc(session(dbAs(ALICE), "old"), { state: "delivered", pubA: KEY, ...bundle }));
   });
 });

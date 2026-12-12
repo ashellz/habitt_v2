@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/l10n/app_localizations_en.dart';
+import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/services/habitt_auth_service.dart';
+import 'package:habitt/services/habitt_key_manager.dart';
+import 'package:habitt/services/habitt_sync/pairing.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
+import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../fixtures/fake_firebase_auth.dart';
+import '../fixtures/habitt_sync_fakes.dart';
+
+final _loc = AppLocalizationsEn();
+
+void main() {
+  late FakeVaultStore vault;
+  late FakePairingStore pairing;
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    vault = FakeVaultStore();
+    pairing = FakePairingStore();
+    SharedPreferences.setMockInitialValues({HabittSyncProvider.uidPref: 'u'});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  HabittSyncProvider device({FakeFirebaseAuth? firebase}) {
+    final sync = HabittSyncProvider(
+      prefs: prefs,
+      auth: HabittAuthService(
+        auth: firebase ?? FakeFirebaseAuth(FakeUser('u', email: 'a@b.c')),
+        functions: FakeFunctions(),
+      ),
+      keys: HabittKeyManager(storage: FakeKeyStorage(), vault: vault),
+      pairing: pairing,
+    );
+    addTearDown(sync.dispose);
+    return sync;
+  }
+
+  /// Not pumpAndSettle: loading spinners never settle.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> open(
+    WidgetTester tester,
+    HabittSyncProvider sync, {
+    Locale locale = const Locale('en'),
+  }) async {
+    tester.view
+      ..physicalSize = const Size(360, 780)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ColorProvider(prefs)),
+          ChangeNotifierProvider.value(value: sync),
+        ],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder:
+                  (context) => TextButton(
+                    onPressed:
+                        () => showHabittSyncSheet(
+                          context,
+                          const HabittSyncSheet(),
+                        ),
+                    child: const Text('open'),
+                  ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await settle(tester);
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
+    await settle(tester);
+  }
+
+  testWidgets('email sign-up up to the confirmation step', (tester) async {
+    await prefs.clear();
+    await open(tester, device(firebase: FakeFirebaseAuth()));
+    await tap(tester, _loc.habittSyncSignInWithEmail);
+    await tap(tester, _loc.habittSyncNewHere);
+    await tester.enterText(find.byType(TextField).first, 'a@b.c');
+    await tester.enterText(find.byType(TextField).last, 'secret1');
+    await tap(tester, _loc.habittSyncCreateAccount);
+    expect(find.text(_loc.habittSyncVerifyDesc('a@b.c')), findsOneWidget);
+  });
+
+  testWidgets('set-up stops until the Recovery Code is saved', (tester) async {
+    await open(tester, device());
+    await tap(tester, _loc.habittSyncSetUp);
+    expect(find.byType(RecoveryCodeCard), findsOneWidget);
+
+    // the button is off until then
+    await tester.tap(find.text(_loc.habittSyncContinue), warnIfMissed: false);
+    await settle(tester);
+    expect(find.byType(RecoveryCodeCard), findsOneWidget);
+    expect(vault.vaults, isEmpty);
+
+    await tap(tester, _loc.habittSyncSavedIt);
+    await tap(tester, _loc.habittSyncContinue);
+    expect(vault.vaults, contains('u'));
+    expect(find.text(_loc.habittSyncLinkAnother), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a new device links with the short code', (tester) async {
+    final old = device();
+    await settle(tester);
+    await old.createVault(old.prepareVault());
+
+    final sync = device();
+    await open(tester, sync);
+    expect(find.text(_loc.habittSyncUnlockTitle), findsOneWidget);
+    await tap(tester, _loc.habittSyncLinkThis);
+    expect(find.byType(QrImageView), findsOneWidget);
+    await tap(tester, _loc.habittSyncUseCode);
+
+    final code = pairing.sessions.values.single.code!;
+    expect(
+      find.text('${code.substring(0, 4)}-${code.substring(4)}'),
+      findsOneWidget,
+    );
+    final sender = old.newSender();
+    addTearDown(sender.dispose);
+    await sender.joinCode(code);
+    await settle(tester);
+    expect(sender.step, SenderStep.comparing);
+    final digits = sender.digits!;
+    expect(
+      find.text('${digits.substring(0, 3)} ${digits.substring(3)}'),
+      findsOneWidget,
+    );
+
+    await tap(tester, _loc.habittSyncYes);
+    expect(find.text(_loc.habittSyncConfirmOther), findsOneWidget);
+    expect(sync.stage, HabittSyncStage.needsKey);
+    await sender.approve();
+    await settle(tester);
+    expect(sync.stage, HabittSyncStage.ready);
+    expect(find.text(_loc.habittSyncThisDeviceLinked), findsNothing);
+    expect(find.textContaining('a@b.c'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a wrong Recovery Code says so', (tester) async {
+    final old = device();
+    await settle(tester);
+    await old.createVault(old.prepareVault());
+    await open(tester, device());
+    await tap(tester, _loc.habittSyncUseRecoveryCode);
+    await tester.enterText(find.byType(TextField), 'nonsense');
+    await tap(tester, _loc.unlockAction);
+    expect(find.text(_loc.habittSyncRecoveryInvalid), findsOneWidget);
+    expect(find.byType(NewDefaultButton), findsWidgets);
+  });
+
+  // Text in some languages is much longer; an overflow fails the test.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('fits a small screen in $locale', (tester) async {
+      final sync = device();
+      await settle(tester);
+      await sync.createVault(sync.prepareVault());
+      await open(tester, sync, locale: locale);
+      final loc = lookupAppLocalizations(locale);
+      await tap(tester, loc.habittSyncRecoveryCode);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(RecoveryCodeCard), findsOneWidget);
+    });
+  }
+}

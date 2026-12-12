@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Keys are generated on the device and never stored readable on the server
-On first Habitt Sync setup for an account, the app SHALL generate a 256-bit data key (DK), an X25519 key pair and an Ed25519 key pair on the device. The server SHALL only ever hold these keys wrapped by the Recovery Code, and SHALL hold the public keys in `users/{uid}/public/keys`. No key SHALL be stored on the server wrapped by the PIN.
+On first Habitt Sync setup for an account, the app SHALL generate a 256-bit data key (DK), an X25519 key pair and an Ed25519 key pair on the device. The server SHALL only ever hold these keys wrapped by the Recovery Code, and SHALL hold the public keys in `users/{uid}/public/keys`.
 
 #### Scenario: First device sets up Habitt Sync
 - **WHEN** a signed-in user with no existing Habitt Sync vault turns on Habitt Sync
@@ -45,12 +45,12 @@ A device signed into an account with an existing vault but no local key bundle S
 - **WHEN** the pairing data was altered in transit
 - **THEN** decryption fails on the new device and no key is installed
 
-### Requirement: PIN is a local lock only
-Turning on, changing or turning off the PIN for Habitt Sync SHALL only affect the key copy on that device and SHALL make no server calls.
+### Requirement: No PIN
+Habitt Sync SHALL NOT ask for a PIN. A linked device SHALL open its keys by itself on every app start, also offline. The PIN of the Drive, iCloud and local backups is separate and unchanged.
 
-#### Scenario: Change PIN
-- **WHEN** the user changes the PIN on one device
-- **THEN** no Firestore or Storage write happens and other devices are unaffected
+#### Scenario: App restart on a linked device
+- **WHEN** the user restarts the app on a linked device
+- **THEN** Habitt Sync is ready without asking for anything
 
 ### Requirement: Apple devices can share the key through iCloud Keychain
 If implemented in Phase 1 (see design decision D3), on iOS/macOS the key bundle SHALL be stored synchronizable in iCloud Keychain, keyed by Firebase uid. A device that finds a synced bundle SHALL use it only if its public key matches the account's published `public/keys`; otherwise it SHALL fall back to pairing.

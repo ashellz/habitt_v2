@@ -149,6 +149,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="com.android.vending.BILLING"/>
+    <!-- Habitt Sync: scan the QR code that links two devices. Asked for only when the scanner opens. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <!-- Required alongside Health Connect's own permissions: steps/workouts are gated
          by this OS-level sensor permission underneath Health Connect. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>

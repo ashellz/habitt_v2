@@ -209,21 +209,45 @@ service cloud.firestore {
       // Short-lived pairing sessions (TTL on expiresAt). The new device creates
       // the session; an existing device of the same user finds it (by id from
       // the QR code, or by querying `code` within this uid) and fills in the
-      // encrypted key bundle.
+      // encrypted key bundle. A session only moves forward, every field is
+      // written once, and each step may add only its own fields:
+      //
+      //   qr:   waiting -> delivered (pubA + bundle)
+      //   code: waiting (commitB, a hash of the new device's public key)
+      //         -> joined (pubA) -> revealed (pubB) -> delivered (bundle)
+      //
+      // In code mode pubB must stay hidden until pubA is fixed, or the 6-digit
+      // check could be brute forced (design.md, Phase 1 notes).
       match /pairing/{sessionId} {
+        function changes(fields) {
+          return data().diff(resource.data).affectedKeys().hasOnly(fields);
+        }
+        function step(mode, from, to) {
+          return resource.data.mode == mode
+            && resource.data.state == from
+            && data().state == to;
+        }
+        function isKey(field) {
+          return isStringOfSize(data().get(field, null), 1, 128);
+        }
+        function hasBundle() {
+          return isStringOfSize(data().get('nonce', null), 1, 64)
+            && isStringOfSize(data().get('ciphertext', null), 1, 4096)
+            && isStringOfSize(data().get('tag', null), 1, 64);
+        }
+
         allow read, delete: if isOwner(uid);
         allow create: if isOwner(uid)
           && isSafeId(sessionId)
-          && data().keys().hasOnly(['state', 'mode', 'code', 'pubB', 'createdAt', 'expiresAt'])
           && data().state == 'waiting'
           && (
             (data().mode == 'qr'
-              && data().get('code', null) == null
-              && data().get('pubB', null) == null)
+              && data().keys().hasOnly(['state', 'mode', 'createdAt', 'expiresAt']))
             || (data().mode == 'code'
+              && data().keys().hasOnly(['state', 'mode', 'code', 'commitB', 'createdAt', 'expiresAt'])
               && data().get('code', null) is string
               && data().code.matches('^[0-9A-HJKMNP-TV-Z]{8}$')
-              && isStringOfSize(data().get('pubB', null), 1, 128))
+              && isKey('commitB'))
           )
           && data().createdAt == request.time
           && data().expiresAt is timestamp
@@ -231,17 +255,21 @@ service cloud.firestore {
           && data().expiresAt <= request.time + duration.value(10, 'm');
         allow update: if isOwner(uid)
           && resource.data.expiresAt > request.time
-          && data().keys().hasOnly([
-            'state', 'mode', 'code', 'pubB', 'pubA', 'nonce', 'ciphertext', 'tag',
-            'createdAt', 'expiresAt'
-          ])
-          // Only the exchange fields may change; the session's identity stays.
-          && data().diff(resource.data).affectedKeys().hasOnly(['state', 'pubA', 'nonce', 'ciphertext', 'tag'])
-          && data().state in ['confirming', 'delivered']
-          && (data().get('pubA', null) == null || isStringOfSize(data().pubA, 1, 128))
-          && (data().get('nonce', null) == null || isStringOfSize(data().nonce, 1, 64))
-          && (data().get('ciphertext', null) == null || isStringOfSize(data().ciphertext, 1, 4096))
-          && (data().get('tag', null) == null || isStringOfSize(data().tag, 1, 64));
+          && (
+            (step('qr', 'waiting', 'delivered')
+              && changes(['state', 'pubA', 'nonce', 'ciphertext', 'tag'])
+              && isKey('pubA')
+              && hasBundle())
+            || (step('code', 'waiting', 'joined')
+              && changes(['state', 'pubA'])
+              && isKey('pubA'))
+            || (step('code', 'joined', 'revealed')
+              && changes(['state', 'pubB'])
+              && isKey('pubB'))
+            || (step('code', 'revealed', 'delivered')
+              && changes(['state', 'nonce', 'ciphertext', 'tag'])
+              && hasBundle())
+          );
       }
     }
   }

@@ -1,7 +1,7 @@
 # Habitt Sync — Real-Time Firebase Sync Design Plan
 
 > **Scope:** Design plan only (no code changes). Target repository: `habitt_v2` (v2.6.1+122, Firebase project `habit-tracker-df84b`).
-> **Status:** Owner decisions taken 2026-12-10. The implementation plan, decisions and phases live in [`openspec/changes/add-habitt-sync/`](../openspec/changes/add-habitt-sync/design.md) and override this document where they differ. Summary: gzip yes; FCM pushes deferred; iCloud Keychain key sync in Phase 1 if small; free launch period (1–3 months) then subscription with 30-day grace and server data deletion; `europe-west1`; QR + short code both in Phase 1; no server-side blocking of removed devices; in-app deletion plus a public deletion page.
+> **Status:** Owner decisions taken 2026-12-10. The implementation plan, decisions and phases live in [`openspec/changes/add-habitt-sync/`](../openspec/changes/add-habitt-sync/design.md) and override this document where they differ. Summary: gzip yes; FCM pushes deferred; iCloud Keychain key sync in Phase 1 if small; free launch period (1–3 months) then subscription with 30-day grace and server data deletion; `europe-west1`; QR + short code both in Phase 1; no server-side blocking of removed devices; in-app deletion plus a public deletion page; no PIN for Habitt Sync.
 
 ---
 
@@ -124,6 +124,8 @@ Every Habitt Sync user has a **Key Bundle** generated client-side using `Random.
    - Encrypts the Key Bundle with AES-256-GCM (`pairKey`, random 12-byte nonce, AAD `uid || sessionId`).
 5. **Device A** updates `users/{uid}/pairing/{sessionId}` with `{state: "delivered", pubA: ephA_pub, nonce, ciphertext, tag}`.
 6. **Device B** receives the update, computes the same `pairKey` using `ephB_priv`, `pubA`, and its local `qrSecret`, decrypts & verifies the GCM tag (proving the sender knew `qrSecret` — any server MITM fails authentication), stores the Key Bundle in local secure storage, and deletes `users/{uid}/pairing/{sessionId}`.
+
+> **Superseded:** as written below, a dishonest server could try keys until the digits match. The built flow adds a commitment step and confirmation on both devices, see `openspec/changes/add-habitt-sync/design.md` → Phase 1 notes.
 
 **Fallback flow — Short code + 6-digit SAS (desktop without camera, or remote devices):**
 

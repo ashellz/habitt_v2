@@ -8,7 +8,7 @@ Full research and reasoning: [`docs/realtime_sync_plan.md`](../../../docs/realti
 
 - New sync backend **Habitt Sync** (`BackupBackend.habittSync`) next to Google Drive, iCloud and on-device only. One backend active at a time.
 - Changes reach the user's other **open** devices in about 2–3 seconds; closed devices catch up on next open. No background push in v1.
-- **End-to-end encryption:** a per-user data key generated on device; new devices get it by QR code (or 8-character code + 6-digit match check); a 28-character Recovery Code restores it if every device is lost. The PIN stays a local lock only.
+- **End-to-end encryption:** a per-user data key generated on device; new devices get it by QR code (or 8-character code + 6-digit match check); a 28-character Recovery Code restores it if every device is lost. No PIN: that stays for Drive, iCloud and local backups.
 - On iOS/macOS the key also syncs through iCloud Keychain so a second Apple device unlocks without scanning (if a small amount of work, see design).
 - Sign-in: Google (no Drive permission), Sign in with Apple, email + password. Same Firebase account as Drive backup.
 - Storage: small changes in Cloud Firestore, full backups in Cloud Storage, region `europe-west1`. Data compressed before encryption.
@@ -21,7 +21,7 @@ Full research and reasoning: [`docs/realtime_sync_plan.md`](../../../docs/realti
 ## Capabilities
 
 ### New Capabilities
-- `habitt-sync-encryption`: key generation, device pairing, Recovery Code, local PIN lock, iCloud Keychain convenience.
+- `habitt-sync-encryption`: key generation, device pairing, Recovery Code, iCloud Keychain convenience.
 - `habitt-sync-realtime`: the Firestore/Storage sync backend, listeners, compaction, backend switching, account deletion.
 - `habitt-sync-subscription`: free launch period, subscription entitlement, advance notice, grace period and server data deletion.
 
