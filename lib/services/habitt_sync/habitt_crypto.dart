@@ -64,9 +64,7 @@ class HabittCrypto {
         List<int> b => b,
         _ => throw ArgumentError.value(field, 'fields'),
       };
-      out.add(
-        (ByteData(4)..setUint32(0, bytes.length)).buffer.asUint8List(),
-      );
+      out.add((ByteData(4)..setUint32(0, bytes.length)).buffer.asUint8List());
       out.add(bytes);
     }
     return out.toBytes();
@@ -81,10 +79,7 @@ class HabittCrypto {
     required String info,
     int length = 32,
   }) async {
-    final key = await Hkdf(
-      hmac: Hmac.sha256(),
-      outputLength: length,
-    ).deriveKey(
+    final key = await Hkdf(hmac: Hmac.sha256(), outputLength: length).deriveKey(
       secretKey: SecretKey(ikm),
       nonce: salt,
       info: utf8.encode(info),
@@ -147,10 +142,7 @@ class HabittCrypto {
     if (peerPublicKey.length != 32) throw const HabittDecryptException();
     final secret = await _x25519.sharedSecretKey(
       keyPair: own,
-      remotePublicKey: SimplePublicKey(
-        peerPublicKey,
-        type: KeyPairType.x25519,
-      ),
+      remotePublicKey: SimplePublicKey(peerPublicKey, type: KeyPairType.x25519),
     );
     final bytes = Uint8List.fromList(await secret.extractBytes());
     // A handful of malformed public keys force the result to all zeroes,

@@ -192,10 +192,11 @@ abstract class _PairingRole extends ChangeNotifier {
         );
   }
 
-  void _startExpiry() => _expiry = Timer(
-    pairingLifetime,
-    () => _fail(PairingFailure.expired, deleteSession: true),
-  );
+  void _startExpiry() =>
+      _expiry = Timer(
+        pairingLifetime,
+        () => _fail(PairingFailure.expired, deleteSession: true),
+      );
 
   /// Runs [step] after the ones before it, unless the pairing ended meanwhile.
   Future<void> _run(Future<void> Function() step) =>
@@ -321,11 +322,7 @@ class PairingReceiver extends _PairingRole {
         pubB: _keys.publicKey,
         secret: HabittCrypto.randomBytes(PairingQr.secretLength),
       );
-      session = PairingSession(
-        id: id,
-        mode: mode,
-        phase: PairingPhase.waiting,
-      );
+      session = PairingSession(id: id, mode: mode, phase: PairingPhase.waiting);
     } else {
       _code = CrockfordBase32.random(8);
       session = PairingSession(

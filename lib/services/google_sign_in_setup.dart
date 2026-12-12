@@ -1,6 +1,10 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:habitt/firebase_options.dart';
 
+/// Email of the Google account Drive backup is connected with (SharedPreferences,
+/// written by BackupProvider). Absent when Drive isn't connected.
+const kDriveAccountEmailPref = 'backup_user_email';
+
 Future<void>? _initialization;
 
 /// Initializes Google Sign-In once for the whole app: the plugin may only be

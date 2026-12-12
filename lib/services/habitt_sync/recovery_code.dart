@@ -57,9 +57,7 @@ class CrockfordBase32 {
 
   /// [length] random characters (5 bits each).
   static String random(int length) =>
-      HabittCrypto.randomBytes(
-        length,
-      ).map((b) => alphabet[b & 31]).join();
+      HabittCrypto.randomBytes(length).map((b) => alphabet[b & 31]).join();
 }
 
 /// The Recovery Code: 128 random bits plus one check byte, written as 28
@@ -98,10 +96,10 @@ class RecoveryCode {
   }
 
   static int _check(List<int> entropy) =>
-      const DartSha256().hashSync([
-        ...utf8.encode(_checkDomain),
-        ...entropy,
-      ]).bytes.first;
+      const DartSha256()
+          .hashSync([...utf8.encode(_checkDomain), ...entropy])
+          .bytes
+          .first;
 
   /// Grouped for display: `XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`.
   String get formatted {

@@ -137,11 +137,9 @@ class FirestorePairingStore implements PairingStore {
 
   @override
   Future<PairingSession?> findByCode(String uid, String code) async {
-    final found = await _sessions(uid)
-        .where('code', isEqualTo: code)
-        .limit(5)
-        .get(_server)
-        .timeout(_timeout);
+    final found = await _sessions(
+      uid,
+    ).where('code', isEqualTo: code).limit(5).get(_server).timeout(_timeout);
     for (final doc in found.docs) {
       final session = _parse(doc);
       if (session?.phase == PairingPhase.waiting) return session;

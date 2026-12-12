@@ -93,7 +93,7 @@ class BackupProvider extends ChangeNotifier {
   bool get _sharesDevices =>
       _activeBackend == BackupBackend.googleDrive && _adapter != null;
 
-  static const String _kBackupUserEmailKey = 'backup_user_email';
+  static const String _kBackupUserEmailKey = kDriveAccountEmailPref;
   static const String _kBackupUserIdKey = 'backup_user_id';
   static const String _kAutoSyncEnabledKey = 'backup_auto_sync_enabled';
   static const String _kSyncSpeedKey = 'backup_sync_speed';
