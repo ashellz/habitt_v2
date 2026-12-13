@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:habitt/models/category.dart';
@@ -686,7 +684,6 @@ class _NewHabitsState extends State<NewHabits>
               _otherHabitsSection(otherHabits, dayKey),
 
             AddHabitButton(),
-            if (Platform.isAndroid) SizedBox(height: 24),
 
             if (bottomSpacing > 0) SizedBox(height: bottomSpacing),
           ],

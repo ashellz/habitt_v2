@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:confetti/confetti.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/util/get_capitalized_first.dart';
@@ -349,8 +351,19 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     final cp = context.watch<ColorProvider>();
     final habitProvider = context.watch<HabitProvider>();
     final hasActiveTimer = context.watch<TimerProvider>().hasActiveTimer;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const bottomNavBar = 95;
+    const bottomNavBar = 95.0;
+    const bottomBreathingRoom = 24.0;
+    // Android's nav bar is 95 + bottomPadding tall; iOS's nav bar sits at 95
+    // (classic) or 105 (liquid glass) from the bottom regardless of inset.
+    final bottomSpacer =
+        isIOS
+            ? math.max(
+              bottomPadding + bottomNavBar,
+              105.0 + bottomBreathingRoom,
+            )
+            : bottomPadding + bottomNavBar + bottomBreathingRoom;
 
     // The selected day, not just today: completing the last habit of a past
     // day celebrates too, like the completion sound already does.
@@ -443,7 +456,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                               : const SizedBox.shrink(),
                     ),
                     HomeHabitsView(dayLabel: _selectedDayLabel(context)),
-                    SizedBox(height: bottomPadding + bottomNavBar),
+                    SizedBox(height: bottomSpacer),
                   ],
                 ),
               ),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:habitt/demo/demo_habits.dart';
@@ -165,7 +164,6 @@ class _PlanHabitsState extends State<PlanHabits> {
           children: [
             ..._timeline(context, sections, dayKey),
             const AddHabitButton(),
-            if (Platform.isAndroid) const SizedBox(height: 24),
           ],
         ),
       ),

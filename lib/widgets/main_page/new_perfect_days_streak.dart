@@ -209,11 +209,6 @@ class _NewPerfectDaysStreakState extends State<NewPerfectDaysStreak>
                     colors: [gradient.left, rightColor],
                   ),
                   shape: RoundedRectangleBorder(
-                    side: BorderSide(
-                      width: 1,
-                      strokeAlign: BorderSide.strokeAlignOutside,
-                      color: Colors.white,
-                    ),
                     borderRadius: BorderRadius.circular(32),
                   ),
                 ),
