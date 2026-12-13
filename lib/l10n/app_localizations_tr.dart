@@ -4387,33 +4387,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu e-postanın zaten bir hesabı var. Daha önceki gibi giriş yap, bu yöntem ona eklenir.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Bu girişi zaten başka bir Habitt hesabı kullanıyor.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'Bu farklı bir hesap. Giriş yaptığın hesabı kullan.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync az önce başka bir cihazda kuruldu. Bunu onunla bağla.';
-
-  @override
-  String get habittSyncAddGoogle => 'Google ile girişi ekle';
-
-  @override
-  String get habittSyncAddApple => 'Apple ile girişi ekle';
-
-  @override
-  String get habittSyncAddPassword => 'Şifre ekle';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Böylece $email ve bu şifreyle de giriş yapabilirsin.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Giriş eklendi';
 
   @override
   String get habittSyncDisconnect => 'Habitt Sync bağlantısını kes';

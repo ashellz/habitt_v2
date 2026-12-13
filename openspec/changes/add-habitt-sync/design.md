@@ -40,6 +40,24 @@ The full technical design (data model, security rules text, Cloud Functions pseu
 
 **D10. Phase 1 screens are placeholders (2026-12-12).** The owner's Figma designs for login, sign up and forgot password replace the sign-in sheets, and the rest gets redesigned with the app's default components. Full list of screens, Figma nodes and rules: [`ui.md`](ui.md). Password reset stays in the browser (Firebase's page behind the emailed link) in v1.
 
+**D11. Backup & Sync becomes a choice between three options (2026-12-13).** Habitt Sync is the attractive card on top, Google Drive and iCloud are simpler cards below. Little text, each card explains itself. Each card shows what it needs: Habitt Sync needs an account, the others only a connected Google Drive or iCloud. Choosing Habitt Sync opens the login page. Details: `ui.md` → "Choosing a sync option".
+
+**D12. First sync: the user picks what to keep (owner, 2026-12-13).** Same three choices as Drive and iCloud: merge, use the synced data, use this phone's data. Phase 1 only links devices, no habits are sent yet; this is built in Phase 2 (tasks 2.6, 2.6a, 2.6b).
+
+| Habitt Sync has | This phone has | What happens |
+|---|---|---|
+| Nothing | Nothing or data | No question. Uploads a full backup right after set-up |
+| Data | Nothing | No question. Downloads everything |
+| Data | The same data | No question. Starts syncing |
+| Data | Different data | Asks "Which data do you want to keep?". Nothing syncs until the user answers, and it asks again on the next app open |
+
+- **Keep both** (preselected): existing merge logic, then a full upload.
+- **Habitt Sync:** replaces the data on this phone, after a confirmation.
+- **This phone:** replaces the synced data, after a confirmation that says the other linked devices change too.
+- **"This phone" must not be undone by the other device.** With Drive, the other devices merge the new backup, so their old habits can come back. Here the replacement writes a new random `resetId` into the encrypted `sync/metadata` payload (no rules change needed). A device that sees an unknown `resetId` drops its unsent changes and replaces its data with that backup instead of merging.
+- Before a phone's data is replaced, on either side, the app saves a local backup file, so a wrong choice can be undone from Local Backups.
+- The habit count and last change of the synced data also go into the encrypted metadata, so the question can show them without downloading the backup.
+
 ## Phases
 
 Each phase ends with its exit check passed. Phases 0–2 are code/infra; the owner's console and store work is tracked in ClickUp (list "Habitt").
@@ -87,7 +105,7 @@ An attacker gets one blind 1-in-a-million try per session, and a miss shows as d
 
 **QR: rechecked, not affected.** `pubB` and a 128-bit secret go from B's screen to A's camera and never touch the server; nothing short is compared. The steps are `waiting` → `delivered`.
 
-`firestore.rules` enforces exactly these steps and fields (34 emulator tests pass). **This rules change is not deployed** (checked 2026-12-12: the live rules are still the Phase 0 version). Until it is, QR linking works against the live project and short-code linking is refused. No shipped app uses pairing, so deploying it breaks nothing: `npx -y firebase-tools@latest deploy --only firestore:rules --project habit-tracker-df84b`.
+`firestore.rules` enforces exactly these steps and fields (34 emulator tests pass). **Deployed by the owner and checked on 2026-12-13:** the live rules match this file.
 
 ### Formats (fixed by `test/fixtures/habitt_sync_vectors.dart`, computed independently with Node)
 
@@ -114,7 +132,7 @@ An attacker gets one blind 1-in-a-million try per session, and a miss shows as d
 1. Build for both phones with `--dart-define=HABITT_SYNC=true`.
 2. Phone 1: profile → Backup & Sync → Habitt Sync → sign in with a **test** account → Set up → save the Recovery Code.
 3. Phone 2: sign in with the same account → Link with another device (shows a QR code).
-4. Phone 1: Link another device → scan it. Both say "Device linked". For the short code, choose "Use a code instead" on both (needs the rules change deployed).
+4. Phone 1: Link another device → scan it. Both say "Device linked". For the short code, choose "Use a code instead" on both.
 5. Account deletion (1.10): on one phone, Delete account. In the Firebase console check that the user is gone from Authentication, `users/<uid>` from Firestore and `users/<uid>/` from Storage. Repeat with an Apple account on an iPhone, and check that Habitt is gone from iPhone Settings → your name → Sign in with Apple.
 
 ## Risks / Trade-offs

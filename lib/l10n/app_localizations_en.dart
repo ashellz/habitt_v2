@@ -4381,33 +4381,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email already has an account. Sign in the way you did before, and this one gets added to it.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Another Habitt account already uses that sign-in.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'That\'s a different account. Use the one you\'re signed in with.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync was just set up on another device. Link this one to it.';
-
-  @override
-  String get habittSyncAddGoogle => 'Add Google sign-in';
-
-  @override
-  String get habittSyncAddApple => 'Add Apple sign-in';
-
-  @override
-  String get habittSyncAddPassword => 'Add a password';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Then you can also sign in with $email and this password.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Sign-in added';
 
   @override
   String get habittSyncDisconnect => 'Disconnect Habitt Sync';

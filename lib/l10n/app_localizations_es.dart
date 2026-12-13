@@ -4410,33 +4410,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este correo ya tiene una cuenta. Inicia sesión como antes y esta forma se añadirá.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Otra cuenta de Habitt ya usa ese inicio de sesión.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'Es otra cuenta. Usa la misma con la que iniciaste sesión.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync se acaba de configurar en otro dispositivo. Vincula este con él.';
-
-  @override
-  String get habittSyncAddGoogle => 'Añadir inicio de sesión con Google';
-
-  @override
-  String get habittSyncAddApple => 'Añadir inicio de sesión con Apple';
-
-  @override
-  String get habittSyncAddPassword => 'Añadir una contraseña';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Así también podrás iniciar sesión con $email y esta contraseña.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Inicio de sesión añadido';
 
   @override
   String get habittSyncDisconnect => 'Desconectar Habitt Sync';

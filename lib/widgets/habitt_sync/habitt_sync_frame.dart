@@ -212,8 +212,6 @@ String? habittSyncErrorText(AppLocalizations loc, Object error) {
         HabittAuthError.weakPassword => loc.habittSyncErrorWeakPassword,
         HabittAuthError.tooManyRequests => loc.habittSyncErrorTooMany,
         HabittAuthError.otherMethodExists => loc.habittSyncErrorOtherMethod,
-        HabittAuthError.alreadyLinkedElsewhere =>
-          loc.habittSyncErrorLinkedElsewhere,
         HabittAuthError.wrongAccount => loc.habittSyncErrorWrongAccount,
         HabittAuthError.requiresRecentLogin ||
         HabittAuthError.unknown => loc.habittSyncErrorUnknown,

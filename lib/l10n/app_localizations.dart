@@ -7378,12 +7378,6 @@ abstract class AppLocalizations {
   /// **'This email already has an account. Sign in the way you did before, and this one gets added to it.'**
   String get habittSyncErrorOtherMethod;
 
-  /// Error when adding a sign-in method
-  ///
-  /// In en, this message translates to:
-  /// **'Another Habitt account already uses that sign-in.'**
-  String get habittSyncErrorLinkedElsewhere;
-
   /// Error when confirming with a different Google/Apple account
   ///
   /// In en, this message translates to:
@@ -7395,36 +7389,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Habitt Sync was just set up on another device. Link this one to it.'**
   String get habittSyncErrorVaultExists;
-
-  /// Button: also allow signing in with Google
-  ///
-  /// In en, this message translates to:
-  /// **'Add Google sign-in'**
-  String get habittSyncAddGoogle;
-
-  /// Button: also allow signing in with Apple
-  ///
-  /// In en, this message translates to:
-  /// **'Add Apple sign-in'**
-  String get habittSyncAddApple;
-
-  /// Button and dialog title: also allow signing in with email and password
-  ///
-  /// In en, this message translates to:
-  /// **'Add a password'**
-  String get habittSyncAddPassword;
-
-  /// Dialog for adding a password
-  ///
-  /// In en, this message translates to:
-  /// **'Then you can also sign in with {email} and this password.'**
-  String habittSyncAddPasswordDesc(String email);
-
-  /// Confirmation popup after adding a sign-in method
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-in added'**
-  String get habittSyncMethodAdded;
 
   /// Button and dialog title
   ///

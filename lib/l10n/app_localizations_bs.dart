@@ -4380,33 +4380,12 @@ class AppLocalizationsBs extends AppLocalizations {
       'Za ovaj email već postoji račun. Prijavi se kao ranije i ovaj način će biti dodan.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Drugi Habitt račun već koristi tu prijavu.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'To je drugi račun. Koristi onaj s kojim je obavljena prijava.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync je upravo postavljen na drugom uređaju. Poveži ovaj s njim.';
-
-  @override
-  String get habittSyncAddGoogle => 'Dodaj prijavu s Googleom';
-
-  @override
-  String get habittSyncAddApple => 'Dodaj prijavu s Appleom';
-
-  @override
-  String get habittSyncAddPassword => 'Dodaj lozinku';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Tada se možeš prijaviti i sa $email i ovom lozinkom.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Prijava je dodana';
 
   @override
   String get habittSyncDisconnect => 'Isključi Habitt Sync';

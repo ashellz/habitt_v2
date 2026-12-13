@@ -35,9 +35,6 @@ enum HabittAuthError {
   /// gets connected as soon as the user signs in the way they did before.
   otherMethodExists,
 
-  /// That Google/Apple account already belongs to another Habitt account.
-  alreadyLinkedElsewhere,
-
   /// Confirmed with a different account than the one signed in.
   wrongAccount,
 
@@ -233,42 +230,10 @@ class HabittAuthService {
     try {
       await user!.linkWithCredential(pending.credential);
     } catch (e) {
-      // signed in all the same; it can be added from the sheet later
+      // signed in all the same; signing in the same way again retries it
       debugPrint('[HABITT_SYNC] linking failed: ${e.runtimeType}');
     }
   }
-
-  // --- Linking -------------------------------------------------------------
-
-  /// Adds another way to sign in to the current account. [password] is for
-  /// [HabittSignInMethod.email], which uses the account's own address.
-  Future<void> link(HabittSignInMethod method, {String? password}) =>
-      _guard(() async {
-        final user = currentUser;
-        if (user == null) throw StateError('signed out');
-        switch (method) {
-          case HabittSignInMethod.google:
-            kIsWeb
-                ? await user.linkWithPopup(GoogleAuthProvider())
-                : await user.linkWithCredential(await _googleCredential());
-          case HabittSignInMethod.apple:
-            if (kIsWeb) {
-              await user.linkWithPopup(_appleWebProvider);
-            } else if (_nativeApple) {
-              await user.linkWithCredential((await _appleCredential()).$1);
-            } else {
-              await user.linkWithProvider(_appleWebProvider);
-            }
-          case HabittSignInMethod.email:
-            await user.linkWithCredential(
-              EmailAuthProvider.credential(
-                email: user.email!,
-                password: _filled(password, HabittAuthError.weakPassword),
-              ),
-            );
-        }
-        await user.reload();
-      });
 
   // --- Re-authentication ---------------------------------------------------
 
@@ -494,11 +459,13 @@ class HabittAuthService {
     'too-many-requests' => HabittAuthError.tooManyRequests,
     'account-exists-with-different-credential' =>
       HabittAuthError.otherMethodExists,
-    'credential-already-in-use' => HabittAuthError.alreadyLinkedElsewhere,
     'user-mismatch' => HabittAuthError.wrongAccount,
     'requires-recent-login' => HabittAuthError.requiresRecentLogin,
     'canceled' ||
     'cancelled' ||
+    // "Cancel" on the provider's own page, which Android reports separately
+    // from closing the window
+    'user-cancelled' ||
     'web-context-canceled' ||
     'web-context-cancelled' ||
     'popup-closed-by-user' ||

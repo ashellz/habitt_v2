@@ -7,6 +7,33 @@ The app SHALL offer Habitt Sync alongside Google Drive, iCloud and on-device onl
 - **WHEN** a Drive user switches to Habitt Sync
 - **THEN** Drive sync stops, Drive files stay untouched, old sync cursors are cleared, and Habitt Sync uploads the local data (or shows the restore choice dialog if a vault already exists)
 
+### Requirement: First sync on a device
+After set-up or linking, Habitt Sync SHALL transfer the full data, not only later changes. When both the vault and the device hold data and it differs, the app SHALL ask whether to keep both, the synced data or this device's data, and SHALL NOT sync until the user answers. Before any device's data is replaced, the app SHALL save a local backup file.
+
+#### Scenario: First device
+- **WHEN** Habitt Sync is set up and the vault is empty
+- **THEN** a full encrypted backup of the device's habits and history is uploaded right away
+
+#### Scenario: Second device without data
+- **WHEN** a device without habits is linked
+- **THEN** it downloads all habits and history without asking
+
+#### Scenario: Both have the same data
+- **WHEN** a linked device holds the same data as the vault
+- **THEN** syncing starts without asking
+
+#### Scenario: Keep both
+- **WHEN** the data differs and the user picks "Keep both"
+- **THEN** habits and history are merged with the existing merge logic and both devices end up with the same data
+
+#### Scenario: Keep this phone's data
+- **WHEN** the data differs, the user picks "This phone" and confirms
+- **THEN** the vault is replaced, and the other linked devices replace their data with it instead of merging their old habits back
+
+#### Scenario: Question dismissed
+- **WHEN** the user closes the question without choosing
+- **THEN** nothing is uploaded or downloaded and the question returns on the next app open
+
 ### Requirement: Changes reach open devices within seconds
 When Habitt Sync is active, a local change SHALL be uploaded as an encrypted delta after a 1.5-second debounce (flushed immediately when the app is paused). Other devices with the app in the foreground SHALL receive it through a Firestore listener and merge it with the existing merge logic (`Habit.merge`, `mergeDaySnapshot`, `NewDayGate`).
 

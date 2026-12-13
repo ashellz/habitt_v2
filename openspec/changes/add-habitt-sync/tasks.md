@@ -32,6 +32,8 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.4a Errors: a rejected write (Firestore/Storage `permission-denied`, e.g. a rules mismatch) shows the existing generic sync error and is logged; no special UI. Phase 5 adds its own "access ended" message for writes rejected by the access check
 - [ ] 2.5 `home_page.dart`: detach/attach listeners on pause/resume, no overlay for live deltas
 - [ ] 2.6 Backend switching flows (Drive/iCloud ↔ Habitt Sync) and restore choice dialog with backend enum
+- [ ] 2.6a First sync after set-up or linking (D12): first upload, silent download on an empty phone, "Which data do you want to keep?" when both differ, nothing syncs until answered
+- [ ] 2.6b "This phone" replaces the data everywhere: `resetId` and habit count in the encrypted metadata, other devices replace instead of merge, automatic local backup before any replacement. Tests with two devices for all three choices
 - [ ] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
 - [ ] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
 - [ ] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
@@ -39,6 +41,10 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.11 Login, sign up and forgot password pages from Figma (nodes and changes in `ui.md`), light and dark, replacing `habitt_sync_sign_in.dart`; Name field uses the existing `name` pref; add the "confirm your email" page. **Do this first in Phase 2**, the designs are ready
 - [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
 - [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
+- [x] 2.14 Cancelling Apple sign-in showed an error (owner's test, 2026-12-13). Android reports "Cancel" on Apple's page as `user-cancelled`; now treated as cancelled. To be confirmed by the owner on the phone
+- [ ] 2.15 Logos in front of every sign-in option: `google.svg`, `apple.svg`, `mail.svg` are all in `assets/images/new-svg/`, see `ui.md`. **Do together with 2.11**
+- [ ] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`). Mockup made 2026-12-13, owner picked style B. Replaces the plain card in 2.7. With the flag off the current screen stays
+- [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
 
 ## 3. Docs, legal, beta
 

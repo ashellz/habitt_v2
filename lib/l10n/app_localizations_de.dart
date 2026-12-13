@@ -4423,33 +4423,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zu dieser E-Mail gibt es schon ein Konto. Melde dich wie zuvor an, dann wird diese Anmeldung hinzugefügt.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Diese Anmeldung wird schon von einem anderen Habitt-Konto verwendet.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'Das ist ein anderes Konto. Verwende das, mit dem du angemeldet bist.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync wurde gerade auf einem anderen Gerät eingerichtet. Verbinde dieses damit.';
-
-  @override
-  String get habittSyncAddGoogle => 'Google-Anmeldung hinzufügen';
-
-  @override
-  String get habittSyncAddApple => 'Apple-Anmeldung hinzufügen';
-
-  @override
-  String get habittSyncAddPassword => 'Passwort hinzufügen';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Dann kannst du dich auch mit $email und diesem Passwort anmelden.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Anmeldung hinzugefügt';
 
   @override
   String get habittSyncDisconnect => 'Habitt Sync trennen';

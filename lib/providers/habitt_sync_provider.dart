@@ -175,11 +175,6 @@ class HabittSyncProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> link(HabittSignInMethod method, {String? password}) async {
-    await auth.link(method, password: password);
-    notifyListeners();
-  }
-
   /// Turns Habitt Sync off on this device only. The account, its server data
   /// and the other devices stay, and so does Drive backup's sign-in.
   Future<void> disconnect() async {

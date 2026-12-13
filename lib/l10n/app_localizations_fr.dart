@@ -4422,33 +4422,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet e-mail a déjà un compte. Connecte-toi comme avant et cette méthode y sera ajoutée.';
 
   @override
-  String get habittSyncErrorLinkedElsewhere =>
-      'Un autre compte Habitt utilise déjà cette connexion.';
-
-  @override
   String get habittSyncErrorWrongAccount =>
       'C\'est un autre compte. Utilise celui de cette session.';
 
   @override
   String get habittSyncErrorVaultExists =>
       'Habitt Sync vient d\'être configuré sur un autre appareil. Associe celui-ci.';
-
-  @override
-  String get habittSyncAddGoogle => 'Ajouter la connexion Google';
-
-  @override
-  String get habittSyncAddApple => 'Ajouter la connexion Apple';
-
-  @override
-  String get habittSyncAddPassword => 'Ajouter un mot de passe';
-
-  @override
-  String habittSyncAddPasswordDesc(String email) {
-    return 'Tu pourras alors aussi te connecter avec $email et ce mot de passe.';
-  }
-
-  @override
-  String get habittSyncMethodAdded => 'Connexion ajoutée';
 
   @override
   String get habittSyncDisconnect => 'Déconnecter Habitt Sync';

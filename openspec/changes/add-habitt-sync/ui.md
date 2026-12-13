@@ -29,6 +29,28 @@ To change in the designs when building them:
 - **No "Remember me"**: the app always stays signed in.
 - Still to design: "confirm your email" page, the "Continue as <email>" state (Drive backup already signed in), error texts.
 
+## Choosing a sync option (D11, task 2.16)
+
+The Backup & Sync screen while nothing is connected:
+
+| Option | Look | Says (idea, not final) | Needs | Tap |
+|---|---|---|---|---|
+| **Habitt Sync** | Big, eye-catching card on top, in the style of `lib/widgets/profile/get_premium_widget.dart` (picture background, white text, small animation, card grows into the next page) | "Real-time sync on all your devices" | "Account needed" | Login page. If Drive is already connected: one tap "Continue as …" |
+| **Google Drive** | Plain card, Google Drive logo | "Saves to your own Drive" | "No Habitt account, just connect Google" | Connects as today |
+| **iCloud** (only where the app offers it today, iPhone/iPad) | Plain card, iCloud logo | "Saves to your own iCloud" | "No Habitt account, just connect iCloud" | Connects as today |
+
+- As few words as possible: logo, name, one short line, one small label for what it needs.
+- Only one option is on at a time. Once one is on, the screen shows that one's status and a way to switch.
+- Local backups and Import from other apps stay below, clearly separate from the sync options.
+- No "Free during launch" and no "Live" label: the owner removed both in the mockup (2026-12-13).
+- **Habitt Sync card (owner picked style B, 2026-12-13):** no illustration. The card background is the Habitt logo gradient (below), `linear-gradient(135deg, #1473E1 -11%, #0184C0 36%, #00D683 112%)`, darker blue towards the bottom (`rgba(3,50,130)` from 0 at 30% to .46 at 100%), with a large white sync logo at 24% opacity cut off at the right edge. The connected card uses the same look. Same card in light and dark mode.
+- **Habitt Sync logo:** two round arrows with a check, on a white circle, in the Habitt logo gradient: top left to bottom right, `#1473E1` at 0%, `#0184C0` at 38%, `#00D683` at 100% (colours from the owner, direction and middle point measured from `assets/images/icon-dark-ios.png`). In front of the name "Habitt Sync" on every screen. Not the Firebase logo: users don't know it and it is another company's brand.
+- Mockup, light and dark: not connected, connected, and "Which data do you want to keep?" (D12): https://claude.ai/artifact/5BQfrZFJmwp6idHebLMnuW. Small grey text in it is slightly darker than `greyText` so it stays readable.
+
+## Logos (task 2.15)
+
+Every sign-in option has its logo in front. `assets/images/new-svg/google.svg` exists (the backup screen draws it in grey; sign-in buttons show Google's colours, as in Figma). `apple.svg` and `mail.svg` are there too (from the owner); `apple.svg` is near-black, so colour it with `cp.text` for dark mode. On the Figma login page email is a form and not a button, so the mail icon is only needed where email is a button.
+
 ## Everything new in Phase 1
 
 Files are in `lib/widgets/habitt_sync/`.
@@ -48,7 +70,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 9 | Link another device (linked device) | Camera with QR scanner, or code field and button; link to switch; "camera can't be used" state | `pairing_sheets.dart` |
 | 10 | Compare the number (both devices, code only) | 6 digits, No / Yes, then "confirm it on the other device" | `pairing_sheets.dart` |
 | 11 | Linking failed | Error, button "Try again" | `pairing_sheets.dart` |
-| 12 | Habitt Sync is on (main page once linked) | Status and email, list: link another device, Recovery Code; list: add Google / Apple / password; list: disconnect, delete account | `habitt_sync_sheet.dart` |
+| 12 | Habitt Sync is on (main page once linked) | Status and email, list: link another device, Recovery Code; list: disconnect, delete account | `habitt_sync_sheet.dart` |
 | 13 | View Recovery Code | Code card, button "Make a new code"; "changed on another device" state | `recovery_code_sheet.dart` |
 | 14 | Loading and "couldn't connect" states of the main sheet | Spinner; error and "Try again" | `habitt_sync_sheet.dart` |
 
@@ -58,7 +80,7 @@ Files are in `lib/widgets/habitt_sync/`.
 |---|---|---|
 | 15 | Enter Recovery Code | `recovery_code_sheet.dart` |
 | 16 | Start over (red button) | `habitt_sync_confirm_dialog.dart` |
-| 17 | Add a password (password field) | `habitt_sync_confirm_dialog.dart` |
+| 17 | ~~Add a password~~ removed | |
 | 18 | Disconnect Habitt Sync | `habitt_sync_confirm_dialog.dart` |
 | 19 | Delete account (red button; password field for email accounts) | `habitt_sync_confirm_dialog.dart` |
 
@@ -72,7 +94,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 23 | Red error text | `HabittSyncError` |
 | 24 | Recovery Code card | `RecoveryCodeCard` |
 | 25 | QR code (always black on white), camera view, big code/number text | `pairing_sheets.dart` |
-| 26 | Popups (existing component, new texts): Device linked, Email sent, Not confirmed yet, Sign-in added, account deleted | `habitt_sync_sheet.dart` |
+| 26 | Popups (existing component, new texts): Device linked, Email sent, Not confirmed yet, account deleted | `habitt_sync_sheet.dart` |
 
 ### Changes outside Habitt Sync
 

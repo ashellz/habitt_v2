@@ -123,16 +123,6 @@ void main() {
     });
   });
 
-  test('adding a password uses the account address', () async {
-    firebase.session(FakeUser('u', email: 'a@b.c'));
-    final auth = service();
-    await auth.link(HabittSignInMethod.email, password: 'secret1');
-    expect(auth.linkedMethods, {
-      HabittSignInMethod.google,
-      HabittSignInMethod.email,
-    });
-  });
-
   test('signing out keeps the session while Drive uses it', () async {
     firebase.session(FakeUser('u'));
     drive = true;
@@ -224,6 +214,9 @@ void main() {
       ),
       HabittAuthError.cancelled,
     );
+    for (final code in ['user-cancelled', 'web-context-canceled']) {
+      expect(map(FirebaseAuthException(code: code)), HabittAuthError.cancelled);
+    }
     expect(
       map(FirebaseAuthException(code: 'network-request-failed')),
       HabittAuthError.network,

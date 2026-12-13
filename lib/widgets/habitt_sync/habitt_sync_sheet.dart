@@ -143,30 +143,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     if (linked == true) _toast(loc.habittSyncLinkedDone);
   }
 
-  Future<void> _addMethod(HabittSignInMethod method) async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    if (method == HabittSignInMethod.email) {
-      final added = await showDialogSheet<bool>(
-        context: context,
-        builder:
-            (_) => HabittSyncConfirmDialog(
-              title: loc.habittSyncAddPassword,
-              desc: loc.habittSyncAddPasswordDesc(sync.email ?? ''),
-              confirmLabel: loc.save,
-              askPassword: true,
-              onConfirm: (password) => sync.link(method, password: password),
-            ),
-      );
-      if (added == true) _toast(loc.habittSyncMethodAdded);
-      return;
-    }
-    await _run(() async {
-      await sync.link(method);
-      _toast(loc.habittSyncMethodAdded);
-    });
-  }
-
   // --- Leaving -------------------------------------------------------------
 
   Future<void> _disconnect() async {
@@ -355,11 +331,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     AppLocalizations loc,
     HabittSyncProvider sync,
   ) {
-    final missing = HabittSignInMethod.values.toSet().difference(
-      sync.auth.linkedMethods,
-    );
-    // an account without an address (hidden by Apple) can't have a password
-    if (sync.email == null) missing.remove(HabittSignInMethod.email);
     return [
       Text(
         [loc.habittSyncThisDeviceLinked, sync.email ?? ''].join('\n').trim(),
@@ -384,23 +355,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
           ),
         ],
       ),
-      if (missing.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        HabittSyncCard(
-          rows: [
-            for (final method in missing)
-              ProfileOption(
-                cp: cp,
-                text: switch (method) {
-                  HabittSignInMethod.google => loc.habittSyncAddGoogle,
-                  HabittSignInMethod.apple => loc.habittSyncAddApple,
-                  HabittSignInMethod.email => loc.habittSyncAddPassword,
-                },
-                onTap: () => _addMethod(method),
-              ),
-          ],
-        ),
-      ],
     ];
   }
 }
