@@ -38,11 +38,11 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
 - [ ] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
 - [ ] 2.10 Tests: adapter with fake Firestore, `BackupProvider` concurrency, Drive/iCloud regression; manual two-device test
-- [ ] 2.11 Login, sign up and forgot password pages from Figma (nodes and changes in `ui.md`), light and dark, replacing `habitt_sync_sign_in.dart`; Name field uses the existing `name` pref; add the "confirm your email" page. **Do this first in Phase 2**, the designs are ready
+- [x] 2.11 Login, sign up, forgot password and "confirm your email" page, light and dark: `lib/pages/other_pages/habitt_account_page.dart` (done 2026-12-13). Replaced `habitt_sync_sign_in.dart`. To be confirmed by the owner on a phone
 - [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
 - [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
 - [x] 2.14 Cancelling Apple sign-in showed an error (owner's test, 2026-12-13). Android reports "Cancel" on Apple's page as `user-cancelled`; now treated as cancelled. To be confirmed by the owner on the phone
-- [ ] 2.15 Logos in front of every sign-in option: `google.svg`, `apple.svg`, `mail.svg` are all in `assets/images/new-svg/`, see `ui.md`. **Do together with 2.11**
+- [x] 2.15 Logos in front of the Google and Apple buttons (done with 2.11). `mail.svg` isn't used: email is a form, not a button
 - [ ] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`). Mockup made 2026-12-13, owner picked style B. Replaces the plain card in 2.7. With the flag off the current screen stays
 - [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
 

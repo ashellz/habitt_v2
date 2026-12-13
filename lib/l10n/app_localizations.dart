@@ -6976,47 +6976,65 @@ abstract class AppLocalizations {
   /// **'Continue as {email}'**
   String habittSyncContinueAs(String email);
 
+  /// Title, button and link of the login page
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get habittSyncLogIn;
+
+  /// Title, button and link of the sign-up page
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get habittSyncSignUp;
+
+  /// Login page, in front of the link habittSyncSignUp
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get habittSyncNoAccount;
+
+  /// Sign-up page, in front of the link habittSyncLogIn
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get habittSyncHaveAccount;
+
+  /// Between the email form and the Google / Apple buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Or'**
+  String get habittSyncOr;
+
   /// Button
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Apple'**
-  String get habittSyncSignInWithApple;
-
-  /// Button, opens the email and password fields
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with email'**
-  String get habittSyncSignInWithEmail;
+  /// **'Continue with Google'**
+  String get habittSyncContinueWithGoogle;
 
   /// Button
   ///
   /// In en, this message translates to:
-  /// **'Sign in'**
-  String get habittSyncSignIn;
+  /// **'Continue with Apple'**
+  String get habittSyncContinueWithApple;
 
-  /// Button
+  /// Forgot password page, above the email field
   ///
   /// In en, this message translates to:
-  /// **'Create account'**
-  String get habittSyncCreateAccount;
+  /// **'We\'ll send you a link to the email address you signed up with.'**
+  String get habittSyncForgotDesc;
+
+  /// Page title: a new email account waits for the link in the email to be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get habittSyncVerifyTitle;
 
   /// Text field hint
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get habittSyncPassword;
-
-  /// Link under the sign-in form, switches to creating an account
-  ///
-  /// In en, this message translates to:
-  /// **'New here? Create an account'**
-  String get habittSyncNewHere;
-
-  /// Link under the create-account form, switches to signing in
-  ///
-  /// In en, this message translates to:
-  /// **'Already have an account? Sign in'**
-  String get habittSyncHaveAccount;
 
   /// Link, sends a password reset email
   ///

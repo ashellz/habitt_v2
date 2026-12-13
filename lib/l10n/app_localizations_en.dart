@@ -4152,25 +4152,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habittSyncSignInWithApple => 'Sign in with Apple';
+  String get habittSyncLogIn => 'Log in';
 
   @override
-  String get habittSyncSignInWithEmail => 'Sign in with email';
+  String get habittSyncSignUp => 'Sign up';
 
   @override
-  String get habittSyncSignIn => 'Sign in';
+  String get habittSyncNoAccount => 'Don\'t have an account?';
 
   @override
-  String get habittSyncCreateAccount => 'Create account';
+  String get habittSyncHaveAccount => 'Already have an account?';
+
+  @override
+  String get habittSyncOr => 'Or';
+
+  @override
+  String get habittSyncContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get habittSyncContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get habittSyncForgotDesc =>
+      'We\'ll send you a link to the email address you signed up with.';
+
+  @override
+  String get habittSyncVerifyTitle => 'Confirm your email';
 
   @override
   String get habittSyncPassword => 'Password';
-
-  @override
-  String get habittSyncNewHere => 'New here? Create an account';
-
-  @override
-  String get habittSyncHaveAccount => 'Already have an account? Sign in';
 
   @override
   String get habittSyncForgotPassword => 'Forgot password?';

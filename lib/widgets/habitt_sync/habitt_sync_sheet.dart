@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
@@ -9,13 +10,22 @@ import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_confirm_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
-import 'package:habitt/widgets/habitt_sync/habitt_sync_sign_in.dart';
 import 'package:habitt/widgets/habitt_sync/pairing_sheets.dart';
 import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
-/// Habitt Sync from sign-in to a linked device, one step at a time: what it
+/// Opens Habitt Sync: the login page first when nobody is signed in.
+Future<void> openHabittSync(BuildContext context) async {
+  if (HabittAccountPage.isNeeded(context.read<HabittSyncProvider>()) &&
+      !await HabittAccountPage.open(context)) {
+    return;
+  }
+  if (!context.mounted) return;
+  await showHabittSyncSheet<void>(context, const HabittSyncSheet());
+}
+
+/// Habitt Sync from a signed-in account to a linked device, one step at a time: what it
 /// shows follows [HabittSyncProvider.stage].
 class HabittSyncSheet extends StatefulWidget {
   const HabittSyncSheet({super.key});
@@ -200,10 +210,8 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     return HabittSyncFrame(
       title: needsKey ? loc.habittSyncUnlockTitle : loc.habittSyncTitle,
       desc: switch (sync.stage) {
-        HabittSyncStage.signedOut => loc.habittSyncDesc,
-        HabittSyncStage.verifyEmail => loc.habittSyncVerifyDesc(
-          sync.email ?? '',
-        ),
+        HabittSyncStage.signedOut ||
+        HabittSyncStage.verifyEmail => loc.habittSyncDesc,
         HabittSyncStage.noVault => loc.habittSyncSetUpDesc,
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
@@ -215,8 +223,13 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         ...needsKey
             ? _unlockOptions(cp, loc)
             : switch (sync.stage) {
-              HabittSyncStage.signedOut => const [HabittSyncSignIn()],
-              HabittSyncStage.verifyEmail => _verifyEmail(loc),
+              HabittSyncStage.signedOut => _signedOut(loc, sync),
+              HabittSyncStage.verifyEmail => [
+                NewDefaultButton.primary(
+                  label: loc.habittSyncVerifyTitle,
+                  onPressed: () => HabittAccountPage.open(context),
+                ),
+              ],
               HabittSyncStage.noVault => [
                 NewDefaultButton.primary(
                   label: loc.habittSyncSetUp,
@@ -274,33 +287,26 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     );
   }
 
-  List<Widget> _verifyEmail(AppLocalizations loc) => [
-    NewDefaultButton.primary(
-      label: loc.habittSyncVerifyDone,
-      isLoading: _busy,
-      onPressed:
-          () => _run(() async {
-            if (await _sync.checkEmailVerified() || !mounted) return;
-            _overlay.show(
-              context: context,
-              cp: context.read<ColorProvider>(),
-              title: loc.habittSyncVerifyNotYet,
-              isError: true,
-            );
-          }),
-    ),
-    HabittSyncLink(
-      label: loc.habittSyncVerifyResend,
-      onTap:
-          () => _run(() async {
-            await _sync.auth.sendEmailVerification();
-            _toast(loc.habittSyncEmailSent);
-          }),
-    ),
-    HabittSyncLink(
-      label: loc.habittSyncUseOtherAccount,
-      onTap: () => _run(_sync.disconnect),
-    ),
+  /// The account already signed in for Drive backup, or the way to the login
+  /// page after signing out with this sheet open.
+  List<Widget> _signedOut(AppLocalizations loc, HabittSyncProvider sync) => [
+    if (sync.existingAccount == null)
+      NewDefaultButton.primary(
+        label: loc.habittSyncLogIn,
+        onPressed: () => HabittAccountPage.open(context),
+      )
+    else ...[
+      NewDefaultButton.primary(
+        label: loc.habittSyncContinueAs(sync.email ?? ''),
+        isLoading: _busy,
+        onPressed: () => _run(sync.continueWithExistingAccount),
+      ),
+      if (!sync.driveConnected)
+        HabittSyncLink(
+          label: loc.habittSyncUseOtherAccount,
+          onTap: () => _run(sync.auth.signOut),
+        ),
+    ],
   ];
 
   List<Widget> _unlockOptions(ColorProvider cp, AppLocalizations loc) => [

@@ -3,13 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/l10n/app_localizations_en.dart';
+import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/pairing.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
 import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
 import 'package:provider/provider.dart';
@@ -82,11 +82,7 @@ void main() {
             body: Builder(
               builder:
                   (context) => TextButton(
-                    onPressed:
-                        () => showHabittSyncSheet(
-                          context,
-                          const HabittSyncSheet(),
-                        ),
+                    onPressed: () => openHabittSync(context),
                     child: const Text('open'),
                   ),
             ),
@@ -105,13 +101,59 @@ void main() {
 
   testWidgets('email sign-up up to the confirmation step', (tester) async {
     await prefs.clear();
-    await open(tester, device(firebase: FakeFirebaseAuth()));
-    await tap(tester, _loc.habittSyncSignInWithEmail);
-    await tap(tester, _loc.habittSyncNewHere);
-    await tester.enterText(find.byType(TextField).first, 'a@b.c');
-    await tester.enterText(find.byType(TextField).last, 'secret1');
-    await tap(tester, _loc.habittSyncCreateAccount);
+    await prefs.setString('name', 'Old');
+    final firebase = FakeFirebaseAuth();
+    await open(tester, device(firebase: firebase));
+    await tap(tester, _loc.habittSyncSignUp);
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(3));
+    expect(find.text('Old'), findsOneWidget);
+    await tester.enterText(fields.at(0), 'New');
+    await tester.enterText(fields.at(1), 'a@b.c');
+    await tester.enterText(fields.at(2), 'secret1');
+    await tester.tap(find.byType(NewDefaultButton).first);
+    await settle(tester);
     expect(find.text(_loc.habittSyncVerifyDesc('a@b.c')), findsOneWidget);
+    expect(prefs.getString('name'), 'New');
+
+    await tap(tester, _loc.habittSyncVerifyDone);
+    expect(find.text(_loc.habittSyncVerifyNotYet), findsOneWidget);
+    firebase.accounts['a@b.c']!.$2.linkOpened = true;
+    await tap(tester, _loc.habittSyncVerifyDone);
+    // the page closed and the sheet goes on
+    expect(find.byType(HabittAccountPage), findsNothing);
+    expect(find.text(_loc.habittSyncSetUp), findsOneWidget);
+  });
+
+  testWidgets('an empty name keeps the old one', (tester) async {
+    await prefs.clear();
+    await prefs.setString('name', 'Old');
+    await open(tester, device(firebase: FakeFirebaseAuth()));
+    await tap(tester, _loc.habittSyncSignUp);
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), ' ');
+    await tester.enterText(fields.at(1), 'a@b.c');
+    await tester.enterText(fields.at(2), 'secret1');
+    await tester.tap(find.byType(NewDefaultButton).first);
+    await settle(tester);
+    expect(prefs.getString('name'), 'Old');
+  });
+
+  testWidgets('forgot password, then back to login', (tester) async {
+    await prefs.clear();
+    await open(tester, device(firebase: FakeFirebaseAuth()));
+    await tester.enterText(find.byType(TextField).first, 'a@b.c');
+    await tap(tester, _loc.habittSyncForgotPassword);
+    expect(find.text('a@b.c'), findsOneWidget); // carried over
+    await tap(tester, _loc.habittSyncContinue);
+    expect(find.text(_loc.habittSyncResetSent), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(_loc.habittSyncContinueWithGoogle), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(HabittAccountPage), findsNothing);
+    expect(find.byType(HabittSyncSheet), findsNothing);
   });
 
   testWidgets('set-up stops until the Recovery Code is saved', (tester) async {
@@ -185,6 +227,18 @@ void main() {
 
   // Text in some languages is much longer; an overflow fails the test.
   for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the login page fits a small screen in $locale', (
+      tester,
+    ) async {
+      await prefs.clear();
+      await open(tester, device(firebase: FakeFirebaseAuth()), locale: locale);
+      final loc = lookupAppLocalizations(locale);
+      tester.view.physicalSize = const Size(320, 568);
+      await settle(tester);
+      await tap(tester, loc.habittSyncSignUp);
+      expect(find.byType(TextField), findsNWidgets(3));
+    });
+
     testWidgets('fits a small screen in $locale', (tester) async {
       final sync = device();
       await settle(tester);

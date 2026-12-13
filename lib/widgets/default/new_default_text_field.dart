@@ -44,6 +44,9 @@ class NewDefaultTextField extends StatefulWidget {
     this.focusedErrorBorderColor,
     this.counterText,
     this.onSubmitted,
+    this.keyboardType,
+    this.autofillHints,
+    this.textInputAction,
   });
 
   final String? title;
@@ -80,6 +83,9 @@ class NewDefaultTextField extends StatefulWidget {
   final Color? errorBorderColor;
   final Color? focusedErrorBorderColor;
   final String? counterText;
+  final TextInputType? keyboardType;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
 
   @override
   State<NewDefaultTextField> createState() => _NewDefaultTextFieldState();
@@ -165,6 +171,10 @@ class _NewDefaultTextFieldState extends State<NewDefaultTextField> {
             minLines: widget.minLines,
             maxLines: widget.maxLines,
             obscureText: textObscured,
+            keyboardType: widget.keyboardType,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            autocorrect: widget.keyboardType != TextInputType.emailAddress,
 
             // Main input text style
             style:

@@ -4152,25 +4152,35 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get habittSyncSignInWithApple => 'Prijavi se s Appleom';
+  String get habittSyncLogIn => 'Prijavi se';
 
   @override
-  String get habittSyncSignInWithEmail => 'Prijavi se emailom';
+  String get habittSyncSignUp => 'Registruj se';
 
   @override
-  String get habittSyncSignIn => 'Prijavi se';
+  String get habittSyncNoAccount => 'Nemaš račun?';
 
   @override
-  String get habittSyncCreateAccount => 'Kreiraj račun';
+  String get habittSyncHaveAccount => 'Već imaš račun?';
+
+  @override
+  String get habittSyncOr => 'Ili';
+
+  @override
+  String get habittSyncContinueWithGoogle => 'Nastavi s Googleom';
+
+  @override
+  String get habittSyncContinueWithApple => 'Nastavi s Appleom';
+
+  @override
+  String get habittSyncForgotDesc =>
+      'Poslat ćemo ti link na email koji koristiš za svoj račun.';
+
+  @override
+  String get habittSyncVerifyTitle => 'Potvrdi email';
 
   @override
   String get habittSyncPassword => 'Lozinka';
-
-  @override
-  String get habittSyncNewHere => 'Nemaš račun? Kreiraj ga';
-
-  @override
-  String get habittSyncHaveAccount => 'Već imaš račun? Prijavi se';
 
   @override
   String get habittSyncForgotPassword => 'Zaboravljena lozinka?';

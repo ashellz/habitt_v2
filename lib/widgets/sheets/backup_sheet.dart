@@ -142,10 +142,7 @@ class _BackupSheetState extends State<BackupSheet> {
                               text: loc.habittSyncTitle,
                               svgPath: 'assets/images/new-svg/backup.svg',
                               onTap:
-                                  () => showHabittSyncSheet(
-                                    context,
-                                    const HabittSyncSheet(),
-                                  ),
+                                  () => openHabittSync(context),
                             ),
                           ],
                         ),

@@ -4159,25 +4159,35 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get habittSyncSignInWithApple => 'Apple ile giriş yap';
+  String get habittSyncLogIn => 'Giriş yap';
 
   @override
-  String get habittSyncSignInWithEmail => 'E-posta ile giriş yap';
+  String get habittSyncSignUp => 'Kaydol';
 
   @override
-  String get habittSyncSignIn => 'Giriş yap';
+  String get habittSyncNoAccount => 'Hesabın yok mu?';
 
   @override
-  String get habittSyncCreateAccount => 'Hesap oluştur';
+  String get habittSyncHaveAccount => 'Zaten hesabın var mı?';
+
+  @override
+  String get habittSyncOr => 'Veya';
+
+  @override
+  String get habittSyncContinueWithGoogle => 'Google ile devam et';
+
+  @override
+  String get habittSyncContinueWithApple => 'Apple ile devam et';
+
+  @override
+  String get habittSyncForgotDesc =>
+      'Kaydolduğun e-posta adresine bir bağlantı göndereceğiz.';
+
+  @override
+  String get habittSyncVerifyTitle => 'E-postanı onayla';
 
   @override
   String get habittSyncPassword => 'Şifre';
-
-  @override
-  String get habittSyncNewHere => 'Yeni misin? Hesap oluştur';
-
-  @override
-  String get habittSyncHaveAccount => 'Zaten hesabın var mı? Giriş yap';
 
   @override
   String get habittSyncForgotPassword => 'Şifreni mi unuttun?';
