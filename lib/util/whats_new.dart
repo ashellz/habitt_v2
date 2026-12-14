@@ -1,3 +1,7 @@
+/// Off: the sheet is not shown to anyone. Its UI and copy are kept for a later
+/// release; turn this back on once they describe it.
+const bool kWhatsNewEnabled = false;
+
 /// The release whose "What's new" sheet the app carries. Stored as the user's
 /// `lastSeenVersion` once the sheet is dismissed, so it shows once. Bump it
 /// (and the sheet's copy) when a later release gets its own sheet.

@@ -18,7 +18,7 @@ import 'package:provider/provider.dart';
 /// celebration is running, and stays due for the next launch. The current
 /// version is saved once it is dismissed, however it is dismissed.
 Future<void> maybeShowWhatsNew(BuildContext context) async {
-  if (!context.mounted) return;
+  if (!kWhatsNewEnabled || !context.mounted) return;
 
   // the join date reads as today until the habits have loaded, which would
   // wrongly count an existing user as new
