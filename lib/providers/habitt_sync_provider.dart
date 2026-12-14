@@ -6,6 +6,7 @@ import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_store.dart';
 import 'package:habitt/services/habitt_sync/pairing.dart';
 import 'package:habitt/services/habitt_sync/pairing_store.dart';
 import 'package:habitt/services/habitt_sync/recovery_code.dart';
@@ -33,15 +34,17 @@ enum HabittSyncStage {
 }
 
 /// Where this device stands with Habitt Sync, and the steps to get it ready.
-/// Only registered when `kHabittSyncEnabled` is on. Syncing itself comes with
-/// Phase 2; nothing here touches habits or the Drive/iCloud backup.
+/// Only registered when `kHabittSyncEnabled` is on. Syncing itself is in
+/// BackupProvider, which follows [stage]; nothing here touches habits.
 class HabittSyncProvider extends ChangeNotifier {
   HabittSyncProvider({
     required SharedPreferences prefs,
     HabittAuthService? auth,
     HabittKeyManager? keys,
     PairingStore? pairing,
+    HabittSyncStore Function(String uid)? openStore,
   }) : _prefs = prefs,
+       openStore = openStore ?? FirestoreHabittSyncStore.new,
        auth = auth ?? HabittAuthService(),
        keys = keys ?? HabittKeyManager(),
        _pairing = pairing ?? FirestorePairingStore() {
@@ -59,6 +62,13 @@ class HabittSyncProvider extends ChangeNotifier {
   final HabittAuthService auth;
   final HabittKeyManager keys;
   final PairingStore _pairing;
+
+  /// The synced data of one account, see BackupProvider.
+  final HabittSyncStore Function(String uid) openStore;
+
+  /// Stops the sync itself, while the account can still be used. Set by
+  /// BackupProvider; never throws.
+  Future<void> Function()? onTurnOff;
 
   late final StreamSubscription<User?> _authChanges;
   bool _signingIn = false;
@@ -170,6 +180,7 @@ class HabittSyncProvider extends ChangeNotifier {
   /// Turns Habitt Sync off on this device only. The account, its server data
   /// and the other devices stay, and so does Drive backup's sign-in.
   Future<void> disconnect() async {
+    await onTurnOff?.call();
     await keys.forgetOnThisDevice(_uid);
     await _prefs.remove(uidPref);
     try {
@@ -177,6 +188,21 @@ class HabittSyncProvider extends ChangeNotifier {
     } finally {
       await refresh();
     }
+  }
+
+  /// Another sync option takes over on this device. The keys stay on it, so
+  /// coming back only takes logging in. [keepSession] when the other option is
+  /// about to change the Firebase session itself.
+  Future<void> switchAway({bool keepSession = false}) async {
+    if (_prefs.getString(uidPref) == null) return;
+    await onTurnOff?.call();
+    await _prefs.remove(uidPref);
+    try {
+      if (!keepSession && !driveConnected) await auth.signOut();
+    } catch (e) {
+      debugPrint('[HABITT_SYNC] sign-out failed: ${e.runtimeType}');
+    }
+    await refresh();
   }
 
   /// Deletes the account and everything synced. Drive backup shares the
@@ -189,6 +215,7 @@ class HabittSyncProvider extends ChangeNotifier {
     final uid = _uid;
     final driveConnected = this.driveConnected;
     await auth.deleteAccount(password: password);
+    await onTurnOff?.call();
     await keys.forgetEverywhere(uid);
     await _prefs.remove(uidPref);
     if (driveConnected) await disconnectDrive();

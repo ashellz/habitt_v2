@@ -300,9 +300,17 @@ Future<void> main() async {
           value: profileImageProvider,
         ),
 
-        // HabittSyncProvider: no dependencies, created when its sheet opens.
+        // HabittSyncProvider: no dependencies. BackupProvider syncs with it
+        // once this device is linked.
         if (kHabittSyncEnabled)
-          ChangeNotifierProvider(create: (_) => HabittSyncProvider(prefs: prefs)),
+          ChangeNotifierProvider(
+            create: (_) {
+              final sync = HabittSyncProvider(prefs: prefs);
+              backupProvider.attachHabittSync(sync);
+              return sync;
+            },
+            lazy: false,
+          ),
 
         // 5. BackupProvider: Depends on HabitProvider for post-merge refresh.
         ChangeNotifierProxyProvider<HabitProvider, BackupProvider>(

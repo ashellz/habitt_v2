@@ -15,17 +15,24 @@ import 'package:habitt/models/drive_backup_file.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/providers/habit_provider.dart';
+import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
+import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/cloud_stall.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
 import 'package:habitt/services/drive_storage_adapter.dart';
 import 'package:habitt/services/google_sign_in_setup.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
 import 'package:habitt/services/icloud_storage_adapter.dart';
 import 'package:habitt/util/day_merge.dart';
 import 'package:habitt/util/update_last_date.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+part 'backup_provider_habitt_sync.dart';
 
 enum SyncState { idle, syncing, success, error }
 
@@ -80,6 +87,10 @@ enum SyncMode {
   /// delta cycle without compaction: downloads remote deltas + uploads own delta,
   /// but never creates a full backup. Used by the manual "Sync now" button.
   syncOnly,
+
+  /// Habitt Sync only: another device changed something while the app is open.
+  /// Fetches that, and uploads only if something changed here as well.
+  realtimeDelta,
 }
 
 class BackupProvider extends ChangeNotifier {
@@ -87,11 +98,169 @@ class BackupProvider extends ChangeNotifier {
     : _syncDevices = syncDevices;
 
   // the devices syncing this account and the Health device pick; it travels
-  // inside Drive backups only (iCloud devices share one Apple Health anyway)
+  // inside Drive and Habitt Sync backups only (iCloud devices share one Apple
+  // Health anyway)
   final SyncDevicesProvider? _syncDevices;
 
   bool get _sharesDevices =>
-      _activeBackend == BackupBackend.googleDrive && _adapter != null;
+      isHabittSyncActive ||
+      (_activeBackend == BackupBackend.googleDrive && _adapter != null);
+
+  // ─── Habitt Sync ──────────────────────────────────────
+  // The work is in backup_provider_habitt_sync.dart.
+
+  HabittSyncProvider? _habittSync;
+
+  /// Set while Habitt Sync is the chosen option and this device is linked.
+  HabittSyncEngine? _engine;
+  SecretKey? _engineKey;
+
+  /// Habits changed here since the last upload. True after an app start,
+  /// where nobody knows.
+  bool _hasLocalChanges = true;
+  bool _newsDuringSync = false;
+  bool _inForeground = true;
+
+  final Completer<void> _habitsAttached = Completer<void>();
+
+  /// The running sync replaced this device's data.
+  bool _restoredHere = false;
+  bool _habittErrorShown = false;
+
+  /// Values of [pendingNotification] that the UI translates.
+  static const habittSyncFailedNotice = 'habitt_sync_failed';
+  static const habittSyncRemovedNotice = 'habitt_sync_removed';
+
+  @visibleForTesting
+  static ({String name, String platform, String appVersion})? debugDevice;
+
+  bool get isHabittSyncActive => _engine != null;
+
+  /// Not null while the user has to choose which data to keep.
+  KeepQuestion? get keepQuestion => _engine?.question;
+
+  /// Syncs with Habitt Sync whenever [sync] says this device is linked.
+  /// Never called with the feature off.
+  void attachHabittSync(HabittSyncProvider sync) {
+    if (identical(_habittSync, sync)) return;
+    _habittSync = sync;
+    sync.onTurnOff = _leaveHabittSync;
+    void follow() => _followHabittSync().catchError((Object e) {
+      debugPrint('[HABITT_SYNC] start failed: ${e.runtimeType}');
+    });
+    sync.addListener(follow);
+    follow();
+  }
+
+  Future<void> answerKeepQuestion(KeepChoice choice) async {
+    await _waitUntilIdle();
+    final engine = _engine;
+    if (engine == null) return;
+    await engine.choose(choice);
+    notifyListeners();
+    await performSync();
+  }
+
+  /// Turns Drive or iCloud sync off here (their files stay) and Habitt Sync
+  /// on. The device has to be linked already.
+  Future<void> switchToHabittSync() async {
+    if (_habittSync?.stage != HabittSyncStage.ready) return;
+    _dropRunningSync();
+    try {
+      // only Google's own sign-in: the Firebase session is Habitt Sync's now
+      await _googleSignIn.signOut();
+    } catch (e) {
+      debugPrint('Google sign-out failed: $e');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    _activeBackend = BackupBackend.googleDrive;
+    await prefs.remove(_kActiveBackendKey);
+    await prefs.remove(_kLastAppliedBackupIdKey);
+    await prefs.remove(_kLastKnownDeltaIdsKey);
+    await _clearLocalAuthState(prefs);
+    await _startHabittSync();
+  }
+
+  /// The app goes to the background: whatever is waiting goes up now, and the
+  /// listeners go off until [resumeRealtime].
+  void pauseRealtime() {
+    _inForeground = false;
+    final engine = _engine;
+    if (engine == null) return;
+    engine.unwatch();
+    _periodicSyncTimer?.cancel();
+  }
+
+  /// Back in the foreground. The sync that follows starts the listeners.
+  void resumeRealtime() => _inForeground = true;
+
+  /// Runs [action], which changes habits behind the sync's back, with no
+  /// Habitt Sync run in between. [replaced]: what was here before is gone, so
+  /// the next sync compares both sides and asks. Otherwise everything goes up
+  /// in full, whatever date the added habits have.
+  Future<T> importingData<T>(
+    Future<T> Function() action, {
+    required bool replaced,
+  }) async {
+    if (_engine == null) return action();
+    await _waitUntilIdle();
+    final engine = _engine;
+    if (engine == null) return action();
+    final run = _SyncRun();
+    _activeRun = run;
+    try {
+      if (replaced) {
+        await engine.state.forgetData();
+      } else {
+        engine.state.publishAll = true;
+        await engine.state.save();
+      }
+      engine.unwatch();
+      return await action();
+    } finally {
+      if (identical(_activeRun, run)) {
+        _activeRun = null;
+        performSync().ignore();
+      }
+    }
+  }
+
+  Future<List<LinkedDevice>> linkedDevices() async {
+    final engine = _engine;
+    final key = _engineKey;
+    if (engine == null || key == null) return const [];
+    final devices = <LinkedDevice>[];
+    for (final device in await engine.store.listDevices()) {
+      var name = '';
+      try {
+        final label = device.encryptedLabel;
+        if (label != null) {
+          name =
+              (await BackupService.openPayload(label, key))['name'] as String;
+        }
+      } catch (_) {
+        // shown without a name
+      }
+      devices.add(
+        LinkedDevice(
+          id: device.id,
+          name: name,
+          platform: device.platform,
+          lastSeen: device.lastSeenAt,
+          isThisDevice: device.id == engine.deviceId,
+        ),
+      );
+    }
+    return devices..sort(
+      (a, b) =>
+          a.isThisDevice != b.isThisDevice
+              ? (a.isThisDevice ? -1 : 1)
+              : b.lastSeen.compareTo(a.lastSeen),
+    );
+  }
+
+  Future<void> removeLinkedDevice(String id) async =>
+      _engine?.store.deleteDevice(id);
 
   static const String _kBackupUserEmailKey = kDriveAccountEmailPref;
   static const String _kBackupUserIdKey = 'backup_user_id';
@@ -298,6 +467,10 @@ class BackupProvider extends ChangeNotifier {
 
   bool get isInitialized => _initCompleter.isCompleted;
 
+  /// Stands in for [initialize], which needs the Google plugins.
+  @visibleForTesting
+  void debugSkipInitialize() => _initCompleter.complete();
+
   // --- Getters -----------------------------------------------------------
 
   GoogleIdentity? get currentUser => _currentUser;
@@ -315,7 +488,7 @@ class BackupProvider extends ChangeNotifier {
   String? get progressMessage => _progressMessage;
   bool get isAutoSyncEnabled => _isAutoSyncEnabled;
   SyncSpeed get syncSpeed => _syncSpeed;
-  DateTime? get lastSyncTime => _lastSyncTime;
+  DateTime? get lastSyncTime => _engine?.state.lastSynced ?? _lastSyncTime;
   bool get needsMigration => _needsMigration;
   bool get isPinEnabled => _isPinEnabled;
   bool get pendingCloudPinEntry => _pendingCloudPinEntry;
@@ -395,7 +568,9 @@ class BackupProvider extends ChangeNotifier {
   /// True when the last successful sync was more than 5 minutes ago (or never).
   /// Used by the resume lifecycle handler to decide whether a full sync cycle
   /// is warranted or just an upload flush.
+  /// Habitt Sync always catches up: its listeners were off meanwhile.
   bool get isSyncStale =>
+      isHabittSyncActive ||
       _lastSyncTime == null ||
       DateTime.now().difference(_lastSyncTime!) > const Duration(minutes: 5);
 
@@ -443,6 +618,7 @@ class BackupProvider extends ChangeNotifier {
 
   void attachHabitProvider(HabitProvider provider) {
     _habitProvider = provider;
+    if (!_habitsAttached.isCompleted) _habitsAttached.complete();
   }
 
   // --- Progress helpers --------------------------------------------------
@@ -550,6 +726,7 @@ class BackupProvider extends ChangeNotifier {
   // --- Auto-sync ---------------------------------------------------------
 
   void scheduleAutoSync() {
+    if (isHabittSyncActive) return _scheduleHabittUpload();
     if (_adapter == null || !_isAutoSyncEnabled || _pendingRestoreDecision) {
       return;
     }
@@ -993,6 +1170,10 @@ class BackupProvider extends ChangeNotifier {
         notifyListeners();
         return;
       }
+
+      // Only one option at a time. Before the Firebase session changes, which
+      // may be to another account.
+      await _habittSync?.switchAway(keepSession: true);
 
       final credential = GoogleAuthProvider.credential(
         accessToken: authorization.accessToken,
@@ -1473,6 +1654,12 @@ class BackupProvider extends ChangeNotifier {
       _uploadRequestedDuringSync = false;
       scheduleAutoSync();
     }
+    if (_newsDuringSync) {
+      _newsDuringSync = false;
+      if (isHabittSyncActive) {
+        performSync(false, SyncMode.realtimeDelta).ignore();
+      }
+    }
   }
 
   /// Gives up on [run], which has shown no activity for a long while: called by
@@ -1487,7 +1674,7 @@ class BackupProvider extends ChangeNotifier {
     debugPrint('[SYNC] abandoned a sync that made no progress');
     _syncCycleStartedAt = null;
     _consecutiveSyncFailures++;
-    _startPeriodicSync();
+    isHabittSyncActive ? _retryHabittSync() : _startPeriodicSync();
     _syncState = SyncState.error;
     _lastError = 'Sync stopped: no progress';
     _progressMessage = null;
@@ -1511,6 +1698,8 @@ class BackupProvider extends ChangeNotifier {
 
   Future<void> _performSync(bool force, SyncMode mode) async {
     if (_syncState == SyncState.syncing) return;
+
+    if (isHabittSyncActive) return _performHabittSync(mode);
 
     if (_adapter == null) {
       debugPrint("Adapter is null");
@@ -1758,16 +1947,19 @@ class BackupProvider extends ChangeNotifier {
       _startPeriodicSync();
     }
     await _reloadAfterMerges();
-    if (_pendingStreakRecalc) {
-      _pendingStreakRecalc = false;
-      await _habitProvider?.assignStreaks();
-      await _habitProvider?.recalculateLongestStreaks();
-      _habitProvider?.statsProvider?.refreshStats(force: true);
-    }
+    await _recalculateAfterMerges();
     syncState = SyncState.success;
     progressMessage = null;
     _resetSyncProgress();
     notifyListeners();
+  }
+
+  Future<void> _recalculateAfterMerges() async {
+    if (!_pendingStreakRecalc) return;
+    _pendingStreakRecalc = false;
+    await _habitProvider?.assignStreaks();
+    await _habitProvider?.recalculateLongestStreaks();
+    _habitProvider?.statsProvider?.refreshStats(force: true);
   }
 
   Future<void> _persistLastSyncTime() async {
@@ -2994,6 +3186,7 @@ class BackupProvider extends ChangeNotifier {
       return;
     }
 
+    await _habittSync?.switchAway();
     await _adapter?.dispose();
     _adapter = candidate;
     _activeBackend = BackupBackend.iCloud;

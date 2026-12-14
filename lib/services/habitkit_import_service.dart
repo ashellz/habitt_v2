@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/premade_habit_type.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
@@ -105,6 +106,14 @@ class HabitKitImportService {
   static Future<bool> overwrite(
     BuildContext context,
     HabitKitImportResult result,
+  ) => context.read<BackupProvider>().importingData(
+    () => _overwrite(context, result),
+    replaced: true,
+  );
+
+  static Future<bool> _overwrite(
+    BuildContext context,
+    HabitKitImportResult result,
   ) async {
     try {
       final habitsBox = Hive.box<Habit>('habits');
@@ -137,6 +146,14 @@ class HabitKitImportService {
   /// Merges HabitKit data into existing local data.
   /// Habits with matching names (case-insensitive) share history; new ones are added.
   static Future<bool> merge(
+    BuildContext context,
+    HabitKitImportResult result,
+  ) => context.read<BackupProvider>().importingData(
+    () => _merge(context, result),
+    replaced: false,
+  );
+
+  static Future<bool> _merge(
     BuildContext context,
     HabitKitImportResult result,
   ) async {

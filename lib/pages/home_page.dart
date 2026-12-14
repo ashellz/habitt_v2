@@ -60,10 +60,13 @@ class _HomePageState extends State<HomePage>
     final categoryProvider = context.read<CategoryProvider>();
 
     if (state == AppLifecycleState.paused) {
-      context.read<BackupProvider>().flushPendingSyncIfNeeded();
+      context.read<BackupProvider>()
+        ..flushPendingSyncIfNeeded()
+        ..pauseRealtime();
     }
 
     if (state == AppLifecycleState.resumed) {
+      context.read<BackupProvider>().resumeRealtime();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final backupProvider = context.read<BackupProvider>();
 
