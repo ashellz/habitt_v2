@@ -36,7 +36,12 @@ class _ProfilePageState extends State<ProfilePage>
       backgroundColor: cp.habitBg,
       body: ListView(
         physics: const ClampingScrollPhysics(),
-        padding: EdgeInsets.zero,
+        // room for the floating nav bar (as on the home page), so the last
+        // options (Leave feedback, Backup & Sync) can scroll out from under
+        // it on short screens or with large text
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).padding.bottom + 95,
+        ),
         children: [
           ProfileTopPart(cp: cp),
           ProfileOptions(cp: cp, statusOverlay: _statusOverlay),
