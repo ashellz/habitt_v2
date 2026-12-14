@@ -4147,6 +4147,28 @@ class AppLocalizationsBs extends AppLocalizations {
       'Neka tvoje navike budu iste na svim uređajima. Šifrirane su i samo tvoji uređaji ih mogu pročitati.';
 
   @override
+  String get habittSyncTagline =>
+      'Sinhronizacija u stvarnom vremenu na svim uređajima';
+
+  @override
+  String get habittSyncAccountNeeded => 'Potreban nalog';
+
+  @override
+  String get habittSyncAccount => 'Nalog';
+
+  @override
+  String get backupOwnCloud => 'Ili koristi vlastiti cloud';
+
+  @override
+  String get backupSavedInDrive => 'Sačuvano na tvom Driveu';
+
+  @override
+  String get backupSavedInICloud => 'Sačuvano na tvom iCloudu';
+
+  @override
+  String get backupJustConnect => 'Samo poveži';
+
+  @override
   String habittSyncContinueAs(String email) {
     return 'Nastavi kao $email';
   }

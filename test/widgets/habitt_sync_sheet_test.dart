@@ -188,7 +188,8 @@ void main() {
     await tap(tester, _loc.habittSyncSavedIt);
     await tap(tester, _loc.habittSyncContinue);
     expect(vault.vaults, contains('u'));
-    expect(find.text(_loc.habittSyncLinkAnother), findsOneWidget);
+    // nothing left to do here
+    expect(find.byType(HabittSyncSheet), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 
@@ -226,8 +227,7 @@ void main() {
     await sender.approve();
     await settle(tester);
     expect(sync.stage, HabittSyncStage.ready);
-    expect(find.text(_loc.habittSyncThisDeviceLinked), findsNothing);
-    expect(find.textContaining('a@b.c'), findsOneWidget);
+    expect(find.byType(HabittSyncSheet), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 

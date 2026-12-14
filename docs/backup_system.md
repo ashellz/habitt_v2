@@ -17,7 +17,7 @@ Habitt uses a **delta-based, client-side encrypted** backup system supporting tw
 - `lib/models/backup_data.dart` — `BackupData`, `BackupMetadata` models
 - `lib/services/google_sign_in_setup.dart` — initializes Google Sign-In once, shared with Habitt Sync (the plugin allows a single `initialize`)
 
-**Habitt Sync (in development):** a third, realtime backend is being built behind `kHabittSyncEnabled` (off by default). So far it has its own sign-in, keys and device linking and does not sync anything. It never reads or writes the Drive/iCloud keys described here, but it shares the Firebase session with Drive backup. See `openspec/changes/add-habitt-sync/design.md`.
+**Habitt Sync (in development):** a third, realtime backend is being built behind `kHabittSyncEnabled` (off by default). So far it has its own sign-in, keys and device linking and does not sync anything. It never reads or writes the Drive/iCloud keys described here, but it shares the Firebase session with Drive backup. With the flag on, `BackupSheet` offers the three options as cards while nothing is connected (`sync_options_section.dart`), shows Habitt Sync's own state once it's linked (`habitt_sync_hero.dart`, `habitt_sync_linked.dart`), and adds a Habitt Sync card above the usual Drive/iCloud section when one of those is connected. With the flag off the screen is unchanged. Drive and iCloud are connected through `connect_cloud.dart` in both. See `openspec/changes/add-habitt-sync/design.md`.
 
 ---
 

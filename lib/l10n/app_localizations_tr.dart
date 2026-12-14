@@ -4154,6 +4154,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Alışkanlıklarını tüm cihazlarında aynı tut. Şifrelidirler ve onları yalnızca senin cihazların okuyabilir.';
 
   @override
+  String get habittSyncTagline =>
+      'Tüm cihazlarında gerçek zamanlı senkronizasyon';
+
+  @override
+  String get habittSyncAccountNeeded => 'Hesap gerekli';
+
+  @override
+  String get habittSyncAccount => 'Hesap';
+
+  @override
+  String get backupOwnCloud => 'Veya kendi bulutunu kullan';
+
+  @override
+  String get backupSavedInDrive => 'Drive\'ında saklanır';
+
+  @override
+  String get backupSavedInICloud => 'iCloud\'unda saklanır';
+
+  @override
+  String get backupJustConnect => 'Sadece bağlan';
+
+  @override
   String habittSyncContinueAs(String email) {
     return '$email olarak devam et';
   }

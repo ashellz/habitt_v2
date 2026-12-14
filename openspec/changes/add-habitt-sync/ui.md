@@ -46,6 +46,12 @@ The Backup & Sync screen while nothing is connected:
 - No "Free during launch" and no "Live" label: the owner removed both in the mockup (2026-12-13).
 - **Habitt Sync card (owner picked style B, 2026-12-13):** no illustration. The card background is the Habitt logo gradient (below), `linear-gradient(135deg, #1473E1 -11%, #0184C0 36%, #00D683 112%)`, darker blue towards the bottom (`rgba(3,50,130)` from 0 at 30% to .46 at 100%), with a large white sync logo at 24% opacity cut off at the right edge. The connected card uses the same look. Same card in light and dark mode.
 - **Habitt Sync logo:** two round arrows with a check, on a white circle, in the Habitt logo gradient: top left to bottom right, `#1473E1` at 0%, `#0184C0` at 38%, `#00D683` at 100% (colours from the owner, direction and middle point measured from `assets/images/icon-dark-ios.png`). In front of the name "Habitt Sync" on every screen. Not the Firebase logo: users don't know it and it is another company's brand.
+- Built (2.16), what the mockup doesn't show:
+  - On Android there is no iCloud, so Google Drive is one wide card.
+  - Signed in but not finished: the big card's button says "Set up", "Unlock Habitt Sync" or "Try again", with the email below.
+  - Drive or iCloud connected: the small Habitt Sync card on top (opens Habitt Sync), the usual Drive/iCloud controls below. This becomes the way to switch (2.6).
+  - The Habitt Sync sheet closes once the device is linked, because this screen shows the linked state.
+  - Account opens a small sheet with the email, Disconnect and Delete account.
 - Mockup, light and dark: not connected, connected, and "Which data do you want to keep?" (D12): https://claude.ai/artifact/5BQfrZFJmwp6idHebLMnuW. Small grey text in it is slightly darker than `greyText` so it stays readable.
 
 ## Logos (task 2.15)
@@ -71,7 +77,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 9 | Link another device (linked device) | Camera with QR scanner, or code field and button; link to switch; "camera can't be used" state | `pairing_sheets.dart` |
 | 10 | Compare the number (both devices, code only) | 6 digits, No / Yes, then "confirm it on the other device" | `pairing_sheets.dart` |
 | 11 | Linking failed | Error, button "Try again" | `pairing_sheets.dart` |
-| 12 | Habitt Sync is on (main page once linked) | Status and email, list: link another device, Recovery Code; list: disconnect, delete account | `habitt_sync_sheet.dart` |
+| 12 | Habitt Sync is on (on the Backup & Sync screen, 2.16) | Status card, button "Link another device", list: Recovery Code, Account; Account sheet: disconnect, delete account | `habitt_sync_hero.dart`, `habitt_sync_linked.dart` |
 | 13 | View Recovery Code | Code card, button "Make a new code"; "changed on another device" state | `recovery_code_sheet.dart` |
 | 14 | Loading and "couldn't connect" states of the main sheet | Spinner; error and "Try again" | `habitt_sync_sheet.dart` |
 
@@ -101,7 +107,7 @@ Files are in `lib/widgets/habitt_sync/`.
 
 | # | What | Where |
 |---|---|---|
-| 27 | "Habitt Sync" row at the top of Backup & Sync | `lib/widgets/sheets/backup_sheet.dart` |
+| 27 | Backup & Sync with the three options (2.16) | `lib/widgets/sheets/backup_sheet.dart`, `lib/widgets/backup/sync_options_section.dart` |
 | 28 | Long labels in profile rows now wrap instead of overflowing. The only change visible with the flag off | `lib/widgets/profile/profile_options.dart` |
 | 29 | System camera question and its text; system Google and Apple sign-in windows | Native, only the camera text is ours |
 | 30 | Emails: confirm address, reset password, and the web pages their links open | Firebase console → Authentication → Templates |

@@ -146,7 +146,8 @@ backup are free for everyone and that supporters keep Habitt going. One column:
 
 [`maybeShowSupportSheet`](../lib/util/support_sheet_flow.dart) is called when the
 user picks a theme different from the current one (the theme is applied first,
-then a short pause) and when `BackupSheet` opens while signed out. It shows when
+then a short pause) and when `BackupSheet` opens while signed out (no Drive, no
+iCloud, and no linked Habitt Sync). It shows when
 `sheetDue`: not hidden, and never shown or last shown `sheetRepeatDays` (30)
 calendar days ago. It is stamped **before** it is presented, so any dismissal
 waits out the full period. It waits while the streak celebration is up and stays

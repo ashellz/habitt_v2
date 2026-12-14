@@ -6970,6 +6970,48 @@ abstract class AppLocalizations {
   /// **'Keep your habits the same on all your devices. They are encrypted, and only your devices can read them.'**
   String get habittSyncDesc;
 
+  /// Short line on the big Habitt Sync card, under the name
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync on all your devices'**
+  String get habittSyncTagline;
+
+  /// Small note on the Habitt Sync card: this option needs a Habitt account, Google Drive and iCloud don't
+  ///
+  /// In en, this message translates to:
+  /// **'Account needed'**
+  String get habittSyncAccountNeeded;
+
+  /// Row and page title: the user's Habitt account
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get habittSyncAccount;
+
+  /// Above the Google Drive and iCloud cards, under the Habitt Sync card
+  ///
+  /// In en, this message translates to:
+  /// **'Or use your own cloud'**
+  String get backupOwnCloud;
+
+  /// Google Drive card. Drive is a name
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in your Drive'**
+  String get backupSavedInDrive;
+
+  /// iCloud card
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in your iCloud'**
+  String get backupSavedInICloud;
+
+  /// Small label on the Google Drive and iCloud cards: no Habitt account needed, only connect. Very short
+  ///
+  /// In en, this message translates to:
+  /// **'Just connect'**
+  String get backupJustConnect;
+
   /// Button: use the account already signed in for Google Drive backup
   ///
   /// In en, this message translates to:

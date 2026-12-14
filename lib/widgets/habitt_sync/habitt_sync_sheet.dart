@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/habitt_account_page.dart';
-import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
-import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_confirm_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_linked.dart';
 import 'package:habitt/widgets/habitt_sync/pairing_sheets.dart';
 import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
@@ -17,16 +16,19 @@ import 'package:provider/provider.dart';
 
 /// Opens Habitt Sync: the login page first when nobody is signed in.
 Future<void> openHabittSync(BuildContext context) async {
-  if (HabittAccountPage.isNeeded(context.read<HabittSyncProvider>()) &&
-      !await HabittAccountPage.open(context)) {
-    return;
-  }
+  final wasNeeded = HabittAccountPage.isNeeded(
+    context.read<HabittSyncProvider>(),
+  );
+  if (wasNeeded && !await HabittAccountPage.open(context)) return;
   if (!context.mounted) return;
+  // a second iPhone gets the key from iCloud and is ready right away
+  final sync = context.read<HabittSyncProvider>();
+  if (wasNeeded && sync.stage == HabittSyncStage.ready) return;
   await showHabittSyncSheet<void>(context, const HabittSyncSheet());
 }
 
-/// Habitt Sync from a signed-in account to a linked device, one step at a time: what it
-/// shows follows [HabittSyncProvider.stage].
+/// Habitt Sync from a signed-in account to a linked device, one step at a time:
+/// what it shows follows [HabittSyncProvider.stage]. Closes once it's linked.
 class HabittSyncSheet extends StatefulWidget {
   const HabittSyncSheet({super.key});
 
@@ -37,25 +39,25 @@ class HabittSyncSheet extends StatefulWidget {
 class _HabittSyncSheetState extends State<HabittSyncSheet>
     with TickerProviderStateMixin {
   late final _overlay = StatusOverlayPopupController(vsync: this);
+  late final HabittSyncProvider _sync = context.read<HabittSyncProvider>();
+
+  /// Also set when this device was linked already: then the sheet stays open.
+  bool _closing = false;
   bool _busy = false;
   String? _error;
 
-  HabittSyncProvider get _sync => context.read<HabittSyncProvider>();
+  @override
+  void initState() {
+    super.initState();
+    _closing = _sync.stage == HabittSyncStage.ready;
+    _sync.addListener(_closeWhenReady);
+  }
 
   @override
   void dispose() {
+    _sync.removeListener(_closeWhenReady);
     _overlay.dispose();
     super.dispose();
-  }
-
-  void _toast(String title) {
-    if (!mounted) return;
-    _overlay.show(
-      context: context,
-      cp: context.read<ColorProvider>(),
-      title: title,
-      isError: false,
-    );
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -90,27 +92,30 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         onSaved: () => sync.createVault(bundle),
       ),
     );
+    _closeWhenReady();
   }
 
   Future<void> _linkThisDevice() async {
-    final linked = await showHabittSyncSheet<bool>(
-      context,
-      const LinkThisDeviceSheet(),
-    );
-    if (linked == true) _unlocked();
+    await showHabittSyncSheet<bool>(context, const LinkThisDeviceSheet());
+    _closeWhenReady();
   }
 
   Future<void> _useRecoveryCode() async {
-    final unlocked = await showDialogSheet<bool>(
+    await showDialogSheet<bool>(
       context: context,
       builder: (_) => const EnterRecoveryCodeDialog(),
     );
-    if (unlocked == true) _unlocked();
+    _closeWhenReady();
   }
 
-  void _unlocked() {
-    if (!mounted) return;
-    _toast(AppLocalizations.of(context)!.habittSyncLinkedDone);
+  /// The Backup & Sync screen shows the linked state, so there is nothing left
+  /// to do here.
+  void _closeWhenReady() {
+    if (_closing || !mounted || _sync.stage != HabittSyncStage.ready) return;
+    // another sheet or dialog is still open on top
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _closing = true;
+    Navigator.pop(context);
   }
 
   Future<void> _startOver() async {
@@ -131,71 +136,15 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     await _run(() async {
       final bundle = await sync.prepareReset();
       if (!mounted) return;
-      final done = await showHabittSyncSheet<bool>(
+      await showHabittSyncSheet<bool>(
         context,
         SaveRecoveryCodeSheet(
           code: bundle.recoveryCode!,
           onSaved: () => sync.resetVault(bundle),
         ),
       );
-      if (done == true) _unlocked();
+      _closeWhenReady();
     });
-  }
-
-  // --- A linked device -----------------------------------------------------
-
-  Future<void> _linkAnother() async {
-    final loc = AppLocalizations.of(context)!;
-    final linked = await showHabittSyncSheet<bool>(
-      context,
-      const LinkAnotherDeviceSheet(),
-    );
-    if (linked == true) _toast(loc.habittSyncLinkedDone);
-  }
-
-  // --- Leaving -------------------------------------------------------------
-
-  Future<void> _disconnect() async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (_) => HabittSyncConfirmDialog(
-            title: loc.habittSyncDisconnect,
-            desc: loc.habittSyncDisconnectDesc,
-            confirmLabel: loc.confirm,
-            onConfirm: (_) => sync.disconnect(),
-          ),
-    );
-  }
-
-  Future<void> _deleteAccount() async {
-    final loc = AppLocalizations.of(context)!;
-    final sync = _sync;
-    final backup = context.read<BackupProvider>();
-    final withPassword = sync.auth.reauthMethod == HabittSignInMethod.email;
-    final deleted = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (_) => HabittSyncConfirmDialog(
-            title: loc.deleteAccount,
-            desc: [
-              loc.habittSyncDeleteDesc,
-              if (sync.driveConnected) loc.habittSyncDeleteDescDrive,
-              if (!withPassword) loc.habittSyncSignInAgain,
-            ].join('\n\n'),
-            confirmLabel: loc.delete,
-            destructive: true,
-            askPassword: withPassword,
-            onConfirm:
-                (password) => sync.deleteAccount(
-                  password: withPassword ? password : null,
-                  disconnectDrive: backup.signOut,
-                ),
-          ),
-    );
-    if (deleted == true) _toast(loc.accountDeletedSuccessfully);
   }
 
   // --- Layout --------------------------------------------------------------
@@ -215,6 +164,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
         HabittSyncStage.needsKey => loc.habittSyncUnlockDesc,
+        HabittSyncStage.ready => sync.email,
         _ => null,
       },
       children: [
@@ -229,7 +179,9 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
                   onPressed: _setUp,
                 ),
               ],
-              HabittSyncStage.ready => _ready(cp, loc, sync),
+              HabittSyncStage.ready => [
+                HabittSyncLinkedOptions(overlay: _overlay),
+              ],
               HabittSyncStage.error => [
                 HabittSyncError(loc.habittSyncErrorNetwork),
                 NewDefaultButton.primary(
@@ -249,27 +201,19 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         if (const {
           HabittSyncStage.noVault,
           HabittSyncStage.needsKey,
-          HabittSyncStage.ready,
         }.contains(sync.stage)) ...[
           const SizedBox(height: 24),
           HabittSyncCard(
             rows: [
-              if (sync.stage == HabittSyncStage.ready)
-                ProfileOption(
-                  cp: cp,
-                  text: loc.habittSyncDisconnect,
-                  onTap: _disconnect,
-                )
-              else
-                ProfileOption(
-                  cp: cp,
-                  text: loc.habittSyncUseOtherAccount,
-                  onTap: () => _run(sync.disconnect),
-                ),
+              ProfileOption(
+                cp: cp,
+                text: loc.habittSyncUseOtherAccount,
+                onTap: () => _run(sync.disconnect),
+              ),
               ProfileOption(
                 cp: cp,
                 text: loc.deleteAccount,
-                onTap: _deleteAccount,
+                onTap: () => deleteHabittAccount(context, _overlay),
                 textColor: cp.fail,
                 arrowColor: cp.fail,
               ),
@@ -324,36 +268,4 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
       ],
     ),
   ];
-
-  List<Widget> _ready(
-    ColorProvider cp,
-    AppLocalizations loc,
-    HabittSyncProvider sync,
-  ) {
-    return [
-      Text(
-        [loc.habittSyncThisDeviceLinked, sync.email ?? ''].join('\n').trim(),
-        style: TextStyle(color: cp.greyText, fontSize: 14, height: 1.5),
-      ),
-      const SizedBox(height: 20),
-      HabittSyncCard(
-        rows: [
-          ProfileOption(
-            cp: cp,
-            text: loc.habittSyncLinkAnother,
-            svgPath: 'assets/images/new-svg/plus.svg',
-            onTap: _linkAnother,
-          ),
-          ProfileOption(
-            cp: cp,
-            text: loc.habittSyncRecoveryCode,
-            svgPath: 'assets/images/new-svg/restore.svg',
-            onTap:
-                () =>
-                    showHabittSyncSheet(context, const ViewRecoveryCodeSheet()),
-          ),
-        ],
-      ),
-    ];
-  }
 }

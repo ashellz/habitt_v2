@@ -43,7 +43,8 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
 - [x] 2.14 Cancelling Apple sign-in showed an error (owner's test, 2026-12-13). Android reports "Cancel" on Apple's page as `user-cancelled`; now treated as cancelled. To be confirmed by the owner on the phone
 - [x] 2.15 Logos in front of the Google and Apple buttons (done with 2.11). `mail.svg` isn't used: email is a form, not a button
-- [ ] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`). Mockup made 2026-12-13, owner picked style B. Replaces the plain card in 2.7. With the flag off the current screen stays
+- [x] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`), built 2026-12-14 in style B. Replaces the plain card in 2.7. With the flag off the current screen stays. To be confirmed by the owner on a phone
+- [ ] 2.16a Parts of the mockup that need the sync itself: "Everything is up to date" / "last synced" instead of "This device is linked" (2.4), the list of devices (2.7), "Switch sync option" (2.6)
 - [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
 
 ## 3. Docs, legal, beta

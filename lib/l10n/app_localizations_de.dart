@@ -4186,6 +4186,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halte deine Gewohnheiten auf all deinen Geräten gleich. Sie sind verschlüsselt, und nur deine Geräte können sie lesen.';
 
   @override
+  String get habittSyncTagline => 'Echtzeit-Sync auf all deinen Geräten';
+
+  @override
+  String get habittSyncAccountNeeded => 'Konto erforderlich';
+
+  @override
+  String get habittSyncAccount => 'Konto';
+
+  @override
+  String get backupOwnCloud => 'Oder nutze deine eigene Cloud';
+
+  @override
+  String get backupSavedInDrive => 'In deinem Drive gespeichert';
+
+  @override
+  String get backupSavedInICloud => 'In deiner iCloud gespeichert';
+
+  @override
+  String get backupJustConnect => 'Einfach verbinden';
+
+  @override
   String habittSyncContinueAs(String email) {
     return 'Als $email fortfahren';
   }
