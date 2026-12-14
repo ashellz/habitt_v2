@@ -31,16 +31,47 @@ void main() {
   });
 
   group('email', () {
-    test('a new account gets a verification email and waits for it', () async {
+    test('a new account can be used once its email is confirmed', () async {
       final auth = service();
       await auth.createEmailAccount(' a@b.c ', 'secret1');
-      expect(firebase.calls, ['verify a@b.c']);
-      expect(auth.needsEmailVerification, isTrue);
-      expect(await auth.checkEmailVerified(), isFalse);
+      expect(firebase.calls, ['verify a@b.c', 'signOut']);
+      expect(auth.currentUser, isNull);
 
-      (auth.currentUser! as FakeUser).linkOpened = true;
-      expect(await auth.checkEmailVerified(), isTrue);
-      expect(auth.needsEmailVerification, isFalse);
+      // too early: a new link, still nobody signed in
+      firebase.calls.clear();
+      await expectLater(
+        auth.signInWithEmail('a@b.c', 'secret1'),
+        _failsWith(HabittAuthError.confirmationSent),
+      );
+      expect(firebase.calls, ['verify a@b.c', 'signOut']);
+      expect(auth.currentUser, isNull);
+
+      firebase.accounts['a@b.c']!.$2.linkOpened = true;
+      await auth.signInWithEmail('a@b.c', 'secret1');
+      expect(auth.currentUser, isNotNull);
+    });
+
+    test("says so when a new link can't be sent", () async {
+      final auth = service();
+      await auth.createEmailAccount('a@b.c', 'secret1');
+      firebase.accounts['a@b.c']!.$2.emailFails = true;
+      await expectLater(
+        auth.signInWithEmail('a@b.c', 'secret1'),
+        _failsWith(HabittAuthError.notConfirmed),
+      );
+      expect(auth.currentUser, isNull);
+    });
+
+    test('an interrupted sign-up is no obstacle to signing in', () async {
+      firebase.session(
+        FakeUser('old', providers: ['password'], emailVerified: false),
+      );
+      firebase.accounts['a@b.c'] = (
+        'secret1',
+        FakeUser('u', email: 'a@b.c', providers: ['password']),
+      );
+      await service().signInWithEmail('a@b.c', 'secret1');
+      expect(firebase.currentUser!.uid, 'u');
     });
 
     test('wrong password', () async {

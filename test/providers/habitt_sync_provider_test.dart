@@ -75,7 +75,7 @@ void main() {
     expect(d.sync.stage, HabittSyncStage.noVault);
   });
 
-  test('an unconfirmed email account has to confirm first', () async {
+  test('an unconfirmed email account counts as signed out', () async {
     final user = FakeUser(
       'u',
       email: 'a@b.c',
@@ -83,11 +83,9 @@ void main() {
       emailVerified: false,
     );
     final d = await device(user: user);
-    expect(d.sync.stage, HabittSyncStage.verifyEmail);
+    expect(d.sync.stage, HabittSyncStage.signedOut);
+    expect(d.sync.existingAccount, isNull); // no "Continue as"
     expect(vault.calls, 0);
-    user.linkOpened = true;
-    await d.sync.checkEmailVerified();
-    expect(d.sync.stage, HabittSyncStage.noVault);
   });
 
   test('offline is never taken for "no vault"', () async {

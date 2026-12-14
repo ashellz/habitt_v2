@@ -7024,7 +7024,7 @@ abstract class AppLocalizations {
   /// **'We\'ll send you a link to the email address you signed up with.'**
   String get habittSyncForgotDesc;
 
-  /// Page title: a new email account waits for the link in the email to be opened
+  /// Dialog title after signing up: the link in the email has to be opened
   ///
   /// In en, this message translates to:
   /// **'Confirm your email'**
@@ -7048,35 +7048,17 @@ abstract class AppLocalizations {
   /// **'If this email has an account, we sent it a link to reset the password.'**
   String get habittSyncResetSent;
 
-  /// New email account, waiting for the user to open the link in the email
+  /// Dialog text under habittSyncVerifyTitle
   ///
   /// In en, this message translates to:
   /// **'We sent a link to {email}. Open it, then come back here.'**
   String habittSyncVerifyDesc(String email);
 
-  /// Button
-  ///
-  /// In en, this message translates to:
-  /// **'I opened the link'**
-  String get habittSyncVerifyDone;
-
-  /// Error after the button 'I opened the link'
+  /// Error when logging in with an email address that isn't confirmed yet
   ///
   /// In en, this message translates to:
   /// **'Not confirmed yet. Open the link in the email first.'**
   String get habittSyncVerifyNotYet;
-
-  /// Button, sends the verification email again
-  ///
-  /// In en, this message translates to:
-  /// **'Send again'**
-  String get habittSyncVerifyResend;
-
-  /// Confirmation popup
-  ///
-  /// In en, this message translates to:
-  /// **'Email sent'**
-  String get habittSyncEmailSent;
 
   /// Button, signs out and goes back to the sign-in options
   ///

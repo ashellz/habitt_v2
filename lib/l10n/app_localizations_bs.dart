@@ -4195,17 +4195,8 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get habittSyncVerifyDone => 'Link je otvoren';
-
-  @override
   String get habittSyncVerifyNotYet =>
       'Još nije potvrđeno. Prvo otvori link iz emaila.';
-
-  @override
-  String get habittSyncVerifyResend => 'Pošalji ponovo';
-
-  @override
-  String get habittSyncEmailSent => 'Email je poslan';
 
   @override
   String get habittSyncUseOtherAccount => 'Koristi drugi račun';

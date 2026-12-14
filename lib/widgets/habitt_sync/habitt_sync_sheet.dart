@@ -210,8 +210,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     return HabittSyncFrame(
       title: needsKey ? loc.habittSyncUnlockTitle : loc.habittSyncTitle,
       desc: switch (sync.stage) {
-        HabittSyncStage.signedOut ||
-        HabittSyncStage.verifyEmail => loc.habittSyncDesc,
+        HabittSyncStage.signedOut => loc.habittSyncDesc,
         HabittSyncStage.noVault => loc.habittSyncSetUpDesc,
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
@@ -224,12 +223,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
             ? _unlockOptions(cp, loc)
             : switch (sync.stage) {
               HabittSyncStage.signedOut => _signedOut(loc, sync),
-              HabittSyncStage.verifyEmail => [
-                NewDefaultButton.primary(
-                  label: loc.habittSyncVerifyTitle,
-                  onPressed: () => HabittAccountPage.open(context),
-                ),
-              ],
               HabittSyncStage.noVault => [
                 NewDefaultButton.primary(
                   label: loc.habittSyncSetUp,

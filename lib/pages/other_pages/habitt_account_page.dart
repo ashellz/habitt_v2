@@ -8,7 +8,9 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
+import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_text_field.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:provider/provider.dart';
@@ -16,18 +18,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum _Step { login, signUp, forgotPassword }
 
-/// Log in, sign up, forgot password and "confirm your email" for a Habitt
-/// account. Pops with true once the account can be used.
+/// Log in, sign up and forgot password for a Habitt account. Pops with true
+/// once the account can be used.
 class HabittAccountPage extends StatefulWidget {
   const HabittAccountPage({super.key});
 
   /// Whether Habitt Sync has to go through this page first. An account that's
   /// already signed in for Drive backup doesn't: Habitt Sync offers that one.
-  static bool isNeeded(HabittSyncProvider sync) => switch (sync.stage) {
-    HabittSyncStage.signedOut => sync.existingAccount == null,
-    HabittSyncStage.verifyEmail => true,
-    _ => false,
-  };
+  static bool isNeeded(HabittSyncProvider sync) =>
+      sync.stage == HabittSyncStage.signedOut && sync.existingAccount == null;
 
   static Future<bool> open(BuildContext context) async =>
       await Navigator.of(context, rootNavigator: true).push<bool>(
@@ -52,7 +51,6 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   /// What's running: a sign-in method, or null for anything else.
   (HabittSignInMethod?,)? _busy;
   String? _error;
-  String? _info;
 
   @override
   void initState() {
@@ -90,7 +88,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _busy = (method,);
-      _error = _info = null;
+      _error = null;
     });
     String? error;
     try {
@@ -108,30 +106,59 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   void _signIn(
     HabittSignInMethod method,
     Future<void> Function(HabittAuthService auth) signIn,
-  ) {
-    final name = _step == _Step.signUp ? _name.text.trim() : '';
+  ) => _run(method, () => _sync.signIn(signIn));
+
+  Future<void> _logIn() async {
     final language = Localizations.localeOf(context).languageCode;
-    _run(method, () async {
-      await _sync.signIn((auth) async {
-        if (method == HabittSignInMethod.email) {
+    var linkSent = false;
+    await _run(HabittSignInMethod.email, () async {
+      try {
+        await _sync.signIn((auth) async {
           await auth.setLanguage(language);
-        }
-        await signIn(auth);
-        // before the page closes; an empty field never clears the name
-        if (name.isNotEmpty) {
-          await (await SharedPreferences.getInstance()).setString('name', name);
-        }
-      });
+          await auth.signInWithEmail(_email.text, _password.text);
+        });
+      } on HabittAuthException catch (e) {
+        if (e.error != HabittAuthError.confirmationSent) rethrow;
+        linkSent = true;
+      }
     });
+    if (linkSent) _showConfirmEmail();
   }
 
-  void _submitEmail() => _signIn(
-    HabittSignInMethod.email,
-    (auth) =>
-        _step == _Step.signUp
-            ? auth.createEmailAccount(_email.text, _password.text)
-            : auth.signInWithEmail(_email.text, _password.text),
-  );
+  /// Ends on the login step with the new account filled in, ready for when
+  /// its email address is confirmed.
+  Future<void> _signUp() async {
+    final language = Localizations.localeOf(context).languageCode;
+    final name = _name.text.trim();
+    var created = false;
+    await _run(HabittSignInMethod.email, () async {
+      await _sync.auth.setLanguage(language);
+      await _sync.auth.createEmailAccount(_email.text, _password.text);
+      created = true;
+      // an empty field never clears the name
+      if (name.isNotEmpty) {
+        await (await SharedPreferences.getInstance()).setString('name', name);
+      }
+    });
+    if (!created || !mounted) return;
+    _go(_Step.login);
+    _showConfirmEmail();
+  }
+
+  void _showConfirmEmail() {
+    if (!mounted) return;
+    final loc = AppLocalizations.of(context)!;
+    showDialogSheet<void>(
+      context: context,
+      builder:
+          (_) => NewDefaultDialog(
+            title: loc.habittSyncVerifyTitle,
+            desc: loc.habittSyncVerifyDesc(_email.text.trim()),
+            showSecondaryButton: false,
+            primaryButtonLabel: loc.gotIt,
+          ),
+    );
+  }
 
   void _sendReset() {
     final language = Localizations.localeOf(context).languageCode;
@@ -142,29 +169,12 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
     });
   }
 
-  void _checkVerified() {
-    final notYet = AppLocalizations.of(context)!.habittSyncVerifyNotYet;
-    _run(null, () async {
-      if (!await _sync.checkEmailVerified() && mounted) {
-        setState(() => _info = notYet);
-      }
-    });
-  }
-
-  void _resendVerification() {
-    final sent = AppLocalizations.of(context)!.habittSyncEmailSent;
-    _run(null, () async {
-      await _sync.auth.sendEmailVerification();
-      if (mounted) setState(() => _info = sent);
-    });
-  }
-
   void _go(_Step step) {
     if (_busy != null) return;
     setState(() {
       _step = step;
       _resetSent = false;
-      _error = _info = null;
+      _error = null;
     });
   }
 
@@ -173,10 +183,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
-    final verify =
-        context.watch<HabittSyncProvider>().stage ==
-        HabittSyncStage.verifyEmail;
-    final backToLogin = !verify && _step == _Step.forgotPassword;
+    final backToLogin = _step == _Step.forgotPassword;
     final icons = cp.isDark ? Brightness.light : Brightness.dark;
 
     return PopScope(
@@ -209,7 +216,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
                         maxWidth: 440,
                         maxHeight: 680,
                       ),
-                      child: _card(cp, verify ? null : _step),
+                      child: _card(cp),
                     ),
                   ),
                 ),
@@ -221,12 +228,11 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
     );
   }
 
-  /// [step] null: confirm your email.
-  Widget _card(ColorProvider cp, _Step? step) {
-    final (top, bottom) = switch (step) {
-      null => _verify(cp),
+  Widget _card(ColorProvider cp) {
+    final (top, bottom) = switch (_step) {
+      _Step.login => _form(cp, signUp: false),
+      _Step.signUp => _form(cp, signUp: true),
       _Step.forgotPassword => _forgotPassword(cp),
-      _ => _form(cp, signUp: step == _Step.signUp),
     };
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -346,7 +352,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
             signUp ? AutofillHints.newPassword : AutofillHints.password,
           ],
           textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submitEmail(),
+          onSubmitted: (_) => signUp ? _signUp() : _logIn(),
         ),
         if (!signUp) ...[
           const SizedBox(height: 20),
@@ -359,13 +365,13 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
             ),
           ),
         ],
-        ..._messages(cp),
+        ..._messages(),
       ],
       [
         NewDefaultButton.primary(
           label: label,
           isLoading: _busy?.$1 == HabittSignInMethod.email,
-          onPressed: _submitEmail,
+          onPressed: signUp ? _signUp : _logIn,
         ),
         const SizedBox(height: 24),
         Row(
@@ -402,42 +408,13 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
           const SizedBox(height: 24),
           _emailField(loc, next: false),
         ],
-        ..._messages(cp),
+        ..._messages(),
       ],
       [
         NewDefaultButton.primary(
           label: _resetSent ? loc.habittSyncLogIn : loc.habittSyncContinue,
           isLoading: _busy != null,
           onPressed: _resetSent ? () => _go(_Step.login) : _sendReset,
-        ),
-      ],
-    );
-  }
-
-  (List<Widget>, List<Widget>) _verify(ColorProvider cp) {
-    final loc = AppLocalizations.of(context)!;
-    return (
-      [
-        _back(cp),
-        _title(cp, loc.habittSyncVerifyTitle),
-        const SizedBox(height: 10),
-        _desc(cp, loc.habittSyncVerifyDesc(_sync.email ?? '')),
-        ..._messages(cp),
-      ],
-      [
-        NewDefaultButton.primary(
-          label: loc.habittSyncVerifyDone,
-          isLoading: _busy != null,
-          onPressed: _checkVerified,
-        ),
-        const SizedBox(height: 12),
-        HabittSyncLink(
-          label: loc.habittSyncVerifyResend,
-          onTap: _resendVerification,
-        ),
-        HabittSyncLink(
-          label: loc.habittSyncUseOtherAccount,
-          onTap: () => _run(null, _sync.disconnect),
         ),
       ],
     );
@@ -495,11 +472,9 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
         onSubmitted: next ? null : (_) => _sendReset(),
       );
 
-  List<Widget> _messages(ColorProvider cp) => [
-    if (_error != null || _info != null) const SizedBox(height: 16),
+  List<Widget> _messages() => [
+    if (_error != null) const SizedBox(height: 16),
     HabittSyncError(_error),
-    if (_info != null)
-      Text(_info!, style: TextStyle(color: cp.greyText, fontSize: 14)),
   ];
 
   Widget _provider(

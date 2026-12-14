@@ -38,7 +38,7 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 - [ ] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
 - [ ] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
 - [ ] 2.10 Tests: adapter with fake Firestore, `BackupProvider` concurrency, Drive/iCloud regression; manual two-device test
-- [x] 2.11 Login, sign up, forgot password and "confirm your email" page, light and dark: `lib/pages/other_pages/habitt_account_page.dart` (done 2026-12-13). Replaced `habitt_sync_sign_in.dart`. To be confirmed by the owner on a phone
+- [x] 2.11 Login, sign up and forgot password page, light and dark: `lib/pages/other_pages/habitt_account_page.dart` (done 2026-12-13). Replaced `habitt_sync_sign_in.dart`. No "confirm your email" page: after signing up, the login page opens filled in, with a dialog over it (owner, 2026-12-14). To be confirmed by the owner on a phone
 - [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
 - [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
 - [x] 2.14 Cancelling Apple sign-in showed an error (owner's test, 2026-12-13). Android reports "Cancel" on Apple's page as `user-cancelled`; now treated as cancelled. To be confirmed by the owner on the phone

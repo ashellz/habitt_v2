@@ -99,7 +99,7 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('email sign-up up to the confirmation step', (tester) async {
+  testWidgets('signing up leads to the filled-in login page', (tester) async {
     await prefs.clear();
     await prefs.setString('name', 'Old');
     final firebase = FakeFirebaseAuth();
@@ -113,13 +113,31 @@ void main() {
     await tester.enterText(fields.at(2), 'secret1');
     await tester.tap(find.byType(NewDefaultButton).first);
     await settle(tester);
-    expect(find.text(_loc.habittSyncVerifyDesc('a@b.c')), findsOneWidget);
+    final dialog = find.text(_loc.habittSyncVerifyDesc('a@b.c'));
+    expect(dialog, findsOneWidget);
     expect(prefs.getString('name'), 'New');
+    await tap(tester, _loc.gotIt);
+    expect(dialog, findsNothing);
+    expect(find.text(_loc.habittSyncForgotPassword), findsOneWidget);
+    expect(
+      tester.widgetList<TextField>(fields).map((f) => f.controller!.text),
+      ['a@b.c', 'secret1'],
+    );
 
-    await tap(tester, _loc.habittSyncVerifyDone);
-    expect(find.text(_loc.habittSyncVerifyNotYet), findsOneWidget);
+    // too early: the dialog again
+    Future<void> logIn() async {
+      await tester.tap(
+        find.widgetWithText(NewDefaultButton, _loc.habittSyncLogIn),
+      );
+      await settle(tester);
+    }
+
+    await logIn();
+    expect(dialog, findsOneWidget);
+    await tap(tester, _loc.gotIt);
+
     firebase.accounts['a@b.c']!.$2.linkOpened = true;
-    await tap(tester, _loc.habittSyncVerifyDone);
+    await logIn();
     // the page closed and the sheet goes on
     expect(find.byType(HabittAccountPage), findsNothing);
     expect(find.text(_loc.habittSyncSetUp), findsOneWidget);

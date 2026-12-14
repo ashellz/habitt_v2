@@ -4202,17 +4202,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get habittSyncVerifyDone => 'Bağlantıyı açtım';
-
-  @override
   String get habittSyncVerifyNotYet =>
       'Henüz onaylanmadı. Önce e-postadaki bağlantıyı aç.';
-
-  @override
-  String get habittSyncVerifyResend => 'Tekrar gönder';
-
-  @override
-  String get habittSyncEmailSent => 'E-posta gönderildi';
 
   @override
   String get habittSyncUseOtherAccount => 'Başka bir hesap kullan';

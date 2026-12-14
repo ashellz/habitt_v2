@@ -205,6 +205,9 @@ String? habittSyncErrorText(AppLocalizations loc, Object error) {
     case HabittAuthException(:final error):
       return switch (error) {
         HabittAuthError.cancelled => null,
+        // the login page shows a dialog for it
+        HabittAuthError.confirmationSent => null,
+        HabittAuthError.notConfirmed => loc.habittSyncVerifyNotYet,
         HabittAuthError.network => loc.habittSyncErrorNetwork,
         HabittAuthError.wrongCredentials => loc.habittSyncErrorCredentials,
         HabittAuthError.invalidEmail => loc.habittSyncErrorInvalidEmail,

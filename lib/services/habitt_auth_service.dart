@@ -35,6 +35,12 @@ enum HabittAuthError {
   /// gets connected as soon as the user signs in the way they did before.
   otherMethodExists,
 
+  /// The email address isn't confirmed yet, and a new link was just sent.
+  confirmationSent,
+
+  /// The email address isn't confirmed yet, and no new link could be sent.
+  notConfirmed,
+
   /// Confirmed with a different account than the one signed in.
   wrongAccount,
 
@@ -152,15 +158,26 @@ class HabittAuthService {
     return _auth.signInWithCredential((await _appleCredential()).$1);
   });
 
-  Future<void> signInWithEmail(String email, String password) => _signIn(
-    () => _auth.signInWithEmailAndPassword(
-      email: _filled(email.trim(), HabittAuthError.invalidEmail),
-      password: _filled(password, HabittAuthError.wrongCredentials),
-    ),
-  );
+  /// An account whose address isn't confirmed gets a new link instead of a
+  /// session: [HabittAuthError.confirmationSent].
+  Future<void> signInWithEmail(String email, String password) async {
+    await _signIn(
+      () => _auth.signInWithEmailAndPassword(
+        email: _filled(email.trim(), HabittAuthError.invalidEmail),
+        password: _filled(password, HabittAuthError.wrongCredentials),
+      ),
+    );
+    if (!needsEmailVerification) return;
+    throw HabittAuthException(
+      await _sendConfirmationAndSignOut()
+          ? HabittAuthError.confirmationSent
+          : HabittAuthError.notConfirmed,
+    );
+  }
 
-  /// Creates an email account and sends the verification email (which can be
-  /// asked for again, so a failure there doesn't undo the sign-up).
+  /// Creates an email account and sends the link to confirm it. Nobody is
+  /// signed in afterwards: that takes [signInWithEmail] once it's confirmed,
+  /// which also sends a new link, so a failure here doesn't undo the sign-up.
   Future<void> createEmailAccount(String email, String password) async {
     await _signIn(
       () => _auth.createUserWithEmailAndPassword(
@@ -168,23 +185,20 @@ class HabittAuthService {
         password: _filled(password, HabittAuthError.weakPassword),
       ),
     );
-    try {
-      await sendEmailVerification();
-    } on HabittAuthException catch (_) {
-      // already logged
-    }
+    await _sendConfirmationAndSignOut();
   }
 
-  Future<void> sendEmailVerification() =>
-      _guard(() async => currentUser?.sendEmailVerification());
-
-  /// Asks the server whether the email has been verified meanwhile.
-  Future<bool> checkEmailVerified() => _guard(() async {
-    await currentUser?.reload();
-    if (currentUser?.emailVerified != true) return false;
-    await currentUser?.getIdToken(true);
-    return true;
-  });
+  /// Whether the email could be sent.
+  Future<bool> _sendConfirmationAndSignOut() async {
+    var sent = true;
+    try {
+      await _guard(() async => currentUser?.sendEmailVerification());
+    } on HabittAuthException catch (_) {
+      sent = false; // already logged
+    }
+    await _guard(_auth.signOut);
+    return sent;
+  }
 
   /// Succeeds for unknown addresses too, so it can't be used to find out who
   /// has an account. Doesn't affect the encryption keys.
@@ -202,6 +216,8 @@ class HabittAuthService {
       _guard(() async {
         // Signing in over an existing session would swap the account under
         // Drive backup. The sheet offers the current account instead.
+        // An unconfirmed one is only left over from an interrupted sign-up.
+        if (needsEmailVerification) await _auth.signOut();
         if (currentUser != null) throw StateError('already signed in');
         final UserCredential result;
         try {

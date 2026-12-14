@@ -4234,17 +4234,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get habittSyncVerifyDone => 'Ich habe den Link geöffnet';
-
-  @override
   String get habittSyncVerifyNotYet =>
       'Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.';
-
-  @override
-  String get habittSyncVerifyResend => 'Erneut senden';
-
-  @override
-  String get habittSyncEmailSent => 'E-Mail gesendet';
 
   @override
   String get habittSyncUseOtherAccount => 'Anderes Konto verwenden';

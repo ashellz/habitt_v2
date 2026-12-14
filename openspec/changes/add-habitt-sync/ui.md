@@ -27,7 +27,7 @@ To change in the designs when building them:
 - **Facebook button → "Continue with Apple".** We have no Facebook sign-in, and Apple requires its own button next to Google's.
 - **"Name" stays** in sign-up (owner). It is the app's existing name, shown in the greeting on the home page and on the profile: same pref `name`, filled in already if the user has one, and never overwritten with an empty value.
 - **No "Remember me"**: the app always stays signed in.
-- Built as one page (`HabittAccountPage`), opened from the Backup & Sync screen when nobody is signed in; the Habitt Sync sheet follows once the account can be used. Differences to Figma: a back arrow on Login and Sign up too (iPhones have no back button), "Forgot password?" on the right since "Remember me" is gone. "Confirm your email" uses the Forgot password layout. Errors are red text under the fields.
+- Built as one page (`HabittAccountPage`), opened from the Backup & Sync screen when nobody is signed in; the Habitt Sync sheet follows once the account can be used. Differences to Figma: a back arrow on Login and Sign up too (iPhones have no back button), "Forgot password?" on the right since "Remember me" is gone. After signing up, the login page opens with the new email and password filled in and a "Confirm your email" dialog over it, with one button ("Got it"). Logging in before opening the link sends a new link and shows the dialog again. Nobody is signed in until the address is confirmed. Errors are red text under the fields.
 - Still to design: the "Continue as <email>" state (Drive backup already signed in), which is a button in the Habitt Sync sheet for now.
 
 ## Choosing a sync option (D11, task 2.16)
@@ -63,7 +63,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 1 | Login and sign up (page, 2.11) | Email form, Google, Apple | `habitt_account_page.dart` |
 | 2 | Continue with existing account | Button "Continue as …", link "Use another account" | `habitt_sync_sheet.dart` |
 | 3 | Forgot password (page, 2.11) | Email field, button; then "link sent" | `habitt_account_page.dart` |
-| 4 | Confirm your email (page, 2.11) | Text, button "I opened the link", links "Send again", "Use another account" | `habitt_account_page.dart` |
+| 4 | Confirm your email (dialog over the login page, 2.11) | Text, button "Got it" | `habitt_account_page.dart` |
 | 5 | First set-up | Text, button "Set up", account card | `habitt_sync_sheet.dart` |
 | 6 | Save your Recovery Code | Code card with Copy, checkbox, button. Also used for a new code and for starting over | `recovery_code_sheet.dart` |
 | 7 | Unlock Habitt Sync (new device) | List: link with another device, Recovery Code, "I don't have either"; account card | `habitt_sync_sheet.dart` |

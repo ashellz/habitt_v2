@@ -51,6 +51,7 @@ class FakeFirebaseAuth extends Fake implements FirebaseAuth {
     if (account == null || account.$1 != password) {
       throw FirebaseAuthException(code: 'invalid-credential');
     }
+    if (account.$2.linkOpened) account.$2.emailVerified = true;
     session(account.$2);
     return FakeUserCredential(account.$2);
   }
@@ -126,8 +127,11 @@ class FakeUser extends Fake implements User {
   /// The account no longer exists on the server.
   bool deleted = false;
 
-  /// The link in the email was opened, which the app sees after [reload].
+  /// The link in the email was opened, which the app sees at the next login.
   bool linkOpened = false;
+
+  /// Sending the email with the link fails.
+  bool emailFails = false;
 
   @override
   final String uid;
@@ -146,12 +150,13 @@ class FakeUser extends Fake implements User {
   @override
   Future<void> reload() async {
     if (deleted) throw FirebaseAuthException(code: 'user-not-found');
-    if (linkOpened) emailVerified = true;
   }
 
   @override
-  Future<void> sendEmailVerification([ActionCodeSettings? settings]) async =>
-      _auth.calls.add('verify $email');
+  Future<void> sendEmailVerification([ActionCodeSettings? settings]) async {
+    if (emailFails) throw FirebaseAuthException(code: 'too-many-requests');
+    _auth.calls.add('verify $email');
+  }
 
   @override
   Future<String?> getIdToken([bool forceRefresh = false]) async => 'token';

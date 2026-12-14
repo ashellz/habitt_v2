@@ -19,9 +19,6 @@ enum HabittSyncStage {
   /// Firebase account from Drive backup: [HabittSyncProvider.existingAccount].
   signedOut,
 
-  /// Email account whose address isn't confirmed yet.
-  verifyEmail,
-
   /// Signed in, but the account has no vault: set it up.
   noVault,
 
@@ -81,7 +78,8 @@ class HabittSyncProvider extends ChangeNotifier {
 
   /// While [HabittSyncStage.signedOut]: the account Drive backup is signed in
   /// with, which Habitt Sync would share.
-  User? get existingAccount => auth.currentUser;
+  User? get existingAccount =>
+      auth.needsEmailVerification ? null : auth.currentUser;
 
   /// Whether Drive backup uses this Firebase session as well.
   bool get driveConnected => _prefs.getString(kDriveAccountEmailPref) != null;
@@ -108,10 +106,11 @@ class HabittSyncProvider extends ChangeNotifier {
 
     final uid = auth.currentUser?.uid;
     _shownUid = uid;
-    if (uid == null || _prefs.getString(uidPref) != uid) {
+    if (uid == null ||
+        auth.needsEmailVerification ||
+        _prefs.getString(uidPref) != uid) {
       return _show(HabittSyncStage.signedOut);
     }
-    if (auth.needsEmailVerification) return _show(HabittSyncStage.verifyEmail);
 
     try {
       final local = await keys.loadLocal(uid);
@@ -167,13 +166,6 @@ class HabittSyncProvider extends ChangeNotifier {
 
   /// Uses the account that's already signed in for Drive backup.
   Future<void> continueWithExistingAccount() => signIn((_) async {});
-
-  /// True once the address is confirmed.
-  Future<bool> checkEmailVerified() async {
-    if (!await auth.checkEmailVerified()) return false;
-    await refresh();
-    return true;
-  }
 
   /// Turns Habitt Sync off on this device only. The account, its server data
   /// and the other devices stay, and so does Drive backup's sign-in.
