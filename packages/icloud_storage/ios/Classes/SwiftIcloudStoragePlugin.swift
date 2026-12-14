@@ -79,8 +79,10 @@ public class SwiftIcloudStoragePlugin: NSObject, FlutterPlugin {
     if !eventChannelName.isEmpty {
       NotificationCenter.default.addObserver(forName: NSNotification.Name.NSMetadataQueryDidUpdate, object: query, queue: query.operationQueue) {
         [self] (notification) in
+        // an update queued before the listener cancelled can still run after
+        // its stream handler was removed: drop it instead of crashing
+        guard let streamHandler = self.streamHandlers[eventChannelName] else { return }
         let files = mapFileAttributesFromQuery(query: query, containerURL: containerURL)
-        let streamHandler = self.streamHandlers[eventChannelName]!
         streamHandler.setEvent(files)
       }
     }
