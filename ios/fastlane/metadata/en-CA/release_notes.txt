@@ -1,1 +1,3 @@
-Bug fixes regarding the latest update.
+• New: Habitt Sync (end-to-end encrypted). Your habits stay in step across your devices.
+• Syncing is faster and more reliable.
+• Design improvements and bug fixes across the app.

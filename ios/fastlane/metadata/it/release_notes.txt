@@ -1,1 +1,3 @@
-Correzioni di bug relativi all'ultimo aggiornamento.
+• Novità: Habitt Sync (crittografia end-to-end). Le tue abitudini sono allineate su tutti i dispositivi.
+• La sincronizzazione è più veloce e affidabile.
+• Miglioramenti al design e correzioni di bug in tutta l’app.

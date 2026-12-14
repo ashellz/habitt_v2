@@ -1,0 +1,3 @@
+• Nouveau : Habitt Sync (chiffré de bout en bout). Vos habitudes restent à jour sur tous vos appareils.
+• La synchronisation est plus rapide et plus fiable.
+• Améliorations du design et corrections de bugs dans toute l’app.

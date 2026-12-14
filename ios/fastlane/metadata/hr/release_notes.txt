@@ -1,1 +1,3 @@
-Ispravci grešaka vezanih uz najnovije ažuriranje.
+• Novo: Habitt Sync (end-to-end enkripcija). Vaše navike ostaju usklađene na svim uređajima.
+• Sinkronizacija je brža i pouzdanija.
+• Poboljšanja dizajna i ispravci grešaka u cijeloj aplikaciji.

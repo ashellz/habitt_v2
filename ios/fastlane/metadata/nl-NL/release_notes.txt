@@ -1,1 +1,3 @@
-Bugfixes met betrekking tot de laatste update.
+• Nieuw: Habitt Sync (end-to-end versleuteld). Je gewoontes blijven gelijk op al je apparaten.
+• Synchroniseren gaat sneller en betrouwbaarder.
+• Verbeteringen in het ontwerp en bugfixes in de hele app.

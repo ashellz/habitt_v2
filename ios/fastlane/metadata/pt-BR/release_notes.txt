@@ -1,1 +1,3 @@
-Correções de bugs relacionadas à última atualização.
+• Novidade: Habitt Sync (criptografia de ponta a ponta). Seus hábitos em dia em todos os aparelhos.
+• A sincronização está mais rápida e confiável.
+• Melhorias de design e correções de bugs em todo o app.

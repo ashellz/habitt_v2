@@ -1,1 +1,3 @@
-Fehlerbehebungen zum letzten Update.
+• Neu: Habitt Sync (Ende-zu-Ende-verschlüsselt). Deine Gewohnheiten bleiben auf allen Geräten gleich.
+• Die Synchronisierung ist schneller und zuverlässiger.
+• Designverbesserungen und Fehlerbehebungen in der ganzen App.
