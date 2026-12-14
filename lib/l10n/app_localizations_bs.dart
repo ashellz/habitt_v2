@@ -2328,31 +2328,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get syncSectionTitle => 'Sinhronizacija';
 
   @override
-  String get syncSpeedTitle => 'Brzina sinhronizacije';
-
-  @override
-  String get syncSpeedFast => 'Brzo';
-
-  @override
-  String get syncSpeedOptimized => 'Optimizirano';
-
-  @override
-  String get syncSpeedFastDescription =>
-      'Sinhronizuje nakon 5 sek.\nProvjerava svakih 30 sek.';
-
-  @override
-  String get syncSpeedFastHint =>
-      'Promjene se prenose nakon 5 sekundi, a podaci se osvježavaju svakih 30 sekundi.';
-
-  @override
-  String get syncSpeedOptimizedDescription =>
-      'Sinhronizuje nakon 15 sek.\nProvjerava svakih 2 min.';
-
-  @override
-  String get syncSpeedOptimizedHint =>
-      'Promjene se grupišu i prenose nakon kratke pauze radi uštede baterije.';
-
-  @override
   String get disconnectGoogleDrive => 'Prekini vezu s Google Drive';
 
   @override

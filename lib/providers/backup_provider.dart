@@ -65,15 +65,6 @@ class _SyncAbandoned implements Exception {
 
 enum BackupBackend { googleDrive, iCloud }
 
-/// How aggressively the app syncs in the background.
-enum SyncSpeed {
-  /// Upload delta immediately after a change; poll for remote changes every 5 min.
-  fast,
-
-  /// Upload delta 15 s after the last change; poll for remote changes every 20 min.
-  optimized,
-}
-
 /// Controls which parts of the sync cycle run
 enum SyncMode {
   /// full cycle: checks for remote changes from other devices (checks deltas), then uploads own
@@ -287,7 +278,6 @@ class BackupProvider extends ChangeNotifier {
   static const String _kBackupUserEmailKey = kDriveAccountEmailPref;
   static const String _kBackupUserIdKey = 'backup_user_id';
   static const String _kAutoSyncEnabledKey = 'backup_auto_sync_enabled';
-  static const String _kSyncSpeedKey = 'backup_sync_speed';
   static const String _kLastSyncTimeKey = 'backup_last_sync_time';
   static const String _kLegacyPassphraseKey = 'habitt_backup_passphrase';
   static const String _kPinEnabledKey = 'backup_pin_enabled';
@@ -349,7 +339,6 @@ class BackupProvider extends ChangeNotifier {
   Timer? _periodicSyncTimer;
 
   bool _isAutoSyncEnabled = true;
-  SyncSpeed _syncSpeed = SyncSpeed.optimized;
 
   /// The sync cursor: when the last successful sync **started**. The next
   /// delta exports local changes after it, and cloud files modified after it
@@ -509,7 +498,6 @@ class BackupProvider extends ChangeNotifier {
   bool get dataExists => _dataExists;
   String? get progressMessage => _progressMessage;
   bool get isAutoSyncEnabled => _isAutoSyncEnabled;
-  SyncSpeed get syncSpeed => _syncSpeed;
   DateTime? get lastSyncTime => _engine?.state.lastSynced ?? _lastSyncTime;
   bool get needsMigration => _needsMigration;
   bool get isPinEnabled => _isPinEnabled;
@@ -600,10 +588,7 @@ class BackupProvider extends ChangeNotifier {
   /// failure, capped at [_kMaxBackoffDuration]. Resets to the base interval on
   /// any successful sync.
   Duration get _currentBackoffInterval {
-    final base =
-        _syncSpeed == SyncSpeed.fast
-            ? const Duration(seconds: 30)
-            : const Duration(minutes: 2);
+    const base = Duration(seconds: 30);
     if (_consecutiveSyncFailures == 0) return base;
     final factor = 1 << _consecutiveSyncFailures.clamp(0, 10);
     final backed = base * factor;
@@ -755,30 +740,19 @@ class BackupProvider extends ChangeNotifier {
 
     _autoSyncTimer?.cancel();
 
-    if (_syncSpeed == SyncSpeed.fast) {
-      // Fast mode: debounce for 5 s to batch rapid changes.
-      _hasPendingSync = true;
-      _autoSyncTimer = Timer(const Duration(seconds: 5), () {
-        _hasPendingSync = false;
-        performSync(false, SyncMode.uploadOnly).catchError((e) {
-          debugPrint('Auto-sync (fast) failed: $e');
-        });
+    // wait 5 s to batch rapid changes
+    _hasPendingSync = true;
+    _autoSyncTimer = Timer(const Duration(seconds: 5), () {
+      _hasPendingSync = false;
+      performSync(false, SyncMode.uploadOnly).catchError((e) {
+        debugPrint('Auto-sync failed: $e');
       });
-    } else {
-      // Optimized mode: debounce for 15 s to batch rapid changes.
-      _hasPendingSync = true;
-      _autoSyncTimer = Timer(const Duration(seconds: 15), () {
-        _hasPendingSync = false;
-        performSync(false, SyncMode.uploadOnly).catchError((e) {
-          debugPrint('Auto-sync failed: $e');
-        });
-      });
-    }
+    });
   }
 
   /// Flush any pending debounce-timer sync immediately. Called when the app is
-  /// about to be suspended (AppLifecycleState.paused) so optimized-mode changes
-  /// aren't lost if the user leaves before the 15-second timer fires.
+  /// about to be suspended (AppLifecycleState.paused) so changes aren't lost
+  /// if the user leaves before the timer fires.
   void flushPendingSyncIfNeeded() {
     if (!_hasPendingSync) return;
     _autoSyncTimer?.cancel();
@@ -792,8 +766,8 @@ class BackupProvider extends ChangeNotifier {
   /// Starts a recurring timer that pulls remote changes from other devices
   /// while the app is in the foreground.
   ///
-  /// Interval: 30 s for [SyncSpeed.fast], 2 min for [SyncSpeed.optimized],
-  /// doubled on each consecutive failure up to [_kMaxBackoffDuration].
+  /// Interval: 30 s, doubled on each consecutive failure up to
+  /// [_kMaxBackoffDuration].
   void _startPeriodicSync() {
     _periodicSyncTimer?.cancel();
     if (_adapter == null || !_isAutoSyncEnabled || _pendingRestoreDecision) {
@@ -807,26 +781,6 @@ class BackupProvider extends ChangeNotifier {
         debugPrint('Periodic sync failed: $e');
       });
     });
-  }
-
-  Future<void> setSyncSpeed(SyncSpeed speed) async {
-    if (_syncSpeed == speed) return;
-    _syncSpeed = speed;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kSyncSpeedKey, speed.name);
-    // Restart the periodic timer with the new interval.
-    _startPeriodicSync();
-    notifyListeners();
-    // Switching to fast: cancel any pending debounce timer and sync immediately
-    // so changes aren't held back by the optimized-mode 15-second delay.
-    if (speed == SyncSpeed.fast && _adapter != null && _isAutoSyncEnabled) {
-      _autoSyncTimer?.cancel();
-      _autoSyncTimer = null;
-      _hasPendingSync = false;
-      performSync(false, SyncMode.syncOnly).catchError((e) {
-        debugPrint('Post-speed-switch sync failed: $e');
-      });
-    }
   }
 
   Future<void> setAutoSyncEnabled(bool value) async {
@@ -943,11 +897,6 @@ class BackupProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _isAutoSyncEnabled = prefs.getBool(_kAutoSyncEnabledKey) ?? true;
       _isPinEnabled = prefs.getBool(_kPinEnabledKey) ?? false;
-      final speedName = prefs.getString(_kSyncSpeedKey);
-      _syncSpeed =
-          speedName == SyncSpeed.fast.name
-              ? SyncSpeed.fast
-              : SyncSpeed.optimized;
 
       // Pre-load key from stored PIN so auto-sync works immediately on startup.
       if (_isPinEnabled) {

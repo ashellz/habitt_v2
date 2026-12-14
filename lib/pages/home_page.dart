@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage>
         // If the app was only briefly backgrounded, we skip the full Drive check
         // (which looks for newer full backups and all remote deltas). Just
         // flush any pending local upload instead. The periodic timer and the
-        // next stale resume will catch compaction / new deltas within 30s–2min.
+        // next stale resume will catch compaction / new deltas within 30s.
         if (backupProvider.isSyncStale) {
           await backupProvider.performSync();
         } else {

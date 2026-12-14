@@ -127,7 +127,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 34 | Switch sync option (sheet) | One sentence and the Drive / iCloud cards | `switch_sync_option.dart`, `lib/widgets/backup/cloud_options.dart` |
 | 35 | Switch to Habitt Sync? (dialog, when Drive or iCloud is on) | One sentence, Cancel / Continue | `switch_sync_option.dart` |
 | 36 | Automatic backups in Local Backups | List, tap to restore. Only with the flag on | `local_backup_sheet.dart` |
-| 37 | Sync settings and profile | No speed setting for Habitt Sync; the profile shows its email | `sync_settings.dart`, `profile_top_part.dart` |
+| 37 | Sync settings and profile | No sync speed setting any more (Drive and iCloud always use the fast timing); the section only shows when there is a Health device to choose; the profile shows its email | `sync_settings.dart`, `profile_top_part.dart` |
 
 ## Coming later, needs design too
 

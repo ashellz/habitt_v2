@@ -18,14 +18,15 @@ import 'package:provider/provider.dart';
 class HealthDeviceSetting extends StatelessWidget {
   const HealthDeviceSetting({super.key});
 
+  static bool isNeeded(SyncDevicesProvider devices) =>
+      !kIsWeb &&
+      (Platform.isIOS || Platform.isAndroid) &&
+      devices.isMultiDevice;
+
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) {
-      return const SizedBox.shrink();
-    }
-
     final devices = context.watch<SyncDevicesProvider>();
-    if (!devices.isMultiDevice) return const SizedBox.shrink();
+    if (!isNeeded(devices)) return const SizedBox.shrink();
 
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;

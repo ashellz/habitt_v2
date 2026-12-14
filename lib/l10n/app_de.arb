@@ -903,13 +903,6 @@
   "overwrite": "Überschreiben",
 
   "syncSectionTitle": "Sync",
-  "syncSpeedTitle": "Sync-Geschwindigkeit",
-  "syncSpeedFast": "Schnell",
-  "syncSpeedOptimized": "Optimiert",
-  "syncSpeedFastDescription": "Nach 5 Sek. synchronisieren\nAlle 30 Sek. prüfen",
-  "syncSpeedOptimizedDescription": "Nach 15 Sek. synchronisieren\nAlle 2 Min. prüfen",
-  "syncSpeedFastHint": "Änderungen werden nach 5 Sekunden hochgeladen und die Daten alle 30 Sekunden aktualisiert.",
-  "syncSpeedOptimizedHint": "Änderungen werden gebündelt und nach kurzer Pause hochgeladen, um den Akku zu schonen.",
   "disconnectGoogleDrive": "Google Drive trennen",
   "connectGoogleDrive": "Google Drive verbinden",
 

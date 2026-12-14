@@ -311,12 +311,9 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 | `syncOnly` | "Sync Now" button | Download deltas + upload delta, no compaction |
 | `realtimeDelta` | Habitt Sync only: a remote change, or 1.5 s after a local one | See [Habitt Sync](#habitt-sync-in-development) |
 
-### `SyncSpeed` enum
+### Timing
 
-| Speed | Upload debounce | Periodic poll | Who uses it |
-|---|---|---|---|
-| `fast` | 5 s | 30 s | Power users |
-| `optimized` | 15 s | 2 min | Default |
+Changes upload 5 s after the last one, and other devices' changes are checked every 30 s while the app is open. There used to be a "Sync speed" setting with a slower default (15 s, 2 min); the old `backup_sync_speed` preference is ignored.
 
 ---
 
@@ -349,15 +346,15 @@ Errors that end a sync instead of being skipped:
 2. Check if Drive scope was revoked (`driveAccessToken` returns null) → sign-out + notification. Errors (offline etc.) keep the account; sync retries later. The Firebase `reload()` check only signs out on `user-not-found` / `user-disabled`, not on network errors.
 3. Call `_syncKeyWithDrive()` to ensure encryption key is consistent
 4. If signed in: `performSync(force: true)` → forced full sync
-5. Start periodic timer (30 s or 2 min)
+5. Start periodic timer (30 s)
 
 ### 2. User Makes a Change (`scheduleAutoSync()`)
-1. Start debounce timer (5 s or 15 s)
+1. Start debounce timer (5 s)
 2. If app goes to background before timer fires → flush immediately
 3. On timer fire: `performSync(false, SyncMode.uploadOnly)`
 
 ### 3. Periodic Timer
-- Fires every 30 s (fast) or 2 min (optimized) when there are no failures
+- Fires every 30 s when there are no failures
 - Backs off exponentially on consecutive `performSync` failures (doubles each time, max 30 min), resets to normal interval on next success
 - Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, not signed in
 - Calls `performSync(false, SyncMode.full)`
@@ -366,7 +363,7 @@ Errors that end a sync instead of being skipped:
 - If `isSyncStale` (last sync > 5 min ago or never): `performSync()` — full cycle
 - If recently synced (< 5 min): `performSync(false, SyncMode.uploadOnly)` — only flush pending local upload; skip Drive read pass
 
-The 5-minute stale threshold means the full-backup check (needed to detect compaction by another device) still runs on any meaningful resume, while rapid app-switches avoid unnecessary Drive API calls. The periodic timer catches compaction within 30 s–2 min regardless.
+The 5-minute stale threshold means the full-backup check (needed to detect compaction by another device) still runs on any meaningful resume, while rapid app-switches avoid unnecessary Drive API calls. The periodic timer catches compaction within 30 s regardless.
 
 ### 5. Manual Actions
 - **"Back Up Now"** → `backupNow()` → `performSync(force: true)` + UI spinner
@@ -523,7 +520,7 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 
 - **Engine:** `lib/services/habitt_sync/` (`HabittSyncEngine`, `HabittSyncStore`, `HabittSyncState`, `synced_data.dart`). It doesn't implement `CloudStorageAdapter`.
 - **Wiring:** `lib/providers/backup_provider_habitt_sync.dart`, a part of `BackupProvider`. `main.dart` attaches it with the flag on. `_performSync` branches off at the start when `isHabittSyncActive`, so Drive and iCloud run unchanged code. It shares `_activeRun` / `_abandonRun`, `NewDayGate` and `_mergeBackupData` with them.
-- **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. `SyncSpeed` has no effect.
+- **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. The timing under "Timing" doesn't apply.
 - **Last seen:** every finished sync, live ones included, sets the device's `lastSeenAt` (`touchDevice`, at most once a minute, nothing waits for it). It only updates an existing entry, so a removed device stays removed. The name and app version are written on a full sync, at most once an hour.
 - **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
 - **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.

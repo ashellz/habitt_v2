@@ -2337,31 +2337,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncSectionTitle => 'Sincronización';
 
   @override
-  String get syncSpeedTitle => 'Velocidad de sincronización';
-
-  @override
-  String get syncSpeedFast => 'Rápido';
-
-  @override
-  String get syncSpeedOptimized => 'Optimizado';
-
-  @override
-  String get syncSpeedFastDescription =>
-      'Sincroniza tras 5 seg.\nComprueba cada 30 seg.';
-
-  @override
-  String get syncSpeedFastHint =>
-      'Los cambios se suben tras 5 segundos y los datos se actualizan cada 30 segundos.';
-
-  @override
-  String get syncSpeedOptimizedDescription =>
-      'Sincroniza tras 15 seg.\nComprueba cada 2 min.';
-
-  @override
-  String get syncSpeedOptimizedHint =>
-      'Los cambios se agrupan y se suben tras una breve pausa para ahorrar batería.';
-
-  @override
   String get disconnectGoogleDrive => 'Desconectar Google Drive';
 
   @override
