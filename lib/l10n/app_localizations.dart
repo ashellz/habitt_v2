@@ -7180,23 +7180,11 @@ abstract class AppLocalizations {
   /// **'Unlock Habitt Sync'**
   String get habittSyncUnlockTitle;
 
-  /// Under 'Unlock Habitt Sync'
-  ///
-  /// In en, this message translates to:
-  /// **'This account already has synced habits. To read them, link this device with one that already uses Habitt Sync.'**
-  String get habittSyncUnlockDesc;
-
   /// Instead of habittSyncUnlockDesc when sync was reset elsewhere
   ///
   /// In en, this message translates to:
   /// **'Habitt Sync was started over on another device. Link this device again.'**
   String get habittSyncKeysReplaced;
-
-  /// Button on the new device: shows a QR code for the other device to scan
-  ///
-  /// In en, this message translates to:
-  /// **'Link with another device'**
-  String get habittSyncLinkThis;
 
   /// Button
   ///
@@ -7234,12 +7222,6 @@ abstract class AppLocalizations {
   /// **'Without another device or the Recovery Code, nobody can read the synced habits, not even us. Starting over deletes them from our servers for good. Habits on this device stay. Your other devices have to be linked again.'**
   String get habittSyncStartOverDesc;
 
-  /// Status: this device has the key
-  ///
-  /// In en, this message translates to:
-  /// **'This device is linked'**
-  String get habittSyncThisDeviceLinked;
-
   /// Button on a linked device and the sheet's title: adds a new device
   ///
   /// In en, this message translates to:
@@ -7249,13 +7231,13 @@ abstract class AppLocalizations {
   /// New device, above the QR code. 'Link another device' is habittSyncLinkAnother
   ///
   /// In en, this message translates to:
-  /// **'On a device that already uses Habitt Sync, open Habitt Sync, choose \"Link another device\" and scan this.'**
+  /// **'On a device that already uses Habitt Sync, open Backup & Sync, tap \"Link another device\" and scan this.'**
   String get habittSyncShowQrDesc;
 
   /// New device, above the 8-character code. 'Link another device' is habittSyncLinkAnother
   ///
   /// In en, this message translates to:
-  /// **'On a device that already uses Habitt Sync, open Habitt Sync, choose \"Link another device\" and enter this code.'**
+  /// **'On a device that already uses Habitt Sync, open Backup & Sync, tap \"Link another device\" and enter this code.'**
   String get habittSyncShowCodeDesc;
 
   /// Button: switch from the QR code to a short code
@@ -7270,16 +7252,16 @@ abstract class AppLocalizations {
   /// **'Use a QR code instead'**
   String get habittSyncUseQr;
 
-  /// Linked device, above the camera. 'Link with another device' is habittSyncLinkThis
+  /// Linked device, above the camera.
   ///
   /// In en, this message translates to:
-  /// **'On the new device, sign in to Habitt Sync and choose \"Link with another device\". Then scan the QR code it shows.'**
+  /// **'Log in to Habitt Sync on the new device, then scan the QR code it shows.'**
   String get habittSyncScanDesc;
 
-  /// Linked device, above the field for the code. The quoted names are habittSyncLinkThis and habittSyncUseCode
+  /// Linked device, above the field for the code. The quoted name is habittSyncUseCode
   ///
   /// In en, this message translates to:
-  /// **'On the new device, sign in to Habitt Sync, choose \"Link with another device\", then \"Use a code instead\". Enter that code here.'**
+  /// **'Log in to Habitt Sync on the new device and tap \"Use a code instead\". Enter that code here.'**
   String get habittSyncEnterCodeDesc;
 
   /// Text field hint: the 8-character code from the other device
@@ -7461,6 +7443,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ll be asked to sign in once more to confirm.'**
   String get habittSyncSignInAgain;
+
+  /// Dialog title, when this phone and the synced data differ
+  ///
+  /// In en, this message translates to:
+  /// **'Which data do you want to keep?'**
+  String get habittSyncKeepTitle;
+
+  /// No description provided for @habittSyncKeepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone and Habitt Sync have different habits.'**
+  String get habittSyncKeepDesc;
+
+  /// No description provided for @habittSyncKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get habittSyncKeepBoth;
+
+  /// Under 'Keep both'
+  ///
+  /// In en, this message translates to:
+  /// **'Merge habits and history'**
+  String get habittSyncKeepBothDesc;
+
+  /// Label of the phone the user is holding
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get habittSyncThisPhone;
+
+  /// No description provided for @habittSyncHabitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit} other{{count} habits}}'**
+  String habittSyncHabitCount(int count);
+
+  /// habits is habittSyncHabitCount, when is one of the timeAgo texts or a date
+  ///
+  /// In en, this message translates to:
+  /// **'{habits}, changed {when}'**
+  String habittSyncHabitsChanged(String habits, String when);
+
+  /// In the middle of a sentence or alone
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get timeAgoNow;
+
+  /// No description provided for @timeAgoMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String timeAgoMinutes(int count);
+
+  /// No description provided for @timeAgoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String timeAgoHours(int count);
+
+  /// In the middle of a sentence or alone
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get timeAgoYesterday;
+
+  /// Status: all changes are synced
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date'**
+  String get habittSyncUpToDate;
+
+  /// No description provided for @habittSyncNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get habittSyncNotSynced;
+
+  /// Status and button: syncing waits until the user chose
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which data to keep'**
+  String get habittSyncChooseData;
+
+  /// No description provided for @habittSyncUnknownDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get habittSyncUnknownDevice;
+
+  /// Button: removes a device from the list
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get habittSyncRemove;
+
+  /// No description provided for @habittSyncRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {device}?'**
+  String habittSyncRemoveTitle(String device);
+
+  /// 'It' is the removed device
+  ///
+  /// In en, this message translates to:
+  /// **'It stops syncing. The habits on it stay.'**
+  String get habittSyncRemoveDesc;
+
+  /// No description provided for @habittSyncRemovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from Habitt Sync'**
+  String get habittSyncRemovedNotice;
+
+  /// Button and title: choose between Habitt Sync, Google Drive and iCloud
+  ///
+  /// In en, this message translates to:
+  /// **'Switch sync option'**
+  String get habittSyncSwitch;
+
+  /// No description provided for @habittSyncSwitchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one can be on. Habitt Sync turns off on this device when you connect another one.'**
+  String get habittSyncSwitchDesc;
+
+  /// No description provided for @habittSyncSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Habitt Sync?'**
+  String get habittSyncSwitchTitle;
+
+  /// cloud is 'Google Drive' or 'iCloud'
+  ///
+  /// In en, this message translates to:
+  /// **'{cloud} sync turns off on this device. Your backups there stay.'**
+  String habittSyncSwitchFrom(String cloud);
+
+  /// Title of a list of backup files the app saved by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get autoBackups;
+
+  /// No description provided for @autoBackupsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved before Habitt Sync replaced habits on this device.'**
+  String get autoBackupsDesc;
 }
 
 class _AppLocalizationsDelegate

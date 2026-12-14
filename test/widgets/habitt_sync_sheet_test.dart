@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/l10n/app_localizations_en.dart';
 import 'package:habitt/pages/other_pages/habitt_account_page.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
@@ -68,6 +69,7 @@ void main() {
         providers: [
           ChangeNotifierProvider(create: (_) => ColorProvider(prefs)),
           ChangeNotifierProvider.value(value: sync),
+          ChangeNotifierProvider(create: (_) => BackupProvider()),
         ],
         child: MaterialApp(
           locale: locale,
@@ -201,7 +203,7 @@ void main() {
     final sync = device();
     await open(tester, sync);
     expect(find.text(_loc.habittSyncUnlockTitle), findsOneWidget);
-    await tap(tester, _loc.habittSyncLinkThis);
+    // right away, without another tap
     expect(find.byType(QrImageView), findsOneWidget);
     await tap(tester, _loc.habittSyncUseCode);
 

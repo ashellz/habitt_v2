@@ -108,7 +108,8 @@ abstract class HabittSyncStore {
 
   // ── Devices ─────────────────────────────────────────────────────────────
 
-  Future<List<RemoteDevice>> listDevices();
+  /// The account's devices, again on every change.
+  Stream<List<RemoteDevice>> watchDevices();
 
   Future<bool> deviceExists(String id);
 
@@ -458,24 +459,21 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
   // ── Devices ─────────────────────────────────────────────────────────────
 
   @override
-  Future<List<RemoteDevice>> listDevices() async {
-    final snapshot = await _call(
-      'list devices',
-      _collection('devices').get(_server),
-    );
-    return [
-      for (final doc in snapshot.docs)
-        RemoteDevice(
-          id: doc.id,
-          platform: doc.data()['platform'] as String? ?? '',
-          lastSeenAt: switch (doc.data()['lastSeenAt']) {
-            final Timestamp time => time.toDate(),
-            _ => DateTime.now(),
-          },
-          encryptedLabel: (doc.data()['encryptedLabel'] as Blob?)?.bytes,
-        ),
-    ];
-  }
+  Stream<List<RemoteDevice>> watchDevices() =>
+      _collection('devices').snapshots().map(
+        (snapshot) => [
+          for (final doc in snapshot.docs)
+            RemoteDevice(
+              id: doc.id,
+              platform: doc.data()['platform'] as String? ?? '',
+              lastSeenAt: switch (doc.data()['lastSeenAt']) {
+                final Timestamp time => time.toDate(),
+                _ => DateTime.now(),
+              },
+              encryptedLabel: (doc.data()['encryptedLabel'] as Blob?)?.bytes,
+            ),
+        ],
+      );
 
   @override
   Future<bool> deviceExists(String id) async =>

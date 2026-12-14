@@ -4271,15 +4271,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habittSyncUnlockTitle => 'Habitt Sync kilidini aç';
 
   @override
-  String get habittSyncUnlockDesc =>
-      'Bu hesapta zaten senkronize alışkanlıklar var. Okumak için bu cihazı Habitt Sync kullanan bir cihazla bağla.';
-
-  @override
   String get habittSyncKeysReplaced =>
       'Habitt Sync başka bir cihazda baştan başlatıldı. Bu cihazı tekrar bağla.';
-
-  @override
-  String get habittSyncLinkThis => 'Başka bir cihazla bağla';
 
   @override
   String get habittSyncUseRecoveryCode => 'Kurtarma kodunu kullan';
@@ -4303,18 +4296,15 @@ class AppLocalizationsTr extends AppLocalizations {
       'Başka bir cihaz veya kurtarma kodu olmadan senkronize alışkanlıkları kimse okuyamaz, biz bile. Baştan başlamak onları sunucularımızdan kalıcı olarak siler. Bu cihazdaki alışkanlıklar kalır. Diğer cihazlarını tekrar bağlaman gerekir.';
 
   @override
-  String get habittSyncThisDeviceLinked => 'Bu cihaz bağlı';
-
-  @override
   String get habittSyncLinkAnother => 'Başka bir cihaz bağla';
 
   @override
   String get habittSyncShowQrDesc =>
-      'Habitt Sync kullanan bir cihazda Habitt Sync\'i aç, \"Başka bir cihaz bağla\"yı seç ve bunu tara.';
+      'Habitt Sync\'i zaten kullanan bir cihazda Yedekleme ve senkronizasyon\'u aç, \"Başka bir cihaz bağla\"ya dokun ve bunu tara.';
 
   @override
   String get habittSyncShowCodeDesc =>
-      'Habitt Sync kullanan bir cihazda Habitt Sync\'i aç, \"Başka bir cihaz bağla\"yı seç ve bu kodu gir.';
+      'Habitt Sync\'i zaten kullanan bir cihazda Yedekleme ve senkronizasyon\'u aç, \"Başka bir cihaz bağla\"ya dokun ve bu kodu gir.';
 
   @override
   String get habittSyncUseCode => 'Bunun yerine kod kullan';
@@ -4324,11 +4314,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habittSyncScanDesc =>
-      'Yeni cihazda Habitt Sync\'e giriş yap ve \"Başka bir cihazla bağla\"yı seç. Sonra gösterdiği QR kodu tara.';
+      'Yeni cihazda Habitt Sync\'e giriş yap, ardından gösterdiği QR kodunu tara.';
 
   @override
   String get habittSyncEnterCodeDesc =>
-      'Yeni cihazda Habitt Sync\'e giriş yap, \"Başka bir cihazla bağla\"yı, ardından \"Bunun yerine kod kullan\"ı seç. O kodu buraya gir.';
+      'Yeni cihazda Habitt Sync\'e giriş yap ve \"Bunun yerine kod kullan\"a dokun. O kodu buraya gir.';
 
   @override
   String get habittSyncCode => 'Kod';
@@ -4435,4 +4425,101 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get habittSyncSignInAgain =>
       'Onaylamak için bir kez daha giriş yapman istenecek.';
+
+  @override
+  String get habittSyncKeepTitle => 'Hangi verileri tutmak istiyorsun?';
+
+  @override
+  String get habittSyncKeepDesc =>
+      'Bu telefonda ve Habitt Sync\'te farklı alışkanlıklar var.';
+
+  @override
+  String get habittSyncKeepBoth => 'İkisini de tut';
+
+  @override
+  String get habittSyncKeepBothDesc => 'Alışkanlıkları ve geçmişi birleştir';
+
+  @override
+  String get habittSyncThisPhone => 'Bu telefon';
+
+  @override
+  String habittSyncHabitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alışkanlık',
+      one: '1 alışkanlık',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habittSyncHabitsChanged(String habits, String when) {
+    return '$habits, $when değiştirildi';
+  }
+
+  @override
+  String get timeAgoNow => 'az önce';
+
+  @override
+  String timeAgoMinutes(int count) {
+    return '$count dk önce';
+  }
+
+  @override
+  String timeAgoHours(int count) {
+    return '$count sa önce';
+  }
+
+  @override
+  String get timeAgoYesterday => 'dün';
+
+  @override
+  String get habittSyncUpToDate => 'Her şey güncel';
+
+  @override
+  String get habittSyncNotSynced => 'Henüz senkronize edilmedi';
+
+  @override
+  String get habittSyncChooseData => 'Hangi verilerin tutulacağını seç';
+
+  @override
+  String get habittSyncUnknownDevice => 'Bilinmeyen cihaz';
+
+  @override
+  String get habittSyncRemove => 'Kaldır';
+
+  @override
+  String habittSyncRemoveTitle(String device) {
+    return '$device kaldırılsın mı?';
+  }
+
+  @override
+  String get habittSyncRemoveDesc =>
+      'Senkronizasyonu durdurur. Üzerindeki alışkanlıklar kalır.';
+
+  @override
+  String get habittSyncRemovedNotice => 'Bu cihaz Habitt Sync\'ten kaldırıldı';
+
+  @override
+  String get habittSyncSwitch => 'Senkronizasyon seçeneğini değiştir';
+
+  @override
+  String get habittSyncSwitchDesc =>
+      'Yalnızca biri açık olabilir. Başka birini bağladığında bu cihazda Habitt Sync kapanır.';
+
+  @override
+  String get habittSyncSwitchTitle => 'Habitt Sync\'e geçilsin mi?';
+
+  @override
+  String habittSyncSwitchFrom(String cloud) {
+    return 'Bu cihazda $cloud senkronizasyonu kapanır. Oradaki yedeklerin kalır.';
+  }
+
+  @override
+  String get autoBackups => 'Otomatik yedekler';
+
+  @override
+  String get autoBackupsDesc =>
+      'Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi.';
 }

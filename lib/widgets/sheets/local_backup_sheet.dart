@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
+import 'package:habitt/util/format_backup_date.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/dialogs/confirm_restore_backup_dialog.dart';
@@ -14,6 +17,7 @@ import 'package:habitt/widgets/dialogs/local_pin/remove_pin_dialog.dart';
 import 'package:habitt/widgets/dialogs/local_pin/set_local_pin_dialog.dart';
 import 'package:habitt/widgets/dialogs/local_pin/unencrypted_warning_dialog.dart';
 import 'package:habitt/widgets/dialogs/local_pin/use_this_pin_dialog.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
@@ -38,12 +42,49 @@ class _LocalBackupSheetState extends State<LocalBackupSheet>
     super.initState();
     _overlay = StatusOverlayPopupController(vsync: this);
     _loadPinState();
+    if (kHabittSyncEnabled) _loadAutoBackups();
   }
 
   @override
   void dispose() {
     _overlay.dispose();
     super.dispose();
+  }
+
+  /// Saved by the app before Habitt Sync replaced data, newest first.
+  List<AutoBackup> _autoBackups = const [];
+  String? _restoring;
+
+  Future<void> _loadAutoBackups() async {
+    try {
+      final backups = await AutoBackupService.list();
+      if (mounted) setState(() => _autoBackups = backups);
+    } catch (e) {
+      debugPrint('Automatic backups not listed: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _restoreAutoBackup(AutoBackup backup) async {
+    if (_restoring != null || _importing) return;
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showDialogSheet<bool>(
+      context: context,
+      builder:
+          (ctx) => ConfirmRestoreBackupDialog(cp: ctx.read<ColorProvider>()),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _restoring = backup.path);
+    final result = await BackupService.importLocalData(
+      context: context,
+      filePath: backup.path,
+    );
+    if (!mounted) return;
+    setState(() => _restoring = null);
+    final restored = result == BackupOperationResult.success;
+    _showOverlay(
+      title: restored ? loc.importSuccess : loc.importFailed,
+      isError: !restored,
+    );
   }
 
   Future<void> _loadPinState() async {
@@ -448,6 +489,45 @@ class _LocalBackupSheetState extends State<LocalBackupSheet>
                                 ),
                       ),
                     ),
+                    if (_autoBackups.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              loc.autoBackups,
+                              style: TextStyle(
+                                color: cp.text,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              loc.autoBackupsDesc,
+                              style: TextStyle(
+                                color: cp.greyText,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            HabittSyncCard(
+                              rows: [
+                                for (final backup in _autoBackups)
+                                  ProfileOption(
+                                    cp: cp,
+                                    text: formatBackupDate(backup.savedAt, loc),
+                                    svgPath:
+                                        'assets/images/new-svg/restore.svg',
+                                    isLoading: _restoring == backup.path,
+                                    onTap: () => _restoreAutoBackup(backup),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),

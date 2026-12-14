@@ -18,7 +18,7 @@ import 'package:habitt/widgets/backup/sync_options_section.dart';
 import 'package:habitt/widgets/dialogs/pin_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_hero.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_linked.dart';
-import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/switch_sync_option.dart';
 import 'package:provider/provider.dart';
 
 class BackupSheet extends StatefulWidget {
@@ -153,7 +153,7 @@ class _BackupSheetState extends State<BackupSheet> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: HabittSyncStatusCard(
-                          onTap: () => openHabittSync(context),
+                          onTap: () => switchToHabittSync(context),
                         ),
                       ),
                     if (bp.isLoggedIn)

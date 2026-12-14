@@ -13,6 +13,9 @@ import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
+import 'package:habitt/services/habitt_sync/synced_data.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/backup/sync_options_section.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_hero.dart';
@@ -33,6 +36,62 @@ class _Backup extends BackupProvider {
 
   bool connected;
   int signIns = 0;
+
+  /// Habitt Sync is on.
+  bool habittOn = false;
+  KeepQuestion? question;
+  KeepChoice? answer;
+  DateTime? synced;
+  int switched = 0;
+  final removed = <String>[];
+
+  @override
+  bool get isHabittSyncActive => habittOn;
+
+  @override
+  KeepQuestion? get keepQuestion => question;
+
+  @override
+  DateTime? get lastSyncTime => synced;
+
+  @override
+  Future<void> answerKeepQuestion(KeepChoice choice) async {
+    answer = choice;
+    question = null;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> switchToHabittSync() async {
+    switched++;
+    connected = false;
+    habittOn = true;
+    notifyListeners();
+  }
+
+  @override
+  Stream<List<LinkedDevice>> watchLinkedDevices() =>
+      habittOn
+          ? Stream.value([
+            LinkedDevice(
+              id: '1',
+              name: 'Pixel 9',
+              platform: 'android',
+              lastSeen: DateTime.now(),
+              isThisDevice: true,
+            ),
+            LinkedDevice(
+              id: '2',
+              name: 'iPhone 17',
+              platform: 'ios',
+              lastSeen: DateTime.now().subtract(const Duration(minutes: 2)),
+              isThisDevice: false,
+            ),
+          ])
+          : const Stream.empty();
+
+  @override
+  Future<void> removeLinkedDevice(String id) async => removed.add(id);
 
   @override
   bool get isLoggedIn => connected;
@@ -205,7 +264,7 @@ void main() {
     // back on this screen, which now shows the linked state
     expect(find.byType(HabittSyncSheet), findsNothing);
     expect(find.byType(BackupSheet), findsOneWidget);
-    expect(find.text(_loc.habittSyncThisDeviceLinked), findsOneWidget);
+    expect(find.text(_loc.syncOverlayTitleSyncing), findsOneWidget);
     expect(find.text(_loc.habittSyncLinkAnother), findsOneWidget);
     expect(find.text(_loc.localBackups), findsOneWidget);
 
@@ -218,16 +277,133 @@ void main() {
     expect(find.text(_loc.getStarted), findsOneWidget);
   });
 
-  testWidgets('with Drive connected, the card opens Habitt Sync', (
-    tester,
-  ) async {
+  testWidgets('from Drive to Habitt Sync, after asking', (tester) async {
     final sync = device(uid: 'u');
     await settle(tester);
     await sync.createVault(sync.prepareVault());
-    await open(tester, sync, backup: _Backup(connected: true));
+    final backup = _Backup(connected: true);
+    await open(tester, sync, backup: backup);
     expect(find.byType(HabittSyncLinkedOptions), findsNothing);
+
     await tap(tester, _loc.habittSyncTitle);
+    expect(
+      find.text(_loc.habittSyncSwitchFrom('Google Drive')),
+      findsOneWidget,
+    );
+    await tap(tester, _loc.cancel);
+    expect(backup.switched, 0);
+
+    await tap(tester, _loc.habittSyncTitle);
+    await tap(tester, _loc.habittSyncContinue);
+    expect(backup.switched, 1);
     expect(find.byType(HabittSyncLinkedOptions), findsOneWidget);
+  });
+
+  testWidgets('Drive stays on when Habitt Sync is not finished', (
+    tester,
+  ) async {
+    final backup = _Backup(connected: true);
+    await open(tester, device(uid: 'u'), backup: backup);
+    await tap(tester, _loc.habittSyncTitle);
+    await tap(tester, _loc.habittSyncContinue);
+    expect(find.byType(HabittSyncSheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(backup.switched, 0);
+    expect(find.text(_loc.syncNow), findsOneWidget);
+  });
+
+  /// Linked, and syncing with [backup].
+  Future<void> openLinked(
+    WidgetTester tester,
+    _Backup backup, {
+    Locale locale = const Locale('en'),
+    Size size = const Size(390, 844),
+  }) async {
+    vault.vaults.clear();
+    final sync = device(uid: 'u');
+    await settle(tester);
+    await sync.createVault(sync.prepareVault());
+    backup
+      ..habittOn = true
+      ..synced ??= DateTime.now();
+    await open(tester, sync, backup: backup, locale: locale, size: size);
+  }
+
+  testWidgets('the devices, and removing one', (tester) async {
+    final backup = _Backup();
+    await openLinked(tester, backup);
+    expect(find.text(_loc.habittSyncUpToDate), findsOneWidget);
+    expect(find.text('Pixel 9'), findsOneWidget);
+    expect(find.text(_loc.habittSyncThisPhone), findsOneWidget);
+    expect(find.text(_loc.timeAgoMinutes(2)), findsOneWidget);
+
+    await tap(tester, 'Pixel 9');
+    expect(find.text(_loc.habittSyncRemoveDesc), findsNothing);
+    await tap(tester, 'iPhone 17');
+    expect(find.text(_loc.habittSyncRemoveTitle('iPhone 17')), findsOneWidget);
+    await tap(tester, _loc.habittSyncRemove);
+    expect(backup.removed, ['2']);
+  });
+
+  testWidgets('without a connection it says when it last synced', (
+    tester,
+  ) async {
+    final backup =
+        _Backup()
+          ..synced = DateTime.now().subtract(const Duration(minutes: 5))
+          ..syncState = SyncState.error;
+    await openLinked(tester, backup);
+    expect(find.text(_loc.lastSynced(_loc.timeAgoMinutes(5))), findsOneWidget);
+  });
+
+  testWidgets('from Habitt Sync to Drive', (tester) async {
+    final backup = _Backup();
+    await openLinked(tester, backup);
+    await tap(tester, _loc.habittSyncSwitch);
+    expect(find.text(_loc.habittSyncSwitchDesc), findsOneWidget);
+    await tap(tester, 'Google Drive');
+    expect(backup.signIns, 1);
+    expect(find.text(_loc.habittSyncSwitchDesc), findsNothing);
+  });
+
+  testWidgets('the card asks which data to keep', (tester) async {
+    final now = DateTime.now();
+    final backup =
+        _Backup()
+          ..question = KeepQuestion(
+            synced: DataSummary(
+              habitCount: 12,
+              lastChange: now.subtract(const Duration(minutes: 5)),
+            ),
+            thisDevice: const DataSummary(habitCount: 1),
+          );
+    await openLinked(tester, backup);
+    await tap(tester, _loc.habittSyncChooseData);
+    expect(find.text('12 habits, changed 5 min ago'), findsOneWidget);
+    expect(find.text('1 habit'), findsOneWidget);
+
+    // choosing alone does nothing
+    await tap(tester, _loc.habittSyncKeepBoth);
+    await tap(tester, '1 habit');
+    expect(backup.answer, isNull);
+    await tap(tester, _loc.habittSyncContinue);
+    expect(backup.answer, KeepChoice.thisDevice);
+    expect(find.text(_loc.habittSyncKeepTitle), findsNothing);
+  });
+
+  testWidgets('both is preselected, closing answers nothing', (tester) async {
+    const same = DataSummary(habitCount: 2);
+    const question = KeepQuestion(synced: same, thisDevice: same);
+    final backup = _Backup()..question = question;
+    await openLinked(tester, backup);
+    await tap(tester, _loc.habittSyncChooseData);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(backup.answer, isNull);
+    await tap(tester, _loc.habittSyncChooseData);
+    await tap(tester, _loc.habittSyncContinue);
+    expect(backup.answer, KeepChoice.both);
   });
 
   // Text in some languages is much longer; an overflow fails the test.
@@ -247,6 +423,18 @@ void main() {
           await sync.createVault(sync.prepareVault());
           await open(tester, sync, locale: locale, size: small);
           expect(find.text(loc.habittSyncLinkAnother), findsOneWidget);
+
+          await tester.pumpWidget(const SizedBox());
+          const some = DataSummary(habitCount: 22);
+          final backup =
+              _Backup()
+                ..question = const KeepQuestion(synced: some, thisDevice: some);
+          await openLinked(tester, backup, locale: locale, size: small);
+          await tap(tester, loc.habittSyncSwitch);
+          await tester.binding.handlePopRoute();
+          await settle(tester);
+          await tap(tester, loc.habittSyncChooseData);
+          expect(find.text(loc.habittSyncKeepTitle), findsOneWidget);
         },
         variant: TargetPlatformVariant.only(platform),
       );

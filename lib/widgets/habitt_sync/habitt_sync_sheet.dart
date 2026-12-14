@@ -95,11 +95,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     _closeWhenReady();
   }
 
-  Future<void> _linkThisDevice() async {
-    await showHabittSyncSheet<bool>(context, const LinkThisDeviceSheet());
-    _closeWhenReady();
-  }
-
   Future<void> _useRecoveryCode() async {
     await showDialogSheet<bool>(
       context: context,
@@ -163,7 +158,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
         HabittSyncStage.noVault => loc.habittSyncSetUpDesc,
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
-        HabittSyncStage.needsKey => loc.habittSyncUnlockDesc,
         HabittSyncStage.ready => sync.email,
         _ => null,
       },
@@ -247,13 +241,10 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
   ];
 
   List<Widget> _unlockOptions(ColorProvider cp, AppLocalizations loc) => [
+    const LinkThisDevice(),
+    const SizedBox(height: 24),
     HabittSyncCard(
       rows: [
-        ProfileOption(
-          cp: cp,
-          text: loc.habittSyncLinkThis,
-          onTap: _linkThisDevice,
-        ),
         ProfileOption(
           cp: cp,
           text: loc.habittSyncUseRecoveryCode,

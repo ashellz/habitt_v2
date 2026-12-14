@@ -264,10 +264,10 @@ class FakeHabittSyncStore implements HabittSyncStore {
   }
 
   @override
-  Future<List<RemoteDevice>> listDevices() async {
-    await _call('listDevices');
-    return server.devices.values.toList();
-  }
+  Stream<List<RemoteDevice>> watchDevices() => _watch(
+    () => server.devices.values.toList(),
+    (l) => l.map((d) => '${d.id}${d.lastSeenAt}').join(),
+  );
 
   @override
   Future<bool> deviceExists(String id) async {
@@ -292,12 +292,14 @@ class FakeHabittSyncStore implements HabittSyncStore {
       lastSeenAt: server.now(),
       encryptedLabel: encryptedLabel,
     );
+    server._changed();
   }
 
   @override
   Future<void> deleteDevice(String id) async {
     await _call('deleteDevice');
     server.devices.remove(id);
+    server._changed();
   }
 
   Stream<T> _watch<T>(T Function() read, Object? Function(T) version) {

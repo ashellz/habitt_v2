@@ -4264,15 +4264,8 @@ class AppLocalizationsBs extends AppLocalizations {
   String get habittSyncUnlockTitle => 'Otključaj Habitt Sync';
 
   @override
-  String get habittSyncUnlockDesc =>
-      'Ovaj račun već ima sinhronizovane navike. Da ih pročitaš, poveži ovaj uređaj s onim koji već koristi Habitt Sync.';
-
-  @override
   String get habittSyncKeysReplaced =>
       'Habitt Sync je pokrenut ispočetka na drugom uređaju. Ponovo poveži ovaj uređaj.';
-
-  @override
-  String get habittSyncLinkThis => 'Poveži s drugim uređajem';
 
   @override
   String get habittSyncUseRecoveryCode => 'Koristi kod za oporavak';
@@ -4296,18 +4289,15 @@ class AppLocalizationsBs extends AppLocalizations {
       'Bez drugog uređaja ili koda za oporavak niko ne može pročitati sinhronizovane navike, pa ni mi. Početak ispočetka ih trajno briše s naših servera. Navike na ovom uređaju ostaju. Ostale uređaje treba ponovo povezati.';
 
   @override
-  String get habittSyncThisDeviceLinked => 'Ovaj uređaj je povezan';
-
-  @override
   String get habittSyncLinkAnother => 'Poveži još jedan uređaj';
 
   @override
   String get habittSyncShowQrDesc =>
-      'Na uređaju koji već koristi Habitt Sync otvori Habitt Sync, izaberi \"Poveži još jedan uređaj\" i skeniraj ovo.';
+      'Na uređaju koji već koristi Habitt Sync otvori Backup i sinhronizacija, dodirni \"Poveži još jedan uređaj\" i skeniraj ovo.';
 
   @override
   String get habittSyncShowCodeDesc =>
-      'Na uređaju koji već koristi Habitt Sync otvori Habitt Sync, izaberi \"Poveži još jedan uređaj\" i upiši ovaj kod.';
+      'Na uređaju koji već koristi Habitt Sync otvori Backup i sinhronizacija, dodirni \"Poveži još jedan uređaj\" i unesi ovaj kod.';
 
   @override
   String get habittSyncUseCode => 'Koristi kod umjesto toga';
@@ -4317,11 +4307,11 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncScanDesc =>
-      'Na novom uređaju se prijavi u Habitt Sync i izaberi \"Poveži s drugim uređajem\". Zatim skeniraj QR kod koji pokaže.';
+      'Prijavi se na Habitt Sync na novom uređaju, zatim skeniraj QR kod koji se prikaže.';
 
   @override
   String get habittSyncEnterCodeDesc =>
-      'Na novom uređaju se prijavi u Habitt Sync, izaberi \"Poveži s drugim uređajem\", pa \"Koristi kod umjesto toga\". Taj kod upiši ovdje.';
+      'Prijavi se na Habitt Sync na novom uređaju i dodirni \"Koristi kod umjesto toga\". Unesi taj kod ovdje.';
 
   @override
   String get habittSyncCode => 'Kod';
@@ -4428,4 +4418,103 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get habittSyncSignInAgain =>
       'Za potvrdu ćeš se morati još jednom prijaviti.';
+
+  @override
+  String get habittSyncKeepTitle => 'Koje podatke želiš zadržati?';
+
+  @override
+  String get habittSyncKeepDesc =>
+      'Ovaj telefon i Habitt Sync imaju različite navike.';
+
+  @override
+  String get habittSyncKeepBoth => 'Zadrži oboje';
+
+  @override
+  String get habittSyncKeepBothDesc => 'Spoji navike i historiju';
+
+  @override
+  String get habittSyncThisPhone => 'Ovaj telefon';
+
+  @override
+  String habittSyncHabitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count navika',
+      few: '$count navike',
+      one: '$count navika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habittSyncHabitsChanged(String habits, String when) {
+    return '$habits, promijenjeno $when';
+  }
+
+  @override
+  String get timeAgoNow => 'upravo sada';
+
+  @override
+  String timeAgoMinutes(int count) {
+    return 'prije $count min';
+  }
+
+  @override
+  String timeAgoHours(int count) {
+    return 'prije $count h';
+  }
+
+  @override
+  String get timeAgoYesterday => 'jučer';
+
+  @override
+  String get habittSyncUpToDate => 'Sve je ažurirano';
+
+  @override
+  String get habittSyncNotSynced => 'Još nije sinhronizovano';
+
+  @override
+  String get habittSyncChooseData => 'Odaberi koje podatke zadržati';
+
+  @override
+  String get habittSyncUnknownDevice => 'Nepoznat uređaj';
+
+  @override
+  String get habittSyncRemove => 'Ukloni';
+
+  @override
+  String habittSyncRemoveTitle(String device) {
+    return 'Ukloniti $device?';
+  }
+
+  @override
+  String get habittSyncRemoveDesc =>
+      'Sinhronizacija će prestati. Navike na njemu ostaju.';
+
+  @override
+  String get habittSyncRemovedNotice =>
+      'Ovaj uređaj je uklonjen iz Habitt Synca';
+
+  @override
+  String get habittSyncSwitch => 'Promijeni opciju sinhronizacije';
+
+  @override
+  String get habittSyncSwitchDesc =>
+      'Samo jedna može biti uključena. Habitt Sync se isključuje na ovom uređaju kada povežeš drugu.';
+
+  @override
+  String get habittSyncSwitchTitle => 'Prebaciti na Habitt Sync?';
+
+  @override
+  String habittSyncSwitchFrom(String cloud) {
+    return '$cloud sinhronizacija se isključuje na ovom uređaju. Tvoje sigurnosne kopije tamo ostaju.';
+  }
+
+  @override
+  String get autoBackups => 'Automatske sigurnosne kopije';
+
+  @override
+  String get autoBackupsDesc =>
+      'Sačuvano prije nego što je Habitt Sync zamijenio navike na ovom uređaju.';
 }

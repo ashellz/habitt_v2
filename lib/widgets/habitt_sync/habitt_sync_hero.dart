@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/util/time_ago.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/keep_data_dialog.dart';
 import 'package:provider/provider.dart';
 
 const _mark = 'assets/images/new-svg/habitt-sync.svg';
@@ -111,11 +114,18 @@ class HabittSyncStatusCard extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final sync = context.watch<HabittSyncProvider>();
     final signedOut = sync.stage == HabittSyncStage.signedOut;
+    final backup = context.watch<BackupProvider>();
+    final on = backup.isHabittSyncActive;
 
     return _GradientCard(
       markSize: 210,
       markTop: -30,
-      onTap: onTap,
+      onTap:
+          on && backup.keepQuestion != null
+              ? () => askWhichDataToKeep(context)
+              : on && backup.syncState == SyncState.error
+              ? backup.performSync
+              : onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,7 +159,7 @@ class HabittSyncStatusCard extends StatelessWidget {
           const SizedBox(height: 28),
           Text(
             switch (sync.stage) {
-              HabittSyncStage.ready => loc.habittSyncThisDeviceLinked,
+              HabittSyncStage.ready => _syncStatus(loc, backup),
               HabittSyncStage.needsKey => loc.habittSyncUnlockTitle,
               HabittSyncStage.loading => '',
               _ => loc.habittSyncTagline,
@@ -173,6 +183,20 @@ class HabittSyncStatusCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _syncStatus(AppLocalizations loc, BackupProvider backup) {
+  // Drive or iCloud is the one that's on
+  if (backup.isLoggedIn) return loc.habittSyncTagline;
+  if (backup.keepQuestion != null) return loc.habittSyncChooseData;
+  final last = backup.isHabittSyncActive ? backup.lastSyncTime : null;
+  if (backup.syncState == SyncState.error) {
+    return last == null
+        ? loc.habittSyncNotSynced
+        : loc.lastSynced(timeAgo(last, loc));
+  }
+  // A short sync of a few changes isn't worth a flicker.
+  return last == null ? loc.syncOverlayTitleSyncing : loc.habittSyncUpToDate;
 }
 
 /// The Habitt logo gradient, darker towards the bottom, with the sync mark cut

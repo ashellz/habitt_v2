@@ -10,13 +10,15 @@ import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_confirm_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
+import 'package:habitt/widgets/habitt_sync/linked_devices_card.dart';
 import 'package:habitt/widgets/habitt_sync/pairing_sheets.dart';
 import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/switch_sync_option.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
-/// What a linked device offers: another device, the Recovery Code, the
-/// account. [overlay] has to outlive this widget, which goes away with the
+/// What a linked device offers: the devices, the Recovery Code, the account
+/// and another sync option. [overlay] has to outlive this widget, which goes away with the
 /// account.
 class HabittSyncLinkedOptions extends StatelessWidget {
   const HabittSyncLinkedOptions({super.key, required this.overlay});
@@ -45,15 +47,18 @@ class HabittSyncLinkedOptions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        NewDefaultButton.primary(
-          prefix: SvgPicture.asset(
-            'assets/images/new-svg/plus.svg',
-            width: 14,
-            height: 14,
-            colorFilter: ColorFilter.mode(cp.bg, BlendMode.srcIn),
+        LinkedDevicesCard(
+          footer: NewDefaultButton.primary(
+            height: 48,
+            prefix: SvgPicture.asset(
+              'assets/images/new-svg/plus.svg',
+              width: 14,
+              height: 14,
+              colorFilter: ColorFilter.mode(cp.bg, BlendMode.srcIn),
+            ),
+            label: loc.habittSyncLinkAnother,
+            onPressed: () => _linkAnother(context),
           ),
-          label: loc.habittSyncLinkAnother,
-          onPressed: () => _linkAnother(context),
         ),
         HabittSyncCard(
           rows: [
@@ -75,6 +80,16 @@ class HabittSyncLinkedOptions extends StatelessWidget {
                   () => showHabittSyncSheet<void>(
                     context,
                     HabittSyncAccountSheet(overlay: overlay),
+                  ),
+            ),
+            ProfileOption(
+              cp: cp,
+              text: loc.habittSyncSwitch,
+              svgPath: 'assets/images/new-svg/switch.svg',
+              onTap:
+                  () => showHabittSyncSheet<void>(
+                    context,
+                    const SwitchSyncOptionSheet(),
                   ),
             ),
           ],

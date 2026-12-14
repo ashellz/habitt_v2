@@ -12,16 +12,16 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-/// New device: shows a QR code (or a short code) for a linked device. Pops
-/// with true once this device has the keys.
-class LinkThisDeviceSheet extends StatefulWidget {
-  const LinkThisDeviceSheet({super.key});
+/// New device: shows a QR code (or a short code) for a linked device. Once
+/// this device has the keys, [HabittSyncProvider.stage] changes.
+class LinkThisDevice extends StatefulWidget {
+  const LinkThisDevice({super.key});
 
   @override
-  State<LinkThisDeviceSheet> createState() => _LinkThisDeviceSheetState();
+  State<LinkThisDevice> createState() => _LinkThisDeviceState();
 }
 
-class _LinkThisDeviceSheetState extends State<LinkThisDeviceSheet> {
+class _LinkThisDeviceState extends State<LinkThisDevice> {
   late PairingReceiver _receiver;
 
   @override
@@ -43,12 +43,7 @@ class _LinkThisDeviceSheetState extends State<LinkThisDeviceSheet> {
   }
 
   void _changed() {
-    if (!mounted) return;
-    if (_receiver.step == ReceiverStep.done) {
-      Navigator.pop(context, true);
-    } else {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -63,16 +58,16 @@ class _LinkThisDeviceSheetState extends State<LinkThisDeviceSheet> {
     final qr = _receiver.mode == PairingMode.qr;
     final other = qr ? PairingMode.code : PairingMode.qr;
 
-    return HabittSyncFrame(
-      title: loc.habittSyncLinkThis,
-      desc: switch (_receiver.step) {
-        ReceiverStep.starting || ReceiverStep.waiting =>
-          qr ? loc.habittSyncShowQrDesc : loc.habittSyncShowCodeDesc,
-        _ => null,
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: switch (_receiver.step) {
         ReceiverStep.starting || ReceiverStep.done => const [_Loading()],
         ReceiverStep.waiting => [
+          _Centered(
+            qr ? loc.habittSyncShowQrDesc : loc.habittSyncShowCodeDesc,
+            grey: true,
+          ),
+          const SizedBox(height: 16),
           if (qr) _QrCode(_receiver.qrData!) else _BigText(_code),
           const SizedBox(height: 16),
           HabittSyncLink(
@@ -356,16 +351,20 @@ class _BigText extends StatelessWidget {
 }
 
 class _Centered extends StatelessWidget {
-  const _Centered(this.text);
+  const _Centered(this.text, {this.grey = false});
 
   final String text;
+  final bool grey;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: TextAlign.center,
-    style: TextStyle(color: context.watch<ColorProvider>().text, fontSize: 16),
-  );
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: grey ? cp.greyText : cp.text, fontSize: 16),
+    );
+  }
 }
 
 class _Loading extends StatelessWidget {

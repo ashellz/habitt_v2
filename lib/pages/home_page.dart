@@ -20,6 +20,7 @@ import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/util/streak_moment.dart';
 import 'package:habitt/util/whats_new_flow.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/keep_data_dialog.dart';
 import 'package:habitt/widgets/dialogs/health_restore_dialog.dart';
 import 'package:habitt/widgets/dialogs/outdated_other_device_dialog.dart';
 import 'package:habitt/widgets/dialogs/premade_health_sync_dialog.dart';
@@ -143,6 +144,7 @@ class _HomePageState extends State<HomePage>
         _maybeShowSyncOverlay();
         _maybeShowOutdatedPeerDialog(context.read<BackupProvider>());
         _maybeShowHealthRestoreNotice(context.read<BackupProvider>());
+        _maybeAskWhichDataToKeep(context.read<BackupProvider>());
       };
       backupProvider.addListener(_backupListener!);
 
@@ -174,6 +176,8 @@ class _HomePageState extends State<HomePage>
       await backupProvider.performSync();
       // a restore that finished before the listener was attached
       _maybeShowHealthRestoreNotice(backupProvider);
+      // or a question that was found before it
+      _maybeAskWhichDataToKeep(backupProvider);
 
       if (mounted) {
         statsProvider.addShouldRefresh(StatsType.perfectDaysStreak);
@@ -257,10 +261,28 @@ class _HomePageState extends State<HomePage>
     );
   }
 
+  bool _askedWhichDataToKeep = false;
+
+  // Habitt Sync found other habits than this phone's. Asked once per launch;
+  // after that the Backup & Sync screen leads to it.
+  void _maybeAskWhichDataToKeep(BackupProvider backupProvider) {
+    if (_askedWhichDataToKeep || backupProvider.keepQuestion == null) return;
+    _askedWhichDataToKeep = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(askWhichDataToKeep(context));
+    });
+  }
+
   void _maybeShowBackupNotification(BackupProvider backupProvider) {
-    final message = backupProvider.pendingNotification;
-    if (message == null) return;
+    final pending = backupProvider.pendingNotification;
+    if (pending == null) return;
     backupProvider.clearPendingNotification();
+    final loc = AppLocalizations.of(context)!;
+    final message = switch (pending) {
+      BackupProvider.habittSyncFailedNotice => loc.syncFailed,
+      BackupProvider.habittSyncRemovedNotice => loc.habittSyncRemovedNotice,
+      _ => pending,
+    };
     _statusPopup.show(
       context: context,
       cp: context.read<ColorProvider>(),

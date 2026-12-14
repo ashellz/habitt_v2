@@ -7,7 +7,7 @@ import 'package:habitt/widgets/settings/health_device_setting.dart';
 import 'package:habitt/widgets/settings/sync_speed_setting.dart';
 import 'package:provider/provider.dart';
 
-/// Settings section shown once a cloud backup (Google Drive or iCloud) is
+/// Settings section shown once Google Drive, iCloud or Habitt Sync is
 /// connected.
 class SyncSettings extends StatelessWidget {
   const SyncSettings({super.key});
@@ -16,7 +16,10 @@ class SyncSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final isLoggedIn = context.select<BackupProvider, bool>(
-      (bp) => bp.isLoggedIn,
+      (bp) => bp.isLoggedIn || bp.isHabittSyncActive,
+    );
+    final habittSync = context.select<BackupProvider, bool>(
+      (bp) => bp.isHabittSyncActive,
     );
     final loc = AppLocalizations.of(context)!;
 
@@ -46,7 +49,8 @@ class SyncSettings extends StatelessWidget {
                     loc.syncSectionTitle,
                     style: TextStyle(color: cp.lightGreyText, fontSize: 16),
                   ),
-                  const SyncSpeedSetting(),
+                  // Habitt Sync has no speed: changes go up right away
+                  if (!habittSync) const SyncSpeedSetting(),
                   const HealthDeviceSetting(),
                 ],
               ),

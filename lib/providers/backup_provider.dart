@@ -25,6 +25,7 @@ import 'package:habitt/services/drive_storage_adapter.dart';
 import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
+import 'package:habitt/services/habitt_sync/habitt_sync_store.dart';
 import 'package:habitt/services/icloud_storage_adapter.dart';
 import 'package:habitt/util/day_merge.dart';
 import 'package:habitt/util/update_last_date.dart';
@@ -136,6 +137,9 @@ class BackupProvider extends ChangeNotifier {
 
   bool get isHabittSyncActive => _engine != null;
 
+  /// The account Habitt Sync uses while it's on.
+  String? get habittSyncEmail => _engine == null ? null : _habittSync?.email;
+
   /// Not null while the user has to choose which data to keep.
   KeepQuestion? get keepQuestion => _engine?.question;
 
@@ -225,12 +229,23 @@ class BackupProvider extends ChangeNotifier {
     }
   }
 
-  Future<List<LinkedDevice>> linkedDevices() async {
+  /// The account's devices, this one first. Empty without Habitt Sync.
+  Stream<List<LinkedDevice>> watchLinkedDevices() {
     final engine = _engine;
     final key = _engineKey;
-    if (engine == null || key == null) return const [];
+    if (engine == null || key == null) return const Stream.empty();
+    return engine.store.watchDevices().asyncMap(
+      (devices) => _describeLinked(devices, engine.deviceId, key),
+    );
+  }
+
+  static Future<List<LinkedDevice>> _describeLinked(
+    List<RemoteDevice> remote,
+    String thisDevice,
+    SecretKey key,
+  ) async {
     final devices = <LinkedDevice>[];
-    for (final device in await engine.store.listDevices()) {
+    for (final device in remote) {
       var name = '';
       try {
         final label = device.encryptedLabel;
@@ -247,7 +262,7 @@ class BackupProvider extends ChangeNotifier {
           name: name,
           platform: device.platform,
           lastSeen: device.lastSeenAt,
-          isThisDevice: device.id == engine.deviceId,
+          isThisDevice: device.id == thisDevice,
         ),
       );
     }

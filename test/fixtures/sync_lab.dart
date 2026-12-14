@@ -171,11 +171,18 @@ class SyncDevice {
   FakeHabittSyncStore? store;
   final keychain = FakeKeyStorage();
 
+  /// Google Drive is the chosen option.
+  bool driveOn = false;
+  late FakeFirebaseAuth _firebase;
+
+  void signInAgain() =>
+      _firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
+
   Future<void> _open() async {
     habitProvider = HabitProvider();
     await habitProvider.firstLoadDone;
     backup =
-        BackupProvider()
+        _LabBackup(this)
           ..debugSkipInitialize()
           ..attachHabitProvider(habitProvider);
   }
@@ -200,7 +207,10 @@ class SyncDevice {
     final provider =
         sync = HabittSyncProvider(
           prefs: prefs,
-          auth: HabittAuthService(auth: FakeFirebaseAuth(user)),
+          auth: HabittAuthService(
+            auth: _firebase = FakeFirebaseAuth(user),
+            functions: FakeFunctions(),
+          ),
           keys: HabittKeyManager(storage: keychain, vault: lab.vault),
           pairing: FakePairingStore(),
           openStore: (_) => connection,
@@ -296,6 +306,15 @@ class SyncDevice {
           (h as Map)['name'] as String,
       },
   ];
+}
+
+class _LabBackup extends BackupProvider {
+  _LabBackup(this._device);
+
+  final SyncDevice _device;
+
+  @override
+  bool get isLoggedIn => _device.driveOn || super.isLoggedIn;
 }
 
 Habit testHabit(int id, String name, {DateTime? at}) {

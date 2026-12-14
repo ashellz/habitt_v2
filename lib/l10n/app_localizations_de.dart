@@ -4303,15 +4303,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get habittSyncUnlockTitle => 'Habitt Sync entsperren';
 
   @override
-  String get habittSyncUnlockDesc =>
-      'Dieses Konto hat bereits synchronisierte Gewohnheiten. Um sie zu lesen, verbinde dieses Gerät mit einem, das Habitt Sync schon nutzt.';
-
-  @override
   String get habittSyncKeysReplaced =>
       'Habitt Sync wurde auf einem anderen Gerät neu gestartet. Verbinde dieses Gerät erneut.';
-
-  @override
-  String get habittSyncLinkThis => 'Mit anderem Gerät verbinden';
 
   @override
   String get habittSyncUseRecoveryCode => 'Wiederherstellungscode verwenden';
@@ -4335,18 +4328,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne ein anderes Gerät oder den Wiederherstellungscode kann niemand die synchronisierten Gewohnheiten lesen, auch wir nicht. Ein Neubeginn löscht sie endgültig von unseren Servern. Gewohnheiten auf diesem Gerät bleiben. Deine anderen Geräte müssen neu verbunden werden.';
 
   @override
-  String get habittSyncThisDeviceLinked => 'Dieses Gerät ist verbunden';
-
-  @override
   String get habittSyncLinkAnother => 'Weiteres Gerät verbinden';
 
   @override
   String get habittSyncShowQrDesc =>
-      'Öffne Habitt Sync auf einem Gerät, das es schon nutzt, wähle „Weiteres Gerät verbinden“ und scanne das hier.';
+      'Öffne auf einem Gerät, das Habitt Sync bereits nutzt, Sicherung und Synchronisierung, tippe auf „Weiteres Gerät verbinden“ und scanne diesen Code.';
 
   @override
   String get habittSyncShowCodeDesc =>
-      'Öffne Habitt Sync auf einem Gerät, das es schon nutzt, wähle „Weiteres Gerät verbinden“ und gib diesen Code ein.';
+      'Öffne auf einem Gerät, das Habitt Sync bereits nutzt, Sicherung und Synchronisierung, tippe auf „Weiteres Gerät verbinden“ und gib diesen Code ein.';
 
   @override
   String get habittSyncUseCode => 'Stattdessen einen Code verwenden';
@@ -4356,11 +4346,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get habittSyncScanDesc =>
-      'Melde dich auf dem neuen Gerät bei Habitt Sync an und wähle „Mit anderem Gerät verbinden“. Scanne dann den angezeigten QR-Code.';
+      'Melde dich auf dem neuen Gerät bei Habitt Sync an und scanne dann den angezeigten QR-Code.';
 
   @override
   String get habittSyncEnterCodeDesc =>
-      'Melde dich auf dem neuen Gerät bei Habitt Sync an, wähle „Mit anderem Gerät verbinden“, dann „Stattdessen einen Code verwenden“. Gib den Code hier ein.';
+      'Melde dich auf dem neuen Gerät bei Habitt Sync an und tippe auf „Stattdessen einen Code verwenden“. Gib diesen Code hier ein.';
 
   @override
   String get habittSyncCode => 'Code';
@@ -4470,4 +4460,103 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get habittSyncSignInAgain =>
       'Zur Bestätigung musst du dich noch einmal anmelden.';
+
+  @override
+  String get habittSyncKeepTitle => 'Welche Daten möchtest du behalten?';
+
+  @override
+  String get habittSyncKeepDesc =>
+      'Dieses Handy und Habitt Sync haben unterschiedliche Gewohnheiten.';
+
+  @override
+  String get habittSyncKeepBoth => 'Beide behalten';
+
+  @override
+  String get habittSyncKeepBothDesc =>
+      'Gewohnheiten und Verlauf zusammenführen';
+
+  @override
+  String get habittSyncThisPhone => 'Dieses Handy';
+
+  @override
+  String habittSyncHabitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gewohnheiten',
+      one: '1 Gewohnheit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habittSyncHabitsChanged(String habits, String when) {
+    return '$habits, geändert $when';
+  }
+
+  @override
+  String get timeAgoNow => 'gerade eben';
+
+  @override
+  String timeAgoMinutes(int count) {
+    return 'vor $count Min.';
+  }
+
+  @override
+  String timeAgoHours(int count) {
+    return 'vor $count Std.';
+  }
+
+  @override
+  String get timeAgoYesterday => 'gestern';
+
+  @override
+  String get habittSyncUpToDate => 'Alles ist auf dem neuesten Stand';
+
+  @override
+  String get habittSyncNotSynced => 'Noch nicht synchronisiert';
+
+  @override
+  String get habittSyncChooseData => 'Wähle, welche Daten behalten werden';
+
+  @override
+  String get habittSyncUnknownDevice => 'Unbekanntes Gerät';
+
+  @override
+  String get habittSyncRemove => 'Entfernen';
+
+  @override
+  String habittSyncRemoveTitle(String device) {
+    return '$device entfernen?';
+  }
+
+  @override
+  String get habittSyncRemoveDesc =>
+      'Die Synchronisierung wird gestoppt. Die Gewohnheiten darauf bleiben erhalten.';
+
+  @override
+  String get habittSyncRemovedNotice =>
+      'Dieses Gerät wurde aus Habitt Sync entfernt';
+
+  @override
+  String get habittSyncSwitch => 'Sync-Option wechseln';
+
+  @override
+  String get habittSyncSwitchDesc =>
+      'Es kann nur eine aktiv sein. Habitt Sync wird auf diesem Gerät deaktiviert, wenn du eine andere verbindest.';
+
+  @override
+  String get habittSyncSwitchTitle => 'Zu Habitt Sync wechseln?';
+
+  @override
+  String habittSyncSwitchFrom(String cloud) {
+    return 'Die Synchronisierung mit $cloud wird auf diesem Gerät deaktiviert. Deine Backups dort bleiben erhalten.';
+  }
+
+  @override
+  String get autoBackups => 'Automatische Backups';
+
+  @override
+  String get autoBackupsDesc =>
+      'Gespeichert, bevor Habitt Sync die Gewohnheiten auf diesem Gerät ersetzt hat.';
 }

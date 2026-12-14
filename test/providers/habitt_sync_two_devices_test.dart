@@ -1,6 +1,6 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/providers/backup_provider.dart';
+import 'package:habitt/services/cloud_storage_adapter.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
 import 'package:habitt/util/update_last_date.dart';
@@ -444,7 +444,7 @@ void main() {
   group('devices', () {
     test('the list, and removing one', () async {
       final (a, b) = await linkedPair();
-      final devices = await a.backup.linkedDevices();
+      final devices = await a.backup.watchLinkedDevices().first;
       expect(devices.map((d) => d.name), ['a', 'b']);
       expect(devices.first.isThisDevice, isTrue);
 
@@ -503,6 +503,57 @@ void main() {
     });
   });
 
+  group('one option at a time', () {
+    test('nothing starts while Drive is on', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      final drive = _IdleDrive();
+      a.backup.debugUseAdapter(drive);
+      a.driveOn = true;
+      await a.link();
+      expect(a.backup.isHabittSyncActive, isFalse);
+      expect(lab.server.head, isNull);
+
+      // switching turns Drive off and starts the first sync
+      a.driveOn = false;
+      await a.backup.switchToHabittSync();
+      await a.settle();
+      expect(a.backup.isHabittSyncActive, isTrue);
+      expect(a.backup.syncState, SyncState.success);
+      expect(drive.disposed, isTrue);
+      expect(lab.server.head, isNotNull);
+      expect(a.names, {'read'});
+    });
+
+    test('switching away and back loses nothing and asks nothing', () async {
+      final (a, b) = await linkedPair();
+      await a.sync!.switchAway();
+      await a.settle();
+      expect(a.backup.isHabittSyncActive, isFalse);
+      expect(a.names, {'read'});
+      expect(lab.server.devices.keys, ['device-b']);
+
+      // the same habits: straight back in, with the keys still on the phone
+      a.signInAgain();
+      await a.sync!.continueWithExistingAccount();
+      await a.settle();
+      expect(a.backup.isHabittSyncActive, isTrue);
+      expect(a.backup.keepQuestion, isNull);
+      await a.add(2, 'walk');
+      await a.upload();
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+    });
+
+    test('without Habitt Sync an import just runs', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      expect(await a.backup.importingData(() async => 5, replaced: true), 5);
+      expect(a.backup.debugStartedSyncRuns, 0);
+      expect(a.backup.isHabittSyncActive, isFalse);
+      expect(a.backup.keepQuestion, isNull);
+      expect(a.backup.habittSyncEmail, isNull);
+    });
+  });
+
   test('starting over on another device stops this one', () async {
     final (a, _) = await linkedPair();
     // new keys for the account, and data only they open
@@ -513,4 +564,15 @@ void main() {
     expect(a.backup.isHabittSyncActive, isFalse);
     expect(lab.server.head, isNull, reason: 'never writes with old keys');
   });
+}
+
+class _IdleDrive implements CloudStorageAdapter {
+  bool disposed = false;
+
+  @override
+  Future<void> dispose() async => disposed = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
