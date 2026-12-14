@@ -17,7 +17,7 @@ Habitt uses a **delta-based, client-side encrypted** backup system supporting tw
 - `lib/models/backup_data.dart` — `BackupData`, `BackupMetadata` models
 - `lib/services/google_sign_in_setup.dart` — initializes Google Sign-In once, shared with Habitt Sync (the plugin allows a single `initialize`)
 
-**Habitt Sync (in development):** a third, realtime backend is being built behind `kHabittSyncEnabled` (off by default). So far it has its own sign-in, keys and device linking and does not sync anything. It never reads or writes the Drive/iCloud keys described here, but it shares the Firebase session with Drive backup. With the flag on, `BackupSheet` offers the three options as cards while nothing is connected (`sync_options_section.dart`), shows Habitt Sync's own state once it's linked (`habitt_sync_hero.dart`, `habitt_sync_linked.dart`), and adds a Habitt Sync card above the usual Drive/iCloud section when one of those is connected. With the flag off the screen is unchanged. Drive and iCloud are connected through `connect_cloud.dart` in both. See `openspec/changes/add-habitt-sync/design.md`.
+**Habitt Sync (in development):** a third, realtime option is being built behind `kHabittSyncEnabled` (off by default), see [Habitt Sync](#habitt-sync-in-development) below. It never reads or writes the Drive/iCloud keys described here, but it shares the Firebase session with Drive backup. With the flag on, `BackupSheet` offers the three options as cards while nothing is connected (`sync_options_section.dart`), shows Habitt Sync's own state once it's linked (`habitt_sync_hero.dart`, `habitt_sync_linked.dart`), and adds a Habitt Sync card above the usual Drive/iCloud section when one of those is connected. With the flag off the screen is unchanged. Drive and iCloud are connected through `connect_cloud.dart` in both. See `openspec/changes/add-habitt-sync/design.md`.
 
 ---
 
@@ -309,6 +309,7 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 | `full` | App launch, stale resume (>5 min), "Back Up Now" | Check remote → download deltas/full backup → upload delta or full |
 | `uploadOnly` | Auto-sync after local change | Skip remote check, only upload delta |
 | `syncOnly` | "Sync Now" button | Download deltas + upload delta, no compaction |
+| `realtimeDelta` | Habitt Sync only: a remote change, or 1.5 s after a local one | See [Habitt Sync](#habitt-sync-in-development) |
 
 ### `SyncSpeed` enum
 
@@ -513,6 +514,19 @@ DateTime createdAt   // UTC creation time
 ```dart
 Map<String, DateTime>  // e.g. {"name": ..., "completed": ..., "amount": ...}
 ```
+
+---
+
+## Habitt Sync (in development)
+
+Realtime sync between linked devices through Firestore and Cloud Storage, end-to-end encrypted with its own key (never `key.key`). Only with `kHabittSyncEnabled`. The protocol, the first sync and the reasons are in `openspec/changes/add-habitt-sync/design.md` → "Phase 2 notes"; this is how it sits in the code described above.
+
+- **Engine:** `lib/services/habitt_sync/` (`HabittSyncEngine`, `HabittSyncStore`, `HabittSyncState`, `synced_data.dart`). It doesn't implement `CloudStorageAdapter`.
+- **Wiring:** `lib/providers/backup_provider_habitt_sync.dart`, a part of `BackupProvider`. `main.dart` attaches it with the flag on. `_performSync` branches off at the start when `isHabittSyncActive`, so Drive and iCloud run unchanged code. It shares `_activeRun` / `_abandonRun`, `NewDayGate` and `_mergeBackupData` with them.
+- **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. `SyncSpeed` has no effect.
+- **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
+- **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
+- **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, syncing pauses until the user answered "Which data do you want to keep?". Without Habitt Sync `importingData` only runs the action.
 
 ---
 

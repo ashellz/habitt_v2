@@ -72,12 +72,12 @@ Files are in `lib/widgets/habitt_sync/`.
 | 4 | Confirm your email (dialog over the login page, 2.11) | Text, button "Got it" | `habitt_account_page.dart` |
 | 5 | First set-up | Text, button "Set up", account card | `habitt_sync_sheet.dart` |
 | 6 | Save your Recovery Code | Code card with Copy, checkbox, button. Also used for a new code and for starting over | `recovery_code_sheet.dart` |
-| 7 | Unlock Habitt Sync (new device) | List: link with another device, Recovery Code, "I don't have either"; account card | `habitt_sync_sheet.dart` |
-| 8 | Link with another device (new device) | QR code, or 8-character code; link to switch | `pairing_sheets.dart` |
+| 7 | Unlock Habitt Sync (new device) | QR code, or 8-character code, link to switch; list: Recovery Code, "I don't have either"; account card | `habitt_sync_sheet.dart`, `pairing_sheets.dart` (`LinkThisDevice`) |
+| 8 | ~~Link with another device (new device)~~ now part of 7 (2.13) | | |
 | 9 | Link another device (linked device) | Camera with QR scanner, or code field and button; link to switch; "camera can't be used" state | `pairing_sheets.dart` |
 | 10 | Compare the number (both devices, code only) | 6 digits, No / Yes, then "confirm it on the other device" | `pairing_sheets.dart` |
 | 11 | Linking failed | Error, button "Try again" | `pairing_sheets.dart` |
-| 12 | Habitt Sync is on (on the Backup & Sync screen, 2.16) | Status card, button "Link another device", list: Recovery Code, Account; Account sheet: disconnect, delete account | `habitt_sync_hero.dart`, `habitt_sync_linked.dart` |
+| 12 | Habitt Sync is on (on the Backup & Sync screen, 2.16) | Status card, linked devices with "Link another device", list: Recovery Code, Account, Switch sync option; Account sheet: disconnect, delete account | `habitt_sync_hero.dart`, `linked_devices_card.dart`, `habitt_sync_linked.dart` |
 | 13 | View Recovery Code | Code card, button "Make a new code"; "changed on another device" state | `recovery_code_sheet.dart` |
 | 14 | Loading and "couldn't connect" states of the main sheet | Spinner; error and "Try again" | `habitt_sync_sheet.dart` |
 
@@ -114,11 +114,23 @@ Files are in `lib/widgets/habitt_sync/`.
 
 ## Fewer steps (redesign)
 
-- New device: show the QR code right on "Unlock Habitt Sync" (7 and 8 become one screen), with "Use a code instead" and "Use Recovery Code" below it.
+- New device: the QR code is right on "Unlock Habitt Sync" (2.13, done), with "Use a code instead" and "Use Recovery Code" below it.
 - On a second iPhone or iPad with the same iCloud account nothing is asked at all (D3, already built).
+
+## New in Phase 2 (built 2026-12-14)
+
+| # | What | Shows | File |
+|---|---|---|---|
+| 31 | Which data do you want to keep? (dialog, from the mockup) | Keep both (preselected), Habitt Sync and This phone with number of habits and last change; Continue. Tapping a card only selects it | `keep_data_dialog.dart` |
+| 32 | Status on the card | "Everything is up to date", "Syncing", "Last synced: 5 min ago", "Not synced yet", "Choose which data to keep". Tapping asks the question or tries again | `habitt_sync_hero.dart` |
+| 33 | Linked devices | Name and last seen, "This phone" for this one; tapping another one asks to remove it | `linked_devices_card.dart` |
+| 34 | Switch sync option (sheet) | One sentence and the Drive / iCloud cards | `switch_sync_option.dart`, `lib/widgets/backup/cloud_options.dart` |
+| 35 | Switch to Habitt Sync? (dialog, when Drive or iCloud is on) | One sentence, Cancel / Continue | `switch_sync_option.dart` |
+| 36 | Automatic backups in Local Backups | List, tap to restore. Only with the flag on | `local_backup_sheet.dart` |
+| 37 | Sync settings and profile | No speed setting for Habitt Sync; the profile shows its email | `sync_settings.dart`, `profile_top_part.dart` |
 
 ## Coming later, needs design too
 
-- **Phase 2:** sync status and "last synced", list of linked devices with remove, switching between Drive / iCloud / Habitt Sync, "which data do you want to keep" dialog, "Unlock Habitt Sync" hint on the home page, warning in Drive's Delete account that it also deletes Habitt Sync data.
+- **Phase 2:** "Unlock Habitt Sync" hint on the home page, warning in Drive's Delete account that it also deletes Habitt Sync data.
 - **Phase 4:** "free until" note.
 - **Phase 5:** paywall, 30/7/1-day notices, "access ended" message.

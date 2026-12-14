@@ -25,27 +25,31 @@ Owner tasks (consoles, stores, legal) are tracked in ClickUp, list "Habitt". Thi
 
 ## 2. Sync engine
 
-- [ ] 2.1 Extend `CloudStorageAdapter` (`RemoteChangeEvent`, `watchRemoteChanges`, capability flags, `deleteBatch`, `countDeltas`); Drive/iCloud overrides
-- [ ] 2.2 `lib/services/habitt_sync_adapter.dart`: listeners, in-memory delta buffer, server-time cursor, 750 KiB spill, `count()`, compaction lease, timeouts
-- [ ] 2.3 Gzip-before-encrypt option in `BackupService` (`compressed` flag, backward compatible)
-- [ ] 2.4 `BackupProvider`: `BackupBackend.habittSync`, `SyncMode.realtimeDelta`, remote change handling, 1.5 s debounce, no periodic timer while listener healthy, capability-driven key sync / TTL sweep / device list, compaction skip
-- [ ] 2.4a Errors: a rejected write (Firestore/Storage `permission-denied`, e.g. a rules mismatch) shows the existing generic sync error and is logged; no special UI. Phase 5 adds its own "access ended" message for writes rejected by the access check
-- [ ] 2.5 `home_page.dart`: detach/attach listeners on pause/resume, no overlay for live deltas
-- [ ] 2.6 Backend switching flows (Drive/iCloud ↔ Habitt Sync) and restore choice dialog with backend enum
-- [ ] 2.6a First sync after set-up or linking (D12): first upload, silent download on an empty phone, "Which data do you want to keep?" when both differ, nothing syncs until answered
-- [ ] 2.6b "This phone" replaces the data everywhere: `resetId` and habit count in the encrypted metadata, other devices replace instead of merge, automatic local backup before any replacement. Tests with two devices for all three choices
-- [ ] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
-- [ ] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
-- [ ] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
-- [ ] 2.10 Tests: adapter with fake Firestore, `BackupProvider` concurrency, Drive/iCloud regression; manual two-device test
+Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 were built differently from how they are worded: there is no `HabittSyncAdapter` and no `BackupBackend.habittSync`. The engine (`lib/services/habitt_sync/`) has its own small store instead of extending `CloudStorageAdapter`, so the Drive and iCloud code stays as it was. See `design.md` → "Phase 2 notes".
+
+- [x] 2.1 Extend `CloudStorageAdapter` (`RemoteChangeEvent`, `watchRemoteChanges`, capability flags, `deleteBatch`, `countDeltas`); Drive/iCloud overrides
+- [x] 2.2 `lib/services/habitt_sync_adapter.dart`: listeners, in-memory delta buffer, server-time cursor, 750 KiB spill, `count()`, compaction lease, timeouts
+- [x] 2.3 Gzip-before-encrypt option in `BackupService` (`compressed` flag, backward compatible)
+- [x] 2.4 `BackupProvider`: `BackupBackend.habittSync`, `SyncMode.realtimeDelta`, remote change handling, 1.5 s debounce, no periodic timer while listener healthy, capability-driven key sync / TTL sweep / device list, compaction skip
+- [x] 2.4a Errors: a rejected write (Firestore/Storage `permission-denied`, e.g. a rules mismatch) shows the existing generic sync error and is logged; no special UI. Phase 5 adds its own "access ended" message for writes rejected by the access check
+- [x] 2.5 `home_page.dart`: detach/attach listeners on pause/resume, no overlay for live deltas
+- [x] 2.6 Backend switching flows (Drive/iCloud ↔ Habitt Sync) and restore choice dialog with backend enum
+- [x] 2.6a First sync after set-up or linking (D12): first upload, silent download on an empty phone, "Which data do you want to keep?" when both differ, nothing syncs until answered
+- [x] 2.6b "This phone" replaces the data everywhere: `resetId` and habit count in the encrypted metadata, other devices replace instead of merge, automatic local backup before any replacement. Tests with two devices for all three choices
+- [x] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
+- [x] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
+- [x] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
+- [ ] 2.10 Tests: two simulated devices (`test/providers/habitt_sync_two_devices_test.dart`), screens, Drive/iCloud regression: done. The Firestore/Storage client code was run once on an Android emulator against the real rules in the Firebase emulator. **Still open: the manual test on two phones**, steps in `design.md`
 - [x] 2.11 Login, sign up and forgot password page, light and dark: `lib/pages/other_pages/habitt_account_page.dart` (done 2026-12-13). Replaced `habitt_sync_sign_in.dart`. No "confirm your email" page: after signing up, the login page opens filled in, with a dialog over it (owner, 2026-12-14). To be confirmed by the owner on a phone
 - [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
-- [ ] 2.13 New device: QR code directly on "Unlock Habitt Sync"
+- [x] 2.13 New device: QR code directly on "Unlock Habitt Sync"
 - [x] 2.14 Cancelling Apple sign-in showed an error (owner's test, 2026-12-13). Android reports "Cancel" on Apple's page as `user-cancelled`; now treated as cancelled. To be confirmed by the owner on the phone
 - [x] 2.15 Logos in front of the Google and Apple buttons (done with 2.11). `mail.svg` isn't used: email is a form, not a button
 - [x] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`), built 2026-12-14 in style B. Replaces the plain card in 2.7. With the flag off the current screen stays. To be confirmed by the owner on a phone
-- [ ] 2.16a Parts of the mockup that need the sync itself: "Everything is up to date" / "last synced" instead of "This device is linked" (2.4), the list of devices (2.7), "Switch sync option" (2.6)
+- [x] 2.16a Parts of the mockup that need the sync itself: "Everything is up to date" / "last synced" instead of "This device is linked" (2.4), the list of devices (2.7), "Switch sync option" (2.6)
 - [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
+- [ ] 2.18 Web: `gzip` from `dart:io` does not work in a browser, so Habitt Sync can't sync there yet. Needed before the web version gets it (4)
+- [ ] 2.19 Drive's "Delete account" deletes the shared Firebase account and with it the Habitt Sync data. Needs a warning (text: owner)
 
 ## 3. Docs, legal, beta
 

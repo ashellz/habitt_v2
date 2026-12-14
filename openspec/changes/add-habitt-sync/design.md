@@ -122,7 +122,7 @@ An attacker gets one blind 1-in-a-million try per session, and a miss shows as d
 - **The Recovery Code stays with the key bundle** on linked devices, so it can be shown again (spec). It isn't inside the copy it unlocks. If it was replaced on another device, this device says so instead of showing an old one.
 - **D3 done for iPhone and iPad.** A copy in iCloud Keychain (slot `habitt_sync_keys_icloud_<uid>`) is used only if it matches `public/keys`. macOS left out: it needs the app's keychain group checked on a real Mac. Follow-up. Disconnecting leaves the iCloud copy; deleting the account or starting over removes or replaces it.
 - **PIN:** built at first, then removed (D9).
-- **One Firebase session for Drive and Habitt Sync.** Habitt Sync never signs in over an existing session, it offers to continue with that account. The pref `habitt_sync_uid` marks that the user turned Habitt Sync on here. Disconnecting keeps the session while Drive uses it. *For Phase 2:* connecting Drive with a different Google account, or disconnecting Drive, still changes the shared session (`BackupProvider` is unchanged) and turns Habitt Sync off on that device until the user signs in again.
+- **One Firebase session for Drive and Habitt Sync.** Habitt Sync never signs in over an existing session, it offers to continue with that account. The pref `habitt_sync_uid` marks that the user turned Habitt Sync on here. Disconnecting keeps the session while Drive uses it. Connecting Drive with a different Google account, or disconnecting Drive, still changes the shared session (`BackupProvider` is unchanged) and turns Habitt Sync off on that device until the user signs in again.
 - **Apple revocation:** on iOS/macOS as planned (`appleAuthCode`). On Android/web the Firebase SDK hands the app an access token and not a code, so the app revokes it itself with `FirebaseAuth.revokeAccessToken` before calling `deleteUserAccount`. `appleWebFlow` stays supported by the function but isn't used.
 - **Firestore transactions return a conflict instead of throwing it.** On Android the plugin can replace an exception thrown inside a transaction with an "unknown" error (seen against the emulator). Do the same in Phase 2.
 - **Not in Phase 1:** writing `devices` documents (2.7) and the "Unlock Habitt Sync" prompt on the home page (2.5); the same prompt is the Habitt Sync sheet itself for now.
@@ -132,8 +132,69 @@ An attacker gets one blind 1-in-a-million try per session, and a miss shows as d
 1. Build for both phones with `--dart-define=HABITT_SYNC=true`.
 2. Phone 1: profile → Backup & Sync → Habitt Sync → sign in with a **test** account → Set up → save the Recovery Code.
 3. Phone 2: sign in with the same account → Link with another device (shows a QR code).
-4. Phone 1: Link another device → scan it. Both say "Device linked". For the short code, choose "Use a code instead" on both.
+4. Phone 1: Link another device → scan it (the QR code is right on "Unlock Habitt Sync"). Both say "Device linked". For the short code, choose "Use a code instead" on both.
 5. Account deletion (1.10): on one phone, Delete account. In the Firebase console check that the user is gone from Authentication, `users/<uid>` from Firestore and `users/<uid>/` from Storage. Repeat with an Apple account on an iPhone, and check that Habitt is gone from iPhone Settings → your name → Sign in with Apple.
+
+## Phase 2 notes (2026-12-14)
+
+Code: `lib/services/habitt_sync/` (`HabittSyncEngine` = all rules, `HabittSyncStore` = Firestore and Storage, `HabittSyncState` = what this device remembers, `synced_data.dart` = comparing data) and `lib/providers/backup_provider_habitt_sync.dart`, which runs the engine under `BackupProvider`'s existing sync lock, new-day check and merge.
+
+**Not an adapter.** The plan wanted `HabittSyncAdapter` behind `CloudStorageAdapter`. That interface is about files with names; Habitt Sync needs listeners, compare-and-set and server times. `_performSync` branches off early when Habitt Sync is on, so Drive and iCloud run the same code as before.
+
+### What is on the server
+
+- `sync/metadata`, the **head**: encrypted `{resetId, backupId, supersedes}`. It alone decides what is valid. It is only replaced if it is still the one that was read (compare-and-set).
+- The full backup the head names, plus the deltas written since. Both carry the `resetId` inside the encryption; anything with another `resetId` is ignored.
+- All payloads are gzipped, then encrypted with the data key from the key bundle (`compressed: true` in the envelope). Up to 750 KiB a delta is in the document, above that in Storage, above 5 MiB a new full backup is made instead.
+
+### One sync
+
+1. Read the deltas since the cursor (server time, one minute of overlap, known ids skipped), **then** the head. A delta is only deleted after the head points to a backup that has it, so this order can't miss one.
+2. Another `resetId`: download everything, back up locally, replace the local data.
+3. Otherwise upload local changes, take the backup if it holds more than deltas this device has seen, merge the deltas.
+
+Local changes go up after 1.5 s. While the app is open, listeners on the head and the deltas start a sync; they are detached when it goes to the background and attached on return, with a full look at the server. There is no periodic poll while the listeners work, and no sync pill for live changes.
+
+**Compaction:** at 50 deltas, or when the backup is older than 3 days (deltas expire after 7), one device takes a 2-minute lease, publishes a new full backup and deletes the deltas that are in it. 3 backups are kept.
+
+### First sync (D12)
+
+| Here | Habitt Sync | What happens |
+|---|---|---|
+| anything | nothing yet | Upload |
+| empty | has data | Download, no question |
+| same habits and history | has data | Joins, no question |
+| different | has data | Asks. Nothing syncs until answered |
+
+- **Keep both** merges and publishes the result. **Habitt Sync** replaces this device. **This phone** publishes a new `resetId`, and every other device replaces its data with it, its changes that weren't uploaded yet included.
+- The question is asked once per app start and from the status card. Closing it leaves syncing paused.
+- The same question comes after restoring a local backup or an import that overwrites, because that would otherwise be pushed to every device (or be merged away) without anyone noticing.
+
+### Safety copies
+
+Before habits on a device are replaced, and before either side is dropped or merged after the question, a local backup is written (`AutoBackupService`, app support folder, newest 5 kept). They are listed under Local Backups → "Automatic backups". If it can't be written, nothing is replaced.
+
+### Removing a device, switching
+
+- Removing a device deletes its entry in `devices`. At its next full sync the device notices, turns Habitt Sync off and keeps its habits. This is a courtesy, not a lock (D7): it still has the keys.
+- Drive/iCloud → Habitt Sync: the old option is turned off only once this device is linked. Habitt Sync → Drive/iCloud: Habitt Sync is turned off once the new sign-in is authorised. The keys stay on the device, so coming back needs no code.
+- Connecting Drive with another Google account still changes the shared Firebase session. Habitt Sync is off by then, so nothing is lost.
+
+### Errors
+
+A change that can't be decrypted is skipped and never deleted by this device. Everything else, `permission-denied` included, shows the generic sync error, is logged by its type and tried again. Offline is an error too, with "Last synced …" on the card; local changes go up when the connection is back.
+
+### Trying the sync on two phones
+
+Build both with `--dart-define=HABITT_SYNC=true`, use a **test** account and make a local backup first.
+
+1. Phone 1: set up Habitt Sync. The card says "Everything is up to date".
+2. Phone 2, no habits: log in, scan its QR code with phone 1 ("Link another device"). The habits appear without a question.
+3. Check off a habit on one phone: it shows on the other within about 3 seconds. Then the other way.
+4. Airplane mode on phone 2, change something on both, airplane mode off: both end up with both changes.
+5. Disconnect phone 2 (Account → Disconnect), add a different habit, link again: "Which data do you want to keep?". Try all three answers.
+6. Remove phone 2 from the list on phone 1, reopen Habitt on phone 2: Habitt Sync is off there, its habits are still there.
+7. "Switch sync option" → Google Drive and back.
 
 ## Risks / Trade-offs
 
