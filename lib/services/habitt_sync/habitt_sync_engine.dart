@@ -203,6 +203,7 @@ class HabittSyncEngine {
       ..lastSynced = _now()
       ..pruneApplied(_slack * 10);
     await state.save();
+    _showSeen();
   }
 
   Future<List<RemoteDelta>> _listDeltas() => store.listDeltas(
@@ -630,6 +631,23 @@ class HabittSyncEngine {
 
   static const _checkInInterval = Duration(hours: 1);
 
+  /// At most one "last seen" write in this time.
+  @visibleForTesting
+  static Duration seenInterval = const Duration(minutes: 1);
+  DateTime? _seenAt;
+
+  /// Every sync counts as "last seen" on the other devices, the live ones too.
+  /// Nothing waits for it, and it never brings a removed device back.
+  void _showSeen() {
+    final last = _seenAt;
+    if (!state.registered ||
+        (last != null && _now().difference(last).abs() < seenInterval)) {
+      return;
+    }
+    _seenAt = _now();
+    unawaited(_tidy(() => store.touchDevice(deviceId)));
+  }
+
   Future<void> _checkIn() async {
     final register = this.register;
     if (register == null) return;
@@ -646,6 +664,7 @@ class HabittSyncEngine {
     state
       ..registered = true
       ..registeredAt = _now();
+    _seenAt = _now();
     await state.save();
   }
 

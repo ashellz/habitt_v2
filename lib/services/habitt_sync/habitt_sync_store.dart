@@ -120,6 +120,9 @@ abstract class HabittSyncStore {
     required Uint8List encryptedLabel,
   });
 
+  /// Sets when the device was last seen. Fails when it isn't in the list.
+  Future<void> touchDevice(String id);
+
   Future<void> deleteDevice(String id);
 
   // ── Live ────────────────────────────────────────────────────────────────
@@ -500,6 +503,12 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
         'lastSeenAt': FieldValue.serverTimestamp(),
       });
     }, timeout: _limit),
+  );
+
+  @override
+  Future<void> touchDevice(String id) => _call(
+    'touch device',
+    _doc('devices/$id').update({'lastSeenAt': FieldValue.serverTimestamp()}),
   );
 
   @override

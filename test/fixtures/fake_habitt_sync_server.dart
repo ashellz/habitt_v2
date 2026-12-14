@@ -296,6 +296,22 @@ class FakeHabittSyncStore implements HabittSyncStore {
   }
 
   @override
+  Future<void> touchDevice(String id) async {
+    await _call('touchDevice', write: true);
+    final old = server.devices[id];
+    if (old == null) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'not-found');
+    }
+    server.devices[id] = RemoteDevice(
+      id: id,
+      platform: old.platform,
+      lastSeenAt: server.now(),
+      encryptedLabel: old.encryptedLabel,
+    );
+    server._changed();
+  }
+
+  @override
   Future<void> deleteDevice(String id) async {
     await _call('deleteDevice');
     server.devices.remove(id);

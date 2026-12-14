@@ -193,6 +193,7 @@ describe("firestore.rules: other owner docs", () => {
     const ref = doc(dbAs(ALICE), `users/${ALICE}/devices/${DEVICE}`);
     await assertSucceeds(setDoc(ref, device()));
     await assertSucceeds(updateDoc(ref, { lastSeenAt: serverTimestamp(), appVersion: "2.7.1+131" }));
+    await assertSucceeds(updateDoc(ref, { lastSeenAt: serverTimestamp() }));
     await assertFails(updateDoc(ref, { lastSeenAt: serverTimestamp(), createdAt: Timestamp.now() }));
     await assertFails(setDoc(doc(dbAs(ALICE), `users/${ALICE}/devices/other-device-1`), { ...device(), deviceId: "other-device-1", fcmToken: "t" }));
     await assertFails(setDoc(doc(dbAs(ALICE), `users/${ALICE}/devices/mismatch-1`), device()));

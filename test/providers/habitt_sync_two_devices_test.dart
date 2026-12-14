@@ -460,6 +460,53 @@ void main() {
       );
     });
 
+    test('every sync updates when a device was last seen', () async {
+      HabittSyncEngine.seenInterval = Duration.zero;
+      addTearDown(
+        () => HabittSyncEngine.seenInterval = const Duration(minutes: 1),
+      );
+      final (a, b) = await linkedPair();
+      DateTime seen() => lab.server.devices['device-b']!.lastSeenAt;
+
+      // b gets a change live, without opening the app again
+      await a.add(2, 'walk');
+      await a.upload();
+      var before = seen();
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+      expect(seen().isAfter(before), isTrue, reason: 'a change came in');
+
+      before = seen();
+      await b.add(3, 'run');
+      await b.upload();
+      expect(seen().isAfter(before), isTrue, reason: 'a change went out');
+    });
+
+    test('reopening the app updates it, though just registered', () async {
+      final (_, b) = await linkedPair();
+      await lab.use(b);
+      final before = lab.server.devices['device-b']!.lastSeenAt;
+      await b.restart();
+      expect(
+        lab.server.devices['device-b']!.lastSeenAt.isAfter(before),
+        isTrue,
+      );
+    });
+
+    test('a live sync never brings a removed device back', () async {
+      HabittSyncEngine.seenInterval = Duration.zero;
+      addTearDown(
+        () => HabittSyncEngine.seenInterval = const Duration(minutes: 1),
+      );
+      final (a, b) = await linkedPair();
+      await a.backup.removeLinkedDevice('device-b');
+      await lab.use(b);
+      await b.add(2, 'walk');
+      await b.upload();
+      expect(lab.server.devices.keys, ['device-a']);
+      expect(b.backup.syncState, SyncState.success);
+    });
+
     test('turning it off leaves the list and keeps the habits', () async {
       final (a, b) = await linkedPair();
       await a.sync!.disconnect();
