@@ -255,8 +255,7 @@ void main() {
     final sync = device(uid: 'u');
     await open(tester, sync);
     expect(find.text('ana@example.com'), findsOneWidget);
-    await tap(tester, _loc.habittSyncSetUp); // the card
-    await tap(tester, _loc.habittSyncSetUp); // the sheet
+    await tap(tester, _loc.habittSyncSetUp);
     expect(find.byType(RecoveryCodeCard), findsOneWidget);
     await tap(tester, _loc.habittSyncSavedIt);
     await tap(tester, _loc.habittSyncContinue);

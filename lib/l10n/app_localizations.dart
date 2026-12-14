@@ -7108,12 +7108,6 @@ abstract class AppLocalizations {
   /// **'Use another account'**
   String get habittSyncUseOtherAccount;
 
-  /// First setup, before the Recovery Code is shown
-  ///
-  /// In en, this message translates to:
-  /// **'Your habits get encrypted with a key made on this device. You also get a Recovery Code, in case you lose your devices.'**
-  String get habittSyncSetUpDesc;
-
   /// Button, starts the first setup
   ///
   /// In en, this message translates to:
@@ -7593,6 +7587,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved before Habitt Sync replaced habits on this device.'**
   String get autoBackupsDesc;
+
+  /// Warning before importing a backup file
+  ///
+  /// In en, this message translates to:
+  /// **'The habits on your other Habitt Sync devices get replaced too. If you don\'t want that, cancel and disconnect Habitt Sync first.'**
+  String get habittSyncImportReplaces;
+
+  /// Warning before deleting the account used for Google Drive backup
+  ///
+  /// In en, this message translates to:
+  /// **'If you use Habitt Sync, everything synced there is deleted too.'**
+  String get habittSyncDeletedToo;
 }
 
 class _AppLocalizationsDelegate

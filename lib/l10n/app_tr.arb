@@ -1134,7 +1134,6 @@
   "habittSyncVerifyDesc": "{email} adresine bir bağlantı gönderdik. Aç, sonra buraya dön.",
   "habittSyncVerifyNotYet": "Henüz onaylanmadı. Önce e-postadaki bağlantıyı aç.",
   "habittSyncUseOtherAccount": "Başka bir hesap kullan",
-  "habittSyncSetUpDesc": "Alışkanlıkların bu cihazda oluşturulan bir anahtarla şifrelenir. Cihazlarını kaybedersen diye bir kurtarma kodu da alırsın.",
   "habittSyncSetUp": "Kur",
   "habittSyncRecoveryCode": "Kurtarma kodu",
   "habittSyncRecoveryCodeDesc": "Bunu güvenli bir yerde sakla. Cihazlarını kaybedersen senkronize alışkanlıklarını geri almanın tek yolu budur. Biz senin için kurtaramayız.",
@@ -1214,5 +1213,7 @@
   "habittSyncSwitchTitle": "Habitt Sync'e geçilsin mi?",
   "habittSyncSwitchFrom": "Bu cihazda {cloud} senkronizasyonu kapanır. Oradaki yedeklerin kalır.",
   "autoBackups": "Otomatik yedekler",
-  "autoBackupsDesc": "Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi."
+  "autoBackupsDesc": "Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi.",
+  "habittSyncImportReplaces": "Diğer Habitt Sync cihazlarındaki alışkanlıkların da değiştirilir. Bunu istemiyorsan önce iptal et ve Habitt Sync bağlantısını kes.",
+  "habittSyncDeletedToo": "Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir."
 }

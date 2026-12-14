@@ -199,9 +199,9 @@ class BackupProvider extends ChangeNotifier {
   void resumeRealtime() => _inForeground = true;
 
   /// Runs [action], which changes habits behind the sync's back, with no
-  /// Habitt Sync run in between. [replaced]: what was here before is gone, so
-  /// the next sync compares both sides and asks. Otherwise everything goes up
-  /// in full, whatever date the added habits have.
+  /// Habitt Sync run in between. [replaced]: the user chose this data, so it
+  /// replaces the synced data and every other device follows. Otherwise
+  /// everything goes up in full, whatever date the added habits have.
   Future<T> importingData<T>(
     Future<T> Function() action, {
     required bool replaced,
@@ -220,7 +220,14 @@ class BackupProvider extends ChangeNotifier {
         await engine.state.save();
       }
       engine.unwatch();
-      return await action();
+      final result = await action();
+      if (replaced && identical(engine, _engine)) {
+        // Only now: cut off or failed halfway, the next sync asks instead of
+        // sending half an import to every device.
+        engine.state.answer = KeepChoice.thisDevice;
+        await engine.state.save();
+      }
+      return result;
     } finally {
       if (identical(_activeRun, run)) {
         _activeRun = null;

@@ -4251,10 +4251,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get habittSyncUseOtherAccount => 'Usar otra cuenta';
 
   @override
-  String get habittSyncSetUpDesc =>
-      'Tus hábitos se cifran con una clave creada en este dispositivo. También recibes un código de recuperación, por si pierdes tus dispositivos.';
-
-  @override
   String get habittSyncSetUp => 'Configurar';
 
   @override
@@ -4546,4 +4542,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get autoBackupsDesc =>
       'Guardadas antes de que Habitt Sync reemplazara los hábitos en este dispositivo.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'Los hábitos en tus otros dispositivos con Habitt Sync también se reemplazarán. Si no quieres eso, cancela y desconecta Habitt Sync primero.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'Si usas Habitt Sync, todo lo sincronizado allí también se eliminará.';
 }

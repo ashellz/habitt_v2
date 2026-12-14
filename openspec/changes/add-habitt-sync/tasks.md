@@ -39,7 +39,7 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 - [x] 2.7 Backup sheet UI: Habitt Sync card (behind flag), signed-in section, paired devices, disconnect, Delete account
 - [x] 2.8 `sync_settings.dart`, `profile_top_part.dart` updates
 - [x] 2.9 Append l10n keys to all 8 ARB files, `flutter gen-l10n`
-- [ ] 2.10 Tests: two simulated devices (`test/providers/habitt_sync_two_devices_test.dart`), screens, Drive/iCloud regression: done. The Firestore/Storage client code was run once on an Android emulator against the real rules in the Firebase emulator. **Still open: the manual test on two phones**, steps in `design.md`
+- [ ] 2.10 Tests: two simulated devices (`test/providers/habitt_sync_two_devices_test.dart`), screens, Drive/iCloud regression: done. The Firestore/Storage client code was run once on an Android emulator against the real rules in the Firebase emulator. Owner's test on two real devices, 2026-12-14: live sync, linking by code, keeping Habitt Sync's data on the new device and deleting the account all work. **Still open:** iPhone, offline on both, removing a device, switching, the other two answers (steps in `design.md`)
 - [x] 2.11 Login, sign up and forgot password page, light and dark: `lib/pages/other_pages/habitt_account_page.dart` (done 2026-12-13). Replaced `habitt_sync_sign_in.dart`. No "confirm your email" page: after signing up, the login page opens filled in, with a dialog over it (owner, 2026-12-14). To be confirmed by the owner on a phone
 - [ ] 2.12 Redesign the other Phase 1 sheets and dialogs listed in `ui.md` with the app's default components, light and dark, together with the new Phase 2 screens. **At the end of Phase 2**, before the beta. Needs the owner's designs or OK
 - [x] 2.13 New device: QR code directly on "Unlock Habitt Sync"
@@ -49,7 +49,8 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 - [x] 2.16a Parts of the mockup that need the sync itself: "Everything is up to date" / "last synced" instead of "This device is linked" (2.4), the list of devices (2.7), "Switch sync option" (2.6)
 - [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
 - [ ] 2.18 Web: `gzip` from `dart:io` does not work in a browser, so Habitt Sync can't sync there yet. Needed before the web version gets it (4)
-- [ ] 2.19 Drive's "Delete account" deletes the shared Firebase account and with it the Habitt Sync data. Needs a warning (text: owner)
+- [x] 2.19 Drive's "Delete account" deletes the shared Firebase account and with it the Habitt Sync data: the dialog says so now (only with the flag on)
+- [x] 2.20 After the owner's test (2026-12-14): loading circle inside the dialog buttons (delete, import, PIN, Recovery Code), no separate "Set up" step after logging in, a local import replaces the synced data instead of asking
 
 ## 3. Docs, legal, beta
 

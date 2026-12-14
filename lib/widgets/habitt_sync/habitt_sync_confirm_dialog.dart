@@ -71,7 +71,7 @@ class _HabittSyncConfirmDialogState extends State<HabittSyncConfirmDialog> {
       desc: widget.desc,
       primaryButtonLabel: widget.confirmLabel,
       primaryButtonColor: widget.destructive ? cp.fail : null,
-      primaryButtonEnabled: !_busy,
+      primaryButtonLoading: _busy,
       onPrimaryButtonPressed: _confirm,
       child:
           widget.askPassword
@@ -85,8 +85,6 @@ class _HabittSyncConfirmDialogState extends State<HabittSyncConfirmDialog> {
                 color: cp.isDark ? cp.bg : cp.field,
                 onSubmitted: (_) => _confirm(),
               )
-              : _busy
-              ? Center(child: CircularProgressIndicator(color: cp.main))
               : _error == null
               ? null
               : HabittSyncError(_error),

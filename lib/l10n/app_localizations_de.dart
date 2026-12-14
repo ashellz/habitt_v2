@@ -4262,10 +4262,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get habittSyncUseOtherAccount => 'Anderes Konto verwenden';
 
   @override
-  String get habittSyncSetUpDesc =>
-      'Deine Gewohnheiten werden mit einem Schlüssel verschlüsselt, der auf diesem Gerät erstellt wird. Du bekommst auch einen Wiederherstellungscode, falls du deine Geräte verlierst.';
-
-  @override
   String get habittSyncSetUp => 'Einrichten';
 
   @override
@@ -4559,4 +4555,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get autoBackupsDesc =>
       'Gespeichert, bevor Habitt Sync die Gewohnheiten auf diesem Gerät ersetzt hat.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'Die Gewohnheiten auf deinen anderen Habitt-Sync-Geräten werden ebenfalls ersetzt. Falls du das nicht möchtest, brich ab und trenne zuerst Habitt Sync.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'Wenn du Habitt Sync nutzt, wird alles dort Synchronisierte ebenfalls gelöscht.';
 }

@@ -1460,7 +1460,6 @@
   "habittSyncVerifyDesc": "Poslali smo link na {email}. Otvori ga, pa se vrati ovdje.",
   "habittSyncVerifyNotYet": "Još nije potvrđeno. Prvo otvori link iz emaila.",
   "habittSyncUseOtherAccount": "Koristi drugi račun",
-  "habittSyncSetUpDesc": "Tvoje navike se šifriraju ključem napravljenim na ovom uređaju. Dobiješ i kod za oporavak, za slučaj da izgubiš uređaje.",
   "habittSyncSetUp": "Postavi",
   "habittSyncRecoveryCode": "Kod za oporavak",
   "habittSyncRecoveryCodeDesc": "Sačuvaj ga na sigurnom mjestu. Ako izgubiš uređaje, samo tako možeš vratiti sinhronizovane navike. Mi ga ne možemo vratiti.",
@@ -1540,5 +1539,7 @@
   "habittSyncSwitchTitle": "Prebaciti na Habitt Sync?",
   "habittSyncSwitchFrom": "{cloud} sinhronizacija se isključuje na ovom uređaju. Tvoje sigurnosne kopije tamo ostaju.",
   "autoBackups": "Automatske sigurnosne kopije",
-  "autoBackupsDesc": "Sačuvano prije nego što je Habitt Sync zamijenio navike na ovom uređaju."
+  "autoBackupsDesc": "Sačuvano prije nego što je Habitt Sync zamijenio navike na ovom uređaju.",
+  "habittSyncImportReplaces": "Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.",
+  "habittSyncDeletedToo": "Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše."
 }

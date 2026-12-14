@@ -1470,7 +1470,6 @@
   "habittSyncVerifyDesc": "Wir haben einen Link an {email} geschickt. Öffne ihn und komm dann hierher zurück.",
   "habittSyncVerifyNotYet": "Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.",
   "habittSyncUseOtherAccount": "Anderes Konto verwenden",
-  "habittSyncSetUpDesc": "Deine Gewohnheiten werden mit einem Schlüssel verschlüsselt, der auf diesem Gerät erstellt wird. Du bekommst auch einen Wiederherstellungscode, falls du deine Geräte verlierst.",
   "habittSyncSetUp": "Einrichten",
   "habittSyncRecoveryCode": "Wiederherstellungscode",
   "habittSyncRecoveryCodeDesc": "Bewahre ihn sicher auf. Wenn du deine Geräte verlierst, bekommst du deine synchronisierten Gewohnheiten nur damit zurück. Wir können ihn nicht für dich wiederherstellen.",
@@ -1550,5 +1549,7 @@
   "habittSyncSwitchTitle": "Zu Habitt Sync wechseln?",
   "habittSyncSwitchFrom": "Die Synchronisierung mit {cloud} wird auf diesem Gerät deaktiviert. Deine Backups dort bleiben erhalten.",
   "autoBackups": "Automatische Backups",
-  "autoBackupsDesc": "Gespeichert, bevor Habitt Sync die Gewohnheiten auf diesem Gerät ersetzt hat."
+  "autoBackupsDesc": "Gespeichert, bevor Habitt Sync die Gewohnheiten auf diesem Gerät ersetzt hat.",
+  "habittSyncImportReplaces": "Die Gewohnheiten auf deinen anderen Habitt-Sync-Geräten werden ebenfalls ersetzt. Falls du das nicht möchtest, brich ab und trenne zuerst Habitt Sync.",
+  "habittSyncDeletedToo": "Wenn du Habitt Sync nutzt, wird alles dort Synchronisierte ebenfalls gelöscht."
 }

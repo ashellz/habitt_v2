@@ -4224,10 +4224,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get habittSyncUseOtherAccount => 'Koristi drugi račun';
 
   @override
-  String get habittSyncSetUpDesc =>
-      'Tvoje navike se šifriraju ključem napravljenim na ovom uređaju. Dobiješ i kod za oporavak, za slučaj da izgubiš uređaje.';
-
-  @override
   String get habittSyncSetUp => 'Postavi';
 
   @override
@@ -4517,4 +4513,12 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get autoBackupsDesc =>
       'Sačuvano prije nego što je Habitt Sync zamijenio navike na ovom uređaju.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.';
 }

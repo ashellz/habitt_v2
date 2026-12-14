@@ -269,7 +269,7 @@ class _EnterRecoveryCodeDialogState extends State<EnterRecoveryCodeDialog> {
     return NewDefaultDialog(
       title: loc.habittSyncUseRecoveryCode,
       primaryButtonLabel: loc.unlockAction,
-      primaryButtonEnabled: !_busy,
+      primaryButtonLoading: _busy,
       onPrimaryButtonPressed: _submit,
       child: NewDefaultTextField(
         controller: _controller,

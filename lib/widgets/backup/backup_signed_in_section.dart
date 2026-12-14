@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -151,7 +152,10 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
       builder:
           (ctx) => NewDefaultDialog(
             title: loc.deleteAccount,
-            desc: loc.deleteAccountDesc,
+            desc: [
+              loc.deleteAccountDesc,
+              if (kHabittSyncEnabled) loc.habittSyncDeletedToo,
+            ].join('\n\n'),
             primaryButtonLabel: loc.delete,
             primaryButtonColor: cp.error,
             onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),

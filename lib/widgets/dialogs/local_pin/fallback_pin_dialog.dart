@@ -32,6 +32,7 @@ class _FallbackPinDialogState extends State<FallbackPinDialog> {
   }
 
   Future<void> _onConfirm() async {
+    if (_isLoading) return;
     final pin = _ctrl.text;
     setState(() {
       _isLoading = true;
@@ -66,12 +67,13 @@ class _FallbackPinDialogState extends State<FallbackPinDialog> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final canConfirm = _ctrl.text.trim().length >= 4 && !_isLoading;
+    final canConfirm = _ctrl.text.trim().length >= 4;
 
     return NewDefaultDialog(
       title: loc.enterPinToDecrypt,
       primaryButtonLabel: loc.importBackup,
       primaryButtonEnabled: canConfirm,
+      primaryButtonLoading: _isLoading,
       onPrimaryButtonPressed: canConfirm ? _onConfirm : null,
       onSecondaryButtonPressed: () => Navigator.of(context).pop(),
       child: NewDefaultTextField(

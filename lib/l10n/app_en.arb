@@ -1548,7 +1548,6 @@
   "habittSyncVerifyDesc": "We sent a link to {email}. Open it, then come back here.",
   "habittSyncVerifyNotYet": "Not confirmed yet. Open the link in the email first.",
   "habittSyncUseOtherAccount": "Use another account",
-  "habittSyncSetUpDesc": "Your habits get encrypted with a key made on this device. You also get a Recovery Code, in case you lose your devices.",
   "habittSyncSetUp": "Set up",
   "habittSyncRecoveryCode": "Recovery Code",
   "habittSyncRecoveryCodeDesc": "Save this somewhere safe. If you lose your devices, it's the only way to get your synced habits back. We can't recover it for you.",
@@ -1629,7 +1628,6 @@
   "@habittSyncVerifyDesc": {"description": "Dialog text under habittSyncVerifyTitle", "placeholders": {"email": {"type": "String"}}},
   "@habittSyncVerifyNotYet": {"description": "Error when logging in with an email address that isn't confirmed yet"},
   "@habittSyncUseOtherAccount": {"description": "Button, signs out and goes back to the sign-in options"},
-  "@habittSyncSetUpDesc": {"description": "First setup, before the Recovery Code is shown"},
   "@habittSyncSetUp": {"description": "Button, starts the first setup"},
   "@habittSyncRecoveryCode": {"description": "The 28-character code that opens the synced data without another device. Menu row and sheet title"},
   "@habittSyncRecoveryCodeDesc": {"description": "Above the Recovery Code"},
@@ -1726,5 +1724,9 @@
   "@habittSyncRemoveDesc": {"description": "'It' is the removed device"},
   "@habittSyncSwitch": {"description": "Button and title: choose between Habitt Sync, Google Drive and iCloud"},
   "@habittSyncSwitchFrom": {"description": "cloud is 'Google Drive' or 'iCloud'", "placeholders": {"cloud": {"type": "String"}}},
-  "@autoBackups": {"description": "Title of a list of backup files the app saved by itself"}
+  "@autoBackups": {"description": "Title of a list of backup files the app saved by itself"},
+  "habittSyncImportReplaces": "The habits on your other Habitt Sync devices get replaced too. If you don't want that, cancel and disconnect Habitt Sync first.",
+  "habittSyncDeletedToo": "If you use Habitt Sync, everything synced there is deleted too.",
+  "@habittSyncImportReplaces": {"description": "Warning before importing a backup file"},
+  "@habittSyncDeletedToo": {"description": "Warning before deleting the account used for Google Drive backup"}
 }

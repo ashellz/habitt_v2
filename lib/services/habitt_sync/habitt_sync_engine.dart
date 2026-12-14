@@ -293,6 +293,9 @@ class HabittSyncEngine {
         // nothing to ask; the merge only brings the change times together
         await _join(head, synced, () => _local.merge(synced.data));
         return _done();
+      } else if (isEmptyData(synced.data)) {
+        // nothing over there to choose; merging keeps what others add meanwhile
+        choice = KeepChoice.both;
       } else {
         question = KeepQuestion(
           synced: summarize(synced.data),

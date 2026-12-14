@@ -526,7 +526,8 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 - **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. `SyncSpeed` has no effect.
 - **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
 - **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
-- **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, syncing pauses until the user answered "Which data do you want to keep?". Without Habitt Sync `importingData` only runs the action.
+- **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, that data then replaces the synced data on every device (`KeepChoice.thisDevice`, set only once `action` is through: one that throws leads to "Which data do you want to keep?"). `ConfirmRestoreBackupDialog` and `ImportFromAppChoiceDialog` warn about it. Without Habitt Sync `importingData` only runs the action.
+- **Drive's "Delete account"** deletes the Firebase account both share, so the server also deletes everything in Habitt Sync. With the flag on the dialog says so.
 
 ---
 

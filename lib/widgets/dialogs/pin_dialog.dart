@@ -37,6 +37,7 @@ class _PinDialogState extends State<PinDialog> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     final pin = _ctrl.text.trim();
     final loc = AppLocalizations.of(context)!;
     if (pin.length < 4) {
@@ -69,7 +70,7 @@ class _PinDialogState extends State<PinDialog> {
       desc: widget.desc,
       primaryButtonLabel: widget.buttonLabel,
       primaryButtonColor: widget.buttonColor,
-      primaryButtonEnabled: !_loading,
+      primaryButtonLoading: _loading,
       onPrimaryButtonPressed: _submit,
       onSecondaryButtonPressed: () => Navigator.of(context).pop(false),
       child: NewDefaultTextField(

@@ -4223,10 +4223,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habittSyncUseOtherAccount => 'Use another account';
 
   @override
-  String get habittSyncSetUpDesc =>
-      'Your habits get encrypted with a key made on this device. You also get a Recovery Code, in case you lose your devices.';
-
-  @override
   String get habittSyncSetUp => 'Set up';
 
   @override
@@ -4515,4 +4511,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoBackupsDesc =>
       'Saved before Habitt Sync replaced habits on this device.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'The habits on your other Habitt Sync devices get replaced too. If you don\'t want that, cancel and disconnect Habitt Sync first.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'If you use Habitt Sync, everything synced there is deleted too.';
 }

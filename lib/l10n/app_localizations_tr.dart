@@ -4231,10 +4231,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habittSyncUseOtherAccount => 'Başka bir hesap kullan';
 
   @override
-  String get habittSyncSetUpDesc =>
-      'Alışkanlıkların bu cihazda oluşturulan bir anahtarla şifrelenir. Cihazlarını kaybedersen diye bir kurtarma kodu da alırsın.';
-
-  @override
   String get habittSyncSetUp => 'Kur';
 
   @override
@@ -4522,4 +4518,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get autoBackupsDesc =>
       'Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'Diğer Habitt Sync cihazlarındaki alışkanlıkların da değiştirilir. Bunu istemiyorsan önce iptal et ve Habitt Sync bağlantısını kes.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir.';
 }

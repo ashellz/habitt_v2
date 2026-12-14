@@ -3,6 +3,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
@@ -82,17 +83,21 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
 
   // --- Getting the key onto this device ------------------------------------
 
+  /// The new keys while nobody confirmed their Recovery Code yet.
+  late final HabittKeyBundle _newKeys = _sync.prepareVault();
+  bool _settingUp = false;
+
+  /// The Recovery Code stays on screen until this is through and then closes
+  /// the sheet itself.
   Future<void> _setUp() async {
-    final sync = _sync;
-    final bundle = sync.prepareVault();
-    await showHabittSyncSheet<bool>(
-      context,
-      SaveRecoveryCodeSheet(
-        code: bundle.recoveryCode!,
-        onSaved: () => sync.createVault(bundle),
-      ),
-    );
-    _closeWhenReady();
+    _settingUp = _closing = true;
+    try {
+      await _sync.createVault(_newKeys);
+    } catch (_) {
+      _closing = false;
+      if (mounted) setState(() => _settingUp = false);
+      rethrow;
+    }
   }
 
   Future<void> _useRecoveryCode() async {
@@ -151,11 +156,18 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     final sync = context.watch<HabittSyncProvider>();
     final needsKey = sync.stage == HabittSyncStage.needsKey;
 
+    // A new account has nothing to choose: straight to its Recovery Code.
+    if (_settingUp || sync.stage == HabittSyncStage.noVault) {
+      return SaveRecoveryCodeSheet(
+        code: _newKeys.recoveryCode!,
+        onSaved: _setUp,
+      );
+    }
+
     return HabittSyncFrame(
       title: needsKey ? loc.habittSyncUnlockTitle : loc.habittSyncTitle,
       desc: switch (sync.stage) {
         HabittSyncStage.signedOut => loc.habittSyncDesc,
-        HabittSyncStage.noVault => loc.habittSyncSetUpDesc,
         HabittSyncStage.needsKey when sync.keysReplaced =>
           loc.habittSyncKeysReplaced,
         HabittSyncStage.ready => sync.email,
@@ -167,12 +179,6 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
             ? _unlockOptions(cp, loc)
             : switch (sync.stage) {
               HabittSyncStage.signedOut => _signedOut(loc, sync),
-              HabittSyncStage.noVault => [
-                NewDefaultButton.primary(
-                  label: loc.habittSyncSetUp,
-                  onPressed: _setUp,
-                ),
-              ],
               HabittSyncStage.ready => [
                 HabittSyncLinkedOptions(overlay: _overlay),
               ],
@@ -192,10 +198,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
                 ),
               ],
             },
-        if (const {
-          HabittSyncStage.noVault,
-          HabittSyncStage.needsKey,
-        }.contains(sync.stage)) ...[
+        if (needsKey) ...[
           const SizedBox(height: 24),
           HabittSyncCard(
             rows: [

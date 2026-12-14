@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/providers/backup_provider.dart';
+import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
@@ -472,7 +473,7 @@ void main() {
   });
 
   group('imports', () {
-    test('a restored local backup is never mixed in silently', () async {
+    test('a restored local backup replaces the data everywhere', () async {
       final (a, b) = await linkedPair();
       await a.backup.importingData(() async {
         await SyncLab.habitBox.clear();
@@ -481,13 +482,41 @@ void main() {
         await a.habitProvider.init();
       }, replaced: true);
       await a.settle();
-      expect(a.backup.keepQuestion, isNotNull);
+      expect(a.backup.keepQuestion, isNull);
       expect(a.names, {'from a file'});
 
-      await a.backup.answerKeepQuestion(KeepChoice.thisDevice);
-      await a.settle();
       await lab.use(b);
       expect(b.names, {'from a file'});
+      // what was there before is still on the phones
+      expect(await AutoBackupService.list(), isNotEmpty);
+    });
+
+    test('an import that breaks off asks instead of spreading', () async {
+      final (a, b) = await linkedPair();
+      await expectLater(
+        a.backup.importingData<void>(() async {
+          await SyncLab.habitBox.clear();
+          await SyncLab.habitBox.add(testHabit(7, 'half a file'));
+          await a.habitProvider.init();
+          throw StateError('broken');
+        }, replaced: true),
+        throwsStateError,
+      );
+      await a.settle();
+      expect(a.backup.keepQuestion, isNotNull);
+      await lab.use(b);
+      expect(b.names, {'read'});
+    });
+
+    test('nothing synced yet means nothing to ask', () async {
+      final a = await lab.device('a');
+      await a.link();
+      final b = await lab.device('b', habits: [testHabit(1, 'walk')]);
+      await b.link();
+      expect(b.backup.keepQuestion, isNull);
+      expect(b.names, {'walk'});
+      await lab.use(a);
+      expect(a.names, {'walk'});
     });
 
     test('added habits go up whatever their date is', () async {

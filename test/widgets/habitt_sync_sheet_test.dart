@@ -142,7 +142,7 @@ void main() {
     await logIn();
     // the page closed and the sheet goes on
     expect(find.byType(HabittAccountPage), findsNothing);
-    expect(find.text(_loc.habittSyncSetUp), findsOneWidget);
+    expect(find.byType(RecoveryCodeCard), findsOneWidget);
   });
 
   testWidgets('an empty name keeps the old one', (tester) async {
@@ -178,8 +178,9 @@ void main() {
 
   testWidgets('set-up stops until the Recovery Code is saved', (tester) async {
     await open(tester, device());
-    await tap(tester, _loc.habittSyncSetUp);
+    // right away, with nothing else to choose
     expect(find.byType(RecoveryCodeCard), findsOneWidget);
+    expect(find.text(_loc.deleteAccount), findsNothing);
 
     // the button is off until then
     await tester.tap(find.text(_loc.habittSyncContinue), warnIfMissed: false);

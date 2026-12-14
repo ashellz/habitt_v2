@@ -106,41 +106,43 @@ class HabitKitImportService {
   static Future<bool> overwrite(
     BuildContext context,
     HabitKitImportResult result,
-  ) => context.read<BackupProvider>().importingData(
-    () => _overwrite(context, result),
-    replaced: true,
-  );
-
-  static Future<bool> _overwrite(
-    BuildContext context,
-    HabitKitImportResult result,
   ) async {
     try {
-      final habitsBox = Hive.box<Habit>('habits');
-      final daysBox = Hive.box<Day>('days');
-
-      await habitsBox.clear();
-      await daysBox.clear();
-
-      for (final habit in result.habits) {
-        await habitsBox.add(habit);
-      }
-      for (final day in result.days) {
-        await daysBox.put(_dayKey(day.date), day);
-      }
-
-      if (context.mounted && result.earliestDate != null) {
-        await context.read<HabitProvider>().importDateJoined(
-          result.earliestDate!,
-        );
-      }
-      if (context.mounted) await _refreshProviders(context);
-
+      await context.read<BackupProvider>().importingData(
+        () => _overwrite(context, result),
+        replaced: true,
+      );
       return true;
     } catch (e, st) {
       debugPrint('HabitKit overwrite failed: $e\n$st');
       return false;
     }
+  }
+
+  /// Throws when it fails halfway.
+  static Future<void> _overwrite(
+    BuildContext context,
+    HabitKitImportResult result,
+  ) async {
+    final habitsBox = Hive.box<Habit>('habits');
+    final daysBox = Hive.box<Day>('days');
+
+    await habitsBox.clear();
+    await daysBox.clear();
+
+    for (final habit in result.habits) {
+      await habitsBox.add(habit);
+    }
+    for (final day in result.days) {
+      await daysBox.put(_dayKey(day.date), day);
+    }
+
+    if (context.mounted && result.earliestDate != null) {
+      await context.read<HabitProvider>().importDateJoined(
+        result.earliestDate!,
+      );
+    }
+    if (context.mounted) await _refreshProviders(context);
   }
 
   /// Merges HabitKit data into existing local data.

@@ -1470,7 +1470,6 @@
   "habittSyncVerifyDesc": "Enviamos un enlace a {email}. Ábrelo y vuelve aquí.",
   "habittSyncVerifyNotYet": "Aún no está confirmado. Abre primero el enlace del correo.",
   "habittSyncUseOtherAccount": "Usar otra cuenta",
-  "habittSyncSetUpDesc": "Tus hábitos se cifran con una clave creada en este dispositivo. También recibes un código de recuperación, por si pierdes tus dispositivos.",
   "habittSyncSetUp": "Configurar",
   "habittSyncRecoveryCode": "Código de recuperación",
   "habittSyncRecoveryCodeDesc": "Guárdalo en un lugar seguro. Si pierdes tus dispositivos, es la única forma de recuperar tus hábitos sincronizados. Nosotros no podemos recuperarlo.",
@@ -1550,5 +1549,7 @@
   "habittSyncSwitchTitle": "¿Cambiar a Habitt Sync?",
   "habittSyncSwitchFrom": "La sincronización con {cloud} se desactivará en este dispositivo. Tus copias de seguridad allí se conservarán.",
   "autoBackups": "Copias de seguridad automáticas",
-  "autoBackupsDesc": "Guardadas antes de que Habitt Sync reemplazara los hábitos en este dispositivo."
+  "autoBackupsDesc": "Guardadas antes de que Habitt Sync reemplazara los hábitos en este dispositivo.",
+  "habittSyncImportReplaces": "Los hábitos en tus otros dispositivos con Habitt Sync también se reemplazarán. Si no quieres eso, cancela y desconecta Habitt Sync primero.",
+  "habittSyncDeletedToo": "Si usas Habitt Sync, todo lo sincronizado allí también se eliminará."
 }

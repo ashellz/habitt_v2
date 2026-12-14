@@ -163,12 +163,13 @@ Local changes go up after 1.5 s. While the app is open, listeners on the head an
 |---|---|---|
 | anything | nothing yet | Upload |
 | empty | has data | Download, no question |
+| has data | set up, but no habits or history yet | Upload, no question |
 | same habits and history | has data | Joins, no question |
 | different | has data | Asks. Nothing syncs until answered |
 
 - **Keep both** merges and publishes the result. **Habitt Sync** replaces this device. **This phone** publishes a new `resetId`, and every other device replaces its data with it, its changes that weren't uploaded yet included.
 - The question is asked once per app start and from the status card. Closing it leaves syncing paused.
-- The same question comes after restoring a local backup or an import that overwrites, because that would otherwise be pushed to every device (or be merged away) without anyone noticing.
+- Restoring a local backup, or an import that overwrites, counts as "This phone" (owner, 2026-12-14): it replaces the synced data and every other device follows, without another question. The dialog before the import says so. Only an import that breaks off halfway leads to the question.
 
 ### Safety copies
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/default/animated_radio.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
@@ -41,6 +42,8 @@ class _ImportFromAppChoiceDialogState extends State<ImportFromAppChoiceDialog> {
     final loc = AppLocalizations.of(context)!;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final overwrite = _choice == 'overwrite';
+    final replacesSynced =
+        overwrite && context.read<BackupProvider>().isHabittSyncActive;
 
     return PopScope(
       canPop: !_loading,
@@ -101,7 +104,10 @@ class _ImportFromAppChoiceDialogState extends State<ImportFromAppChoiceDialog> {
               ),
 
               Text(
-                loc.importHabitKitNote,
+                [
+                  if (replacesSynced) loc.habittSyncImportReplaces,
+                  loc.importHabitKitNote,
+                ].join('\n\n'),
                 style: TextStyle(
                   color: cp.greyText,
                   fontSize: 12,

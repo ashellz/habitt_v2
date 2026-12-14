@@ -70,7 +70,7 @@ Files are in `lib/widgets/habitt_sync/`.
 | 2 | Continue with existing account | Button "Continue as …", link "Use another account" | `habitt_sync_sheet.dart` |
 | 3 | Forgot password (page, 2.11) | Email field, button; then "link sent" | `habitt_account_page.dart` |
 | 4 | Confirm your email (dialog over the login page, 2.11) | Text, button "Got it" | `habitt_account_page.dart` |
-| 5 | First set-up | Text, button "Set up", account card | `habitt_sync_sheet.dart` |
+| 5 | ~~First set-up~~ removed (owner, 2026-12-14): logging in with a new account goes straight to 6. Another account, or deleting this one, is possible once it's set up (Account) | | |
 | 6 | Save your Recovery Code | Code card with Copy, checkbox, button. Also used for a new code and for starting over | `recovery_code_sheet.dart` |
 | 7 | Unlock Habitt Sync (new device) | QR code, or 8-character code, link to switch; list: Recovery Code, "I don't have either"; account card | `habitt_sync_sheet.dart`, `pairing_sheets.dart` (`LinkThisDevice`) |
 | 8 | ~~Link with another device (new device)~~ now part of 7 (2.13) | | |
@@ -131,6 +131,6 @@ Files are in `lib/widgets/habitt_sync/`.
 
 ## Coming later, needs design too
 
-- **Phase 2:** "Unlock Habitt Sync" hint on the home page, warning in Drive's Delete account that it also deletes Habitt Sync data.
+- **Phase 2:** "Unlock Habitt Sync" hint on the home page.
 - **Phase 4:** "free until" note.
 - **Phase 5:** paywall, 30/7/1-day notices, "access ended" message.
