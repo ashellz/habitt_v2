@@ -21,7 +21,8 @@ are caught up on the next open, up to 14 days back (see "Catching up on past
 days").
 
 With several phones on one Google Drive backup, only one of them reads Health;
-the others get its values through sync (see "Several devices").
+the others get its values through sync (see "Several devices"). Habitt Sync (in
+development) carries the device list and the pick the same way.
 
 ## Data model
 

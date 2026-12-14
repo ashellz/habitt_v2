@@ -2327,31 +2327,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get syncSectionTitle => 'Senkronizasyon';
 
   @override
-  String get syncSpeedTitle => 'Senkronizasyon hızı';
-
-  @override
-  String get syncSpeedFast => 'Hızlı';
-
-  @override
-  String get syncSpeedOptimized => 'Optimize';
-
-  @override
-  String get syncSpeedFastDescription =>
-      '5 sn sonra senkronize eder\n30 sn\'de bir kontrol eder';
-
-  @override
-  String get syncSpeedFastHint =>
-      'Değişiklikler 5 saniye sonra yüklenir ve verilerin her 30 saniyede bir yenilenir.';
-
-  @override
-  String get syncSpeedOptimizedDescription =>
-      '15 sn sonra senkronize eder\n2 dk\'da bir kontrol eder';
-
-  @override
-  String get syncSpeedOptimizedHint =>
-      'Pil tasarrufu için değişiklikler kısa bir duraklamadan sonra toplu olarak yüklenir.';
-
-  @override
   String get disconnectGoogleDrive => 'Google Drive bağlantısını kes';
 
   @override
@@ -4145,4 +4120,385 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lighterDayClose => 'Kapat';
+
+  @override
+  String get habittSyncTitle => 'Habitt Sync';
+
+  @override
+  String get habittSyncDesc =>
+      'Alışkanlıklarını tüm cihazlarında aynı tut. Şifrelidirler ve onları yalnızca senin cihazların okuyabilir.';
+
+  @override
+  String get habittSyncTagline =>
+      'Tüm cihazlarında gerçek zamanlı senkronizasyon';
+
+  @override
+  String get habittSyncAccountNeeded => 'Hesap gerekli';
+
+  @override
+  String get habittSyncAccount => 'Hesap';
+
+  @override
+  String get backupOwnCloud => 'Veya kendi bulutunu kullan';
+
+  @override
+  String get backupSavedInDrive => 'Drive\'ında saklanır';
+
+  @override
+  String get backupSavedInICloud => 'iCloud\'unda saklanır';
+
+  @override
+  String get backupJustConnect => 'Sadece bağlan';
+
+  @override
+  String habittSyncContinueAs(String email) {
+    return '$email olarak devam et';
+  }
+
+  @override
+  String get habittSyncLogIn => 'Giriş yap';
+
+  @override
+  String get habittSyncSignUp => 'Kaydol';
+
+  @override
+  String get habittSyncNoAccount => 'Hesabın yok mu?';
+
+  @override
+  String get habittSyncHaveAccount => 'Zaten hesabın var mı?';
+
+  @override
+  String get habittSyncOr => 'Veya';
+
+  @override
+  String get habittSyncContinueWithGoogle => 'Google ile devam et';
+
+  @override
+  String get habittSyncContinueWithApple => 'Apple ile devam et';
+
+  @override
+  String get habittSyncForgotDesc =>
+      'Kaydolduğun e-posta adresine bir bağlantı göndereceğiz.';
+
+  @override
+  String get habittSyncVerifyTitle => 'E-postanı onayla';
+
+  @override
+  String get habittSyncPassword => 'Şifre';
+
+  @override
+  String get habittSyncForgotPassword => 'Şifreni mi unuttun?';
+
+  @override
+  String get habittSyncResetSent =>
+      'Bu e-postaya ait bir hesap varsa şifreyi sıfırlamak için bir bağlantı gönderdik.';
+
+  @override
+  String habittSyncVerifyDesc(String email) {
+    return '$email adresine bir bağlantı gönderdik. Aç, sonra buraya dön.';
+  }
+
+  @override
+  String get habittSyncVerifyNotYet =>
+      'Henüz onaylanmadı. Önce e-postadaki bağlantıyı aç.';
+
+  @override
+  String get habittSyncUseOtherAccount => 'Başka bir hesap kullan';
+
+  @override
+  String get habittSyncSetUp => 'Kur';
+
+  @override
+  String get habittSyncRecoveryCode => 'Kurtarma kodu';
+
+  @override
+  String get habittSyncRecoveryCodeDesc =>
+      'Bunu güvenli bir yerde sakla. Cihazlarını kaybedersen senkronize alışkanlıklarını geri almanın tek yolu budur. Biz senin için kurtaramayız.';
+
+  @override
+  String get habittSyncCopy => 'Kopyala';
+
+  @override
+  String get habittSyncCopied => 'Kopyalandı';
+
+  @override
+  String get habittSyncSavedIt => 'Kurtarma kodumu kaydettim';
+
+  @override
+  String get habittSyncContinue => 'Devam et';
+
+  @override
+  String get habittSyncNewCode => 'Yeni kod oluştur';
+
+  @override
+  String get habittSyncNewCodeDesc =>
+      'Eski kurtarma kodunun yerine geçer; devam ettiğinde eski kod çalışmaz olur.';
+
+  @override
+  String get habittSyncCodeReplaced =>
+      'Kurtarma kodun başka bir cihazda değiştirildi, bu yüzden burada gösterilemiyor.';
+
+  @override
+  String get habittSyncUnlockTitle => 'Habitt Sync kilidini aç';
+
+  @override
+  String get habittSyncKeysReplaced =>
+      'Habitt Sync başka bir cihazda baştan başlatıldı. Bu cihazı tekrar bağla.';
+
+  @override
+  String get habittSyncUseRecoveryCode => 'Kurtarma kodunu kullan';
+
+  @override
+  String get habittSyncRecoveryInvalid =>
+      'Bu geçerli bir kurtarma kodu değil. Yazım hatası var mı bak.';
+
+  @override
+  String get habittSyncRecoveryWrong =>
+      'Bu, hesabın güncel kurtarma kodu değil.';
+
+  @override
+  String get habittSyncHaveNeither => 'İkisi de bende yok';
+
+  @override
+  String get habittSyncStartOver => 'Baştan başla';
+
+  @override
+  String get habittSyncStartOverDesc =>
+      'Başka bir cihaz veya kurtarma kodu olmadan senkronize alışkanlıkları kimse okuyamaz, biz bile. Baştan başlamak onları sunucularımızdan kalıcı olarak siler. Bu cihazdaki alışkanlıklar kalır. Diğer cihazlarını tekrar bağlaman gerekir.';
+
+  @override
+  String get habittSyncLinkAnother => 'Başka bir cihaz bağla';
+
+  @override
+  String get habittSyncShowQrDesc =>
+      'Habitt Sync\'i zaten kullanan bir cihazda Yedekleme ve senkronizasyon\'u aç, \"Başka bir cihaz bağla\"ya dokun ve bunu tara.';
+
+  @override
+  String get habittSyncShowCodeDesc =>
+      'Habitt Sync\'i zaten kullanan bir cihazda Yedekleme ve senkronizasyon\'u aç, \"Başka bir cihaz bağla\"ya dokun ve bu kodu gir.';
+
+  @override
+  String get habittSyncUseCode => 'Bunun yerine kod kullan';
+
+  @override
+  String get habittSyncUseQr => 'Bunun yerine QR kod kullan';
+
+  @override
+  String get habittSyncScanDesc =>
+      'Yeni cihazda Habitt Sync\'e giriş yap, ardından gösterdiği QR kodunu tara.';
+
+  @override
+  String get habittSyncEnterCodeDesc =>
+      'Yeni cihazda Habitt Sync\'e giriş yap ve \"Bunun yerine kod kullan\"a dokun. O kodu buraya gir.';
+
+  @override
+  String get habittSyncCode => 'Kod';
+
+  @override
+  String get habittSyncNoCamera =>
+      'Kamera kullanılamıyor. Cihaz ayarlarından izin ver ya da kod kullan.';
+
+  @override
+  String get habittSyncCompareDesc => 'İki cihaz da bu sayıyı gösteriyor mu?';
+
+  @override
+  String get habittSyncYes => 'Evet';
+
+  @override
+  String get habittSyncNo => 'Hayır';
+
+  @override
+  String get habittSyncConfirmOther => 'Şimdi diğer cihazda onayla.';
+
+  @override
+  String get habittSyncLinkedDone => 'Cihaz bağlandı';
+
+  @override
+  String get habittSyncTryAgain => 'Tekrar dene';
+
+  @override
+  String get habittSyncPairConnection =>
+      'Bağlanılamadı. İnternetini ve bu cihazın tarih ve saatinin doğru olduğunu kontrol et.';
+
+  @override
+  String get habittSyncPairExpired => 'Kodun süresi doldu.';
+
+  @override
+  String get habittSyncPairCancelled => 'Bağlama diğer cihazda durduruldu.';
+
+  @override
+  String get habittSyncPairInvalidQr => 'Bu bir Habitt Sync QR kodu değil.';
+
+  @override
+  String get habittSyncPairNotFound =>
+      'Bu kodla bekleyen bir cihaz yok. Kodu ve iki cihazın da aynı hesabı kullandığını kontrol et.';
+
+  @override
+  String get habittSyncPairTampered =>
+      'Cihazlar eşleşmedi, bu yüzden hiçbir şey paylaşılmadı. Tekrar dene.';
+
+  @override
+  String get habittSyncPairWrongKeys =>
+      'Önce diğer cihazın tekrar bağlanması gerekiyor. Başka bir cihaz ya da kurtarma kodunu kullan.';
+
+  @override
+  String get habittSyncErrorNetwork =>
+      'Bağlanılamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get habittSyncErrorUnknown =>
+      'Bir şeyler ters gitti. Lütfen tekrar dene.';
+
+  @override
+  String get habittSyncErrorCredentials => 'E-posta veya şifre yanlış.';
+
+  @override
+  String get habittSyncErrorInvalidEmail => 'Geçerli bir e-posta adresi gir.';
+
+  @override
+  String get habittSyncErrorEmailInUse =>
+      'Bu e-postanın zaten bir hesabı var. Giriş yap.';
+
+  @override
+  String get habittSyncErrorWeakPassword => 'Daha uzun bir şifre seç.';
+
+  @override
+  String get habittSyncErrorTooMany =>
+      'Çok fazla deneme. Birkaç dakika bekleyip tekrar dene.';
+
+  @override
+  String get habittSyncErrorOtherMethod =>
+      'Bu e-postanın zaten bir hesabı var. Daha önceki gibi giriş yap, bu yöntem ona eklenir.';
+
+  @override
+  String get habittSyncErrorWrongAccount =>
+      'Bu farklı bir hesap. Giriş yaptığın hesabı kullan.';
+
+  @override
+  String get habittSyncErrorVaultExists =>
+      'Habitt Sync az önce başka bir cihazda kuruldu. Bunu onunla bağla.';
+
+  @override
+  String get habittSyncDisconnect => 'Habitt Sync bağlantısını kes';
+
+  @override
+  String get habittSyncDisconnectDesc =>
+      'Bu cihazdaki alışkanlıklar kalır. Burada tekrar açmak için bağlı başka bir cihaz ya da kurtarma kodun gerekir.';
+
+  @override
+  String get habittSyncDeleteDesc =>
+      'Hesabını ve senkronize edilen her şeyi sunucularımızdan kalıcı olarak siler. Bu cihazdaki alışkanlıklar kalır.';
+
+  @override
+  String get habittSyncDeleteDescDrive =>
+      'Google Drive yedeklemesi aynı hesabı kullanıyor ve bağlantısı kesilecek. Drive\'ındaki yedek dosyaları kalır.';
+
+  @override
+  String get habittSyncSignInAgain =>
+      'Onaylamak için bir kez daha giriş yapman istenecek.';
+
+  @override
+  String get habittSyncKeepTitle => 'Hangi verileri tutmak istiyorsun?';
+
+  @override
+  String get habittSyncKeepDesc =>
+      'Bu telefonda ve Habitt Sync\'te farklı alışkanlıklar var.';
+
+  @override
+  String get habittSyncKeepBoth => 'İkisini de tut';
+
+  @override
+  String get habittSyncKeepBothDesc => 'Alışkanlıkları ve geçmişi birleştir';
+
+  @override
+  String get habittSyncThisPhone => 'Bu telefon';
+
+  @override
+  String habittSyncHabitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alışkanlık',
+      one: '1 alışkanlık',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habittSyncHabitsChanged(String habits, String when) {
+    return '$habits, $when değiştirildi';
+  }
+
+  @override
+  String get timeAgoNow => 'az önce';
+
+  @override
+  String timeAgoMinutes(int count) {
+    return '$count dk önce';
+  }
+
+  @override
+  String timeAgoHours(int count) {
+    return '$count sa önce';
+  }
+
+  @override
+  String get timeAgoYesterday => 'dün';
+
+  @override
+  String get habittSyncUpToDate => 'Her şey güncel';
+
+  @override
+  String get habittSyncNotSynced => 'Henüz senkronize edilmedi';
+
+  @override
+  String get habittSyncChooseData => 'Hangi verilerin tutulacağını seç';
+
+  @override
+  String get habittSyncUnknownDevice => 'Bilinmeyen cihaz';
+
+  @override
+  String get habittSyncRemove => 'Kaldır';
+
+  @override
+  String habittSyncRemoveTitle(String device) {
+    return '$device kaldırılsın mı?';
+  }
+
+  @override
+  String get habittSyncRemoveDesc =>
+      'Senkronizasyonu durdurur. Üzerindeki alışkanlıklar kalır.';
+
+  @override
+  String get habittSyncRemovedNotice => 'Bu cihaz Habitt Sync\'ten kaldırıldı';
+
+  @override
+  String get habittSyncSwitch => 'Senkronizasyon seçeneğini değiştir';
+
+  @override
+  String get habittSyncSwitchDesc =>
+      'Yalnızca biri açık olabilir. Başka birini bağladığında bu cihazda Habitt Sync kapanır.';
+
+  @override
+  String get habittSyncSwitchTitle => 'Habitt Sync\'e geçilsin mi?';
+
+  @override
+  String habittSyncSwitchFrom(String cloud) {
+    return 'Bu cihazda $cloud senkronizasyonu kapanır. Oradaki yedeklerin kalır.';
+  }
+
+  @override
+  String get autoBackups => 'Otomatik yedekler';
+
+  @override
+  String get autoBackupsDesc =>
+      'Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi.';
+
+  @override
+  String get habittSyncImportReplaces =>
+      'Diğer Habitt Sync cihazlarındaki alışkanlıkların da değiştirilir. Bunu istemiyorsan önce iptal et ve Habitt Sync bağlantısını kes.';
+
+  @override
+  String get habittSyncDeletedToo =>
+      'Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir.';
 }

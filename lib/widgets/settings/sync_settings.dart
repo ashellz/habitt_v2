@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/widgets/default/blur_fade.dart';
 import 'package:habitt/widgets/settings/health_device_setting.dart';
-import 'package:habitt/widgets/settings/sync_speed_setting.dart';
 import 'package:provider/provider.dart';
 
-/// Settings section shown once a cloud backup (Google Drive or iCloud) is
-/// connected.
+/// Settings section for sync with Google Drive, iCloud or Habitt Sync. Only
+/// there when it has something to set.
 class SyncSettings extends StatelessWidget {
   const SyncSettings({super.key});
 
@@ -16,8 +16,11 @@ class SyncSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final isLoggedIn = context.select<BackupProvider, bool>(
-      (bp) => bp.isLoggedIn,
+      (bp) => bp.isLoggedIn || bp.isHabittSyncActive,
     );
+    final visible =
+        isLoggedIn &&
+        HealthDeviceSetting.isNeeded(context.watch<SyncDevicesProvider>());
     final loc = AppLocalizations.of(context)!;
 
     // The account is usually restored before this page is opened, but if it
@@ -35,7 +38,7 @@ class SyncSettings extends StatelessWidget {
             child: BlurFade.transition(child, animation),
           ),
       child:
-          !isLoggedIn
+          !visible
               ? const SizedBox(key: ValueKey(false), width: double.infinity)
               : Column(
                 key: const ValueKey(true),
@@ -46,7 +49,6 @@ class SyncSettings extends StatelessWidget {
                     loc.syncSectionTitle,
                     style: TextStyle(color: cp.lightGreyText, fontSize: 16),
                   ),
-                  const SyncSpeedSetting(),
                   const HealthDeviceSetting(),
                 ],
               ),

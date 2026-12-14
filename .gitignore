@@ -69,7 +69,8 @@ lib/config/app_secrets.dart
 
 # Claude Code & OpenSpec
 .claude/
-openspec/
+openspec/*
+!openspec/changes/
 
 # Built landing page (website/build.py)
 _site/

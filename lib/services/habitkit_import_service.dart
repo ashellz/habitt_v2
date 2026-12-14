@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/premade_habit_type.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
@@ -107,26 +108,10 @@ class HabitKitImportService {
     HabitKitImportResult result,
   ) async {
     try {
-      final habitsBox = Hive.box<Habit>('habits');
-      final daysBox = Hive.box<Day>('days');
-
-      await habitsBox.clear();
-      await daysBox.clear();
-
-      for (final habit in result.habits) {
-        await habitsBox.add(habit);
-      }
-      for (final day in result.days) {
-        await daysBox.put(_dayKey(day.date), day);
-      }
-
-      if (context.mounted && result.earliestDate != null) {
-        await context.read<HabitProvider>().importDateJoined(
-          result.earliestDate!,
-        );
-      }
-      if (context.mounted) await _refreshProviders(context);
-
+      await context.read<BackupProvider>().importingData(
+        () => _overwrite(context, result),
+        replaced: true,
+      );
       return true;
     } catch (e, st) {
       debugPrint('HabitKit overwrite failed: $e\n$st');
@@ -134,9 +119,43 @@ class HabitKitImportService {
     }
   }
 
+  /// Throws when it fails halfway.
+  static Future<void> _overwrite(
+    BuildContext context,
+    HabitKitImportResult result,
+  ) async {
+    final habitsBox = Hive.box<Habit>('habits');
+    final daysBox = Hive.box<Day>('days');
+
+    await habitsBox.clear();
+    await daysBox.clear();
+
+    for (final habit in result.habits) {
+      await habitsBox.add(habit);
+    }
+    for (final day in result.days) {
+      await daysBox.put(_dayKey(day.date), day);
+    }
+
+    if (context.mounted && result.earliestDate != null) {
+      await context.read<HabitProvider>().importDateJoined(
+        result.earliestDate!,
+      );
+    }
+    if (context.mounted) await _refreshProviders(context);
+  }
+
   /// Merges HabitKit data into existing local data.
   /// Habits with matching names (case-insensitive) share history; new ones are added.
   static Future<bool> merge(
+    BuildContext context,
+    HabitKitImportResult result,
+  ) => context.read<BackupProvider>().importingData(
+    () => _merge(context, result),
+    replaced: false,
+  );
+
+  static Future<bool> _merge(
     BuildContext context,
     HabitKitImportResult result,
   ) async {

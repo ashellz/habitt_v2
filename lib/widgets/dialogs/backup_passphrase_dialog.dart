@@ -26,6 +26,7 @@ class _BackupPassphraseDialogState extends State<BackupPassphraseDialog> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     final passphrase = _ctrl.text.trim();
     if (passphrase.isEmpty) return;
 
@@ -56,7 +57,7 @@ class _BackupPassphraseDialogState extends State<BackupPassphraseDialog> {
       title: loc.backupPassphrase,
       desc: loc.enterYourExistingBackupPassphraseToAccessYourData,
       primaryButtonLabel: loc.restore,
-      primaryButtonEnabled: !_loading,
+      primaryButtonLoading: _loading,
       secondaryButtonLabel: loc.cancel,
       onPrimaryButtonPressed: _submit,
       onSecondaryButtonPressed: () => Navigator.of(context).pop(false),

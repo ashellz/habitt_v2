@@ -15,6 +15,7 @@ class NewDefaultDialog extends StatelessWidget {
     this.title,
     this.primaryButtonLabel,
     this.primaryButtonEnabled = true,
+    this.primaryButtonLoading = false,
     this.showSecondaryButton = true,
     this.secondaryButtonLabel,
     this.desc,
@@ -36,6 +37,9 @@ class NewDefaultDialog extends StatelessWidget {
   final String? secondaryButtonLabel;
   final String? primaryButtonLabel;
   final bool primaryButtonEnabled;
+
+  /// Shows the loading circle in the main button; both buttons wait.
+  final bool primaryButtonLoading;
   final bool showSecondaryButton;
   final VoidCallback? onPrimaryButtonPressed;
   final VoidCallback? onSecondaryButtonPressed;
@@ -157,6 +161,7 @@ class NewDefaultDialog extends StatelessWidget {
               if (showSecondaryButton)
                 Expanded(
                   child: NewDefaultButton.secondary(
+                    enabled: !primaryButtonLoading,
                     onPressed: () {
                       if (onSecondaryButtonPressed != null) {
                         onSecondaryButtonPressed!();
@@ -171,6 +176,7 @@ class NewDefaultDialog extends StatelessWidget {
                 child: NewDefaultButton.primary(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   enabled: primaryButtonEnabled,
+                  isLoading: primaryButtonLoading,
                   color: primaryButtonColor,
                   onPressed: () {
                     if (onPrimaryButtonPressed != null) {

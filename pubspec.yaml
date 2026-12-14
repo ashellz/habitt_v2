@@ -81,6 +81,13 @@ dependencies:
   health: 
   permission_handler: ^13.0.1
   home_widget: ^0.10.0
+  cloud_firestore: ^6.10.0
+  firebase_storage: ^13.6.0
+  firebase_app_check: ^0.4.8
+  cloud_functions: ^6.5.0
+  sign_in_with_apple: ^8.2.0
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
 
 
 dev_dependencies:

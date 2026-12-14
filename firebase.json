@@ -1,1 +1,65 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"habit-tracker-df84b","appId":"1:752709751941:android:d45e25110a0f29100005ec","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"habit-tracker-df84b","appId":"1:752709751941:ios:5f7ffb67a57b5b600005ec","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"macos":{"default":{"projectId":"habit-tracker-df84b","appId":"1:752709751941:ios:5f7ffb67a57b5b600005ec","uploadDebugSymbols":false,"fileOutput":"macos/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"habit-tracker-df84b","configurations":{"android":"1:752709751941:android:d45e25110a0f29100005ec","ios":"1:752709751941:ios:5f7ffb67a57b5b600005ec","macos":"1:752709751941:ios:5f7ffb67a57b5b600005ec","web":"1:752709751941:web:6d71b0b71d97c2b60005ec","windows":"1:752709751941:web:ef141f4eab123db60005ec"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "habit-tracker-df84b",
+          "appId": "1:752709751941:android:d45e25110a0f29100005ec",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "habit-tracker-df84b",
+          "appId": "1:752709751941:ios:5f7ffb67a57b5b600005ec",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "habit-tracker-df84b",
+          "appId": "1:752709751941:ios:5f7ffb67a57b5b600005ec",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "habit-tracker-df84b",
+          "configurations": {
+            "android": "1:752709751941:android:d45e25110a0f29100005ec",
+            "ios": "1:752709751941:ios:5f7ffb67a57b5b600005ec",
+            "macos": "1:752709751941:ios:5f7ffb67a57b5b600005ec",
+            "web": "1:752709751941:web:6d71b0b71d97c2b60005ec",
+            "windows": "1:752709751941:web:ef141f4eab123db60005ec"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local", "test", "lib/test"],
+      "predeploy": ["npm --prefix functions run lint", "npm --prefix functions run build"]
+    }
+  ],
+  "emulators": {
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8080 },
+    "storage": { "port": 9199 },
+    "functions": { "port": 5001 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

@@ -15,6 +15,9 @@ Habitt uses a **delta-based, client-side encrypted** backup system supporting tw
 - `lib/services/icloud_storage_adapter.dart` — iCloud Documents implementation
 - `lib/providers/backup_provider.dart` — sync orchestration, timers, state management
 - `lib/models/backup_data.dart` — `BackupData`, `BackupMetadata` models
+- `lib/services/google_sign_in_setup.dart` — initializes Google Sign-In once, shared with Habitt Sync (the plugin allows a single `initialize`)
+
+**Habitt Sync (in development):** a third, realtime option is being built behind `kHabittSyncEnabled` (off by default), see [Habitt Sync](#habitt-sync-in-development) below. It never reads or writes the Drive/iCloud keys described here, but it shares the Firebase session with Drive backup. With the flag on, `BackupSheet` offers the three options as cards while nothing is connected (`sync_options_section.dart`), shows Habitt Sync's own state once it's linked (`habitt_sync_hero.dart`, `habitt_sync_linked.dart`), and adds a Habitt Sync card above the usual Drive/iCloud section when one of those is connected. With the flag off the screen is unchanged. Drive and iCloud are connected through `connect_cloud.dart` in both. See `openspec/changes/add-habitt-sync/design.md`.
 
 ---
 
@@ -306,13 +309,11 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 | `full` | App launch, stale resume (>5 min), "Back Up Now" | Check remote → download deltas/full backup → upload delta or full |
 | `uploadOnly` | Auto-sync after local change | Skip remote check, only upload delta |
 | `syncOnly` | "Sync Now" button | Download deltas + upload delta, no compaction |
+| `realtimeDelta` | Habitt Sync only: a remote change, or 1.5 s after a local one | See [Habitt Sync](#habitt-sync-in-development) |
 
-### `SyncSpeed` enum
+### Timing
 
-| Speed | Upload debounce | Periodic poll | Who uses it |
-|---|---|---|---|
-| `fast` | 5 s | 30 s | Power users |
-| `optimized` | 15 s | 2 min | Default |
+Changes upload 5 s after the last one, and other devices' changes are checked every 30 s while the app is open. There used to be a "Sync speed" setting with a slower default (15 s, 2 min); the old `backup_sync_speed` preference is ignored.
 
 ---
 
@@ -345,15 +346,15 @@ Errors that end a sync instead of being skipped:
 2. Check if Drive scope was revoked (`driveAccessToken` returns null) → sign-out + notification. Errors (offline etc.) keep the account; sync retries later. The Firebase `reload()` check only signs out on `user-not-found` / `user-disabled`, not on network errors.
 3. Call `_syncKeyWithDrive()` to ensure encryption key is consistent
 4. If signed in: `performSync(force: true)` → forced full sync
-5. Start periodic timer (30 s or 2 min)
+5. Start periodic timer (30 s)
 
 ### 2. User Makes a Change (`scheduleAutoSync()`)
-1. Start debounce timer (5 s or 15 s)
+1. Start debounce timer (5 s)
 2. If app goes to background before timer fires → flush immediately
 3. On timer fire: `performSync(false, SyncMode.uploadOnly)`
 
 ### 3. Periodic Timer
-- Fires every 30 s (fast) or 2 min (optimized) when there are no failures
+- Fires every 30 s when there are no failures
 - Backs off exponentially on consecutive `performSync` failures (doubles each time, max 30 min), resets to normal interval on next success
 - Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, not signed in
 - Calls `performSync(false, SyncMode.full)`
@@ -362,7 +363,7 @@ Errors that end a sync instead of being skipped:
 - If `isSyncStale` (last sync > 5 min ago or never): `performSync()` — full cycle
 - If recently synced (< 5 min): `performSync(false, SyncMode.uploadOnly)` — only flush pending local upload; skip Drive read pass
 
-The 5-minute stale threshold means the full-backup check (needed to detect compaction by another device) still runs on any meaningful resume, while rapid app-switches avoid unnecessary Drive API calls. The periodic timer catches compaction within 30 s–2 min regardless.
+The 5-minute stale threshold means the full-backup check (needed to detect compaction by another device) still runs on any meaningful resume, while rapid app-switches avoid unnecessary Drive API calls. The periodic timer catches compaction within 30 s regardless.
 
 ### 5. Manual Actions
 - **"Back Up Now"** → `backupNow()` → `performSync(force: true)` + UI spinner
@@ -510,6 +511,21 @@ DateTime createdAt   // UTC creation time
 ```dart
 Map<String, DateTime>  // e.g. {"name": ..., "completed": ..., "amount": ...}
 ```
+
+---
+
+## Habitt Sync (in development)
+
+Realtime sync between linked devices through Firestore and Cloud Storage, end-to-end encrypted with its own key (never `key.key`). Only with `kHabittSyncEnabled`. The protocol, the first sync and the reasons are in `openspec/changes/add-habitt-sync/design.md` → "Phase 2 notes"; this is how it sits in the code described above.
+
+- **Engine:** `lib/services/habitt_sync/` (`HabittSyncEngine`, `HabittSyncStore`, `HabittSyncState`, `synced_data.dart`). It doesn't implement `CloudStorageAdapter`.
+- **Wiring:** `lib/providers/backup_provider_habitt_sync.dart`, a part of `BackupProvider`. `main.dart` attaches it with the flag on. `_performSync` branches off at the start when `isHabittSyncActive`, so Drive and iCloud run unchanged code. It shares `_activeRun` / `_abandonRun`, `NewDayGate` and `_mergeBackupData` with them.
+- **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. The timing under "Timing" doesn't apply.
+- **Last seen:** every finished sync, live ones included, sets the device's `lastSeenAt` (`touchDevice`, at most once a minute, nothing waits for it). It only updates an existing entry, so a removed device stays removed. The name and app version are written on a full sync, at most once an hour.
+- **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
+- **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
+- **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, that data then replaces the synced data on every device (`KeepChoice.thisDevice`, set only once `action` is through: one that throws leads to "Which data do you want to keep?"). `ConfirmRestoreBackupDialog` and `ImportFromAppChoiceDialog` warn about it. Without Habitt Sync `importingData` only runs the action.
+- **Drive's "Delete account"** deletes the Firebase account both share, so the server also deletes everything in Habitt Sync. With the flag on the dialog says so.
 
 ---
 

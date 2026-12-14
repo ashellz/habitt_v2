@@ -246,11 +246,15 @@ class BackupService {
 
   // --- Key-based encryption ---
 
+  /// [compress] (Habitt Sync only) gzips before encrypting and says so in the
+  /// envelope; Drive and iCloud files stay as older app versions expect them.
   static Future<Map<String, dynamic>> _encryptWithKey(
     Map<String, dynamic> payload,
-    SecretKey secretKey,
-  ) async {
-    final plainBytes = utf8.encode(jsonEncode(payload));
+    SecretKey secretKey, {
+    bool compress = false,
+  }) async {
+    final json = utf8.encode(jsonEncode(payload));
+    final plainBytes = compress ? gzip.encode(json) : json;
     final nonce = _randomBytes(12);
 
     final secretBox = await _aes.encrypt(
@@ -261,6 +265,7 @@ class BackupService {
 
     return {
       'version': 2,
+      if (compress) 'compressed': true,
       'nonce': base64Encode(nonce),
       'ciphertext': base64Encode(secretBox.cipherText),
       'tag': base64Encode(secretBox.mac.bytes),
@@ -270,25 +275,9 @@ class BackupService {
   static Future<BackupData> _decryptWithKey(
     Map<String, dynamic> wrapper,
     SecretKey secretKey,
-  ) async {
-    final version = wrapper['version'] as int? ?? 1;
-    if (version == 1) {
-      throw const FormatException('legacy_v1');
-    }
+  ) async => BackupData.fromMap(await _openEnvelope(wrapper, secretKey));
 
-    final nonce = base64Decode(wrapper['nonce'] as String);
-    final cipher = base64Decode(wrapper['ciphertext'] as String);
-    final tag = base64Decode(wrapper['tag'] as String);
-
-    final clear = await _aes.decrypt(
-      SecretBox(cipher, nonce: nonce, mac: Mac(tag)),
-      secretKey: secretKey,
-    );
-
-    return BackupData.fromMap(jsonDecode(utf8.decode(clear)));
-  }
-
-  static Future<BackupMetadata?> _decryptMetadataWithKey(
+  static Future<Map<String, dynamic>> _openEnvelope(
     Map<String, dynamic> wrapper,
     SecretKey secretKey,
   ) async {
@@ -306,9 +295,45 @@ class BackupService {
       secretKey: secretKey,
     );
 
-    final map = jsonDecode(utf8.decode(clear)) as Map<String, dynamic>;
+    return jsonDecode(
+          utf8.decode(
+            wrapper['compressed'] == true ? gzip.decode(clear) : clear,
+          ),
+        )
+        as Map<String, dynamic>;
+  }
+
+  static Future<BackupMetadata?> _decryptMetadataWithKey(
+    Map<String, dynamic> wrapper,
+    SecretKey secretKey,
+  ) async {
+    final map = await _openEnvelope(wrapper, secretKey);
     return BackupMetadata.fromMap(map['metadata']);
   }
+
+  // --- Habitt Sync -------------------------------------------------------
+
+  /// [payload] compressed and encrypted, ready to send.
+  static Future<Uint8List> sealPayload(
+    Map<String, dynamic> payload,
+    SecretKey secretKey,
+  ) async => utf8.encode(
+    jsonEncode(await _encryptWithKey(payload, secretKey, compress: true)),
+  );
+
+  /// The reverse of [sealPayload]. Throws when the key is wrong or the bytes
+  /// were damaged or changed.
+  static Future<Map<String, dynamic>> openPayload(
+    Uint8List bytes,
+    SecretKey secretKey,
+  ) async => _openEnvelope(
+    jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>,
+    secretKey,
+  );
+
+  /// A description of this device for tests, where the plugins are missing.
+  @visibleForTesting
+  static Future<BackupMetadata> Function()? debugMetadata;
 
   /// Export all Hive data (habits + days) as a local backup file.
   /// When [passphrase] is non-null the file is AES-GCM encrypted; when null
@@ -364,6 +389,7 @@ class BackupService {
     String? passphrase,
     String? filePath,
   }) async {
+    final backup = context.read<BackupProvider>();
     try {
       final path = filePath ?? await _pickImportPath();
       if (path == null) return BackupOperationResult.cancelled;
@@ -393,67 +419,78 @@ class BackupService {
         final metadata = _parseInlineMetadata(payload.metadata);
         _logMetadata(metadata);
 
-        final habitsBox = Hive.box<Habit>('habits');
-        final daysBox = Hive.box<Day>('days');
-
-        // full replacing by deleting everything
-        await habitsBox.clear();
-        await daysBox.clear();
-
-        for (final habit in payload.habits) {
-          // fills habitbox with all the needed habits from the backup file
-          // clears their completion and stuff, it will be rehydrated later from daysBox
-          // of the backup
-          habit.clearDayState();
-          await habitsBox.add(habit);
-        }
-
-        for (final day in payload.days) {
-          final dayKey =
-              DateTime(
-                day.date.year,
-                day.date.month,
-                day.date.day,
-              ).toIso8601String().split('T').first;
-          // a file from an older version holds full habit copies
-          for (final h in day.habits) {
-            h.clearHabitOnlyFields();
-          }
-          await daysBox.put(dayKey, day);
-        }
-
-        await rehydrateTodayFromSnapshot();
-
-        if (context.mounted) {
-          await context.read<HabitProvider>().importDateJoined(
-            payload.dateJoined,
-          );
-        }
+        return await backup.importingData(
+          // ignore: use_build_context_synchronously
+          () => _replaceWithImport(context, payload),
+          replaced: true,
+        );
       } on SecretBoxAuthenticationError {
         debugPrint('Decryption failed: invalid passphrase or corrupted file');
         return BackupOperationResult.wrongPassphrase;
       }
-
-      if (!context.mounted) {
-        debugPrint('Mount check failed');
-        return BackupOperationResult.success;
-      }
-
-      final habitProvider = context.read<HabitProvider>();
-      await habitProvider.init();
-
-      await habitProvider.assignStreaks();
-      await habitProvider.recalculateLongestStreaks();
-      habitProvider.statsProvider?.refreshStats(force: true);
-
-      // the home page compares the restored Health habits with this phone
-      if (context.mounted) context.read<BackupProvider>().markRestored();
-
-      return BackupOperationResult.success;
     } catch (e, st) {
       debugPrint('Import failed: $e\n$st');
       return BackupOperationResult.failed;
     }
+  }
+
+  static Future<BackupOperationResult> _replaceWithImport(
+    BuildContext context,
+    BackupData payload,
+  ) async {
+    final habitsBox = Hive.box<Habit>('habits');
+    final daysBox = Hive.box<Day>('days');
+
+    // full replacing by deleting everything
+    await habitsBox.clear();
+    await daysBox.clear();
+
+    for (final habit in payload.habits) {
+      // fills habitbox with all the needed habits from the backup file
+      // clears their completion and stuff, it will be rehydrated later from daysBox
+      // of the backup
+      habit.clearDayState();
+      await habitsBox.add(habit);
+    }
+
+    for (final day in payload.days) {
+      final dayKey =
+          DateTime(
+            day.date.year,
+            day.date.month,
+            day.date.day,
+          ).toIso8601String().split('T').first;
+      // a file from an older version holds full habit copies
+      for (final h in day.habits) {
+        h.clearHabitOnlyFields();
+      }
+      await daysBox.put(dayKey, day);
+    }
+
+    await rehydrateTodayFromSnapshot();
+
+    if (context.mounted) {
+      await context.read<HabitProvider>().importDateJoined(
+        payload.dateJoined,
+      );
+    }
+
+    if (!context.mounted) {
+      debugPrint('Mount check failed');
+      return BackupOperationResult.success;
+    }
+
+    final habitProvider = context.read<HabitProvider>();
+    await habitProvider.init();
+
+    await habitProvider.assignStreaks();
+    await habitProvider.recalculateLongestStreaks();
+    habitProvider.statsProvider?.refreshStats(force: true);
+
+    // the home page compares the restored Health habits with this phone
+    if (context.mounted) context.read<BackupProvider>().markRestored();
+
+    return BackupOperationResult.success;
   }
 
   // updates todays habits with the real day habits from backup
@@ -613,6 +650,8 @@ class BackupService {
   }
 
   static Future<BackupMetadata> buildMetadata() async {
+    final debug = debugMetadata;
+    if (debug != null) return debug();
     final deviceId = await DeviceIdentity.getOrCreateId();
     final info = await DeviceIdentity.deviceInfo();
     return BackupMetadata(
@@ -621,6 +660,80 @@ class BackupService {
       os: info['os'] ?? 'unknown',
       createdAt: DateTime.now().toUtc(),
     );
+  }
+
+  /// Everything on this device, not encrypted yet.
+  static Future<Map<String, dynamic>> buildFullPayload({
+    required DateTime dateJoined,
+    SyncDeviceList? devices,
+  }) async => <String, dynamic>{
+    'version': 2,
+    'durationSchemaVersion': kDurationSecondsDataVersion,
+    'metadata': (await buildMetadata()).toMap(),
+    'habits':
+        Hive.box<Habit>('habits').values.map((h) => h.toMap()).toList(),
+    'days': Hive.box<Day>('days').values.map((d) => d.toMap()).toList(),
+    'dateJoined': dateJoined.toIso8601String(),
+    if (devices != null) 'devices': devices.toMap(),
+  };
+
+  /// What changed on this device since [fromTime], null when nothing did.
+  static Future<Map<String, dynamic>?> buildDeltaPayload({
+    required DateTime fromTime,
+    required DateTime dateJoined,
+    SyncDeviceList? devices,
+    bool devicesChanged = false,
+  }) async {
+    final habits = Hive.box<Habit>('habits').values.toList();
+    final days = Hive.box<Day>('days').values.toList();
+
+    // A habit is changed if it was created after fromTime, or if any
+    // per-field timestamp is newer than fromTime (covers edits, completes,
+    // deletes, reorders, etc.).
+    final changedHabits =
+        habits.where((h) {
+          if (h.createdAt.isAfter(fromTime)) return true;
+          return h.timestamps.values.any((t) => t.isAfter(fromTime));
+        }).toList();
+
+    // A day is changed if its single modification timestamp is after fromTime.
+    final changedDays =
+        days
+            .where(
+              (d) => d.timestamp != null && d.timestamp!.isAfter(fromTime),
+            )
+            .toList();
+
+    debugPrint(
+      '[SYNC] exportDelta: fromTime=$fromTime → ${changedHabits.length} changed habit(s), ${changedDays.length} changed day(s)',
+    );
+    for (final h in changedHabits) {
+      debugPrint(
+        '[SYNC]   habit id=${h.id} "${h.name}" completed=${h.completed} amountC=${h.amountCompleted} durationC=${h.durationCompleted} completedTs=${h.timestamps["completed"]}',
+      );
+    }
+    for (final d in changedDays) {
+      debugPrint(
+        '[SYNC]   day ${d.date.toIso8601String().split("T").first} ts=${d.timestamp} habits=${d.habits.length}',
+      );
+    }
+
+    if (changedHabits.isEmpty && changedDays.isEmpty && !devicesChanged) {
+      return null;
+    }
+
+    final metadata = await buildMetadata();
+    return <String, dynamic>{
+      'version': 3,
+      'type': 'delta',
+      'durationSchemaVersion': kDurationSecondsDataVersion,
+      'fromTime': fromTime.toIso8601String(),
+      'metadata': metadata.toMap(),
+      'habits': changedHabits.map((h) => h.toMap()).toList(),
+      'days': changedDays.map((d) => d.toMap()).toList(),
+      'dateJoined': dateJoined.toIso8601String(),
+      if (devices != null) 'devices': devices.toMap(),
+    };
   }
 
   // --- Google Drive Backup Functions -----------------------------------
@@ -635,20 +748,10 @@ class BackupService {
     SyncDeviceList? devices,
   }) async {
     try {
-      final habitsBox = Hive.box<Habit>('habits');
-      final daysBox = Hive.box<Day>('days');
-      final dateJoined = habitProvider.dateJoined;
-      final metadata = await buildMetadata();
-
-      final payload = <String, dynamic>{
-        'version': 2,
-        'durationSchemaVersion': kDurationSecondsDataVersion,
-        'metadata': metadata.toMap(),
-        'habits': habitsBox.values.map((h) => h.toMap()).toList(),
-        'days': daysBox.values.map((d) => d.toMap()).toList(),
-        'dateJoined': dateJoined.toIso8601String(),
-        if (devices != null) 'devices': devices.toMap(),
-      };
+      final payload = await buildFullPayload(
+        dateJoined: habitProvider.dateJoined,
+        devices: devices,
+      );
 
       final backupWrapper = await _encryptWithKey(payload, secretKey);
       return Uint8List.fromList(utf8.encode(jsonEncode(backupWrapper)));
@@ -672,56 +775,13 @@ class BackupService {
     bool devicesChanged = false,
   }) async {
     try {
-      final habits = habitProvider.habitBox.values.toList();
-      final days = habitProvider.daysBox.values.toList();
-
-      // A habit is changed if it was created after fromTime, or if any
-      // per-field timestamp is newer than fromTime (covers edits, completes,
-      // deletes, reorders, etc.).
-      final changedHabits =
-          habits.where((h) {
-            if (h.createdAt.isAfter(fromTime)) return true;
-            return h.timestamps.values.any((t) => t.isAfter(fromTime));
-          }).toList();
-
-      // A day is changed if its single modification timestamp is after fromTime.
-      final changedDays =
-          days
-              .where(
-                (d) => d.timestamp != null && d.timestamp!.isAfter(fromTime),
-              )
-              .toList();
-
-      debugPrint(
-        '[SYNC] exportDelta: fromTime=$fromTime → ${changedHabits.length} changed habit(s), ${changedDays.length} changed day(s)',
+      final payload = await buildDeltaPayload(
+        fromTime: fromTime,
+        dateJoined: habitProvider.dateJoined,
+        devices: devices,
+        devicesChanged: devicesChanged,
       );
-      for (final h in changedHabits) {
-        debugPrint(
-          '[SYNC]   habit id=${h.id} "${h.name}" completed=${h.completed} amountC=${h.amountCompleted} durationC=${h.durationCompleted} completedTs=${h.timestamps["completed"]}',
-        );
-      }
-      for (final d in changedDays) {
-        debugPrint(
-          '[SYNC]   day ${d.date.toIso8601String().split("T").first} ts=${d.timestamp} habits=${d.habits.length}',
-        );
-      }
-
-      if (changedHabits.isEmpty && changedDays.isEmpty && !devicesChanged) {
-        return null;
-      }
-
-      final metadata = await buildMetadata();
-      final payload = <String, dynamic>{
-        'version': 3,
-        'type': 'delta',
-        'durationSchemaVersion': kDurationSecondsDataVersion,
-        'fromTime': fromTime.toIso8601String(),
-        'metadata': metadata.toMap(),
-        'habits': changedHabits.map((h) => h.toMap()).toList(),
-        'days': changedDays.map((d) => d.toMap()).toList(),
-        'dateJoined': habitProvider.dateJoined.toIso8601String(),
-        if (devices != null) 'devices': devices.toMap(),
-      };
+      if (payload == null) return null;
 
       final backupWrapper = await _encryptWithKey(payload, secretKey);
       return Uint8List.fromList(utf8.encode(jsonEncode(backupWrapper)));

@@ -1,23 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/util/support_sheet_flow.dart';
 import 'package:habitt/widgets/support/support_row.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
+import 'package:habitt/widgets/backup/backup_local_options.dart';
 import 'package:habitt/widgets/backup/backup_migration_section.dart';
 import 'package:habitt/widgets/backup/backup_signed_in_section.dart';
 import 'package:habitt/widgets/backup/backup_signed_out_section.dart';
 import 'package:habitt/widgets/backup/backup_top_section.dart';
+import 'package:habitt/widgets/backup/sync_options_section.dart';
 import 'package:habitt/widgets/dialogs/pin_dialog.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_hero.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_linked.dart';
+import 'package:habitt/widgets/habitt_sync/switch_sync_option.dart';
 import 'package:provider/provider.dart';
 
 class BackupSheet extends StatefulWidget {
-  const BackupSheet({super.key, required this.statusOverlay});
+  const BackupSheet({
+    super.key,
+    required this.statusOverlay,
+    @visibleForTesting this.habittSync = kHabittSyncEnabled,
+  });
 
   final StatusOverlayPopupController statusOverlay;
+
+  /// Whether Habitt Sync is one of the options.
+  final bool habittSync;
 
   @override
   State<BackupSheet> createState() => _BackupSheetState();
@@ -43,6 +57,10 @@ class _BackupSheetState extends State<BackupSheet> {
     if (!mounted) return;
     final bp = context.read<BackupProvider>();
     if (bp.isLoggedIn) return;
+    if (widget.habittSync &&
+        context.read<HabittSyncProvider>().stage == HabittSyncStage.ready) {
+      return;
+    }
     maybeShowSupportSheet(context);
   }
 
@@ -87,6 +105,7 @@ class _BackupSheetState extends State<BackupSheet> {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final bp = context.watch<BackupProvider>();
+    final sync = widget.habittSync ? context.watch<HabittSyncProvider>() : null;
     final support = context.watch<SupportProvider>();
     final loc = AppLocalizations.of(context)!;
     final mediaQuery = MediaQuery.of(context);
@@ -116,28 +135,64 @@ class _BackupSheetState extends State<BackupSheet> {
                   children: [
                     BackupTopSection(onBack: _popSheet),
                     const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        loc.keepHabitsSafe,
-                        style: TextStyle(
-                          color: cp.greyText,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
+                    if (sync == null) ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          loc.keepHabitsSafe,
+                          style: TextStyle(
+                            color: cp.greyText,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    if (!bp.isLoggedIn)
+                      const SizedBox(height: 20),
+                    ],
+                    if (sync != null && bp.isLoggedIn)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: HabittSyncStatusCard(
+                          onTap: () => switchToHabittSync(context),
+                        ),
+                      ),
+                    if (bp.isLoggedIn)
+                      if (bp.needsMigration)
+                        const BackupMigrationSection()
+                      else
+                        BackupSignedInSection(
+                          statusOverlay: widget.statusOverlay,
+                          isICloud: bp.isICloudConnected,
+                        )
+                    else if (sync == null)
                       BackupSignedOutSection(
                         onAfterSignIn: _checkAndShowPinDialog,
                       )
-                    else if (bp.needsMigration)
-                      const BackupMigrationSection()
                     else
-                      BackupSignedInSection(
-                        statusOverlay: widget.statusOverlay,
-                        isICloud: bp.isICloudConnected,
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          mediaQuery.padding.bottom,
+                        ),
+                        child: switch (sync.stage) {
+                          HabittSyncStage.loading =>
+                            const HabittSyncStatusCard(),
+                          HabittSyncStage.ready => Column(
+                            spacing: 12,
+                            children: [
+                              const HabittSyncStatusCard(),
+                              HabittSyncLinkedOptions(
+                                overlay: widget.statusOverlay,
+                              ),
+                              const BackupLocalOptions(),
+                            ],
+                          ),
+                          _ => SyncOptionsSection(
+                            onAfterSignIn: _checkAndShowPinDialog,
+                          ),
+                        },
                       ),
                     if (!support.asksHidden)
                       const Padding(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/util/format_backup_date.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
+import 'package:habitt/widgets/backup/backup_local_options.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_switch.dart';
@@ -13,8 +15,6 @@ import 'package:habitt/widgets/dialogs/pin_dialog.dart';
 import 'package:habitt/widgets/dialogs/restore_choice_dialog.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:habitt/widgets/sheets/backup_history_sheet.dart';
-import 'package:habitt/widgets/sheets/import_from_apps_sheet.dart';
-import 'package:habitt/widgets/sheets/local_backup_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
@@ -67,30 +67,6 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
       barrierColor: cp.greyText.darken().withValues(alpha: 0.3),
       isScrollControlled: true,
       builder: (context) => const BackupHistorySheet(),
-    );
-  }
-
-  _showLocalBackupSheet() {
-    final cp = context.read<ColorProvider>();
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: cp.isDark ? cp.habitBg : cp.bg,
-      barrierColor: cp.greyText.darken().withValues(alpha: 0.3),
-      isScrollControlled: true,
-      builder: (context) => const LocalBackupSheet(),
-    );
-  }
-
-  _showImportFromAppsSheet() {
-    final cp = context.read<ColorProvider>();
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: cp.isDark ? cp.habitBg : cp.bg,
-      barrierColor: cp.greyText.darken().withValues(alpha: 0.3),
-      isScrollControlled: true,
-      builder: (context) => const ImportFromAppsSheet(),
     );
   }
 
@@ -176,7 +152,10 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
       builder:
           (ctx) => NewDefaultDialog(
             title: loc.deleteAccount,
-            desc: loc.deleteAccountDesc,
+            desc: [
+              loc.deleteAccountDesc,
+              if (kHabittSyncEnabled) loc.habittSyncDeletedToo,
+            ].join('\n\n'),
             primaryButtonLabel: loc.delete,
             primaryButtonColor: cp.error,
             onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),
@@ -390,33 +369,7 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
                 ),
               ),
 
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: ShapeDecoration(
-                  color: cp.field,
-                  shape: RoundedRectangleBorder(
-                    side: BorderSide(width: 1, color: cp.border),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    ProfileOption(
-                      cp: cp,
-                      text: loc.localBackups,
-                      svgPath: 'assets/images/new-svg/local-backup.svg',
-                      onTap: _showLocalBackupSheet,
-                    ),
-                    Divider(color: cp.border, height: 0),
-                    ProfileOption(
-                      cp: cp,
-                      text: loc.importFromOtherApps,
-                      svgPath: 'assets/images/new-svg/import-apps.svg',
-                      onTap: _showImportFromAppsSheet,
-                    ),
-                  ],
-                ),
-              ),
+              const BackupLocalOptions(),
 
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -49,7 +49,7 @@ class _ProfileTopPartState extends State<ProfileTopPart> {
     final googlePhotoUrl = isGoogleLoggedIn ? bp.currentUser?.photoUrl : null;
     final email = isGoogleLoggedIn
         ? (bp.currentUser?.email ?? this.email ?? '')
-        : '';
+        : bp.habittSyncEmail ?? '';
 
     return Container(
       color: widget.cp.bg,
