@@ -21,9 +21,16 @@ import 'package:provider/provider.dart';
 /// and another sync option. [overlay] has to outlive this widget, which goes away with the
 /// account.
 class HabittSyncLinkedOptions extends StatelessWidget {
-  const HabittSyncLinkedOptions({super.key, required this.overlay});
+  const HabittSyncLinkedOptions({
+    super.key,
+    required this.overlay,
+    this.onAccountDeleted,
+  });
 
   final StatusOverlayPopupController overlay;
+
+  /// Called once the account is deleted, to close the sheet this is shown in.
+  final VoidCallback? onAccountDeleted;
 
   Future<void> _linkAnother(BuildContext context) async {
     final linked = await showHabittSyncSheet<bool>(
@@ -79,7 +86,10 @@ class HabittSyncLinkedOptions extends StatelessWidget {
               onTap:
                   () => showHabittSyncSheet<void>(
                     context,
-                    HabittSyncAccountSheet(overlay: overlay),
+                    HabittSyncAccountSheet(
+                      overlay: overlay,
+                      onAccountDeleted: onAccountDeleted,
+                    ),
                   ),
             ),
             ProfileOption(
@@ -101,9 +111,14 @@ class HabittSyncLinkedOptions extends StatelessWidget {
 
 /// Which account it is, and the two ways out. Closes after either.
 class HabittSyncAccountSheet extends StatelessWidget {
-  const HabittSyncAccountSheet({super.key, required this.overlay});
+  const HabittSyncAccountSheet({
+    super.key,
+    required this.overlay,
+    this.onAccountDeleted,
+  });
 
   final StatusOverlayPopupController overlay;
+  final VoidCallback? onAccountDeleted;
 
   Future<void> _disconnect(BuildContext context) async {
     final loc = AppLocalizations.of(context)!;
@@ -143,7 +158,9 @@ class HabittSyncAccountSheet extends StatelessWidget {
               arrowColor: cp.fail,
               onTap: () async {
                 final deleted = await deleteHabittAccount(context, overlay);
-                if (deleted && context.mounted) Navigator.pop(context);
+                if (!deleted) return;
+                if (context.mounted) Navigator.pop(context);
+                onAccountDeleted?.call();
               },
             ),
           ],

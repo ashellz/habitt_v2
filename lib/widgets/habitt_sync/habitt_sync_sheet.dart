@@ -118,6 +118,14 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     Navigator.pop(context);
   }
 
+  /// After deleting the account there is nobody to log in as: back to the
+  /// Backup & Sync screen instead of this sheet's login prompt.
+  void _closeAfterDelete() {
+    if (!mounted) return;
+    _closing = true;
+    Navigator.pop(context);
+  }
+
   Future<void> _startOver() async {
     final loc = AppLocalizations.of(context)!;
     final sync = _sync;
@@ -180,7 +188,10 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
             : switch (sync.stage) {
               HabittSyncStage.signedOut => _signedOut(loc, sync),
               HabittSyncStage.ready => [
-                HabittSyncLinkedOptions(overlay: _overlay),
+                HabittSyncLinkedOptions(
+                  overlay: _overlay,
+                  onAccountDeleted: _closeAfterDelete,
+                ),
               ],
               HabittSyncStage.error => [
                 HabittSyncError(loc.habittSyncErrorNetwork),
@@ -210,7 +221,11 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
               ProfileOption(
                 cp: cp,
                 text: loc.deleteAccount,
-                onTap: () => deleteHabittAccount(context, _overlay),
+                onTap: () async {
+                  if (await deleteHabittAccount(context, _overlay)) {
+                    _closeAfterDelete();
+                  }
+                },
                 textColor: cp.fail,
                 arrowColor: cp.fail,
               ),
