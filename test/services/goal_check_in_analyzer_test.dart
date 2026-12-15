@@ -158,12 +158,22 @@ void main() {
       }
 
       final records = GoalCheckInAnalyzer.collect(
-        days: [day(0, 5), day(1, 18, dayGoal: 18), day(2, 30), day(15, 3)],
+        days: [
+          day(0, 5),
+          day(1, 18, dayGoal: 18),
+          day(2, 30, dayGoal: 18),
+          day(15, 3),
+        ],
         habitId: 1,
         today: today,
       );
       expect(records.length, 2, reason: 'today and day 15 are left out');
       expect(records.first.value, 30);
+      expect(
+        records.first.lighter,
+        isFalse,
+        reason: 'meeting the usual goal does not count as a lighter day',
+      );
       expect(records.last.lighter, isTrue);
       expect(records.last.goal, 30, reason: 'usual goal, not the lighter one');
     });

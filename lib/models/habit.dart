@@ -183,20 +183,31 @@ class Habit extends HiveObject {
   int get effectiveToleranceMinutes =>
       healthMetric?.supportsTolerance == true ? toleranceMinutes : 0;
 
-  /// Whether today has a lighter goal ([dayGoal]) for an amount or duration
-  /// habit. Time-of-day habits never have one.
-  bool get hasDayGoal =>
-      dayGoal > 0 &&
-      (trackingType == HabitTrackingType.amount ||
-          trackingType == HabitTrackingType.duration);
+  /// Whether a lighter goal ([dayGoal]) is currently in effect today for an
+  /// amount or duration habit. Time-of-day habits never have one, and once
+  /// today's progress reaches the usual goal the usual goal takes over while
+  /// [dayGoal] stays stored until day rollover so lowering accidental full
+  /// progress restores the lighter goal.
+  bool get hasDayGoal {
+    if (dayGoal <= 0) return false;
+    if (trackingType == HabitTrackingType.duration) {
+      return dayGoal < duration && durationCompleted < duration;
+    }
+    if (trackingType == HabitTrackingType.amount) {
+      return dayGoal < amount &&
+          amountCompleted < amount - effectiveToleranceMinutes;
+    }
+    return false;
+  }
 
-  /// The amount goal that applies today: [dayGoal] on a lighter day, else the
-  /// usual [amount]. Stats and goal suggestions read [amount] instead.
+  /// The amount goal that applies today: [dayGoal] while a lighter goal is in
+  /// effect, else the usual [amount]. Stats and goal suggestions read [amount]
+  /// instead.
   int get effectiveAmount =>
       hasDayGoal && trackingType == HabitTrackingType.amount ? dayGoal : amount;
 
-  /// The duration goal (seconds) that applies today: [dayGoal] on a lighter
-  /// day, else the usual [duration].
+  /// The duration goal (seconds) that applies today: [dayGoal] while a lighter
+  /// goal is in effect, else the usual [duration].
   int get effectiveDuration =>
       hasDayGoal && trackingType == HabitTrackingType.duration
           ? dayGoal
@@ -212,7 +223,8 @@ class Habit extends HiveObject {
     if (trackingType == HabitTrackingType.duration) {
       shouldBeCompleted = durationCompleted >= effectiveDuration;
     } else if (trackingType == HabitTrackingType.amount) {
-      shouldBeCompleted = amountCompleted >= effectiveAmount;
+      shouldBeCompleted =
+          amountCompleted >= effectiveAmount - effectiveToleranceMinutes;
     } else {
       return;
     }
@@ -220,22 +232,6 @@ class Habit extends HiveObject {
       completed = shouldBeCompleted;
       timestamps['completed'] = now;
     }
-  }
-
-  /// Drops today's lighter goal once the logged progress reaches the usual
-  /// goal, so the day is a normal one again. Lowering it again later sets a
-  /// new one. Call before re-evaluating [completed].
-  void _clearDayGoalIfUsualGoalMet() {
-    if (!hasDayGoal) return;
-    final usual =
-        trackingType == HabitTrackingType.duration ? duration : amount;
-    final done =
-        trackingType == HabitTrackingType.duration
-            ? durationCompleted
-            : amountCompleted;
-    if (done < usual) return;
-    dayGoal = 0;
-    timestamps['dayGoal'] = DateTime.now().toUtc();
   }
 
   bool hasAnyProgress() {
@@ -885,7 +881,6 @@ class Habit extends HiveObject {
     timestamps['skipped'] = DateTime.now().toUtc();
     timestamps['amountCompleted'] = DateTime.now().toUtc();
     timestamps['durationCompleted'] = DateTime.now().toUtc();
-    _clearDayGoalIfUsualGoalMet();
   }
 
   Future<void> skipHabit() async {
@@ -899,7 +894,6 @@ class Habit extends HiveObject {
   void updateHabitAmountCompleted(int amountCompleted) {
     final bool wasCompleted = completed;
     this.amountCompleted = amountCompleted;
-    _clearDayGoalIfUsualGoalMet();
     if (amountCompleted >= effectiveAmount - effectiveToleranceMinutes) {
       completed = true;
     } else if (completed) {
@@ -914,7 +908,6 @@ class Habit extends HiveObject {
   void updateHabitDurationCompleted(int durationCompleted) {
     final bool wasCompleted = completed;
     this.durationCompleted = durationCompleted;
-    _clearDayGoalIfUsualGoalMet();
     if (durationCompleted >= effectiveDuration) {
       completed = true;
     } else if (completed) {
