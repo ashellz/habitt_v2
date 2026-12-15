@@ -117,5 +117,95 @@ void main() {
       expect(habit.dayGoal, 0);
       expect(habit.completed, isTrue, reason: '18 min meets the new 15 min goal');
     });
+
+    test('reaching the usual duration keeps dayGoal so lowering back still completes', () {
+      final habit = _reading(done: 10 * 60)..setDayGoal(10 * 60);
+      expect(habit.completed, isTrue);
+      expect(habit.hasDayGoal, isTrue);
+
+      // Accidental full completion overrides the lighter goal while at/above usual.
+      habit.updateHabitDurationCompleted(30 * 60);
+      expect(habit.completed, isTrue);
+      expect(habit.dayGoal, 10 * 60);
+      expect(habit.hasDayGoal, isFalse);
+      expect(habit.effectiveDuration, 30 * 60);
+
+      // Lowering progress back down to the lighter goal restores lighter-day completion.
+      habit.updateHabitDurationCompleted(10 * 60);
+      expect(habit.completed, isTrue);
+      expect(habit.hasDayGoal, isTrue);
+      expect(habit.effectiveDuration, 10 * 60);
+
+      // Lowering below the lighter goal marks it incomplete while keeping the lighter goal.
+      habit.updateHabitDurationCompleted(5 * 60);
+      expect(habit.completed, isFalse);
+      expect(habit.hasDayGoal, isTrue);
+      expect(habit.effectiveDuration, 10 * 60);
+    });
+
+    test('reaching the usual amount keeps dayGoal so lowering back still completes', () {
+      final habit = buildTestHabit(amount: 30, amountCompleted: 10)
+        ..setDayGoal(10);
+      expect(habit.completed, isTrue);
+      expect(habit.hasDayGoal, isTrue);
+
+      habit.updateHabitAmountCompleted(30);
+      expect(habit.completed, isTrue);
+      expect(habit.dayGoal, 10);
+      expect(habit.hasDayGoal, isFalse);
+      expect(habit.effectiveAmount, 30);
+
+      habit.updateHabitAmountCompleted(10);
+      expect(habit.completed, isTrue);
+      expect(habit.hasDayGoal, isTrue);
+      expect(habit.effectiveAmount, 10);
+    });
+
+    test('completeHabit fills the usual goal without losing dayGoal on undo', () async {
+      final habit = _reading(done: 0)..setDayGoal(10 * 60);
+      expect(habit.completed, isFalse);
+      expect(habit.hasDayGoal, isTrue);
+
+      await habit.completeHabit();
+      expect(habit.completed, isTrue);
+      expect(habit.durationCompleted, 30 * 60);
+      expect(habit.dayGoal, 10 * 60);
+      expect(habit.hasDayGoal, isFalse);
+
+      // Editing back down to the lighter goal counts as completed.
+      habit.updateHabitDurationCompleted(10 * 60);
+      expect(habit.completed, isTrue);
+      expect(habit.hasDayGoal, isTrue);
+
+      // Toggling completeHabit off resets progress to 0 but preserves today's lighter goal.
+      await habit.completeHabit();
+      expect(habit.completed, isFalse);
+      expect(habit.durationCompleted, 0);
+      expect(habit.dayGoal, 10 * 60);
+      expect(habit.hasDayGoal, isTrue);
+      expect(habit.effectiveDuration, 10 * 60);
+    });
+
+    test('merge keeps stored dayGoal even after full completion', () {
+      final local =
+          _reading(done: 10 * 60)
+            ..setDayGoal(10 * 60)
+            ..timestamps['dayGoal'] = DateTime.utc(2026, 11, 25, 20)
+            ..updateHabitDurationCompleted(30 * 60)
+            ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 20, 10)
+            ..timestamps['completed'] = DateTime.utc(2026, 11, 25, 20);
+      final incoming =
+          _reading(done: 0)
+            ..timestamps['durationCompleted'] = DateTime.utc(2026, 11, 25, 9);
+
+      final merged = local.merge(incoming, reference: now);
+      expect(merged.durationCompleted, 30 * 60);
+      expect(merged.dayGoal, 10 * 60);
+      expect(merged.hasDayGoal, isFalse);
+
+      merged.updateHabitDurationCompleted(10 * 60);
+      expect(merged.completed, isTrue);
+      expect(merged.hasDayGoal, isTrue);
+    });
   });
 }

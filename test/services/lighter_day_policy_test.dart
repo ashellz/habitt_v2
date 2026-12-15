@@ -188,16 +188,16 @@ void main() {
 
   test('lighter days this week are counted from day snapshots', () {
     final thursday = DateTime(2026, 11, 26);
-    Day day(DateTime date, {int dayGoal = 0}) => Day(
+    Day day(DateTime date, {int dayGoal = 0, int doneMin = 0}) => Day(
       date: date,
-      habits: [_duration()..dayGoal = dayGoal],
+      habits: [_duration(doneMin: doneMin)..dayGoal = dayGoal],
       timestamp: null,
     );
     final count = LighterDayPolicy.lighterDaysThisWeek(
       days: [
         day(DateTime(2026, 11, 22), dayGoal: 300), // last Sunday
-        day(DateTime(2026, 11, 24), dayGoal: 300), // Tuesday
-        day(DateTime(2026, 11, 25)),
+        day(DateTime(2026, 11, 24), dayGoal: 300, doneMin: 5), // Tuesday (lighter)
+        day(DateTime(2026, 11, 25), dayGoal: 300, doneMin: 25), // Wednesday (met usual)
         day(thursday, dayGoal: 300), // today, not counted here
       ],
       habitId: 1,

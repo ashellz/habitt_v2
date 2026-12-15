@@ -105,6 +105,9 @@ class HabittSyncProvider extends ChangeNotifier {
   }
 
   void _show(HabittSyncStage stage) {
+    // Memory only: never leaves the session, and is dropped as soon as this
+    // account isn't linked and unlocked on this device any more.
+    if (stage != HabittSyncStage.ready) _recoveryCode = null;
     _stage = stage;
     notifyListeners();
   }
@@ -115,6 +118,7 @@ class HabittSyncProvider extends ChangeNotifier {
     bool stale() => _disposed || run != _run;
 
     final uid = auth.currentUser?.uid;
+    if (uid != _shownUid) _recoveryCode = null;
     _shownUid = uid;
     if (uid == null ||
         auth.needsEmailVerification ||
@@ -180,6 +184,7 @@ class HabittSyncProvider extends ChangeNotifier {
   /// Turns Habitt Sync off on this device only. The account, its server data
   /// and the other devices stay, and so does Drive backup's sign-in.
   Future<void> disconnect() async {
+    _recoveryCode = null;
     await onTurnOff?.call();
     await keys.forgetOnThisDevice(_uid);
     await _prefs.remove(uidPref);
@@ -195,6 +200,7 @@ class HabittSyncProvider extends ChangeNotifier {
   /// about to change the Firebase session itself.
   Future<void> switchAway({bool keepSession = false}) async {
     if (_prefs.getString(uidPref) == null) return;
+    _recoveryCode = null;
     await onTurnOff?.call();
     await _prefs.remove(uidPref);
     try {
@@ -212,6 +218,7 @@ class HabittSyncProvider extends ChangeNotifier {
     String? password,
     required Future<void> Function() disconnectDrive,
   }) async {
+    _recoveryCode = null;
     final uid = _uid;
     final driveConnected = this.driveConnected;
     await auth.deleteAccount(password: password);
@@ -241,6 +248,7 @@ class HabittSyncProvider extends ChangeNotifier {
 
   /// Deletes the synced data and starts over. Only after an explicit choice.
   Future<void> resetVault(HabittKeyBundle bundle) async {
+    _recoveryCode = null;
     await keys.resetVault(_uid, bundle);
     await refresh();
   }
@@ -251,11 +259,25 @@ class HabittSyncProvider extends ChangeNotifier {
     await refresh();
   }
 
-  /// Null when it was replaced on another device.
-  Future<RecoveryCode?> currentRecoveryCode() => keys.currentRecoveryCode(_uid);
+  /// The Recovery Code once loaded, kept in memory only (never written to
+  /// disk) so the sheet doesn't load it every time it opens.
+  RecoveryCode? _recoveryCode;
 
-  Future<void> replaceRecoveryCode(RecoveryCode code) =>
-      keys.replaceRecoveryCode(_uid, code);
+  /// Null when it was replaced on another device.
+  Future<RecoveryCode?> currentRecoveryCode() async {
+    final cached = _recoveryCode;
+    if (cached != null) return cached;
+    final uid = _uid;
+    final code = await keys.currentRecoveryCode(uid);
+    if (code != null && uid == auth.currentUser?.uid) _recoveryCode = code;
+    return code;
+  }
+
+  Future<void> replaceRecoveryCode(RecoveryCode code) async {
+    _recoveryCode = null;
+    await keys.replaceRecoveryCode(_uid, code);
+    _recoveryCode = code;
+  }
 
   // --- Pairing -------------------------------------------------------------
 
