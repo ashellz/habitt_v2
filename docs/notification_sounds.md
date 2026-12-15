@@ -2,6 +2,10 @@
 
 How custom notification sounds work in Habitt, and how to add a new one.
 
+> **Planned:** all extra sounds (everything but the default) move behind Habitt Plus
+> (`plus` entitlement, openspec `add-habitt-sync` D13, task 5.8). Not built yet;
+> update this doc when it ships.
+
 ## How it works
 
 Android binds a notification's sound to its **channel**, and a channel's sound

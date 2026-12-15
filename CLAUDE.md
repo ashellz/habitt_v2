@@ -110,7 +110,7 @@ Where and how often the app asks for support (main-page banner, streak milestone
 
 ### Themes
 
-Accent themes (Habitt green plus five more, free for everyone) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
+Accent themes (Habitt green plus five more, free for everyone today; planned to move behind Habitt Plus, see `openspec/changes/add-habitt-sync` D13) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
 
 **Maintenance rule:** Any change to how themes work, the catalog or the guardrails must also update `docs/themes.md`.
 

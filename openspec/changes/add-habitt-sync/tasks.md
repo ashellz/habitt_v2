@@ -64,7 +64,8 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 ## 4. GA (free period)
 
 - [ ] 4.1 Switch App Check to enforced
-- [ ] 4.2 Set `freeUntil` in server config (about 1 month after GA); no "free until" label in the app
+- [ ] 4.2 Set `freeUntil` in server config (3–6 months after GA, only ever moved later); no "free until" label in the app
+- [ ] 4.2a In the GA build, show "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it." when a write is rejected because `freeUntil` has passed (replaces the generic error of 2.4a for that case). Add the string to the ARB files
 - [ ] 4.3 Gradual rollout 10 → 50 → 100 %
 
 ## 5. Subscription (ship ≥ 30 days before `freeUntil`)
@@ -72,7 +73,13 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 - [ ] 5.1 RevenueCat: anonymous app user ID before sign-in, `Purchases.logIn(firebaseUid)` when signed in; `plus` entitlement check in the app
 - [ ] 5.2 Cloud Function: RevenueCat webhook → `users/{uid}/access` (active, expiresAt, accessEndedAt); a lifetime purchase sets active with no expiry
 - [ ] 5.3 Rules: allow Habitt Sync writes only if before `freeUntil` or access active
-- [ ] 5.4 Paywall per D13 (skippable, no account, plans side by side with the trial on each: yearly 1 month, monthly 1 week, lifetime; shown once after onboarding, then only on tapping a Plus feature) and the access-ended paywall for sync users (no advance notices, see D4) — respecting the support-ask budget where it applies
-- [ ] 5.5 Scheduled function: delete server data 30 days after access ended (keep Auth user)
+- [ ] 5.4 Paywall per D13 (skippable, no account, plans side by side with the trial on each: yearly 1 month, monthly 1 week, lifetime 39.99 € with none; shown once after onboarding, then only on tapping a Plus feature) and the access-ended paywall for sync users (no advance notices, see D4) — respecting the support-ask budget where it applies
+- [ ] 5.5 Scheduled function: delete server data after access ended, 30 days if never paid, 90 days if `everPaid` (keep Auth user); `everPaid` set by the webhook on the first paid event; resubscribing clears `accessEndedAt`
 - [ ] 5.6 Update `docs/support_asks.md`, `CLAUDE.md` (feature gating), `tos.md` auto-renew terms
 - [ ] 5.7 End-to-end test in a test Firebase project with sandbox purchases
+- [ ] 5.8 Lock all themes and all extra notification sounds behind `plus` (tapping one opens the paywall); update `docs/themes.md`, `docs/notification_sounds.md`, `CLAUDE.md`. Decide what happens to a theme or sound already picked when Plus is not active
+- [ ] 5.9 Define and build the new advanced stats (Plus only; current stats stay free)
+- [ ] 5.10 Play: attach the existing monthly donation subscription to `plus`, add the yearly base plan, replace the 49.99 € one-time support product with the 39.99 € lifetime; one-time thank-you screen for current subscribers
+- [ ] 5.11 Notice emails per D14 from the scheduled function via Resend (key as a Function secret, SPF/DKIM on the sending domain): free period ~14 days before `freeUntil`, day 0, day 23; lapsed subscribers day 0, day 60, day 83. Record each sent notice on `users/{uid}/access` so it is never sent twice; skip users who subscribed, turned sync off, deleted the account or have no email. Emulator tests for the schedule and the skips
+- [ ] 5.12 "Plus ends on DATE" line in the app's subscription area after cancelling (no email); localized
+- [ ] 5.13 Mention the account-email notices in `privacy.md`, `tos.md`, the App Store privacy labels and the Play Data safety form

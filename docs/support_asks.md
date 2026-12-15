@@ -141,7 +141,8 @@ opens the support page.
 ## Support sheet
 
 [`SupportSheet`](../lib/widgets/support/support_sheet.dart) says Themes and cloud
-backup are free for everyone and that supporters keep Habitt going. One column:
+backup are free for everyone and that supporters keep Habitt going. (Planned: themes
+move behind Habitt Plus, openspec `add-habitt-sync` D13; reword this sheet then.) One column:
 "See ways to support", "Not now", then the "I already donated" link below both.
 
 [`maybeShowSupportSheet`](../lib/util/support_sheet_flow.dart) is called when the
