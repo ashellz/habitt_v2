@@ -1,0 +1,3 @@
+• Yeni: Habitt Sync (uçtan uca şifreli). Alışkanlıkların tüm cihazlarında aynı kalır.
+• Senkronizasyon daha hızlı ve güvenilir.
+• Uygulama genelinde tasarım iyileştirmeleri ve hata düzeltmeleri.
