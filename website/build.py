@@ -1,8 +1,8 @@
 """Builds the Habitt landing page into _site/ for GitHub Pages.
 
-Copies website/ as-is and renders the repo's privacy.md and tos.md into
-styled privacy.html and tos.html, so the URLs the App Store links to keep
-working. Needs the `markdown` package (pip install markdown).
+Copies website/ as-is and renders the repo's privacy.md, tos.md and
+delete-account.md into styled privacy.html, tos.html and delete-account.html,
+so the URLs the App Store and Google Play link to keep working. Needs the `markdown` package (pip install markdown).
 
     python website/build.py            # writes ./_site
     python website/build.py out_dir    # writes elsewhere
@@ -22,6 +22,7 @@ OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "_site"
 LEGAL = [
     ("privacy.md", "privacy.html", "Privacy Policy"),
     ("tos.md", "tos.html", "Terms of Service"),
+    ("delete-account.md", "delete-account.html", "Delete your Habitt account"),
 ]
 
 TEMPLATE = """<!doctype html>
@@ -50,7 +51,7 @@ TEMPLATE = """<!doctype html>
   <footer>
     <div class="container foot-bottom">
       <span>© ThinkingApp</span>
-      <span><a href="privacy.html">Privacy</a> · <a href="tos.html">Terms</a></span>
+      <span><a href="privacy.html">Privacy</a> · <a href="tos.html">Terms</a> · <a href="delete-account.html">Delete account</a></span>
     </div>
   </footer>
 </body>

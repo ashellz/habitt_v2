@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Habitt · Private Habit Tracker for iPhone and Android</title>
-  <meta name="description" content="Habitt is a free, private habit tracker. No account, no ads, no tracking. Build habits that stick with streaks, habit strength coaching, reminders and an encrypted backup to your own cloud.">
+  <meta name="description" content="Habitt is a free, private habit tracker. No account needed, no ads, no tracking. Build habits that stick with streaks, habit strength coaching, reminders and end-to-end encrypted sync and backup.">
   <link rel="canonical" href="https://ashellz.github.io/habitt_v2/">
   <meta name="theme-color" content="#02d382">
   <meta name="color-scheme" content="light dark">
@@ -12,14 +12,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Habitt">
   <meta property="og:title" content="Habitt · The private habit tracker">
-  <meta property="og:description" content="Build habits that actually stick. No account, no ads, no tracking. Your habits never leave your phone.">
+  <meta property="og:description" content="Build habits that actually stick. No account needed, no ads, no tracking. Your habits are encrypted so only you can read them.">
   <meta property="og:url" content="https://ashellz.github.io/habitt_v2/">
   <meta property="og:image" content="https://ashellz.github.io/habitt_v2/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Habitt · The private habit tracker">
-  <meta name="twitter:description" content="Build habits that actually stick. No account, no ads, no tracking.">
+  <meta name="twitter:description" content="Build habits that actually stick. No account needed, no ads, no tracking.">
   <meta name="twitter:image" content="https://ashellz.github.io/habitt_v2/assets/img/og.png">
   <meta name="apple-itunes-app" content="app-id=6745617462">
 
@@ -44,7 +44,7 @@
     "name": "Habitt: Private Habit Tracker",
     "operatingSystem": "iOS, Android",
     "applicationCategory": "HealthApplication",
-    "description": "A free, private, local-first habit tracker. No account, no ads, no tracking.",
+    "description": "A free, private, local-first habit tracker. No account needed, no ads, no tracking.",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "downloadUrl": [
       "https://apps.apple.com/app/id6745617462",
@@ -190,7 +190,7 @@
           <article class="no-card reveal" style="--d:0s">
             <div class="icon"><svg><use href="#i-user-off"/></svg></div>
             <div class="big"><s>Account</s></div>
-            <p>No email, no password, no sign-up wall. You are ready to go the second you open the app.</p>
+            <p>No email, no password, no sign-up wall. You are ready to go the second you open the app, and you only sign in if you want Habitt Sync.</p>
           </article>
           <article class="no-card reveal" style="--d:.1s">
             <div class="icon"><svg><use href="#i-ad-off"/></svg></div>
@@ -200,24 +200,24 @@
           <article class="no-card reveal" style="--d:.2s">
             <div class="icon"><svg><use href="#i-eye-off"/></svg></div>
             <div class="big"><s>Tracking</s></div>
-            <p>No analytics SDKs and no data collection. We don't know anything about you.</p>
+            <p>No analytics SDKs, no ads, no selling data. We store only what sync needs, and we can't read your habits.</p>
           </article>
         </div>
 
         <div class="flow reveal">
           <div>
-            <h3>Backups that only you can read.</h3>
-            <p>Still want to backup your habits and sync across devices? Turn on backup and Habitt encrypts everything on your phone before it goes to <em>your own</em> Google Drive or iCloud. Prefer local files? Export a backup to your device and import on another.</p>
+            <h3>Sync that only you can read.</h3>
+            <p>Want your habits on all your devices? Turn on Habitt Sync and Habitt encrypts everything on your phone before it leaves. We only ever see locked data we can't open. Prefer your own cloud? Back up to <em>your own</em> Google Drive or iCloud, or export a backup file to your device.</p>
             <ul>
               <li><svg><use href="#i-check"/></svg>AES-256-GCM encryption, done on your device</li>
-              <li><svg><use href="#i-check"/></svg>Optional PIN to protect the encryption key</li>
-              <li><svg><use href="#i-check"/></svg>Sync across your phones through your own cloud</li>
+              <li><svg><use href="#i-check"/></svg>Keys stay on your devices, with a Recovery Code only you hold</li>
+              <li><svg><use href="#i-check"/></svg>Real-time sync, or sync through your own cloud</li>
             </ul>
           </div>
-          <svg class="flow-diagram" viewBox="0 0 520 300" role="img" aria-label="Your phone encrypts data and sends it only to your own cloud, never to Habitt servers">
+          <svg class="flow-diagram" viewBox="0 0 520 300" role="img" aria-label="Your phone encrypts data before it goes to your own cloud or to Habitt Sync, which stores it locked and can't read it">
             <path class="wire" d="M150 150 H 360"/>
             <path class="pulse" d="M150 150 H 360"/>
-            <path class="dead" d="M95 205 V 255 H 360"/>
+            <path class="wire" d="M95 205 V 255 H 360"/>
             <rect class="node hot" x="20" y="70" width="150" height="160" rx="26"/>
             <rect x="80" y="100" width="30" height="46" rx="7" fill="none" stroke="#11f29b" stroke-width="2.5"/><rect x="89" y="104" width="12" height="3" rx="1.5" fill="#11f29b"/>
             <text x="95" y="178" text-anchor="middle">Your phone</text>
@@ -228,9 +228,9 @@
             <use href="#i-cloud" x="417" y="88" width="36" height="36" style="color:#11f29b"/>
             <text x="435" y="145" text-anchor="middle">Your cloud</text>
             <text class="sub" x="435" y="163" text-anchor="middle">Drive or iCloud, optional</text>
-            <rect class="node no" x="360" y="225" width="150" height="60" rx="22"/>
-            <text x="435" y="252" text-anchor="middle" style="fill:#ff6464">Our servers</text>
-            <text class="sub" x="435" y="270" text-anchor="middle">don't exist</text>
+            <rect class="node hot" x="360" y="225" width="150" height="60" rx="22"/>
+            <text x="435" y="252" text-anchor="middle">Habitt Sync</text>
+            <text class="sub" x="435" y="270" text-anchor="middle">encrypted, unreadable to us</text>
           </svg>
         </div>
       </div>
@@ -618,15 +618,23 @@
           </details>
           <details>
             <summary>Where is my data stored?<i></i></summary>
-            <div class="answer">On your phone. Habitt has no servers that store habit data. If you turn on backup, an encrypted copy goes to your own Google Drive or iCloud, and only your device holds the key. Read the full <a href="privacy.html">privacy policy</a>.</div>
+            <div class="answer">On your phone. If you turn on Habitt Sync, an end-to-end encrypted copy is stored with Google Cloud in the EU, and only your devices hold the key. If you use backup instead, the encrypted copy goes to your own Google Drive or iCloud. Read the full <a href="privacy.html">privacy policy</a>.</div>
           </details>
           <details>
             <summary>Do I need an account?<i></i></summary>
-            <div class="answer">No. Open the app and start. You only sign in with Google if you choose Google Drive backup, and that sign-in is between you and Google.</div>
+            <div class="answer">No. Open the app and start. You only sign in if you want Habitt Sync or Google Drive backup.</div>
           </details>
           <details>
             <summary>What happens if I change phones?<i></i></summary>
-            <div class="answer">Turn on Google Drive or iCloud backup, or export a local backup file, then restore it on the new phone. Your whole history comes along.</div>
+            <div class="answer">Sign in to Habitt Sync on the new phone and approve it from your old one, or use your Recovery Code. You can also restore a Google Drive or iCloud backup or a local backup file. Your whole history comes along.</div>
+          </details>
+          <details>
+            <summary>Can you read my synced habits?<i></i></summary>
+            <div class="answer">No. Habitt Sync encrypts your habits, notes and health data on your device before they're uploaded, and the keys never leave your devices. We can see only your email address and basic details like which devices are linked.</div>
+          </details>
+          <details>
+            <summary>How do I delete my account?<i></i></summary>
+            <div class="answer">In the app, go to Profile, then Backup &amp; Sync, and tap Delete account. Your account and everything synced are deleted. See <a href="delete-account.html">how to delete your account</a> for other ways and details.</div>
           </details>
           <details>
             <summary>Can I import from another habit app?<i></i></summary>
@@ -634,11 +642,11 @@
           </details>
           <details>
             <summary>Does it work without internet?<i></i></summary>
-            <div class="answer">Completely. Internet is only used for optional cloud backup.</div>
+            <div class="answer">Completely. Internet is only used for Habitt Sync and optional cloud backup, and changes sync when you're back online.</div>
           </details>
           <details>
             <summary>Does the watch app send my habits anywhere?<i></i></summary>
-            <div class="answer">No. Your phone keeps all your habits. It sends today's list straight to your paired Apple Watch or Wear OS watch, and what you tap on the watch goes straight back to the phone. Nothing goes through a Habitt server, because there isn't one.</div>
+            <div class="answer">No. Your phone keeps all your habits. It sends today's list straight to your paired Apple Watch or Wear OS watch, and what you tap on the watch goes straight back to the phone. Nothing goes through a Habitt server on the way.</div>
           </details>
           <details>
             <summary>Which platforms are supported?<i></i></summary>
@@ -667,7 +675,7 @@
       <div class="foot">
         <div>
           <a class="brand" href="#top"><img src="assets/img/icon.png" alt="" width="36" height="36"><span>habitt</span></a>
-          <p>The private habit tracker. No account, no ads, no tracking. Made with care by ThinkingApp.</p>
+          <p>The private habit tracker. No account needed, no ads, no tracking. Made with care by ThinkingApp.</p>
         </div>
         <div>
           <h4>App</h4>
@@ -683,6 +691,7 @@
           <ul>
             <li><a href="privacy.html">Privacy policy</a></li>
             <li><a href="tos.html">Terms of service</a></li>
+            <li><a href="delete-account.html">Delete account</a></li>
           </ul>
         </div>
         <div>
