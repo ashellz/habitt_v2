@@ -160,8 +160,8 @@ class _DailyPlanPageBodyState extends State<DailyPlanBody> {
                                         thickness: 1,
                                         endIndent: 16,
                                         height: 0,
-                                        color: tp.mutedTextColor.withOpacity(
-                                          0.7,
+                                        color: tp.mutedTextColor.withValues(
+                                          alpha: 0.7,
                                         ),
                                       ),
                                     ),

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/habit_notification_time.dart';
 
 import '../fixtures/habit_factory.dart';

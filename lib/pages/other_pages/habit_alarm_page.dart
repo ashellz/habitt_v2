@@ -84,8 +84,9 @@ class _HabitAlarmPageState extends State<HabitAlarmPage> {
     // notification is gone, this just makes it immediate)
     await AwesomeNotifications().dismiss(widget.alarm.notificationId);
     await AlarmRingService.stopRinging();
-    if (complete)
+    if (complete) {
       await NotificationActionHandler.completeFromAlarm(widget.alarm);
+    }
     await AlarmScreenService.setShowOverLockScreen(false);
     if (mounted) Navigator.of(context).pop();
   }

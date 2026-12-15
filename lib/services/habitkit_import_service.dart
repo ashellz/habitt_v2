@@ -77,8 +77,9 @@ class HabitKitImportService {
         final createdAt = DateTime.parse(def['createdAt'] as String).toUtc();
         if (date.isBefore(
           DateTime(createdAt.year, createdAt.month, createdAt.day),
-        ))
+        )) {
           continue;
+        }
 
         final uuid = def['id'] as String;
         final id = uuidToId[uuid]!;

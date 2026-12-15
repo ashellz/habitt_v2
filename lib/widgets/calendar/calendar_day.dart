@@ -112,7 +112,7 @@ class CalendarDay extends StatelessWidget {
     );
   }
 
-  _getCompletionIcon(
+  Widget _getCompletionIcon(
     int habitsCount,
     int completedHabitsCount,
     Colorfulness colorfulness,

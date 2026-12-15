@@ -746,7 +746,7 @@ class StateProvider extends ChangeNotifier {
   // (GoalCheckInFlow.afterReviewPause) instead of opening under it.
   DateTime? reviewAskedAt;
 
-  toggleOptional() {
+  void toggleOptional() {
     _isOptional = !_isOptional;
     notifyListeners();
   }

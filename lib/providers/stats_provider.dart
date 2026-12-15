@@ -192,10 +192,10 @@ class StatsProvider extends ChangeNotifier {
         prefs?.getInt(longestPerfectDaysStreakKey) ?? -1;
   }
 
-  get habitsCompleted => getHabitsCompleted();
-  get highestAmountOfHabitsLastWeek => getHighestAmountOfHabitsLastWeek();
-  get habitsCompletedLastWeek => getHabitsCompletedLastWeek();
-  get completionRateLastWeek => getCompletionRateLastWeek();
+  int get habitsCompleted => getHabitsCompleted();
+  int get highestAmountOfHabitsLastWeek => getHighestAmountOfHabitsLastWeek();
+  List<double> get habitsCompletedLastWeek => getHabitsCompletedLastWeek();
+  int get completionRateLastWeek => getCompletionRateLastWeek();
   int get perfectDaysStreak => getPerfectStreak();
   int get longestPerfectDaysStreak => _longestPerfectDaysStreak;
 

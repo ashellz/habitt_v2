@@ -98,7 +98,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       if (isHighlighted) {
         return tp.primaryColor;
       }
-      return tp.primaryTextColor.withOpacity(0.9);
+      return tp.primaryTextColor.withValues(alpha: 0.9);
     }
 
     return GestureDetector(
@@ -183,7 +183,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       return Expanded(
         child: CNTabBar(
           key: ValueKey(
-            'cn_tabbar_${tp.isDark}_${tp.primaryColor.value}_${_supportsLiquidGlass}_$brightness',
+            'cn_tabbar_${tp.isDark}_${tp.primaryColor.toARGB32()}_${_supportsLiquidGlass}_$brightness',
           ),
           tint: tp.primaryColor,
           height: 85,

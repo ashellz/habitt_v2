@@ -58,7 +58,6 @@ class AppLanguageSheet extends StatelessWidget {
                 if (Navigator.canPop(context)) {
                   Navigator.pop(context);
                 }
-                ;
               },
               child: Align(
                 alignment: Alignment.centerLeft,

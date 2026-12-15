@@ -206,7 +206,7 @@ class ColorProvider extends ChangeNotifier {
   Ticker? _ticker;
   static const _kAnimDuration = Duration(milliseconds: 200);
 
-  _getModeFromPrefs(SharedPreferences prefs) {
+  ColorMode _getModeFromPrefs(SharedPreferences prefs) {
     String? modeString = prefs.getString('color_mode');
     if (modeString != null) {
       return ColorMode.values.firstWhere(

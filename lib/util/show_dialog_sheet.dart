@@ -21,7 +21,7 @@ Future<T?> showDialogSheet<T>({
   final cp = context.read<ColorProvider>();
   return await showModalBottomSheet<T>(
     backgroundColor: Colors.transparent,
-    barrierColor: cp.greyText.darken().withOpacity(0.3),
+    barrierColor: cp.greyText.darken().withValues(alpha: 0.3),
     isScrollControlled: true,
     // keeps a tall sheet below the status bar, its content scrolls instead
     useSafeArea: true,

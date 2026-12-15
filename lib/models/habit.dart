@@ -1033,11 +1033,11 @@ class Habit extends HiveObject {
     final opacity = isCurrentHabit ? 0.7 : 0.5;
     final habitColor = resolveColor(tp);
     if (tp.isDark) {
-      return habitColor?.withOpacity(opacity) ??
-          tp.primaryColor.darken(30).withOpacity(opacity);
+      return habitColor?.withValues(alpha: opacity) ??
+          tp.primaryColor.darken(30).withValues(alpha: opacity);
     } else {
-      return habitColor?.withOpacity(opacity) ??
-          tp.primaryColor.lighten(30).withOpacity(opacity);
+      return habitColor?.withValues(alpha: opacity) ??
+          tp.primaryColor.lighten(30).withValues(alpha: opacity);
     }
   }
 

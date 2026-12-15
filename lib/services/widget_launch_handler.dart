@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:habitt/services/main_tab_controller.dart';
 import 'package:habitt/services/notification_action_handler.dart';
 import 'package:habitt/services/unsaved_changes_guard.dart';
