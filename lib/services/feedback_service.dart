@@ -86,14 +86,14 @@ class FeedbackService {
       if (await inAppReview.isAvailable()) {
         await inAppReview.openStoreListing(appStoreId: '6745617462');
       } else {
-        await _launchStorePage();
+        await openStorePage();
       }
     } catch (_) {
-      await _launchStorePage();
+      await openStorePage();
     }
   }
 
-  static Future<void> _launchStorePage() async {
+  static Future<void> openStorePage() async {
     final Uri androidUrl = Uri.parse(
       'https://play.google.com/store/apps/details?id=com.shellz.habitt',
     );

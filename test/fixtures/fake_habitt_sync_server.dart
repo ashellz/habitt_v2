@@ -17,6 +17,7 @@ class FakeHabittSyncServer {
 
   /// Every write is refused, as by rules that don't match the app.
   bool rejectWrites = false;
+  DateTime? freeUntil;
 
   /// The next head is written, but the device never hears that it was.
   bool loseHeadAnswer = false;
@@ -124,6 +125,12 @@ class FakeHabittSyncStore implements HabittSyncStore {
 
   static void _checkDevice(String id) =>
       _check(id.length >= 8 && id.length <= 64, 'device id');
+
+  @override
+  Future<DateTime?> readFreeUntil() async {
+    await _call('readFreeUntil');
+    return server.freeUntil;
+  }
 
   @override
   Future<RemoteHead?> readHead() async {

@@ -3493,7 +3493,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSupportUs.
   ///
   /// In en, this message translates to:
-  /// **'Help keep Habitt free by becoming a supporter or making a one-time donation'**
+  /// **'Support Habitt by becoming a supporter or making a one-time donation'**
   String get paywallSupportUs;
 
   /// No description provided for @paywallCustomScheduling.
@@ -5978,7 +5978,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportBannerText.
   ///
   /// In en, this message translates to:
-  /// **'Habitt has no ads and no paywalls. Keep it that way by donating.'**
+  /// **'No ads and no tracking. Your support keeps Habitt going.'**
   String get supportBannerText;
 
   /// No description provided for @supportSeeWays.
@@ -6008,13 +6008,13 @@ abstract class AppLocalizations {
   /// No description provided for @supporterThankYouDesc.
   ///
   /// In en, this message translates to:
-  /// **'You help keep it free of ads and paywalls for everyone.'**
+  /// **'You help keep Habitt going, without ads.'**
   String get supporterThankYouDesc;
 
   /// No description provided for @supportMilestoneText.
   ///
   /// In en, this message translates to:
-  /// **'Habitt has no ads and no paywalls. If you\'re enjoying it, consider supporting.'**
+  /// **'Enjoying your streak? Your support keeps Habitt going.'**
   String get supportMilestoneText;
 
   /// No description provided for @themeSettingTitle.
@@ -6062,7 +6062,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Free for everyone'**
+  /// **'Support Habitt'**
   String get supportSheetTitle;
 
   /// No description provided for @supportSheetDesc.
@@ -7593,6 +7593,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a sound to select and hear it. Tap again to replay.'**
   String get soundPickerHint;
+
+  /// No description provided for @habittSyncEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.'**
+  String get habittSyncEnded;
+
+  /// No description provided for @habittSyncUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Habitt'**
+  String get habittSyncUpdate;
+
+  /// No description provided for @supportAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying Habitt?'**
+  String get supportAskTitle;
 }
 
 class _AppLocalizationsDelegate

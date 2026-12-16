@@ -20,6 +20,7 @@ import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/util/streak_moment.dart';
 import 'package:habitt/util/whats_new_flow.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_ended_dialog.dart';
 import 'package:habitt/widgets/habitt_sync/keep_data_dialog.dart';
 import 'package:habitt/widgets/dialogs/health_restore_dialog.dart';
 import 'package:habitt/widgets/dialogs/outdated_other_device_dialog.dart';
@@ -274,6 +275,12 @@ class _HomePageState extends State<HomePage>
     final pending = backupProvider.pendingNotification;
     if (pending == null) return;
     backupProvider.clearPendingNotification();
+    if (pending == BackupProvider.habittSyncEndedNotice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(showHabittSyncEndedDialog(context));
+      });
+      return;
+    }
     final loc = AppLocalizations.of(context)!;
     final message = switch (pending) {
       BackupProvider.habittSyncFailedNotice => loc.syncFailed,

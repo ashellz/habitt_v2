@@ -122,6 +122,7 @@ class BackupProvider extends ChangeNotifier {
   /// Values of [pendingNotification] that the UI translates.
   static const habittSyncFailedNotice = 'habitt_sync_failed';
   static const habittSyncRemovedNotice = 'habitt_sync_removed';
+  static const habittSyncEndedNotice = 'habitt_sync_ended';
 
   @visibleForTesting
   static ({String name, String platform, String appVersion})? debugDevice;
@@ -516,6 +517,11 @@ class BackupProvider extends ChangeNotifier {
   bool get pendingCloudPinEntry => _pendingCloudPinEntry;
   bool get hasPendingBackupPassphrase => _failedBackupFileId != null;
   String? get pendingNotification => _pendingNotification;
+
+  /// The free period of Habitt Sync is over and this version can't buy Habitt
+  /// Plus: it has to be updated.
+  bool get habittSyncEnded => _habittSyncEnded;
+  bool _habittSyncEnded = false;
   bool get pendingRestoreDecision => _pendingRestoreDecision;
 
   // ─── Health restore notice ─────────────────────────────

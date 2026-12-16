@@ -26,6 +26,10 @@ class LinkedDevice {
 extension _HabittSync on BackupProvider {
   static const _debounce = Duration(milliseconds: 1500);
 
+  /// Kept, so the card still says it after a restart and the dialog only
+  /// comes once.
+  static const _endedPref = 'habitt_sync_ended';
+
   // ── On and off ──────────────────────────────────────────────────────────
 
   /// Follows [HabittSyncProvider.stage]: on as soon as this device is linked,
@@ -83,6 +87,7 @@ extension _HabittSync on BackupProvider {
     engine.register = () => _registerDevice(engine, bundle.dk);
     _engine = engine;
     _engineKey = SecretKey(bundle.dk);
+    _habittSyncEnded = prefs.getBool(_endedPref) ?? false;
     _hasLocalChanges = true;
     notifyListeners();
     await performSync();
@@ -94,6 +99,7 @@ extension _HabittSync on BackupProvider {
     engine.unwatch();
     _engine = null;
     _engineKey = null;
+    _habittSyncEnded = false;
     _dropRunningSync();
     notifyListeners();
   }
@@ -131,7 +137,9 @@ extension _HabittSync on BackupProvider {
       }
       await _syncDevices?.clear();
     }
-    await HabittSyncState.clear(await SharedPreferences.getInstance());
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_endedPref);
+    await HabittSyncState.clear(prefs);
   }
 
   // ── One sync ────────────────────────────────────────────────────────────
@@ -154,6 +162,7 @@ extension _HabittSync on BackupProvider {
     try {
       await engine.run(full: full, upload: upload);
       _ensureRunActive();
+      if (_habittSyncEnded) await _checkHabittSyncStillEnded(engine);
       await _reloadAfterMerges();
       await _recalculateAfterMerges();
       _consecutiveSyncFailures = 0;
@@ -188,10 +197,18 @@ extension _HabittSync on BackupProvider {
       _outsideRun(() => _habittSync!.refresh().ignore());
     }
 
+    final ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    if (!identical(engine, _engine)) return;
+
     _consecutiveSyncFailures++;
     _retryHabittSync();
     _lastError = 'habitt_sync_failed';
     _resetSyncProgress();
+    if (ended) {
+      await _setHabittSyncEnded(true);
+      syncState = SyncState.error;
+      return;
+    }
     // Being offline is normal and goes by itself. Anything else, a rejected
     // write above all, is told once.
     if (!_isConnectionError(e) && !_habittErrorShown) {
@@ -199,6 +216,42 @@ extension _HabittSync on BackupProvider {
       _pendingNotification = BackupProvider.habittSyncFailedNotice;
     }
     syncState = SyncState.error;
+  }
+
+  /// Firestore and Storage name it differently.
+  static bool _isRejectedWrite(Object e) =>
+      e is FirebaseException &&
+      const {'permission-denied', 'unauthorized'}.contains(e.code);
+
+  /// False when it can't be read: the generic error is shown then.
+  Future<bool> _freePeriodOver(HabittSyncEngine engine) async {
+    try {
+      final until = await engine.store.readFreeUntil();
+      return until != null && DateTime.now().isAfter(until);
+    } catch (e) {
+      debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
+      return false;
+    }
+  }
+
+  /// A run can succeed without writing anything, so only a write that goes
+  /// through shows that syncing works again.
+  Future<void> _checkHabittSyncStillEnded(HabittSyncEngine engine) async {
+    try {
+      await engine.store.touchDevice(engine.deviceId);
+    } catch (_) {
+      return;
+    }
+    if (identical(engine, _engine)) await _setHabittSyncEnded(false);
+  }
+
+  Future<void> _setHabittSyncEnded(bool ended) async {
+    if (ended == _habittSyncEnded) return;
+    _habittSyncEnded = ended;
+    if (ended) _pendingNotification = BackupProvider.habittSyncEndedNotice;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_endedPref, ended);
   }
 
   static bool _isConnectionError(Object e) =>

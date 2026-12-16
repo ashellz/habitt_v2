@@ -2126,7 +2126,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Aide à garder Habitt gratuit en devenant supporter ou en faisant un don unique';
+      'Soutiens Habitt en devenant supporter ou en faisant un don unique';
 
   @override
   String get paywallCustomScheduling =>
@@ -3562,7 +3562,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportBannerText =>
-      'Habitt n\'a ni publicité ni paywall. Aide à le garder ainsi en faisant un don.';
+      'Ni publicité ni suivi. Ton soutien fait avancer Habitt.';
 
   @override
   String get supportSeeWays => 'Voir comment soutenir';
@@ -3578,11 +3578,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supporterThankYouDesc =>
-      'Tu aides à le garder sans publicité ni paywall pour tout le monde.';
+      'Tu aides Habitt à continuer, sans publicité.';
 
   @override
   String get supportMilestoneText =>
-      'Habitt n\'a ni publicité ni paywall. Si tu l\'apprécies, pense à le soutenir.';
+      'Fier de ta série ? Ton soutien fait avancer Habitt.';
 
   @override
   String get themeSettingTitle => 'Thème';
@@ -3606,7 +3606,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeNameOrchid => 'Orchidée';
 
   @override
-  String get supportSheetTitle => 'Gratuit pour tous';
+  String get supportSheetTitle => 'Soutenir Habitt';
 
   @override
   String get supportSheetDesc =>
@@ -4562,4 +4562,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get soundPickerHint =>
       'Touche un son pour le choisir et l\'écouter. Touche à nouveau pour le réécouter.';
+
+  @override
+  String get habittSyncEnded =>
+      'Habitt Sync fait désormais partie de Habitt Plus. Mettez Habitt à jour pour continuer à l’utiliser.';
+
+  @override
+  String get habittSyncUpdate => 'Mettre à jour Habitt';
+
+  @override
+  String get supportAskTitle => 'Tu aimes Habitt ?';
 }
