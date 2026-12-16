@@ -7557,6 +7557,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you use Habitt Sync, everything synced there is deleted too.'**
   String get habittSyncDeletedToo;
+
+  /// No description provided for @soundPickerMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More sounds'**
+  String get soundPickerMore;
+
+  /// No description provided for @soundPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sound to select and hear it. Tap again to replay.'**
+  String get soundPickerHint;
 }
 
 class _AppLocalizationsDelegate

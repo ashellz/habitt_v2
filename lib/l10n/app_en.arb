@@ -1721,5 +1721,7 @@
   "habittSyncImportReplaces": "The habits on your other Habitt Sync devices get replaced too. If you don't want that, cancel and disconnect Habitt Sync first.",
   "habittSyncDeletedToo": "If you use Habitt Sync, everything synced there is deleted too.",
   "@habittSyncImportReplaces": {"description": "Warning before importing a backup file"},
-  "@habittSyncDeletedToo": {"description": "Warning before deleting the account used for Google Drive backup"}
+  "@habittSyncDeletedToo": {"description": "Warning before deleting the account used for Google Drive backup"},
+  "soundPickerMore": "More sounds",
+  "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay."
 }
