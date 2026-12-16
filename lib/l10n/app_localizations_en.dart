@@ -2310,7 +2310,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFoundDesc =>
-      'Your Google Drive has a backup. How would you like to restore? Syncing won’t start until you choose an option.';
+      'Your Google Drive has a backup. Which data do you want to keep? Syncing won’t start until you choose an option.';
 
   @override
   String get merge => 'Merge';
@@ -3728,10 +3728,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFoundDescICloud =>
-      'Your iCloud has a backup. How would you like to restore? Syncing won’t start until you choose an option.';
+      'Your iCloud has a backup. Which data do you want to keep? Syncing won’t start until you choose an option.';
 
   @override
-  String get ignoreBackupUploadMine => 'Ignore backup';
+  String get useThisDevice => 'Use this device';
+
+  @override
+  String useThisDeviceDesc(String cloud) {
+    return 'Replaces the $cloud backup with the habits on this device';
+  }
+
+  @override
+  String useCloud(String cloud) {
+    return 'Use $cloud';
+  }
+
+  @override
+  String get useCloudDesc =>
+      'Replaces the habits on this device with the backup';
+
+  @override
+  String get mergeBoth => 'Merge both';
 
   @override
   String get replaceCloudBackupTitle => 'Replace the existing backup?';

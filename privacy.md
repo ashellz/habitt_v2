@@ -1,8 +1,9 @@
 **Key Points**
 
-- **Privacy-First:** We do not collect your habit data. Everything stays on your device.
-- **Optional Sync:** If you choose to sync with Google Drive, the data is encrypted on your device. We cannot read it.
-- **Health Data (Optional):** If you choose to link a habit to Apple Health or Health Connect, Habitt reads that data on your device only to update your habit progress. It is never sent to us or anyone else, never used for ads, and never written back.
+- **Privacy-First:** Habitt works without an account. By default, everything stays on your device.
+- **Optional Habitt Sync:** If you turn on Habitt Sync, your habits are end-to-end encrypted on your device before they reach our servers, and we can't read them. We store only what sync needs to run, such as your email address, an account ID and a list of your devices.
+- **Optional Google Drive or iCloud Backup:** The data is encrypted on your device before it goes to your own cloud. We cannot read it.
+- **Health Data (Optional):** If you choose to link a habit to Apple Health or Health Connect, Habitt reads that data on your device only to update your habit progress. It never reaches us in a form we can read, and it is never sold, used for ads, or written back.
 - **Smartwatch Apps (Optional):** If you use Habitt on an Apple Watch or a Wear OS watch, today's habits and the changes you make on the watch travel only between your phone and your watch, never to us.
 - **No Analytics/Ads:** We don’t track your behavior or show ads.
 - **Voluntary Support:** Payments are handled securely by Apple, Google, and RevenueCat.
@@ -12,27 +13,32 @@
 ### FULL PRIVACY POLICY
 
 **Effective Date:** May 9, 2026  
-**Last Updated:** November 25, 2026
+**Last Updated:** December 15, 2026
 
 **1. INTRODUCTION**  
 Habitt ("the App") is published by ThinkingApp (Legal Entity: Ibrahim Bećirović), based in Pordenone, Italy. We are committed to a "privacy-by-design" approach. This policy explains how we handle the very limited data involved in your use of the App.
 
 **2. DATA CONTROLLER**  
-Under the GDPR, ThinkingApp is the Data Controller. However, because we do not host your habit data on our servers, we have no access to your personal content.
+Under the GDPR, ThinkingApp is the Data Controller. If you use Habitt Sync, we store your data on our servers in end-to-end encrypted form. We can't read your habit content, but that encrypted copy and the account details listed in Section 4 are still your personal data, and this policy covers them.
 
 **3. DATA WE DO NOT COLLECT**  
 We do not collect or store:
 
-- Your habit names, logs, or schedules.
-- Your location or IP address.
+- Your habit names, logs, notes, or schedules in a form we can read. If you use Habitt Sync, we store them only end-to-end encrypted.
+- Your location.
 - Technical telemetry or usage analytics.
-- Your health and fitness data. Habitt can read it from Apple Health or Health Connect on your device (see Section 5), but it never leaves your device through us.
+- Your health and fitness data in a form we can read (see Section 5).
 
 **4. OPTIONAL DATA PROCESSING**
 
-- **Cloud Sync:** If you enable Google Drive sync, the App requests access to your Google Drive to create a backup file. All data is encrypted locally on your device before transfer. We do not hold the encryption keys and cannot access this data.
+- **Habitt Sync:** Habitt Sync keeps your devices in sync in real time through our own servers on Google Cloud (Firebase). It needs a Habitt account: Google, Apple, or email and password.
+    - **Encrypted, unreadable to us:** your habits, completions, notes, schedules, streak history, health-derived progress, and the names of your devices. Your device compresses this data and encrypts it with AES-256-GCM, using a key that only your devices hold.
+    - **Your key:** stays on your devices. You link a new device by scanning a QR code, or by entering a code and confirming the same six digits on both devices. We also store a copy of your key that is locked with your Recovery Code; without that code, the copy is useless to us. On iPhone and iPad, a copy of your key can also be kept in your iCloud Keychain so your other Apple devices can unlock Habitt Sync. If you lose all your devices and your Recovery Code, we cannot recover your synced data.
+    - **Stored readable, because sync needs it:** your account ID; your email address and sign-in method, and your name if your sign-in provider shares it; a random ID for each linked device, its platform (for example iOS or Android), the app version, and when it was linked and last seen; the time and size of each encrypted change and backup; and your public keys, used to check device links. Short-lived linking sessions are deleted after 5 minutes.
+    - **Security checks:** Firebase App Check confirms that requests come from the real Habitt app, using Google Play Integrity on Android and Apple App Attest or DeviceCheck on iPhone. Google processes your IP address to deliver the connection and may keep it briefly in its server logs. We don't store it with your data.
+- **Cloud Backup:** If you enable Google Drive or iCloud backup, the App stores an encrypted backup file in your own Google Drive or iCloud. All data is encrypted locally on your device before transfer. We do not hold the encryption keys and cannot access this data.
 - **Smartwatch Apps:** If you install Habitt on an Apple Watch or a Wear OS watch (such as a Pixel Watch or Galaxy Watch), the phone app sends the watch a summary of today's habits (names, emoji, progress, completion and streak) so the watch can show them, and the watch sends back the habits you complete, un-complete or log there. This data goes directly between your phone and your watch and is never sent to us. On Apple Watch it uses Apple's WatchConnectivity. On Wear OS it uses the Wearable Data Layer of Google Play services: when your watch and phone are close it travels over Bluetooth or your local Wi-Fi, and when your watch is away from your phone but connected to Wi-Fi or a mobile network, Google relays it through its servers for your Google account, as it does for other phone–watch data such as notifications. Uninstalling Habitt from the watch removes the data stored there.
-- **Authentication:** We use Firebase Authentication solely to facilitate the connection between the App and your Google account.
+- **Authentication:** We use Firebase Authentication to sign you in for Google Drive backup and Habitt Sync. It stores your email address and account ID.
 - **Payments:** If you choose a voluntary subscription, processing is handled by Apple App Store/Google Play Store and RevenueCat. We see only a transaction ID and subscription status; we never see your credit card details.
 
 **5. HEALTH DATA (APPLE HEALTH & HEALTH CONNECT)**  
@@ -40,33 +46,40 @@ Habitt offers an optional feature that lets you link individual habits to health
 
 - **What we access (read-only):** Depending on the habit you link, steps, sleep (including sleep and wake times), exercise minutes, workouts (type, start and end time, duration), mindful minutes, and active or total calories burned. On Android, Habitt also requests the Activity Recognition permission, which Health Connect's step data relies on. Habitt only reads the metrics you link to a habit.
 - **Why we access it:** Solely to fill in your habit progress automatically, for example marking a "10,000 steps" or "sleep 8 hours" habit as complete without manual entry, and to show that habit's progress, history and streaks inside the App. This is the only purpose.
-- **How it is handled:** Health data is read on your device when you open or resume the App, and the resulting progress values are stored locally in the App, like any other habit entry. Habitt never writes data to Apple Health or Health Connect.
-- **What we do not do:** We do not transmit health data to our servers, sell it, share it with third parties, or use it for advertising, marketing, profiling, credit or insurance decisions, or analytics. We do not use it to train AI or machine-learning models.
-- **Backups:** If you enable Google Drive or iCloud backup, or create a local backup file, the progress stored in your habits is included in that backup. Cloud backups are encrypted on your device before upload, and we cannot read them.
+- **How it is handled:** Health data is read on your device when you open or resume the App, and the resulting progress values are stored locally in the App, like any other habit entry. If you turn on Habitt Sync, these progress values are part of your end-to-end encrypted sync data, and we can't read them. Habitt never writes data to Apple Health or Health Connect.
+- **What we do not do:** We do not send health data to our servers in a form we can read, sell it, share it with third parties, or use it for advertising, marketing, profiling, credit or insurance decisions, or analytics. We do not use it to train AI or machine-learning models.
+- **Backups and sync:** If you turn on Habitt Sync, Google Drive or iCloud backup, or create a local backup file, the progress stored in your habits is included. Habitt Sync and cloud backups are encrypted on your device before upload, and we cannot read them.
 - **Your control:** You can unlink a habit from health data at any time in the habit's settings, and you can withdraw access in Apple Health (Settings > Health > Data Access & Devices) or Health Connect (Settings > Health Connect > App permissions). Deleting the App or using "Wipe All Data" removes all locally stored progress. Data inside Apple Health or Health Connect itself remains under your control there.
-- **Compliance:** Habitt's use of information received from Health Connect adheres to the Google Play User Data Policy, including the Limited Use requirements. Habitt's use of Apple HealthKit data complies with Apple's HealthKit guidelines: it is used only to provide the health and fitness features described above, and is not stored in iCloud or shared with third parties.
+- **Compliance:** Habitt's use of information received from Health Connect adheres to the Google Play User Data Policy, including the Limited Use requirements. Habitt's use of Apple HealthKit data complies with Apple's HealthKit guidelines: it is used only to provide the health and fitness features described above, it is never shared with third parties, and it leaves your device only end-to-end encrypted, inside backups or Habitt Sync that you turn on.
 
 **6. LEGAL BASIS (GDPR)**  
 We process data based on:
 
-- **Consent:** When you choose to link your Google Drive, and, for health data (a special category of data under Article 9 GDPR), your explicit consent when you grant Habitt access to Apple Health or Health Connect. You can withdraw it at any time by revoking access.
-- **Contract:** To fulfill your voluntary subscription purchase.
+- **Contract:** To run your Habitt account and Habitt Sync, and to fulfill your voluntary subscription purchase (Art. 6(1)(b)).
+- **Consent:** When you choose to link your Google Drive or iCloud (Art. 6(1)(a)), and, for health data (a special category of data under Article 9 GDPR), your explicit consent when you grant Habitt access to Apple Health or Health Connect, including when that progress is synced (Art. 9(2)(a)). You can withdraw it at any time by revoking access.
+- **Legitimate interest:** To protect Habitt Sync from abuse with the security checks described in Section 4 (Art. 6(1)(f)).
 
 **7. DATA RETENTION & DELETION**
 
 - **Local Data:** You may delete your data at any time by uninstalling the App or using the "Wipe All Data" button within settings.
-- **Cloud Data:** You can delete your sync file directly from your Google Drive.
+- **Google Drive and iCloud Backups:** You can delete the backup files directly from your Google Drive or iCloud.
+- **Habitt Sync:** Each synced change is deleted once it is included in a full backup, and after 7 days at the latest. We keep your 3 most recent encrypted full backups. A device's entry is deleted when you remove that device. Everything else is kept while you have a Habitt account.
+- **Deleting Your Account:** In Habitt, go to Backup & Sync and choose Delete account. This deletes your Habitt account and everything stored for it on our servers, and, if you signed in with Apple, revokes Habitt's Sign in with Apple access. Data on your devices stays until you delete it. You can also follow the steps on our [account deletion page](delete-account.html) or ask us by email (see Section 11); we handle email requests within 30 days. We don't keep server backups, so deleted data can't be restored.
+- **Subscriptions:** Deleting your account doesn't cancel a subscription. Cancel it in your App Store or Google Play settings.
 
 **8. THIRD-PARTY PROVIDERS**  
 We use the following processors:
 
-- **Google (Firebase/Drive):** For authentication and storage.
-- **Google Play services (Wear OS Data Layer):** Only if you use the Wear OS app, to carry data between your phone and your watch (see Section 4).
+- **Google Cloud and Firebase:** Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, and App Check, under Google's Cloud Data Processing Addendum. Firestore and Cloud Functions run in Belgium (europe-west1); stored files are in the EU.
+- **Google:** Google Drive (your own Drive, only if you choose Drive backup), Google Play (payments, Play Integrity), and Google Play services (Wear OS Data Layer, only if you use the Wear OS app; see Section 4).
+- **Apple:** Sign in with Apple, iCloud and iCloud Keychain (only if you use them), App Attest and DeviceCheck, and App Store payments.
 - **RevenueCat:** For managing subscription status.
-- **Apple/Google:** For payment processing.
 
 **9. CHILDREN’S PRIVACY**  
-The App is not marketed to children under 13. Given our local-only nature, we do not knowingly collect personal data from children.
+The App is not marketed to children under 13. Given our local-first nature, we do not knowingly collect personal data from children.
 
-**10. CONTACT**  
+**10. YOUR RIGHTS**  
+You can ask us to access, correct, export, or delete your personal data, or object to how we use it, by writing to the contact address below. To export your habits, create a local backup file in Habitt. To erase everything, use Delete account. Your synced habit content is encrypted with keys we don't have, so we can give you the account details we hold, but not a readable copy of your habits. You can also complain to the Italian data protection authority (Garante per la protezione dei dati personali) or the one where you live.
+
+**11. CONTACT**  
 For privacy inquiries, contact: [ibrsboy32@proton.me](mailto:ibrsboy32@proton.me).

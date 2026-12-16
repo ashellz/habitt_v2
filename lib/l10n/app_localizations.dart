@@ -3865,7 +3865,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFoundDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your Google Drive has a backup. How would you like to restore? Syncing won’t start until you choose an option.'**
+  /// **'Your Google Drive has a backup. Which data do you want to keep? Syncing won’t start until you choose an option.'**
   String get backupFoundDesc;
 
   /// No description provided for @merge.
@@ -6313,14 +6313,38 @@ abstract class AppLocalizations {
   /// No description provided for @backupFoundDescICloud.
   ///
   /// In en, this message translates to:
-  /// **'Your iCloud has a backup. How would you like to restore? Syncing won’t start until you choose an option.'**
+  /// **'Your iCloud has a backup. Which data do you want to keep? Syncing won’t start until you choose an option.'**
   String get backupFoundDescICloud;
 
-  /// No description provided for @ignoreBackupUploadMine.
+  /// No description provided for @useThisDevice.
   ///
   /// In en, this message translates to:
-  /// **'Ignore backup'**
-  String get ignoreBackupUploadMine;
+  /// **'Use this device'**
+  String get useThisDevice;
+
+  /// No description provided for @useThisDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the {cloud} backup with the habits on this device'**
+  String useThisDeviceDesc(String cloud);
+
+  /// Option title; {cloud} is Google Drive or iCloud
+  ///
+  /// In en, this message translates to:
+  /// **'Use {cloud}'**
+  String useCloud(String cloud);
+
+  /// No description provided for @useCloudDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the habits on this device with the backup'**
+  String get useCloudDesc;
+
+  /// No description provided for @mergeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge both'**
+  String get mergeBoth;
 
   /// No description provided for @replaceCloudBackupTitle.
   ///

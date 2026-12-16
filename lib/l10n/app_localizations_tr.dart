@@ -2308,7 +2308,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupFoundDesc =>
-      'Google Drive\'ında bir yedek var. Nasıl geri yüklemek istersin? Bir seçenek seçene kadar senkronizasyon başlamaz.';
+      'Google Drive\'ında bir yedek var. Hangi verileri tutmak istiyorsun? Bir seçenek belirleyene kadar senkronizasyon başlamaz.';
 
   @override
   String get merge => 'Birleştir';
@@ -3732,10 +3732,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupFoundDescICloud =>
-      'iCloud\'unda bir yedek var. Nasıl geri yüklemek istersin? Bir seçenek seçene kadar senkronizasyon başlamaz.';
+      'iCloud\'unda bir yedek var. Hangi verileri tutmak istiyorsun? Bir seçenek belirleyene kadar senkronizasyon başlamaz.';
 
   @override
-  String get ignoreBackupUploadMine => 'Yedeği yok say';
+  String get useThisDevice => 'Bu cihazı kullan';
+
+  @override
+  String useThisDeviceDesc(String cloud) {
+    return '$cloud yedeğini bu cihazdaki alışkanlıklarla değiştirir';
+  }
+
+  @override
+  String useCloud(String cloud) {
+    return '$cloud kullan';
+  }
+
+  @override
+  String get useCloudDesc => 'Bu cihazdaki alışkanlıkları yedekle değiştirir';
+
+  @override
+  String get mergeBoth => 'İkisini birleştir';
 
   @override
   String get replaceCloudBackupTitle => 'Mevcut yedek değiştirilsin mi?';

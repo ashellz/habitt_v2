@@ -1,6 +1,6 @@
 name: Deploy website
 
-# Builds website/ plus privacy.md and tos.md into a static site and publishes
+# Builds website/ plus privacy.md, tos.md and delete-account.md into a static site and publishes
 # it to GitHub Pages (https://ashellz.github.io/habitt_v2/).
 # Requires Settings → Pages → Source: "GitHub Actions".
 
@@ -11,6 +11,7 @@ on:
       - "website/**"
       - "privacy.md"
       - "tos.md"
+      - "delete-account.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

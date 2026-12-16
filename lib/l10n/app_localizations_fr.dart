@@ -2327,7 +2327,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupFoundDesc =>
-      'Ton Google Drive contient une sauvegarde. Comment veux-tu la restaurer ? La synchronisation ne démarrera pas avant que tu choisisses une option.';
+      'Ton Google Drive contient une sauvegarde. Quelles données veux-tu conserver ? La synchronisation ne commencera pas tant que tu n\'auras pas choisi une option.';
 
   @override
   String get merge => 'Fusionner';
@@ -3761,10 +3761,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupFoundDescICloud =>
-      'Ton iCloud contient déjà une sauvegarde. Comment souhaites-tu la restaurer ? La synchronisation ne démarrera pas tant que tu n\'auras pas choisi une option.';
+      'Ton iCloud contient une sauvegarde. Quelles données veux-tu conserver ? La synchronisation ne commencera pas tant que tu n\'auras pas choisi une option.';
 
   @override
-  String get ignoreBackupUploadMine => 'Ignorer la sauvegarde';
+  String get useThisDevice => 'Utiliser cet appareil';
+
+  @override
+  String useThisDeviceDesc(String cloud) {
+    return 'Remplace la sauvegarde $cloud par les habitudes de cet appareil';
+  }
+
+  @override
+  String useCloud(String cloud) {
+    return 'Utiliser $cloud';
+  }
+
+  @override
+  String get useCloudDesc =>
+      'Remplace les habitudes de cet appareil par la sauvegarde';
+
+  @override
+  String get mergeBoth => 'Fusionner les deux';
 
   @override
   String get replaceCloudBackupTitle => 'Remplacer la sauvegarde existante ?';

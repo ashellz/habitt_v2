@@ -30,7 +30,7 @@ class OverwriteLocalDataDialog extends StatelessWidget {
                 formatBackupDate(backupTime!, loc),
               )
               : loc.overwriteLocalDataDesc,
-      primaryButtonLabel: loc.delete,
+      primaryButtonLabel: loc.overwrite,
       primaryButtonColor: cp.error,
       secondaryButtonLabel: loc.cancel,
       onPrimaryButtonPressed: () {
