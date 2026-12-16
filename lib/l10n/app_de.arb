@@ -1544,5 +1544,7 @@
   "autoBackups": "Automatische Backups",
   "autoBackupsDesc": "Gespeichert, bevor Habitt Sync die Gewohnheiten auf diesem Gerät ersetzt hat.",
   "habittSyncImportReplaces": "Die Gewohnheiten auf deinen anderen Habitt-Sync-Geräten werden ebenfalls ersetzt. Falls du das nicht möchtest, brich ab und trenne zuerst Habitt Sync.",
-  "habittSyncDeletedToo": "Wenn du Habitt Sync nutzt, wird alles dort Synchronisierte ebenfalls gelöscht."
+  "habittSyncDeletedToo": "Wenn du Habitt Sync nutzt, wird alles dort Synchronisierte ebenfalls gelöscht.",
+  "soundPickerMore": "Weitere Töne",
+  "soundPickerHint": "Tippe auf einen Ton, um ihn auszuwählen und anzuhören. Erneut tippen zum Wiederholen."
 }

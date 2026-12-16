@@ -1534,5 +1534,7 @@
   "autoBackups": "Automatske sigurnosne kopije",
   "autoBackupsDesc": "Sačuvano prije nego što je Habitt Sync zamijenio navike na ovom uređaju.",
   "habittSyncImportReplaces": "Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.",
-  "habittSyncDeletedToo": "Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše."
+  "habittSyncDeletedToo": "Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.",
+  "soundPickerMore": "Još zvukova",
+  "soundPickerHint": "Dodirni zvuk da ga odabereš i poslušaš. Dodirni ponovo za ponavljanje."
 }

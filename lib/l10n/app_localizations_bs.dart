@@ -4496,4 +4496,11 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get habittSyncDeletedToo =>
       'Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.';
+
+  @override
+  String get soundPickerMore => 'Još zvukova';
+
+  @override
+  String get soundPickerHint =>
+      'Dodirni zvuk da ga odabereš i poslušaš. Dodirni ponovo za ponavljanje.';
 }

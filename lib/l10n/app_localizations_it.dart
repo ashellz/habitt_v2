@@ -4532,4 +4532,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get habittSyncDeletedToo =>
       'Se usi Habitt Sync, verrà eliminato anche tutto ciò che è sincronizzato lì.';
+
+  @override
+  String get soundPickerMore => 'Altri suoni';
+
+  @override
+  String get soundPickerHint =>
+      'Tocca un suono per sceglierlo e ascoltarlo. Tocca di nuovo per risentirlo.';
 }

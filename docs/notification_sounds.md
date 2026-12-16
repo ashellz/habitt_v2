@@ -31,6 +31,10 @@ global default (`NotificationsProvider.globalSoundKey`). See
 
 ### Picker options
 
+The picker is a sheet of "sound pads": each pad shows the sound's waveform and
+name, and tapping it selects the sound and plays it (the waveform fills as it
+plays). The defaults are wide pads on top, the numbered sounds a 3-column grid.
+
 The picker shows, in order (`NotificationSounds.pickerOrder`):
 1. **App Default** — the `defaultKey` sound (`sound_05`), labelled "App Default"
    rather than "Sound 5" and not repeated in the numbered list.
@@ -49,6 +53,8 @@ The per-habit picker prepends a "Use global default" option (stored as
 - `lib/services/notification_service.dart` — resolves the channel per notification.
 - `lib/services/sound_preview_player.dart` — in-app preview (audioplayers).
 - `lib/widgets/notification/sound_picker_sheet.dart` — picker + display-name resolver.
+- `lib/widgets/notification/sound_pad.dart` — one pad and its waveform.
+- `lib/services/notification_sound_waveforms.dart` — each sound's bars and length.
 
 ## Adding a new sound
 
@@ -86,7 +92,27 @@ The per-habit picker prepends a "Use global default" option (stored as
    `notificationSound{App,System}Default` labels — none of which change when you
    add a sound. No ARB edit and no `switch` case are required.
 
-6. The channel is registered automatically — `main.dart` loops over
+6. **Add its waveform** to `notification_sound_waveforms.dart` (a test fails
+   without it; the pad would be a flat line). This prints the entry:
+
+```bash
+afconvert -f WAVE -d LEI16@22050 -c 1 assets/sound/sound_11.mp3 /tmp/w.wav
+```
+
+```bash
+python3 -c "
+import wave, array
+w = wave.open('/tmp/w.wav'); a = array.array('h', w.readframes(w.getnframes()))
+end = len(a)
+while end > 1 and abs(a[end-1]) < 300: end -= 1
+s = end // 28
+r = [(sum(x*x for x in a[k*s:(k+1)*s]) / s) ** .5 for k in range(28)]
+print('duration', round(end / 22050 * 1000), 'ms')
+print('bars', [max(8, round((v / max(r)) ** .6 * 100)) for v in r])
+"
+```
+
+7. The channel is registered automatically — `main.dart` loops over
    `NotificationSounds.keys`. No channel code change needed.
 
 > ⚠️ Never reuse or rename an existing key. Renaming a key orphans every habit

@@ -1208,5 +1208,7 @@
   "autoBackups": "Otomatik yedekler",
   "autoBackupsDesc": "Habitt Sync bu cihazdaki alışkanlıkları değiştirmeden önce kaydedildi.",
   "habittSyncImportReplaces": "Diğer Habitt Sync cihazlarındaki alışkanlıkların da değiştirilir. Bunu istemiyorsan önce iptal et ve Habitt Sync bağlantısını kes.",
-  "habittSyncDeletedToo": "Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir."
+  "habittSyncDeletedToo": "Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir.",
+  "soundPickerMore": "Diğer sesler",
+  "soundPickerHint": "Seçmek ve dinlemek için bir sese dokun. Tekrar çalmak için yine dokun."
 }

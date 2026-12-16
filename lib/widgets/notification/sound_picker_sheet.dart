@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/services/notification_sound_waveforms.dart';
 import 'package:habitt/services/notification_sounds.dart';
 import 'package:habitt/services/sound_preview_player.dart';
 import 'package:habitt/widgets/default/fixed_top_sheet_body.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/notification/sound_option_widget.dart';
+import 'package:habitt/widgets/notification/sound_pad.dart';
 import 'package:provider/provider.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
@@ -65,13 +66,18 @@ class _SoundPickerSheet extends StatefulWidget {
   State<_SoundPickerSheet> createState() => _SoundPickerSheetState();
 }
 
-class _SoundPickerSheetState extends State<_SoundPickerSheet> {
+class _SoundPickerSheetState extends State<_SoundPickerSheet>
+    with SingleTickerProviderStateMixin {
   late String _selected = widget.selectedKey;
+
+  // how far the preview of the selected sound has played
+  late final AnimationController _playback = AnimationController(vsync: this);
 
   @override
   void dispose() {
     // stops playing sounds on sheet close
     SoundPreviewPlayer.instance.stop();
+    _playback.dispose();
     super.dispose();
   }
 
@@ -80,7 +86,13 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
     widget.onSelected(key);
     if (NotificationSounds.isPreviewable(key)) {
       SoundPreviewPlayer.instance.preview(key);
+      final waveform = SoundWaveform.byKey[key];
+      if (waveform != null) {
+        _playback.duration = waveform.duration;
+        _playback.forward(from: 0);
+      }
     } else {
+      _playback.reset();
       // system default and habit global default have no preview
       SoundPreviewPlayer.instance.stop();
     }
@@ -91,15 +103,17 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
 
-    final entries = <_PickerEntry>[
-      if (widget.allowInherit)
-        _PickerEntry(
-          key: NotificationSounds.inheritKey,
-          label: loc.useGlobalDefaultSound,
-        ),
-      for (final key in NotificationSounds.pickerOrder)
-        _PickerEntry(key: key, label: notificationSoundDisplayName(loc, key)),
+    // the choices that aren't one of the numbered sounds get the wide pads
+    final defaults = [
+      if (widget.allowInherit) NotificationSounds.inheritKey,
+      NotificationSounds.defaultKey,
+      NotificationSounds.systemKey,
     ];
+    final numbered = NotificationSounds.numberedKeys;
+    String label(String key) =>
+        key == NotificationSounds.inheritKey
+            ? loc.useGlobalDefaultSound
+            : notificationSoundDisplayName(loc, key);
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: widget.maxSheetHeight),
@@ -111,18 +125,62 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              for (final entry in entries)
-                SoundOptionWidget(
-                  label: entry.label,
-                  isSelected: entry.key == _selected,
-                  onTap: () => _onPick(entry.key),
+              // "use global default" takes a row of its own
+              if (widget.allowInherit)
+                _pad(defaults.first, label(defaults.first), wide: true),
+              _padRow([
+                for (final key in defaults.skip(widget.allowInherit ? 1 : 0))
+                  _pad(key, label(key), wide: true),
+              ], columns: 2),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Text(
+                  loc.soundPickerMore,
+                  style: TextStyle(color: cp.lightGreyText, fontSize: 14),
                 ),
+              ),
+              for (var i = 0; i < numbered.length; i += 3)
+                _padRow([
+                  for (final key in numbered.skip(i).take(3))
+                    _pad(key, label(key)),
+                ], columns: 3),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Text(
+                  loc.soundPickerHint,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: cp.lightGreyText, fontSize: 13),
+                ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _pad(String key, String label, {bool wide = false}) {
+    return SoundPad(
+      label: label,
+      waveform: SoundWaveform.byKey[key],
+      isSelected: key == _selected,
+      playback: _playback,
+      isWide: wide,
+      onTap: () => _onPick(key),
+    );
+  }
+
+  // equal width columns, a short last row keeps the width of the others
+  Widget _padRow(List<Widget> pads, {required int columns}) {
+    return Row(
+      spacing: 10,
+      children: [
+        for (var i = 0; i < columns; i++)
+          Expanded(child: i < pads.length ? pads[i] : const SizedBox()),
+      ],
     );
   }
 
@@ -182,10 +240,4 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
       ),
     );
   }
-}
-
-class _PickerEntry {
-  final String key;
-  final String label;
-  const _PickerEntry({required this.key, required this.label});
 }

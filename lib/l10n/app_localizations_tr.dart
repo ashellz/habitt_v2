@@ -4501,4 +4501,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get habittSyncDeletedToo =>
       'Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir.';
+
+  @override
+  String get soundPickerMore => 'Diğer sesler';
+
+  @override
+  String get soundPickerHint =>
+      'Seçmek ve dinlemek için bir sese dokun. Tekrar çalmak için yine dokun.';
 }
