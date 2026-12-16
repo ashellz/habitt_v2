@@ -1,7 +1,7 @@
 **Key Points**
 
 - **Ownership:** You own your data; we own the app code.
-- **Subscriptions:** Subscriptions are voluntary "tips" to support development and currently offer no extra features.
+- **Subscriptions:** Subscriptions are optional, only cover the costs of running Habitt Sync and currently offer no extra features.
 - **No Warranty:** The app is provided "as is." If you lose your encryption key or Recovery Code, or delete your backup files, we cannot recover your data.
 - **Rules:** Do not try to hack, overload, or reverse-engineer the app or Habitt Sync.
 
@@ -9,7 +9,7 @@
 
 ### FULL TERMS OF SERVICE
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 16, 2026
 
 **1. ACCEPTANCE OF TERMS**  
 By using Habitt, you agree to these Terms. These Terms are governed by the laws of Italy.
@@ -19,7 +19,7 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 **3. VOLUNTARY SUBSCRIPTIONS & PAYMENTS**
 
-- **Support-Only:** Subscriptions and one-time purchases are currently voluntary "support" payments. They do not unlock specific features at this time.
+- **Support-Only:** Subscriptions are optional and only cover the costs of running Habitt Sync. One-time purchases are voluntary "support" payments. Neither unlocks specific features at this time.
 - **Billing:** Handled via the Apple App Store or Google Play Store. Subscriptions auto-renew unless canceled in your store settings.
 - **Refunds:** Managed exclusively through the Apple/Google refund systems.
 - **Your Account:** Deleting your Habitt account doesn't cancel a subscription.
