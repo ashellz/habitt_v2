@@ -13,7 +13,7 @@
 ### FULL PRIVACY POLICY
 
 **Effective Date:** May 9, 2026  
-**Last Updated:** December 15, 2026
+**Last Updated:** December 16, 2026
 
 **1. INTRODUCTION**  
 Habitt ("the App") is published by ThinkingApp (Legal Entity: Ibrahim Bećirović), based in Pordenone, Italy. We are committed to a "privacy-by-design" approach. This policy explains how we handle the very limited data involved in your use of the App.
@@ -63,7 +63,7 @@ We process data based on:
 
 - **Local Data:** You may delete your data at any time by uninstalling the App or using the "Wipe All Data" button within settings.
 - **Google Drive and iCloud Backups:** You can delete the backup files directly from your Google Drive or iCloud.
-- **Habitt Sync:** Each synced change is deleted once it is included in a full backup, and after 7 days at the latest. We keep your 3 most recent encrypted full backups. A device's entry is deleted when you remove that device. Everything else is kept while you have a Habitt account.
+- **Habitt Sync:** Each synced change is deleted once it is included in a full backup, and after 7 days at the latest. We keep your 3 most recent encrypted full backups. A device's entry is deleted when you remove that device. Everything else is kept while you have a Habitt account and access to Habitt Sync. If the free period (until April 30, 2027) or your subscription ends, we delete your synced data after 30 days if you never paid, or 90 days if you have ever paid. Data on your devices is not affected.
 - **Deleting Your Account:** In Habitt, go to Backup & Sync and choose Delete account. This deletes your Habitt account and everything stored for it on our servers, and, if you signed in with Apple, revokes Habitt's Sign in with Apple access. Data on your devices stays until you delete it. You can also follow the steps on our [account deletion page](delete-account.html) or ask us by email (see Section 11); we handle email requests within 30 days. We don't keep server backups, so deleted data can't be restored.
 - **Subscriptions:** Deleting your account doesn't cancel a subscription. Cancel it in your App Store or Google Play settings.
 

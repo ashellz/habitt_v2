@@ -1,7 +1,7 @@
 **Key Points**
 
 - **Ownership:** You own your data; we own the app code.
-- **Subscriptions:** Subscriptions are optional, only cover the costs of running Habitt Sync and currently offer no extra features.
+- **Subscriptions:** Habitt Sync is free until April 30, 2027. After that it requires a subscription, which only covers the costs of running it.
 - **No Warranty:** The app is provided "as is." If you lose your encryption key or Recovery Code, or delete your backup files, we cannot recover your data.
 - **Rules:** Do not try to hack, overload, or reverse-engineer the app or Habitt Sync.
 
@@ -19,7 +19,9 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 **3. VOLUNTARY SUBSCRIPTIONS & PAYMENTS**
 
-- **Support-Only:** Subscriptions are optional and only cover the costs of running Habitt Sync. One-time purchases are voluntary "support" payments. Neither unlocks specific features at this time.
+- **Free Period:** Habitt Sync is free for everyone until April 30, 2027.
+- **After the Free Period:** Using Habitt Sync requires a subscription, which only covers the costs of running it. We will give you notice in advance, and you are never charged unless you subscribe. The rest of the App stays free.
+- **Voluntary Support:** Until the free period ends, subscriptions and one-time purchases are voluntary "support" payments and do not unlock specific features.
 - **Billing:** Handled via the Apple App Store or Google Play Store. Subscriptions auto-renew unless canceled in your store settings.
 - **Refunds:** Managed exclusively through the Apple/Google refund systems.
 - **Your Account:** Deleting your Habitt account doesn't cancel a subscription.
@@ -33,6 +35,7 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 - **Your Account:** Keep your sign-in details and devices secure. You can delete your account at any time in the App.
 - **Recovery Code:** You are responsible for keeping your Recovery Code safe. We don't have your keys and cannot recover your synced data without it.
+- **When Access Ends:** If the free period or your subscription ends, syncing stops. We keep your synced data on our servers for 30 days if you never paid, or 90 days if you have ever paid, and then delete it. Subscribing again within that time keeps it. Data on your devices is never deleted because access ended.
 - **Fair Use:** Use Habitt Sync only for your own Habitt data. Don't try to access other accounts, store other content, or overload the service with automated or excessive requests. We may limit or suspend accounts that do.
 
 **6. INTELLECTUAL PROPERTY**  
