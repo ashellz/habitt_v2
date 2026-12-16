@@ -2309,7 +2309,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get backupFoundDesc =>
-      'Tvoj Google Drive već ima backup. Kako bi ga želio obnoviti? Sinhronizacija neće početi dok ne odabereš jednu opciju.';
+      'Na tvom Google Driveu postoji sigurnosna kopija. Koje podatke želiš zadržati? Sinhronizacija neće početi dok ne odabereš opciju.';
 
   @override
   String get merge => 'Spoji';
@@ -3726,10 +3726,27 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get backupFoundDescICloud =>
-      'Tvoj iCloud već ima backup. Kako bi ga želio obnoviti? Sinhronizacija neće početi dok ne odabereš jednu opciju.';
+      'Na tvom iCloudu postoji sigurnosna kopija. Koje podatke želiš zadržati? Sinhronizacija neće početi dok ne odabereš opciju.';
 
   @override
-  String get ignoreBackupUploadMine => 'Zanemari backup';
+  String get useThisDevice => 'Koristi ovaj uređaj';
+
+  @override
+  String useThisDeviceDesc(String cloud) {
+    return 'Zamjenjuje $cloud sigurnosnu kopiju navikama s ovog uređaja';
+  }
+
+  @override
+  String useCloud(String cloud) {
+    return 'Koristi $cloud';
+  }
+
+  @override
+  String get useCloudDesc =>
+      'Zamjenjuje navike na ovom uređaju sigurnosnom kopijom';
+
+  @override
+  String get mergeBoth => 'Spoji oboje';
 
   @override
   String get replaceCloudBackupTitle => 'Zamijeniti postojeći backup?';
