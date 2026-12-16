@@ -215,27 +215,30 @@
             </ul>
           </div>
           <svg class="flow-diagram" viewBox="0 0 520 320" role="img" aria-label="Your phone encrypts data before it goes to your own cloud or to Habitt Sync, which stores it locked and can't read it">
-            <path class="wire" d="M150 150 H 360"/>
-            <path class="pulse" d="M150 150 H 360"/>
-            <path class="wire" d="M95 205 V 255 H 360"/>
-            <rect class="node hot" x="20" y="70" width="150" height="160" rx="26"/>
-            <rect x="80" y="100" width="30" height="46" rx="7" fill="none" stroke="#11f29b" stroke-width="2.5"/><rect x="89" y="104" width="12" height="3" rx="1.5" fill="#11f29b"/>
-            <text x="95" y="178" text-anchor="middle">Your phone</text>
-            <text class="sub" x="95" y="198" text-anchor="middle">all data lives here</text>
-            <rect class="node" x="226" y="128" width="74" height="44" rx="22"/>
-            <use href="#i-lock" x="238" y="141" width="18" height="18" style="color:#11f29b"/><text x="276" y="156" text-anchor="middle" style="font-size:13px">AES</text>
-            <rect class="node hot" x="360" y="70" width="150" height="110" rx="26"/>
-            <use href="#i-cloud" x="417" y="88" width="36" height="36" style="color:#11f29b"/>
-            <text x="435" y="145" text-anchor="middle">Your cloud</text>
-            <text class="sub" x="435" y="163" text-anchor="middle">Drive or iCloud, optional</text>
-            <rect class="node hot" x="360" y="198" width="150" height="118" rx="26"/>
+            <path class="wire" d="M150 160 H 250"/>
+            <path class="pulse" d="M150 160 H 250"/>
+            <path class="wire" d="M290 160 H 318 Q 330 160 330 148 V 104 Q 330 92 342 92 H 370"/>
+            <path class="pulse" d="M290 160 H 318 Q 330 160 330 148 V 104 Q 330 92 342 92 H 370"/>
+            <path class="wire" d="M290 160 H 318 Q 330 160 330 172 V 216 Q 330 228 342 228 H 370"/>
+            <path class="pulse" d="M290 160 H 318 Q 330 160 330 172 V 216 Q 330 228 342 228 H 370"/>
+            <rect class="node hot" x="20" y="80" width="150" height="160" rx="26"/>
+            <rect x="80" y="110" width="30" height="46" rx="7" fill="none" stroke="#11f29b" stroke-width="2.5"/><rect x="89" y="114" width="12" height="3" rx="1.5" fill="#11f29b"/>
+            <text x="95" y="188" text-anchor="middle">Your phone</text>
+            <text class="sub" x="95" y="208" text-anchor="middle">all data lives here</text>
+            <rect class="node" x="226" y="138" width="74" height="44" rx="22"/>
+            <use href="#i-lock" x="238" y="151" width="18" height="18" style="color:#11f29b"/><text x="276" y="166" text-anchor="middle" style="font-size:13px">AES</text>
+            <rect class="node hot" x="360" y="33" width="150" height="118" rx="26"/>
+            <use href="#i-cloud" x="417" y="55" width="36" height="36" style="color:#11f29b"/>
+            <text x="435" y="112" text-anchor="middle">Your cloud</text>
+            <text class="sub" x="435" y="130" text-anchor="middle">Drive or iCloud, optional</text>
+            <rect class="node hot" x="360" y="169" width="150" height="118" rx="26"/>
             <!-- Same mark as assets/images/new-svg/habitt-sync.svg in the app -->
-            <svg x="419" y="208" width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <svg x="419" y="179" width="32" height="32" viewBox="0 0 24 24" fill="none">
               <defs><linearGradient id="habitt-sync-g" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#1473E1"/><stop offset="0.38" stop-color="#0184C0"/><stop offset="1" stop-color="#00D683"/></linearGradient></defs>
               <path d="M20.2 10.5A8.5 8.5 0 0 0 5.2 6.9L3.5 9M3.5 4.3V9H8.2M3.8 13.5A8.5 8.5 0 0 0 18.8 17.1L20.5 15M20.5 19.7V15H15.8M9 12.1L11.2 14.2L15.1 10" stroke="url(#habitt-sync-g)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <text x="435" y="262" text-anchor="middle">Habitt Sync</text>
-            <text class="sub" text-anchor="middle"><tspan x="435" y="282">encrypted,</tspan><tspan x="435" y="299">unreadable to us</tspan></text>
+            <text x="435" y="233" text-anchor="middle">Habitt Sync</text>
+            <text class="sub" text-anchor="middle"><tspan x="435" y="253">encrypted,</tspan><tspan x="435" y="270">unreadable to us</tspan></text>
           </svg>
         </div>
       </div>
