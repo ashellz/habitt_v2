@@ -58,7 +58,7 @@ void main() {
   testWidgets('shows the message and both actions', (tester) async {
     await _pumpCard(tester);
 
-    expect(find.textContaining('no ads and no paywalls'), findsOneWidget);
+    expect(find.textContaining('Your support keeps Habitt going'), findsOneWidget);
     expect(find.text('See ways to support'), findsOneWidget);
     expect(find.text('I already donated'), findsOneWidget);
   });

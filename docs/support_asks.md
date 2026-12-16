@@ -2,12 +2,13 @@
 
 ## Overview
 
-Habitt has no ads, no tracking and no account, and it stays free. The only way
+Habitt has no ads and no tracking. The way
 it keeps going is people who like it chipping in, so the app asks for support
 in a few carefully limited places. The principles:
 
-- **Nudge only.** Nothing is locked. Themes and cloud backup are free for
-  everyone. The words "premium" and running-cost claims are never used.
+- **Nudge only.** These asks lock nothing. Themes and cloud backup are free for
+  everyone today; Habitt Sync (real-time sync) is part of the paid Habitt Plus.
+  The words "premium" and running-cost claims are never used.
 - **Never nag.** At most one unprompted ask per calendar day, a dismissable
   banner that backs off for longer each time, and nothing at all for people who
   already support the app.
@@ -133,8 +134,10 @@ days ahead can only come from a clock moved ahead and back, so it is ignored.
 ## Milestone support card
 
 [`MilestoneSupportCard`](../lib/widgets/support/milestone_support_card.dart) sits
-below the day strip in the celebration dialog (`showSupportCard`). It is styled
-in the streak orange with a heart, deliberately unlike the neutral banner. It
+below the day strip in the celebration dialog (`showSupportCard`). It is centred and
+styled in the streak orange with a heart and an outlined button (so "Keep going"
+stays the only solid button), deliberately unlike the neutral banner. Both show
+the [`SupportHeart`](../lib/widgets/support/support_heart.dart) badge. It
 adds no animation or popup. "See ways to support" closes the dialog first, then
 opens the support page.
 
@@ -181,7 +184,8 @@ All keys are `SharedPreferences`, local only.
 ## Copy rules
 
 Never call a free feature "premium" and never claim running costs (Backup uses
-only the user's own Drive or iCloud). Strings follow the app's rules: new keys go
+only the user's own Drive or iCloud). Never say the app has no paywalls or that
+it will stay free: Habitt Sync is paid. Strings follow the app's rules: new keys go
 at the bottom of every ARB file. The user-facing wording is "support", the
 internal key names (`getPremium`, `paywallUpgradeTo`) are historical.
 

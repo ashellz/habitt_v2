@@ -8,6 +8,7 @@ import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/services/theme_catalog.dart';
 import 'package:habitt/util/support_sheet_flow.dart';
+import 'package:habitt/widgets/support/support_sheet.dart';
 import 'package:habitt/util/support_thanks.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/settings/theme_picker.dart';
@@ -94,7 +95,7 @@ void main() {
       await _pump(tester, body: _opener());
       await _open(tester);
 
-      expect(find.text('Free for everyone'), findsOneWidget);
+      expect(find.text('Support Habitt'), findsOneWidget);
       expect(find.textContaining('free for everyone'), findsOneWidget);
       expect(find.text('See ways to support'), findsOneWidget);
       expect(find.text('Not now'), findsOneWidget);
@@ -153,7 +154,7 @@ void main() {
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(_support.donated, isFalse);
     });
 
@@ -167,7 +168,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(find.text('Thank you for supporting Habitt'), findsOneWidget);
       expect(_support.donated, isTrue);
       await _letToastLeave(tester);
@@ -206,23 +207,23 @@ void main() {
         await _pump(tester, body: _opener());
 
         await _open(tester);
-        expect(find.text('Free for everyone'), findsOneWidget);
+        expect(find.byType(SupportSheet), findsOneWidget);
 
         // dismissed by tapping away, not by a button
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
-        expect(find.text('Free for everyone'), findsNothing);
+        expect(find.byType(SupportSheet), findsNothing);
 
         await _open(tester);
-        expect(find.text('Free for everyone'), findsNothing);
+        expect(find.byType(SupportSheet), findsNothing);
 
         _now = DateTime(2026, 12, 2, 9); // 29 days later
         await _open(tester);
-        expect(find.text('Free for everyone'), findsNothing);
+        expect(find.byType(SupportSheet), findsNothing);
 
         _now = DateTime(2026, 12, 3, 9); // 30 days later
         await _open(tester);
-        expect(find.text('Free for everyone'), findsOneWidget);
+        expect(find.byType(SupportSheet), findsOneWidget);
       },
     );
 
@@ -230,7 +231,7 @@ void main() {
       await _pump(tester, body: _opener(), donated: true);
       await _open(tester);
 
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
     });
 
     testWidgets('waits while the streak celebration is up, and stays due', (
@@ -240,7 +241,7 @@ void main() {
       _state.streakCelebrationPendingOrActive = true;
       await _open(tester);
 
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(_support.sheetDue, isTrue);
     });
 
@@ -260,7 +261,7 @@ void main() {
 
     testWidgets('is hidden for a donor', (tester) async {
       await _pump(tester, body: const SupportRow(), donated: true);
-      expect(find.text('Support Habitt'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
     });
   });
 
@@ -274,11 +275,11 @@ void main() {
       await tester.tap(find.text('Ocean'));
       await tester.pump();
       expect(_cp.theme, ThemeCatalog.ocean);
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
 
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Free for everyone'), findsOneWidget);
+      expect(find.byType(SupportSheet), findsOneWidget);
     });
 
     testWidgets('later picks, and tapping the current theme, show nothing', (
@@ -288,7 +289,7 @@ void main() {
 
       await tester.tap(find.text('Habitt'));
       await tester.pump(const Duration(milliseconds: 1100));
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(_support.sheetDue, isTrue);
 
       await tester.tap(find.text('Ocean'));
@@ -300,13 +301,13 @@ void main() {
       await tester.tap(find.text('Violet'));
       await tester.pump(const Duration(milliseconds: 1100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Free for everyone'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(_cp.theme, ThemeCatalog.violet);
     });
 
     testWidgets('the row is gone for a donor', (tester) async {
       await _pump(tester, body: const ThemePicker(), donated: true);
-      expect(find.text('Support Habitt'), findsNothing);
+      expect(find.byType(SupportSheet), findsNothing);
       expect(find.text('Ocean'), findsOneWidget);
     });
   });

@@ -2125,7 +2125,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Hilf mit, Habitt kostenlos zu halten, indem du Unterstützer wirst oder eine einmalige Spende machst';
+      'Unterstütze Habitt, indem du Unterstützer wirst oder eine einmalige Spende machst';
 
   @override
   String get paywallCustomScheduling => 'Individuelle Gewohnheitsplanung';
@@ -3562,7 +3562,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get supportBannerText =>
-      'Habitt hat keine Werbung und keine Paywalls. Halte es so, indem du spendest.';
+      'Keine Werbung und kein Tracking. Deine Unterstützung hält Habitt am Laufen.';
 
   @override
   String get supportSeeWays => 'Möglichkeiten zur Unterstützung ansehen';
@@ -3578,11 +3578,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get supporterThankYouDesc =>
-      'Du hilfst, es für alle frei von Werbung und Paywalls zu halten.';
+      'Du hilfst, Habitt ohne Werbung am Laufen zu halten.';
 
   @override
   String get supportMilestoneText =>
-      'Habitt hat keine Werbung und keine Paywalls. Wenn es dir gefällt, denk über eine Unterstützung nach.';
+      'Gefällt dir deine Serie? Deine Unterstützung hält Habitt am Laufen.';
 
   @override
   String get themeSettingTitle => 'Farbthema';
@@ -3606,7 +3606,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeNameOrchid => 'Orchidee';
 
   @override
-  String get supportSheetTitle => 'Kostenlos für alle';
+  String get supportSheetTitle => 'Habitt unterstützen';
 
   @override
   String get supportSheetDesc =>
@@ -4569,4 +4569,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get habittSyncUpdate => 'Habitt aktualisieren';
+
+  @override
+  String get supportAskTitle => 'Gefällt dir Habitt?';
 }

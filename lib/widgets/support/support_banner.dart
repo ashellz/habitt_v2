@@ -6,6 +6,7 @@ import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/util/support_navigator.dart';
 import 'package:habitt/util/support_thanks.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/support/support_heart.dart';
 import 'package:provider/provider.dart';
 
 /// Slim, dismissible ask after the habit list on the main page. It is ambient:
@@ -50,7 +51,6 @@ class _BannerCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 4, 4, 8),
         decoration: ShapeDecoration(
           color: cp.widget,
           shape: RoundedRectangleBorder(
@@ -58,74 +58,85 @@ class _BannerCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
-            // ─── Message & dismiss ────────────────────────────
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      loc.supportBannerText,
-                      style: TextStyle(
-                        color: cp.greyText,
-                        fontSize: 14,
-                        height: 1.35,
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ─── Message ────────────────────────────────────
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: SupportHeart(),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    loc.supportAskTitle,
+                    style: TextStyle(
+                      color: cp.text,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
-                Semantics(
-                  button: true,
-                  label: loc.supportBannerDismiss,
-                  child: GestureDetector(
+                  const SizedBox(height: 4),
+                  Text(
+                    loc.supportBannerText,
+                    style: TextStyle(
+                      color: cp.greyText,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // ─── Actions ────────────────────────────────────
+                  NewDefaultButton.primary(
+                    height: 44,
+                    label: loc.supportSeeWays,
+                    onPressed: () => openSupportPage(context),
+                  ),
+                  GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: support.dismissBanner,
-                    child: SizedBox.square(
-                      dimension: 44,
+                    onTap: onDonated,
+                    child: SizedBox(
+                      height: 40,
                       child: Center(
-                        child: SvgPicture.asset(
-                          'assets/images/new-svg/close.svg',
-                          width: 14,
-                          height: 14,
-                          colorFilter: ColorFilter.mode(
-                            cp.lightGreyText,
-                            BlendMode.srcIn,
+                        child: Text(
+                          loc.supportAlreadyDonated,
+                          style: TextStyle(
+                            color: cp.greyText,
+                            fontSize: 14,
+                            decoration: TextDecoration.underline,
+                            decorationColor: cp.greyText,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            // ─── Actions ──────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.only(right: 12, top: 4),
-              child: NewDefaultButton.primary(
-                height: 44,
-                label: loc.supportSeeWays,
-                onPressed: () => openSupportPage(context),
+                ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onDonated,
-                child: SizedBox(
-                  height: 40,
-                  child: Center(
-                    child: Text(
-                      loc.supportAlreadyDonated,
-                      style: TextStyle(
-                        color: cp.greyText,
-                        fontSize: 14,
-                        decoration: TextDecoration.underline,
-                        decorationColor: cp.greyText,
+            // ─── Dismiss ──────────────────────────────────────────
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Semantics(
+                button: true,
+                label: loc.supportBannerDismiss,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: support.dismissBanner,
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        'assets/images/new-svg/close.svg',
+                        width: 14,
+                        height: 14,
+                        colorFilter: ColorFilter.mode(
+                          cp.lightGreyText,
+                          BlendMode.srcIn,
+                        ),
                       ),
                     ),
                   ),

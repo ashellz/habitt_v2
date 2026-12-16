@@ -2111,7 +2111,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Pomozi da Habitt ostane besplatan tako što ćeš postati supporter ili dati jednokratnu donaciju';
+      'Podrži Habitt tako što ćeš postati supporter ili dati jednokratnu donaciju';
 
   @override
   String get paywallCustomScheduling => 'Prilagođeno raspoređivanje navika';
@@ -3528,7 +3528,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supportBannerText =>
-      'Habitt nema reklama ni paywallova. Pomozi da tako i ostane donacijom.';
+      'Bez reklama i praćenja. Tvoja podrška pokreće Habitt.';
 
   @override
   String get supportSeeWays => 'Pogledaj načine podrške';
@@ -3544,11 +3544,11 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supporterThankYouDesc =>
-      'Pomažeš da ostane bez reklama i paywallova za sve.';
+      'Pomažeš da Habitt nastavi dalje, bez reklama.';
 
   @override
   String get supportMilestoneText =>
-      'Habitt nema reklama ni paywallova. Ako ti se sviđa, razmisli o podršci.';
+      'Uživaš u svom nizu? Tvoja podrška pokreće Habitt.';
 
   @override
   String get themeSettingTitle => 'Tema';
@@ -3572,7 +3572,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get themeNameOrchid => 'Orhideja';
 
   @override
-  String get supportSheetTitle => 'Besplatno za sve';
+  String get supportSheetTitle => 'Podrži Habitt';
 
   @override
   String get supportSheetDesc =>
@@ -4527,4 +4527,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncUpdate => 'Ažuriraj Habitt';
+
+  @override
+  String get supportAskTitle => 'Sviđa ti se Habitt?';
 }
