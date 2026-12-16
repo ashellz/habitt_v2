@@ -4549,4 +4549,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get soundPickerHint =>
       'Toca un sonido para elegirlo y escucharlo. Toca otra vez para repetirlo.';
+
+  @override
+  String get habittSyncEnded =>
+      'Habitt Sync ahora forma parte de Habitt Plus. Actualiza Habitt para seguir usándolo.';
+
+  @override
+  String get habittSyncUpdate => 'Actualizar Habitt';
 }

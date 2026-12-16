@@ -200,7 +200,7 @@ Before habits on a device are replaced, and before either side is dropped or mer
 
 ### Errors
 
-A change that can't be decrypted is skipped and never deleted by this device. Everything else, `permission-denied` included, shows the generic sync error, is logged by its type and tried again. Offline is an error too, with "Last synced …" on the card; local changes go up when the connection is back.
+A change that can't be decrypted is skipped and never deleted by this device. Everything else, `permission-denied` included, shows the generic sync error, is logged by its type and tried again. Offline is an error too, with "Last synced …" on the card; local changes go up when the connection is back. The one exception: a rejected write after `config/sync.freeUntil` has passed shows the "update to continue" message instead (dialog once, then on the card). It is remembered in the `habitt_sync_ended` pref and cleared when a write goes through again.
 
 ### Trying the sync on two phones
 

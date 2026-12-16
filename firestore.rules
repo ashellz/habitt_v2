@@ -79,6 +79,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Server config, set in the console. The app reads `freeUntil` to tell the
+    // end of the free period from any other rejected write.
+    match /config/sync {
+      allow read: if isSignedIn();
+    }
+
     match /users/{uid} {
 
       // Public keys — any signed-in user may read (future sharing), owner writes.

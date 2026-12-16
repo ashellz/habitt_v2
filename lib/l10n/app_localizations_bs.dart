@@ -4520,4 +4520,11 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get soundPickerHint =>
       'Dodirni zvuk da ga odabereš i poslušaš. Dodirni ponovo za ponavljanje.';
+
+  @override
+  String get habittSyncEnded =>
+      'Habitt Sync je sada dio Habitt Plusa. Ažurirajte Habitt da biste ga nastavili koristiti.';
+
+  @override
+  String get habittSyncUpdate => 'Ažuriraj Habitt';
 }

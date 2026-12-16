@@ -4562,4 +4562,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get soundPickerHint =>
       'Touche un son pour le choisir et l\'écouter. Touche à nouveau pour le réécouter.';
+
+  @override
+  String get habittSyncEnded =>
+      'Habitt Sync fait désormais partie de Habitt Plus. Mettez Habitt à jour pour continuer à l’utiliser.';
+
+  @override
+  String get habittSyncUpdate => 'Mettre à jour Habitt';
 }

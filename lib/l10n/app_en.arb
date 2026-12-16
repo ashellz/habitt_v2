@@ -1729,5 +1729,7 @@
   "@habittSyncImportReplaces": {"description": "Warning before importing a backup file"},
   "@habittSyncDeletedToo": {"description": "Warning before deleting the account used for Google Drive backup"},
   "soundPickerMore": "More sounds",
-  "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay."
+  "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay.",
+  "habittSyncEnded": "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.",
+  "habittSyncUpdate": "Update Habitt"
 }

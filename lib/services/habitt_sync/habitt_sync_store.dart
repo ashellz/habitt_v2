@@ -52,6 +52,12 @@ class RemoteDevice {
 /// carries is already encrypted. Reads always ask the server and throw when it
 /// can't be reached: "nothing there" is always a real answer.
 abstract class HabittSyncStore {
+  // ── Server config ───────────────────────────────────────────────────────
+
+  /// The end of the free period, `config/sync.freeUntil`. Null when none is
+  /// set.
+  Future<DateTime?> readFreeUntil();
+
   // ── Head ────────────────────────────────────────────────────────────────
 
   Future<RemoteHead?> readHead();
@@ -228,6 +234,17 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
 
   Future<T> _call<T>(String what, Future<T> future) =>
       withStallLimit(future, _limit, 'Habitt Sync: $what');
+
+  // ── Server config ───────────────────────────────────────────────────────
+
+  @override
+  Future<DateTime?> readFreeUntil() async {
+    final doc = await _call(
+      'read config',
+      _db.doc('config/sync').get(_server),
+    );
+    return (doc.data()?['freeUntil'] as Timestamp?)?.toDate();
+  }
 
   // ── Head ────────────────────────────────────────────────────────────────
 

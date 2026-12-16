@@ -64,15 +64,15 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 ## 4. GA (free period)
 
 - [ ] 4.1 Switch App Check to enforced
-- [ ] 4.2 Set `freeUntil` in server config (3–6 months after GA, only ever moved later); no "free until" label in the app
-- [ ] 4.2a In the GA build, show "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it." when a write is rejected because `freeUntil` has passed (replaces the generic error of 2.4a for that case). Add the string to the ARB files
+- [ ] 4.2 Set `freeUntil` (timestamp field on Firestore `config/sync`, set in the console; deploy the rules first) in server config (3–6 months after GA, only ever moved later); no "free until" label in the app
+- [x] 4.2a In the GA build, show "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it." when a write is rejected because `freeUntil` has passed (replaces the generic error of 2.4a for that case). Add the string to the ARB files (one-time dialog with "Update Habitt", and the same line on the Habitt Sync card)
 - [ ] 4.3 Gradual rollout 10 → 50 → 100 %
 
 ## 5. Subscription (ship ≥ 30 days before `freeUntil`)
 
 - [ ] 5.1 RevenueCat: anonymous app user ID before sign-in, `Purchases.logIn(firebaseUid)` when signed in; `plus` entitlement check in the app
 - [ ] 5.2 Cloud Function: RevenueCat webhook → `users/{uid}/access` (active, expiresAt, accessEndedAt); a lifetime purchase sets active with no expiry
-- [ ] 5.3 Rules: allow Habitt Sync writes only if before `freeUntil` or access active
+- [ ] 5.3 Rules: allow Habitt Sync writes only if before `freeUntil` (`config/sync`, allowed when unset) or access active
 - [ ] 5.4 Paywall per D13 (skippable, no account, plans side by side with the trial on each: yearly 1 month, monthly 1 week, lifetime 39.99 € with none; shown once after onboarding, then only on tapping a Plus feature) and the access-ended paywall for sync users (no advance notices, see D4) — respecting the support-ask budget where it applies
 - [ ] 5.5 Scheduled function: delete server data after access ended, 30 days if never paid, 90 days if `everPaid` (keep Auth user); `everPaid` set by the webhook on the first paid event; resubscribing clears `accessEndedAt`
 - [ ] 5.6 Update `docs/support_asks.md`, `CLAUDE.md` (feature gating), `tos.md` auto-renew terms

@@ -121,6 +121,16 @@ describe("firestore.rules: ownership", () => {
   });
 });
 
+describe("firestore.rules: config/sync", () => {
+  it("signed-in users read it, nobody writes it", async () => {
+    const alice = env.authenticatedContext(ALICE).firestore();
+    const nobody = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(alice, "config/sync")));
+    await assertFails(getDoc(doc(nobody, "config/sync")));
+    await assertFails(setDoc(doc(alice, "config/sync"), { freeUntil: null }));
+  });
+});
+
 describe("firestore.rules: public/keys", () => {
   it("is readable by any signed-in user but writable only by the owner", async () => {
     await assertSucceeds(setDoc(doc(dbAs(ALICE), `users/${ALICE}/public/keys`), publicKeys()));

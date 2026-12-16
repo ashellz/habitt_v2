@@ -7593,6 +7593,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a sound to select and hear it. Tap again to replay.'**
   String get soundPickerHint;
+
+  /// No description provided for @habittSyncEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.'**
+  String get habittSyncEnded;
+
+  /// No description provided for @habittSyncUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Habitt'**
+  String get habittSyncUpdate;
 }
 
 class _AppLocalizationsDelegate

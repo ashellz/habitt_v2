@@ -1549,5 +1549,7 @@
   "habittSyncImportReplaces": "Anche le abitudini sugli altri tuoi dispositivi Habitt Sync verranno sostituite. Se non lo vuoi, annulla e disconnetti prima Habitt Sync.",
   "habittSyncDeletedToo": "Se usi Habitt Sync, verrà eliminato anche tutto ciò che è sincronizzato lì.",
   "soundPickerMore": "Altri suoni",
-  "soundPickerHint": "Tocca un suono per sceglierlo e ascoltarlo. Tocca di nuovo per risentirlo."
+  "soundPickerHint": "Tocca un suono per sceglierlo e ascoltarlo. Tocca di nuovo per risentirlo.",
+  "habittSyncEnded": "Habitt Sync ora fa parte di Habitt Plus. Aggiorna Habitt per continuare a usarlo.",
+  "habittSyncUpdate": "Aggiorna Habitt"
 }

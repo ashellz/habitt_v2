@@ -1540,5 +1540,7 @@
   "habittSyncImportReplaces": "Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.",
   "habittSyncDeletedToo": "Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.",
   "soundPickerMore": "Još zvukova",
-  "soundPickerHint": "Dodirni zvuk da ga odabereš i poslušaš. Dodirni ponovo za ponavljanje."
+  "soundPickerHint": "Dodirni zvuk da ga odabereš i poslušaš. Dodirni ponovo za ponavljanje.",
+  "habittSyncEnded": "Habitt Sync je sada dio Habitt Plusa. Ažurirajte Habitt da biste ga nastavili koristiti.",
+  "habittSyncUpdate": "Ažuriraj Habitt"
 }

@@ -358,6 +358,41 @@ void main() {
       expect(b.names, {'read', 'walk'});
     });
 
+    test('after the free period a rejected write asks to update', () async {
+      final (a, b) = await linkedPair();
+      lab.server
+        ..rejectWrites = true
+        ..freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+      await a.upload();
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      expect(a.names, {'read', 'walk'});
+
+      // a success that writes nothing doesn't mean it works again
+      await a.fullSync();
+      expect(a.backup.habittSyncEnded, isTrue);
+
+      lab.server.rejectWrites = false;
+      await a.upload();
+      expect(a.backup.habittSyncEnded, isFalse);
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+    });
+
+    test('before the end a rejected write is the usual error', () async {
+      final (a, _) = await linkedPair();
+      lab.server
+        ..rejectWrites = true
+        ..freeUntil = DateTime.now().add(const Duration(days: 1));
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.takeNotice(), BackupProvider.habittSyncFailedNotice);
+    });
+
     test('a damaged change is skipped, the ones after it are not', () async {
       final (a, b) = await linkedPair();
       await a.add(2, 'walk');

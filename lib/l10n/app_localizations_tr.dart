@@ -4524,4 +4524,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get soundPickerHint =>
       'Seçmek ve dinlemek için bir sese dokun. Tekrar çalmak için yine dokun.';
+
+  @override
+  String get habittSyncEnded =>
+      'Habitt Sync artık Habitt Plus\'ın bir parçası. Kullanmaya devam etmek için Habitt\'i güncelleyin.';
+
+  @override
+  String get habittSyncUpdate => 'Habitt\'i güncelle';
 }
