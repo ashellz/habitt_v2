@@ -214,7 +214,7 @@
               <li><svg><use href="#i-check"/></svg>Real-time sync, or sync through your own cloud</li>
             </ul>
           </div>
-          <svg class="flow-diagram" viewBox="0 0 520 300" role="img" aria-label="Your phone encrypts data before it goes to your own cloud or to Habitt Sync, which stores it locked and can't read it">
+          <svg class="flow-diagram" viewBox="0 0 520 320" role="img" aria-label="Your phone encrypts data before it goes to your own cloud or to Habitt Sync, which stores it locked and can't read it">
             <path class="wire" d="M150 150 H 360"/>
             <path class="pulse" d="M150 150 H 360"/>
             <path class="wire" d="M95 205 V 255 H 360"/>
@@ -228,9 +228,14 @@
             <use href="#i-cloud" x="417" y="88" width="36" height="36" style="color:#11f29b"/>
             <text x="435" y="145" text-anchor="middle">Your cloud</text>
             <text class="sub" x="435" y="163" text-anchor="middle">Drive or iCloud, optional</text>
-            <rect class="node hot" x="360" y="225" width="150" height="60" rx="22"/>
-            <text x="435" y="252" text-anchor="middle">Habitt Sync</text>
-            <text class="sub" x="435" y="270" text-anchor="middle">encrypted, unreadable to us</text>
+            <rect class="node hot" x="360" y="198" width="150" height="118" rx="26"/>
+            <!-- Same mark as assets/images/new-svg/habitt-sync.svg in the app -->
+            <svg x="419" y="208" width="32" height="32" viewBox="0 0 24 24" fill="none">
+              <defs><linearGradient id="habitt-sync-g" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#1473E1"/><stop offset="0.38" stop-color="#0184C0"/><stop offset="1" stop-color="#00D683"/></linearGradient></defs>
+              <path d="M20.2 10.5A8.5 8.5 0 0 0 5.2 6.9L3.5 9M3.5 4.3V9H8.2M3.8 13.5A8.5 8.5 0 0 0 18.8 17.1L20.5 15M20.5 19.7V15H15.8M9 12.1L11.2 14.2L15.1 10" stroke="url(#habitt-sync-g)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <text x="435" y="262" text-anchor="middle">Habitt Sync</text>
+            <text class="sub" text-anchor="middle"><tspan x="435" y="282">encrypted,</tspan><tspan x="435" y="299">unreadable to us</tspan></text>
           </svg>
         </div>
       </div>
@@ -356,7 +361,7 @@
         <div class="section-head">
           <span class="eyebrow reveal">Everything included</span>
           <h2 class="split">All the features. For free.</h2>
-          <p class="lead reveal">Habitt is free with no limits on how many habits you track. A subscription exists only as a tip jar for the developer.</p>
+          <p class="lead reveal">Habitt is free with no limits on how many habits you track. A subscription is only there to cover the costs of Habitt Sync.</p>
         </div>
 
         <div class="bento">
@@ -614,7 +619,7 @@
         <div class="faq reveal">
           <details open>
             <summary>Is Habitt really free?<i></i></summary>
-            <div class="answer">Yes. Every feature is free and there's no limit on habits. There's an optional subscription, but it's a tip to support development and doesn't unlock anything.</div>
+            <div class="answer">Yes. Every feature is free and there's no limit on habits. There's an optional subscription, and it's only there to cover the costs of Habitt Sync.</div>
           </details>
           <details>
             <summary>Where is my data stored?<i></i></summary>
