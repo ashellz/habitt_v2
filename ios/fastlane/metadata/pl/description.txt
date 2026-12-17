@@ -1,44 +1,46 @@
-Habitt to aplikacja do śledzenia nawyków zbudowana wokół jednej idei: twoje dane należą do ciebie.
-Bez konta. Bez internetu. Bez analityki, bez reklam.
+Buduj codzienne nawyki i utrzymuj serie, nie oddając swoich danych.
 
-ŚLEDŹ PO SWOJEMU
-Wybierz, jak mierzony jest każdy nawyk: liczbą (szklanki wody, przeczytane strony, powtórzenia) albo czasem (minuty ćwiczeń, godziny nauki). Ustaw cel pasujący do twojego życia i podnoś poprzeczkę w miarę postępów.
+Habitt to prywatny tracker nawyków i planer rutyn, który działa w pełni offline. Konto nie jest wymagane. Bez analityki i reklam. Wszystko zostaje na Twoim urządzeniu, chyba że zdecydujesz się na synchronizację lub kopię zapasową.
 
-Harmonogram jest elastyczny, więc nawyki podążają za twoim rytmem:
-• Codziennie, co tydzień, co miesiąc lub własny interwał
-• Konkretne dni tygodnia lub miesiąca
-• Porządkuj według pory dnia: rano, po południu, wieczorem lub o dowolnej porze
+Śledź po swojemu
+Wybierz, jak mierzysz każdy nawyk: liczbą (szklanki wody, przeczytane strony, powtórzenia) albo czasem (minuty ćwiczeń, godziny nauki). Ustaw cel dopasowany do swojego życia i podnoś go wraz z postępami.
+• Codziennie, co tydzień, co miesiąc lub w niestandardowych odstępach
+• Wybrane dni tygodnia lub miesiąca
+• Uporządkuj rutynę według pory dnia: rano, po południu, wieczorem lub o dowolnej porze
 
-UTRZYMAJ MOTYWACJĘ
-Habitt śledzi twoją bieżącą serię i najdłuższą serię w historii dla każdego nawyku. Ale nie jest wobec ciebie surowy.
+Serie, które nie karzą
+Habitt zapisuje bieżącą i najdłuższą serię każdego nawyku, ale bez surowości.
 
-Siła nawyku obserwuje twoją ostatnią regularność i działa jak osobisty trener. Jeśli opuścisz kilka dni, powie ci, że cel może być zbyt ambitny, i zaproponuje jego obniżenie. Jeśli idzie ci świetnie, zachęci do jego podniesienia. Spotyka cię tam, gdzie jesteś, a nie tam, gdzie myślisz, że powinieneś być.
+Siła nawyku obserwuje Twoją ostatnią regularność i działa jak osobisty trener. Gdy pominiesz kilka dni, zaproponuje mniejszy cel. Idzie Ci świetnie? Zachęci do podniesienia poprzeczki. Spotyka Cię tam, gdzie jesteś, a nie tam, gdzie myślisz, że powinieneś być.
 
-ZOBACZ POSTĘPY
-• Mapa cieplna i kalendarz realizacji dla każdego nawyku
+Zobacz postępy
+• Mapa cieplna i kalendarz wykonania dla każdego nawyku
 • Historia serii i statystyki
-• Wynik siły wraz z analizą trendu
+• Wynik siły z analizą trendów
 
-PRZYPOMNIENIA
-Dodaj wiele powiadomień do dowolnego nawyku. Ustaw je dokładnie wtedy, kiedy ich potrzebujesz, i w wybrane dni tygodnia — koniec z zapominaniem.
+Przypomnienia i alarmy
+Dodaj do każdego nawyku wiele przypomnień, dokładnie w dni i godziny, których potrzebujesz. Przy nawykach, których nie wolno pominąć, jak leki, włącz alarm, który dzwoni, dopóki go nie wyłączysz. Wybierz dźwięk powiadomienia dla każdego nawyku.
 
-KOPIA ZAPASOWA
-Habitt przechowuje wszystko na twoim urządzeniu. Gdy zechcesz kopię w chmurze, połącz konto Google, a aplikacja automatycznie zsynchronizuje zaszyfrowaną kopię na twój własny Dysk Google. Dane są szyfrowane na urządzeniu algorytmem AES-256, zanim zostaną przesłane. Nie możemy ich odczytać, nikt inny również.
+Widżety i Apple Watch
+• Widżety na ekran główny: Twoja seria, tydzień, dzisiejszy postęp i to, co następne
+• Apple Watch: odhaczaj nawyki, zapisuj ilości i minuty oraz zobacz, kiedy dzień jest ukończony
 
-SZYBKI START
-Zaimportuj wszystkie nawyki z innych aplikacji, takich jak HabitKit. Skorzystaj z gotowego szablonu, by zacząć w kilka sekund: wczesne wstawanie, wczesne kładzenie się spać, siłownia, bieganie, spacery, picie wody, mycie zębów, pielęgnacja skóry, odżywianie, nauka, czytanie, leki, sesje produktywności i więcej.
+Synchronizacja z Apple Zdrowie
+Kroki, sen, ćwiczenia, minuty uważności i kalorie trafiają prosto z Apple Zdrowie. Tylko do odczytu, a wszystko zostaje na Twoim urządzeniu.
 
-WIDŻETY I APPLE WATCH
-• Widżety na ekranie głównym: seria, tydzień, dzisiejsze postępy i to, co dalej.
-• Apple Watch: odhaczaj nawyki, zapisuj ilości i minuty i zobacz, kiedy dzień jest zaliczony.
+Synchronizacja i kopia zapasowa po Twojemu
+Habitt przechowuje wszystko na Twoim urządzeniu i nie wymaga internetu ani konta. Jeśli chcesz mieć kopię lub nawyki na wielu urządzeniach, wybierz to, co Ci odpowiada:
+• Własne miejsce na dane, bez konta Habitt: włącz kopię w iCloud, a Habitt zapisze zaszyfrowaną kopię w Twoim iCloud, z kluczem w pęku kluczy iCloud. Dane są szyfrowane na urządzeniu algorytmem AES-256, zanim zostaną przesłane. My ich nie odczytamy, nikt inny też nie.
+• Habitt Sync, prosta i szybka opcja: synchronizacja w czasie rzeczywistym między Twoimi urządzeniami w kilka sekund. Nawyki są szyfrowane end-to-end, więc ani Habitt, ani Google nie mogą ich odczytać. Zaloguj się przez Apple, Google lub e-mail, aby ją włączyć.
+Obie są opcjonalne, a aplikacja działa w pełni bez żadnej z nich.
 
-WYGLĄD
-Tryb ciemny i jasny.
+Szybki start
+Zaimportuj nawyki z innych aplikacji, takich jak HabitKit, albo wybierz gotowy szablon: wczesne wstawanie, wczesne chodzenie spać, siłownia, bieganie, spacery, picie wody, mycie zębów, pielęgnacja skóry, odżywianie, nauka, czytanie, leki, sesje produktywności i więcej.
 
-STWORZONE PRZEZ JEDNEGO DEWELOPERA
-Habitt jest tworzony i utrzymywany przez jednego dewelopera. Wszystkie funkcje są dostępne, bez limitu liczby śledzonych nawyków. Subskrypcje wspierają dalszy rozwój aplikacji — każdy subskrybent naprawdę robi różnicę.
+Stworzone przez jednego dewelopera
+Habitt jest tworzony i rozwijany przez jednego dewelopera. Liczba śledzonych nawyków nie jest ograniczona, a do tego masz tryb ciemny i jasny oraz motywy kolorystyczne. Subskrypcje są opcjonalne i wspierają dalszy rozwój aplikacji. Każdy subskrybent naprawdę robi różnicę.
 
-Opinie, pomysły i zgłoszenia błędów są mile widziane. Zostaw recenzję lub napisz do nas — pomaga to bardziej, niż myślisz.
+Opinie, pomysły i zgłoszenia błędów są mile widziane. Zostaw recenzję lub napisz do nas, to pomaga bardziej, niż myślisz.
 
 Warunki korzystania: https://ashellz.github.io/habitt_v2/tos.html
 

@@ -1,43 +1,45 @@
-Habitt is a habit tracker built around one idea: your data belongs to you.
-No account required. No internet needed. No analytics, no ads.
+Build daily habits and keep your streaks going, without giving up your data.
 
-TRACK YOUR WAY
-Choose how each habit is measured: by count (glasses of water, pages read, reps) or by time (minutes of exercise, hours of study). Set a goal that fits your life, and raise the bar as you improve.
+Habitt is a private habit tracker and routine planner that works fully offline. No account required. No analytics, no ads. Everything stays on your device unless you choose to sync or back it up.
 
-Scheduling is flexible so your habits follow your rhythm:
+Track habits your way
+Measure each habit by count (glasses of water, pages read, reps) or by time (minutes of exercise, hours of study). Set a goal that fits your life and raise it as you improve.
 • Daily, weekly, monthly, or custom intervals
 • Specific days of the week or month
-• Organise by time of day: Morning, Afternoon, Evening, or Any Time
+• Organize your routine by time of day: Morning, Afternoon, Evening, or Any Time
 
-STAY MOTIVATED
-Habitt tracks your streak and all-time longest streak for every habit. But it isn't harsh about it.
+Streaks that don't punish you
+Habitt is a streak tracker that tracks your current and all-time longest streak for every habit, but it isn't harsh about it.
 
-Habit Strength monitors your recent consistency and acts like a personal coach. If you miss a few days it'll tell you that your target might be too ambitious and suggest lowering it down. If you're crushing it, it'll push you to increase your target. It meets you where you are, not where you think you should be.
+Habit Strength watches your recent consistency and acts like a personal coach. Miss a few days and it suggests a smaller target. Crushing it? It nudges you to aim higher. It meets you where you are, not where you think you should be.
 
-SEE YOUR PROGRESS
+See your progress
 • Per-habit heatmap and completion calendar
 • Streak history and statistics
 • Strength score with trend insights
 
-REMINDERS
-Add multiple notifications to any habit. Configure them exactly when you need them and on which days a week - no more forgetting.
+Reminders and alarms
+Add multiple reminders to any habit, on exactly the days and times you need. For habits you can't miss, like medication, switch on an alarm that rings until you dismiss it. Pick a notification sound for each habit.
 
-BACKUP
-Habitt stores everything on your device. When you want a cloud copy, connect your Google account and the app automatically syncs an encrypted backup to your own Google Drive. Data is encrypted on your device with AES-256 before it is ever transferred. We cannot read it, neither can anyone else.
+Widgets and Apple Watch
+• Home screen widgets: your streak, your week, today's progress and what's up next
+• Apple Watch: check off habits, log amounts and minutes, and see when your day is complete
 
-QUICK START
-Import all your habits from other habit tracking apps such as HabitKit. Use a premade template to get going in seconds: wake up early, go to bed early, gym, running, walking, drink water, brush teeth, skin care, nutrition, studying, reading, medications, productivity sessions, and more.
+Apple Health sync
+Steps, sleep, exercise, mindful minutes and calories come straight from Apple Health. Read-only, and it all stays on your device.
 
-WIDGETS AND APPLE WATCH
-• Home screen widgets: your streak, your week, today's progress and what's up next.
-• Apple Watch: check off habits, log amounts and minutes, and see when your day is complete.
+Sync and backup, your way
+Habitt stores everything on your device and needs no internet or account. When you want a copy or want your habits on more than one device, choose what suits you:
+• Your own storage, no Habitt account: turn on iCloud backup and Habitt saves an encrypted backup to your own iCloud, with the key kept in iCloud Keychain. Your data is encrypted on your device with AES-256 before it is ever transferred. We can't read it, and neither can anyone else.
+• Habitt Sync, the simple and fast option: real-time sync across your devices within seconds. Habits are end-to-end encrypted, so neither Habitt nor Google can read them. Sign in with Apple, Google or email to turn it on.
+Both are optional, and the app works fully without either.
 
-APPEARANCE
-Dark and light mode.
+Quick start
+Import your habits from other habit tracking apps such as HabitKit, or pick a premade template: wake up early, go to bed early, gym, running, walking, drink water, brush teeth, skin care, nutrition, studying, reading, medications, productivity sessions, and more.
 
-MADE BY ONE DEVELOPER
-Habitt is built and maintained by a single developer. Every feature is available with no limits on how many habits you can track. Subscriptions support the app's continued development — every subscriber genuinely makes a difference.
+Made by one developer
+Habitt is built and maintained by a single developer. There is no limit on how many habits you can track, and you get dark and light mode and accent themes. Subscriptions are optional and support the app's continued development. Every subscriber genuinely makes a difference.
 
-Feedback, ideas, or bug reports are welcome. Leave a review or get in touch — it helps more than you think.
+Feedback, ideas, or bug reports are welcome. Leave a review or get in touch, it helps more than you think.
 
 Terms of Service: https://ashellz.github.io/habitt_v2/tos.html

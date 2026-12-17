@@ -1,49 +1,46 @@
-Habitt là ứng dụng theo dõi thói quen được xây dựng quanh một ý tưởng: dữ liệu của bạn thuộc về bạn.
-Không cần tài khoản. Không cần internet. Không thu thập dữ liệu, không quảng cáo.
+Xây dựng thói quen mỗi ngày và giữ chuỗi của bạn, mà không phải đánh đổi dữ liệu.
 
-THEO CÁCH CỦA BẠN
-Chọn cách đo lường cho từng thói quen: theo số lượng (ly nước, số trang đã đọc, số lần lặp) hoặc theo thời gian (phút tập luyện, giờ học). Đặt mục tiêu phù hợp với cuộc sống của bạn và nâng dần khi bạn tiến bộ.
+Habitt là ứng dụng theo dõi thói quen và lên lịch sinh hoạt riêng tư, hoạt động hoàn toàn offline. Không cần tài khoản. Không phân tích, không quảng cáo. Mọi thứ nằm trên thiết bị của bạn, trừ khi bạn chọn đồng bộ hoặc sao lưu.
 
-Lịch trình linh hoạt để thói quen đi theo nhịp sống của bạn:
+Theo dõi theo cách của bạn
+Chọn cách đo từng thói quen: theo số lần (ly nước, trang sách đã đọc, lần lặp) hoặc theo thời gian (phút tập luyện, giờ học). Đặt mục tiêu phù hợp với cuộc sống và nâng dần khi bạn tiến bộ.
 • Hằng ngày, hằng tuần, hằng tháng hoặc khoảng thời gian tùy chỉnh
-• Các ngày cụ thể trong tuần hoặc trong tháng
-• Sắp xếp theo buổi trong ngày: Sáng, Chiều, Tối hoặc Bất kỳ lúc nào
+• Những ngày cụ thể trong tuần hoặc trong tháng
+• Sắp xếp thói quen theo thời điểm trong ngày: sáng, chiều, tối hoặc bất cứ lúc nào
 
-GIỮ ĐỘNG LỰC
-Habitt theo dõi chuỗi ngày hiện tại và chuỗi dài nhất từ trước đến nay cho mỗi thói quen. Nhưng nó không khắt khe với bạn.
+Chuỗi không trừng phạt bạn
+Habitt ghi lại chuỗi hiện tại và chuỗi dài nhất từ trước đến nay của từng thói quen, nhưng không hề khắt khe.
 
-"Sức mạnh thói quen" quan sát mức độ đều đặn gần đây của bạn và hoạt động như một huấn luyện viên riêng. Nếu bạn bỏ lỡ vài ngày, nó sẽ nói rằng mục tiêu có thể hơi tham vọng và đề nghị hạ xuống. Nếu bạn đang làm rất tốt, nó sẽ khuyến khích bạn nâng lên. Nó gặp bạn ở nơi bạn đang đứng, chứ không phải nơi bạn nghĩ mình phải đứng.
+Sức mạnh thói quen theo dõi mức độ đều đặn gần đây của bạn và đóng vai trò như một huấn luyện viên cá nhân. Bỏ lỡ vài ngày, ứng dụng sẽ gợi ý mục tiêu nhỏ hơn. Đang làm rất tốt? Nó sẽ thúc đẩy bạn đặt mục tiêu cao hơn. Nó đồng hành cùng bạn ở đúng nơi bạn đang đứng.
 
-THẤY RÕ TIẾN BỘ
+Xem tiến bộ của bạn
 • Bản đồ nhiệt và lịch hoàn thành cho từng thói quen
-• Lịch sử chuỗi ngày và thống kê
+• Lịch sử chuỗi và thống kê
 • Điểm sức mạnh kèm phân tích xu hướng
 
-NHẮC NHỞ
-Thêm nhiều thông báo cho bất kỳ thói quen nào. Cài đặt chính xác thời điểm bạn cần và vào những ngày nào trong tuần — không còn quên nữa.
+Nhắc nhở và báo thức
+Thêm nhiều lời nhắc cho mỗi thói quen, đúng vào những ngày và giờ bạn cần. Với thói quen không thể bỏ lỡ như uống thuốc, hãy bật báo thức đổ chuông cho đến khi bạn tắt. Chọn âm báo riêng cho từng thói quen.
 
-SAO LƯU
-Habitt lưu mọi thứ trên thiết bị của bạn. Khi cần bản sao trên đám mây, hãy kết nối tài khoản Google và ứng dụng sẽ tự động đồng bộ một bản sao lưu đã mã hóa lên Google Drive của chính bạn. Dữ liệu được mã hóa ngay trên thiết bị bằng AES-256 trước khi truyền đi. Chúng tôi không đọc được, và không ai khác đọc được.
+Tiện ích và Wear OS
+• Tiện ích màn hình chính: chuỗi của bạn, tuần của bạn, tiến độ hôm nay và việc sắp tới
+• Wear OS: đánh dấu thói quen, ghi số lượng và số phút, và xem khi nào ngày của bạn hoàn thành
 
-BẮT ĐẦU NHANH
-Nhập toàn bộ thói quen từ các ứng dụng khác như HabitKit. Dùng mẫu có sẵn để bắt đầu trong vài giây: dậy sớm, ngủ sớm, tập gym, chạy bộ, đi bộ, uống nước, đánh răng, chăm sóc da, dinh dưỡng, học tập, đọc sách, uống thuốc, phiên làm việc tập trung và nhiều hơn nữa.
+Đồng bộ sức khỏe
+Số bước chân, giấc ngủ, vận động, phút chánh niệm và calo được lấy thẳng từ Health Connect. Chỉ đọc, và mọi thứ đều nằm trên thiết bị của bạn.
 
-HƠN CẢ MỘT ỨNG DỤNG THEO DÕI THÓI QUEN
-• Đồng bộ sức khỏe: số bước chân, giấc ngủ, tập luyện, phút chánh niệm và calo lấy thẳng từ Health Connect. Chỉ đọc, và mọi thứ vẫn nằm trên thiết bị của bạn.
-• Báo thức cho những thói quen không thể bỏ lỡ, như uống thuốc. Chuông reo đến khi bạn tắt.
-• Chọn âm báo riêng cho từng thói quen và giao diện màu theo phong cách của bạn. Tất cả đều miễn phí.
+Đồng bộ và sao lưu, tùy bạn chọn
+Habitt lưu mọi thứ trên thiết bị của bạn và không cần internet hay tài khoản. Khi bạn muốn có bản sao hoặc dùng thói quen trên nhiều thiết bị, hãy chọn cách phù hợp:
+• Bộ nhớ của riêng bạn, không cần tài khoản Habitt: kết nối tài khoản Google và Habitt sẽ lưu bản sao lưu đã mã hóa vào Google Drive của chính bạn. Dữ liệu được mã hóa AES-256 trên thiết bị trước khi truyền đi. Chúng tôi không thể đọc, và không ai khác cũng không thể.
+• Habitt Sync, lựa chọn đơn giản và nhanh: đồng bộ theo thời gian thực giữa các thiết bị chỉ trong vài giây. Thói quen của bạn được mã hóa đầu cuối nên cả Habitt lẫn Google đều không thể đọc. Đăng nhập bằng Google, Apple hoặc email để bật.
+Cả hai đều là tùy chọn, và ứng dụng vẫn hoạt động đầy đủ nếu không dùng cái nào.
 
-TIỆN ÍCH VÀ WEAR OS
-• Tiện ích màn hình chính: chuỗi ngày, tuần của bạn, tiến độ hôm nay và việc tiếp theo.
-• Wear OS: đánh dấu thói quen, ghi số lượng và số phút, và biết khi nào bạn hoàn thành cả ngày.
+Bắt đầu nhanh
+Nhập thói quen từ các ứng dụng theo dõi khác như HabitKit, hoặc chọn mẫu có sẵn: dậy sớm, đi ngủ sớm, tập gym, chạy bộ, đi bộ, uống nước, đánh răng, chăm sóc da, dinh dưỡng, học tập, đọc sách, uống thuốc, phiên tập trung làm việc và nhiều hơn nữa.
 
-GIAO DIỆN
-Chế độ tối và sáng.
+Do một lập trình viên làm ra
+Habitt do một lập trình viên duy nhất xây dựng và duy trì. Không giới hạn số thói quen bạn có thể theo dõi, và bạn có chế độ tối và sáng cùng các chủ đề màu. Gói đăng ký là tùy chọn và hỗ trợ việc phát triển ứng dụng lâu dài. Mỗi người đăng ký thực sự tạo nên khác biệt.
 
-DO MỘT LẬP TRÌNH VIÊN LÀM RA
-Habitt được xây dựng và duy trì bởi một lập trình viên duy nhất. Mọi tính năng đều có sẵn, không giới hạn số thói quen bạn có thể theo dõi. Các gói đăng ký giúp ứng dụng tiếp tục được phát triển — mỗi người đăng ký đều thực sự tạo ra khác biệt.
-
-Mọi góp ý, ý tưởng hay báo lỗi đều được hoan nghênh. Hãy để lại đánh giá hoặc liên hệ với chúng tôi — điều đó giúp ích nhiều hơn bạn nghĩ.
+Rất hoan nghênh phản hồi, ý tưởng hoặc báo lỗi. Hãy để lại đánh giá hoặc liên hệ, điều đó giúp ích nhiều hơn bạn nghĩ.
 
 Điều khoản sử dụng: https://ashellz.github.io/habitt_v2/tos.html
 
