@@ -14,5 +14,5 @@ Encryption: the app only uses standard encryption to protect user data (exempt f
 
 Privacy details for the App Privacy answers:
 - Email address: only collected if the user chooses to create a Habitt Sync account, and it is required for that. Without Sync nothing is collected.
-- Synced habits (shown as Other User Content, and Health for habits that carry health info): everything is end-to-end encrypted on the device before upload. We only store ciphertext and cannot read it.
+- Synced habits (shown as Other User Content): end-to-end encrypted on the device before upload. We only store ciphertext and cannot read it. Health (Apple Health) is not collected by us: it is read on the device only to auto-complete health-related habits. The only trace of it in a synced habit is that encrypted habit data, which we cannot read.
 - Nothing is used for tracking, nothing is sold or shared for advertising, and data is stored only for the necessary functionality (syncing the user's own devices).

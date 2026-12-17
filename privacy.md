@@ -6,6 +6,7 @@
 - **Health Data (Optional):** If you choose to link a habit to Apple Health or Health Connect, Habitt reads that data on your device only to update your habit progress. It never reaches us in a form we can read, and it is never sold, used for ads, or written back.
 - **Smartwatch Apps (Optional):** If you use Habitt on an Apple Watch or a Wear OS watch, today's habits and the changes you make on the watch travel only between your phone and your watch, never to us.
 - **No Analytics/Ads:** We don’t track your behavior or show ads.
+- **No Tracking, Not Sold:** We don’t use any data to track you, we never sell it or share it for advertising, and we store only what is needed for Habitt Sync to work.
 - **Voluntary Support:** Payments are handled securely by Apple, Google, and RevenueCat.
 
 ---
@@ -13,7 +14,7 @@
 ### FULL PRIVACY POLICY
 
 **Effective Date:** May 9, 2026  
-**Last Updated:** December 16, 2026
+**Last Updated:** December 17, 2026
 
 **1. INTRODUCTION**  
 Habitt ("the App") is published by ThinkingApp (Legal Entity: Ibrahim Bećirović), based in Pordenone, Italy. We are committed to a "privacy-by-design" approach. This policy explains how we handle the very limited data involved in your use of the App.
