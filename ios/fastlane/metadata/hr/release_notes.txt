@@ -1,3 +1,1 @@
-• Novo: Habitt Sync (end-to-end enkripcija). Vaše navike ostaju usklađene na svim uređajima.
-• Sinkronizacija je brža i pouzdanija.
-• Poboljšanja dizajna i ispravci grešaka u cijeloj aplikaciji.
+Nova opcija Habitt Sync – novi način za sinkronizaciju tvojih navika između uređaja u stvarnom vremenu (end-to-end šifrirano). Sinkronizacija je brža i pouzdanija i kod ostalih opcija. Ovo ažuriranje donosi i poboljšanja dizajna te ispravke grešaka u cijeloj aplikaciji.

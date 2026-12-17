@@ -1,3 +1,1 @@
-• Mới: Habitt Sync (mã hóa đầu cuối). Thói quen của bạn luôn khớp trên mọi thiết bị.
-• Đồng bộ nhanh và ổn định hơn.
-• Cải thiện thiết kế và sửa lỗi trên toàn ứng dụng.
+Tùy chọn Habitt Sync mới - một cách mới để đồng bộ thói quen của bạn giữa các thiết bị theo thời gian thực (mã hóa đầu cuối). Việc đồng bộ cũng nhanh hơn và ổn định hơn ở các tùy chọn khác. Bản cập nhật này còn có các cải tiến về thiết kế và sửa lỗi trên toàn ứng dụng.

@@ -1,3 +1,1 @@
-• New: Habitt Sync (end-to-end encrypted). Your habits stay in step across your devices.
-• Syncing is faster and more reliable.
-• Design improvements and bug fixes across the app.
+New Habitt Sync option - a new way to sync your habits across devices in real-time (end-to-end encrypted). Syncing is faster and more reliable across other options too. This update also includes design improvements and bug fixes across the app.

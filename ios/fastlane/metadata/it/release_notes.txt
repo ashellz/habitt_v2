@@ -1,3 +1,1 @@
-• Novità: Habitt Sync (crittografia end-to-end). Le tue abitudini sono allineate su tutti i dispositivi.
-• La sincronizzazione è più veloce e affidabile.
-• Miglioramenti al design e correzioni di bug in tutta l’app.
+Nuova opzione Habitt Sync: un nuovo modo per sincronizzare le tue abitudini tra i dispositivi in tempo reale (crittografia end-to-end). La sincronizzazione è più veloce e affidabile anche con le altre opzioni. Questo aggiornamento include inoltre miglioramenti al design e correzioni di bug in tutta l'app.

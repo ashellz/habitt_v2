@@ -1,3 +1,1 @@
-• Novidade: Habitt Sync (encriptação ponto a ponto). Os seus hábitos a par em todos os dispositivos.
-• A sincronização está mais rápida e fiável.
-• Melhorias de design e correções de erros em toda a app.
+Nova opção Habitt Sync: uma nova forma de sincronizar os teus hábitos entre dispositivos em tempo real (encriptação de ponta a ponta). A sincronização também ficou mais rápida e fiável nas outras opções. Esta atualização inclui ainda melhorias de design e correções de erros em toda a app.

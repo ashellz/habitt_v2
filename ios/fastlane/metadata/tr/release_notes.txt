@@ -1,3 +1,1 @@
-• Yeni: Habitt Sync (uçtan uca şifreli). Alışkanlıkların tüm cihazlarında aynı kalır.
-• Senkronizasyon daha hızlı ve güvenilir.
-• Uygulama genelinde tasarım iyileştirmeleri ve hata düzeltmeleri.
+Yeni Habitt Sync seçeneği: alışkanlıklarını cihazlar arasında gerçek zamanlı olarak (uçtan uca şifreli) senkronize etmenin yeni bir yolu. Diğer seçeneklerde de senkronizasyon artık daha hızlı ve daha güvenilir. Bu güncelleme ayrıca uygulama genelinde tasarım iyileştirmeleri ve hata düzeltmeleri içerir.
