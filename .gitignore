@@ -75,3 +75,6 @@ openspec/*
 # Built landing page (website/build.py)
 _site/
 marketing/demo-data/raw26/
+
+# App Review demo account + recovery code (public repo!), overlaid by `fastlane ios metadata`
+ios/fastlane/review_private/

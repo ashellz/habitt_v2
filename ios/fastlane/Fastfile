@@ -18,6 +18,9 @@
 Encoding.default_external = Encoding::UTF_8
 Encoding.default_internal = Encoding::UTF_8
 
+require "tmpdir"
+require "fileutils"
+
 default_platform(:ios)
 
 # App Store limits, in characters (not bytes).
@@ -62,15 +65,35 @@ platform :ios do
   desc "Validate, then upload store text only (name, subtitle, keywords, description) to version:<x.y.z> (or the editable one). No binary, no screenshots, no review submission"
   lane :metadata do |options|
     check_ios_metadata!
-    deliver(
-      api_key_path: File.expand_path("~/.appstoreconnect/private_keys/api_key.json"),
-      app_version: options[:version],
-      skip_binary_upload: true,
-      skip_screenshots: true,
-      force: true,
-      submit_for_review: false,
-      precheck_include_in_app_purchases: false
-    )
+    # The repo is public, so the App Review demo account never lives in metadata/.
+    # Optional gitignored files in review_private/ (demo_user.txt, demo_password.txt,
+    # notes_extra.txt, appended to the review notes) are overlaid on a temp copy.
+    tmp_metadata = Dir.mktmpdir("habitt_metadata")
+    FileUtils.cp_r(Dir.glob("metadata/*"), tmp_metadata)
+    review_dir = File.join(tmp_metadata, "review_information")
+    %w[demo_user demo_password].each do |f|
+      src = "review_private/#{f}.txt"
+      FileUtils.cp(src, File.join(review_dir, "#{f}.txt")) if File.exist?(src)
+    end
+    extra = "review_private/notes_extra.txt"
+    if File.exist?(extra)
+      File.open(File.join(review_dir, "notes.txt"), "a") { |f| f.write("\n" + File.read(extra, encoding: "UTF-8")) }
+    end
+    UI.important("No review_private/ found: demo account fields upload empty") unless File.directory?("review_private")
+    begin
+      deliver(
+        api_key_path: File.expand_path("~/.appstoreconnect/private_keys/api_key.json"),
+        metadata_path: tmp_metadata,
+        app_version: options[:version],
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        force: true,
+        submit_for_review: false,
+        precheck_include_in_app_purchases: false
+      )
+    ensure
+      FileUtils.rm_rf(tmp_metadata)
+    end
   end
 
   desc "Upload the built IPA to TestFlight with per-locale What's New from release_notes.txt"
