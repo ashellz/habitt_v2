@@ -56,7 +56,7 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 
 ## 3. Docs, legal, beta
 
-- [ ] 3.1 `docs/realtime_sync.md`; update `docs/backup_system.md`; add Habitt Sync section + maintenance rule to `CLAUDE.md`; fix "no server-side data collection" line
+- [x] 3.1 (done 2026-12-17) `docs/realtime_sync.md`; update `docs/backup_system.md`; add Habitt Sync section + maintenance rule to `CLAUDE.md`; fix "no server-side data collection" line
 - [ ] 3.2 Feature flag (`kHabittSyncEnabled` + Remote Config rollout)
 - [ ] 3.3 Draft `privacy.md`, `tos.md`, website copy and `website/delete-account.html` for owner review (owner tasks in ClickUp)
 - [ ] 3.4 Beta builds to TestFlight and Play internal track; collect error rate and usage numbers

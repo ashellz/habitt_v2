@@ -7600,10 +7600,10 @@ abstract class AppLocalizations {
   /// **'Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.'**
   String get habittSyncEnded;
 
-  /// No description provided for @habittSyncUpdate.
+  /// Button label (opens the store page), keep it to one short verb
   ///
   /// In en, this message translates to:
-  /// **'Update Habitt'**
+  /// **'Update'**
   String get habittSyncUpdate;
 
   /// No description provided for @supportAskTitle.

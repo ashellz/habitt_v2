@@ -103,9 +103,11 @@ class FeedbackService {
 
     final Uri url =
         defaultTargetPlatform == TargetPlatform.android ? androidUrl : iosUrl;
-    if (await canLaunchUrl(url)) {
+    // No canLaunchUrl gate: it can say no for an https link and then the
+    // button would do nothing.
+    try {
       await launchUrl(url, mode: LaunchMode.externalApplication);
-    }
+    } catch (_) {}
   }
 
   // Built by hand because Uri(queryParameters:) form-encodes spaces as '+',

@@ -4568,7 +4568,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Habitt Sync ist jetzt Teil von Habitt Plus. Aktualisiere Habitt, um es weiter zu nutzen.';
 
   @override
-  String get habittSyncUpdate => 'Habitt aktualisieren';
+  String get habittSyncUpdate => 'Aktualisieren';
 
   @override
   String get supportAskTitle => 'Gefällt dir Habitt?';
