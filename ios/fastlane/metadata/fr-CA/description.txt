@@ -1,44 +1,46 @@
-Habitt est un suivi d'habitudes construit autour d'une seule idée : vos données vous appartiennent.
-Aucun compte requis. Aucune connexion nécessaire. Aucune analyse, aucune publicité.
+Créez des habitudes quotidiennes et gardez vos séries, sans renoncer à vos données.
 
-À VOTRE FAÇON
+Habitt est un suivi d'habitudes et un planificateur de routines privé qui fonctionne entièrement hors ligne. Aucun compte requis. Aucune analyse, aucune publicité. Tout reste sur votre appareil, sauf si vous choisissez de synchroniser ou de sauvegarder.
+
+Suivez vos habitudes à votre façon
 Choisissez comment chaque habitude est mesurée : par quantité (verres d'eau, pages lues, répétitions) ou par durée (minutes d'exercice, heures d'étude). Fixez un objectif adapté à votre vie et relevez-le à mesure que vous progressez.
-
-La planification est souple pour que vos habitudes suivent votre rythme :
 • Quotidien, hebdomadaire, mensuel ou intervalles personnalisés
 • Jours précis de la semaine ou du mois
-• Organisation par moment de la journée : Matin, Après-midi, Soir ou N'importe quand
+• Organisez votre routine selon le moment de la journée : matin, après-midi, soir ou à tout moment
 
-RESTEZ MOTIVÉ
-Habitt suit votre série en cours et votre plus longue série pour chaque habitude. Mais sans jamais être dur avec vous.
+Des séries qui ne vous punissent pas
+Habitt suit votre série en cours et votre plus longue série pour chaque habitude, mais sans sévérité.
 
-La Force d'habitude surveille votre régularité récente et agit comme un coach personnel. Si vous manquez quelques jours, elle vous dira que votre objectif est peut-être trop ambitieux et vous proposera de le réduire. Si tout roule, elle vous poussera à l'augmenter. Elle vous rencontre là où vous êtes, pas là où vous pensez devoir être.
+La Force de l'habitude surveille votre régularité récente et joue le rôle de coach personnel. Si vous manquez quelques jours, elle vous suggère un objectif plus petit. Vous assurez ? Elle vous pousse à viser plus haut. Elle vous prend là où vous en êtes.
 
-VOYEZ VOS PROGRÈS
-• Carte de chaleur et calendrier de réalisation par habitude
+Voyez vos progrès
+• Carte de chaleur et calendrier de réussite par habitude
 • Historique des séries et statistiques
 • Score de force avec analyse des tendances
 
-RAPPELS
-Ajoutez plusieurs notifications à n'importe quelle habitude. Configurez-les exactement au moment voulu et selon les jours de la semaine : fini les oublis.
+Rappels et alarmes
+Ajoutez plusieurs rappels à chaque habitude, aux jours et heures qu'il vous faut. Pour les habitudes à ne pas manquer, comme un médicament, activez une alarme qui sonne jusqu'à ce que vous l'arrêtiez. Choisissez un son de notification pour chaque habitude.
 
-SAUVEGARDE
-Habitt conserve tout sur votre appareil. Si vous voulez une copie dans le cloud, connectez votre compte Google et l'application synchronise automatiquement une sauvegarde chiffrée vers votre propre Google Drive. Les données sont chiffrées sur votre appareil en AES-256 avant tout transfert. Nous ne pouvons pas les lire, personne d'autre non plus.
+Widgets et Apple Watch
+• Widgets d'écran d'accueil : votre série, votre semaine, la progression du jour et la suite
+• Apple Watch : cochez vos habitudes, saisissez quantités et minutes, et voyez quand votre journée est terminée
 
-DÉMARRAGE RAPIDE
-Importez toutes vos habitudes depuis d'autres applications comme HabitKit. Utilisez un modèle prêt à l'emploi pour démarrer en quelques secondes : se lever tôt, se coucher tôt, salle de sport, course, marche, boire de l'eau, se brosser les dents, soin de la peau, nutrition, étude, lecture, médicaments, sessions de productivité, et plus encore.
+Synchronisation Apple Santé
+Pas, sommeil, exercice, minutes de pleine conscience et calories viennent directement d'Apple Santé. En lecture seule, et tout reste sur votre appareil.
 
-WIDGETS ET APPLE WATCH
-• Widgets sur l'écran d'accueil : votre série, votre semaine, la progression du jour et ce qui vous attend ensuite.
-• Apple Watch : cochez vos habitudes, notez quantités et minutes, et voyez quand votre journée est complète.
+Synchronisation et sauvegarde, à votre façon
+Habitt stocke tout sur votre appareil et n'a besoin ni d'internet ni de compte. Pour une copie ou pour retrouver vos habitudes sur plusieurs appareils, choisissez ce qui vous convient :
+• Votre propre stockage, sans compte Habitt : activez la sauvegarde iCloud et Habitt enregistre une sauvegarde chiffrée dans votre propre iCloud, avec la clé conservée dans le trousseau iCloud. Vos données sont chiffrées sur votre appareil en AES-256 avant tout transfert. Nous ne pouvons pas les lire, personne non plus.
+• Habitt Sync, l'option simple et rapide : synchronisation en temps réel entre vos appareils en quelques secondes. Vos habitudes sont chiffrées de bout en bout, donc ni Habitt ni Google ne peuvent les lire. Connectez-vous avec Apple, Google ou e-mail pour l'activer.
+Les deux sont facultatives, et l'application fonctionne pleinement sans l'une ni l'autre.
 
-APPARENCE
-Mode sombre et clair.
+Démarrage rapide
+Importez vos habitudes depuis d'autres applications comme HabitKit, ou choisissez un modèle : se lever tôt, se coucher tôt, salle de sport, course, marche, boire de l'eau, se brosser les dents, soin de la peau, alimentation, études, lecture, médicaments, sessions de productivité, et plus encore.
 
-CRÉÉ PAR UN SEUL DÉVELOPPEUR
-Habitt est développé et maintenu par un seul développeur. Toutes les fonctionnalités sont disponibles, sans limite sur le nombre d'habitudes suivies. Les abonnements soutiennent le développement continu de l'application : chaque abonné fait vraiment la différence.
+Créé par un seul développeur
+Habitt est conçu et maintenu par un seul développeur. Le nombre d'habitudes que vous pouvez suivre n'est pas limité, et vous disposez du mode sombre et clair ainsi que de thèmes de couleur. Les abonnements sont facultatifs et soutiennent le développement de l'application. Chaque abonné fait une vraie différence.
 
-Vos retours, idées ou signalements de bugs sont les bienvenus. Laissez un avis ou écrivez-nous, cela aide plus que vous ne le croyez.
+Vos retours, idées ou signalements de bugs sont les bienvenus. Laissez un avis ou contactez-nous, cela aide plus que vous ne le pensez.
 
 Conditions d'utilisation : https://ashellz.github.io/habitt_v2/tos.html
 

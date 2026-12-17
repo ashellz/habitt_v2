@@ -1,46 +1,43 @@
-Habitt es un rastreador de hábitos construido alrededor de una idea: tus datos te pertenecen.
-Sin cuenta requerida. Sin internet necesario. Sin analíticas, sin publicidad.
+Crea hábitos diarios y mantén tus rachas, sin renunciar a tus datos.
 
-HAZLO A TU MANERA
-Elige cómo se mide cada hábito: por cantidad (vasos de agua, páginas leídas, repeticiones) o por tiempo (minutos de ejercicio, horas de estudio). Fija una meta que se adapte a tu vida y auméntala a medida que mejoras.
+Habitt es un rastreador de hábitos y planificador de rutinas privado que funciona totalmente sin conexión. No requiere cuenta. Sin analíticas ni anuncios. Todo se queda en tu dispositivo, a menos que decidas sincronizar o hacer una copia de seguridad.
 
-La planificación es flexible para que tus hábitos sigan tu ritmo:
-• Diario, semanal, mensual o intervalos personalizados
-• Días específicos de la semana o del mes
-• Organiza por momento del día: Mañana, Tarde, Noche o Cualquier Momento
+Registra tus hábitos a tu manera
+Elige cómo se mide cada hábito: por cantidad (vasos de agua, páginas leídas, repeticiones) o por tiempo (minutos de ejercicio, horas de estudio). Fija una meta que encaje con tu vida y súbela a medida que mejores.
+• Diario, semanal, mensual o con intervalos personalizados
+• Días concretos de la semana o del mes
+• Organiza tu rutina por momento del día: mañana, tarde, noche o cualquier momento
 
-MANTENTE MOTIVADO
-Habitt registra tu racha y la racha más larga de todos los tiempos para cada hábito. Pero no es implacable.
+Rachas que no te castigan
+Habitt es un contador de rachas que registra tu racha actual y tu racha más larga de cada hábito, pero sin ser severo.
 
-Habit Strength monitorea tu consistencia reciente y actúa como un entrenador personal. Si pierdes unos días, te dirá que tu meta puede ser demasiado ambiciosa y te sugerirá bajarla. Si lo estás haciendo genial, te impulsará a aumentarla. Te encuentra donde estás, no donde crees que deberías estar.
+La Fuerza del hábito vigila tu constancia reciente y actúa como un entrenador personal. Si fallas unos días, te sugiere una meta más pequeña. ¿Vas genial? Te empuja a apuntar más alto. Te acompaña donde estás, no donde crees que deberías estar.
 
-VE TU PROGRESO
-• Mapa de calor y calendario de completación por hábito
+Mira tu progreso
+• Mapa de calor y calendario de cumplimiento por hábito
 • Historial de rachas y estadísticas
-• Puntuación Strength con análisis de tendencias
+• Puntuación de fuerza con análisis de tendencias
 
-RECORDATORIOS
-Añade múltiples notificaciones a cualquier hábito. Configúralas exactamente cuando las necesites y en qué días de la semana, sin más olvidos.
+Recordatorios y alarmas
+Añade varios recordatorios a cada hábito, en los días y horas que necesites. Para los hábitos que no puedes olvidar, como la medicación, activa una alarma que suena hasta que la detengas. Elige un sonido de notificación para cada hábito.
 
-COPIA DE SEGURIDAD
-Habitt almacena todo en tu dispositivo. Cuando quieras una copia en la nube, conecta tu cuenta de Google y la app sincroniza automáticamente una copia cifrada en tu propio Google Drive. Los datos se cifran en tu dispositivo con AES-256 antes de ser transferidos. No podemos leerlos, ni nadie más.
+Widgets y Wear OS
+• Widgets en la pantalla de inicio: tu racha, tu semana, el progreso de hoy y lo que viene ahora
+• Wear OS: marca hábitos, registra cantidades y minutos y mira cuándo has completado tu día
 
-INICIO RÁPIDO
-Importa todos tus hábitos desde otras apps como HabitKit. Usa una plantilla prediseñada para empezar en segundos: madrugar, acostarse temprano, gimnasio, correr, caminar, beber agua, cepillarse los dientes, cuidado de la piel, nutrición, estudiar, leer, medicamentos, sesiones de productividad y más.
+Sincronización con Salud
+Pasos, sueño, ejercicio, minutos de atención plena y calorías llegan directamente de Health Connect. Solo lectura, y todo se queda en tu dispositivo.
 
-MÁS QUE UN RASTREADOR DE HÁBITOS
-• Sincronización con salud: pasos, sueño, ejercicio, minutos de mindfulness y calorías llegan directo de Health Connect. Solo lectura, y todo se queda en tu dispositivo.
-• Alarmas para hábitos que no puedes olvidar, como los medicamentos. Suenan hasta que las apagas.
-• Un sonido de notificación para cada hábito y temas de color a tu estilo. Todo gratis.
+Sincronización y copia de seguridad, a tu manera
+Habitt guarda todo en tu dispositivo y no necesita internet ni cuenta. Si quieres una copia o tus hábitos en más de un dispositivo, elige lo que más te convenga:
+• Tu propio almacenamiento, sin cuenta de Habitt: conecta tu cuenta de Google y Habitt guarda una copia de seguridad cifrada en tu propio Google Drive. Tus datos se cifran en tu dispositivo con AES-256 antes de enviarse. Nosotros no podemos leerlos, ni nadie más.
+• Habitt Sync, la opción simple y rápida: sincronización en tiempo real entre tus dispositivos en cuestión de segundos. Tus hábitos tienen cifrado de extremo a extremo, así que ni Habitt ni Google pueden leerlos. Inicia sesión con Google, Apple o correo para activarlo.
+Ambas son opcionales, y la app funciona perfectamente sin ninguna de las dos.
 
-WIDGETS Y WEAR OS
-• Widgets en la pantalla de inicio: tu racha, tu semana, el progreso de hoy y lo que viene a continuación.
-• Wear OS: marca tus hábitos, registra cantidades y minutos, y mira cuándo completas el día.
+Inicio rápido
+Importa tus hábitos desde otras apps de seguimiento de hábitos como HabitKit, o elige una plantilla lista para usar: madrugar, acostarse temprano, gimnasio, correr, caminar, beber agua, cepillarse los dientes, cuidado de la piel, nutrición, estudiar, leer, medicación, sesiones de productividad y más.
 
-APARIENCIA
-Modo oscuro y claro.
+Creado por un solo desarrollador
+Habitt está creado y mantenido por un único desarrollador. No hay límite de hábitos que puedas registrar, y tienes modo oscuro y claro y temas de color. Las suscripciones son opcionales y apoyan el desarrollo continuo de la app. Cada suscriptor marca una verdadera diferencia.
 
-CREADO POR UN DESARROLLADOR
-Habitt está creado y mantenido por un único desarrollador. Cada función está disponible sin límites en cuántos hábitos puedes registrar. Las suscripciones apoyan el desarrollo continuo de la app. Cada suscriptor marca una diferencia real.
-
-Los comentarios, ideas o informes de errores son bienvenidos. Deja una reseña o contáctanos, ayuda más de lo que crees.
+Los comentarios, ideas e informes de errores son bienvenidos. Deja una reseña o ponte en contacto, ayuda más de lo que crees.

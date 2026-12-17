@@ -1,43 +1,45 @@
-Habitt ist ein Gewohnheits-Tracker, der auf einer Idee basiert: Deine Daten gehören dir.
-Kein Account erforderlich. Kein Internet nötig. Keine Analysen, keine Werbung.
+Baue tägliche Gewohnheiten auf und halte deine Serien am Laufen, ohne deine Daten aus der Hand zu geben.
 
-VERFOLGE AUF DEINE ART
+Habitt ist ein privater Gewohnheits-Tracker und Routineplaner, der komplett offline funktioniert. Kein Konto erforderlich. Keine Analysen, keine Werbung. Alles bleibt auf deinem Gerät, es sei denn, du entscheidest dich für Sync oder Backup.
+
+Verfolge Gewohnheiten auf deine Art
 Wähle, wie jede Gewohnheit gemessen wird: nach Anzahl (Gläser Wasser, gelesene Seiten, Wiederholungen) oder nach Zeit (Minuten Sport, Stunden Lernen). Setze ein Ziel, das zu deinem Leben passt, und steigere es, wenn du besser wirst.
-
-Die Planung ist flexibel, damit deine Gewohnheiten deinem Rhythmus folgen:
 • Täglich, wöchentlich, monatlich oder benutzerdefinierte Intervalle
 • Bestimmte Wochentage oder Tage im Monat
-• Organisiere nach Tageszeit: Morgen, Nachmittag, Abend oder Jederzeit
+• Organisiere deine Routine nach Tageszeit: Morgen, Nachmittag, Abend oder Jederzeit
 
-BLEIB MOTIVIERT
-Habitt verfolgt deine Streak und die längste Streak aller Zeiten für jede Gewohnheit. Aber es ist nicht streng.
+Serien, die dich nicht bestrafen
+Habitt ist ein Serien-Tracker, der für jede Gewohnheit deine aktuelle und deine längste Serie festhält, aber ohne Strenge.
 
-Habit Strength überwacht deine aktuelle Konsistenz und agiert wie ein persönlicher Coach. Wenn du ein paar Tage aussetzt, sagt es dir, dass dein Ziel möglicherweise zu ehrgeizig ist, und schlägt vor, es zu reduzieren. Wenn du auf der Welle reitest, motiviert es dich, höher zu zielen. Es trifft dich dort, wo du bist - nicht dort, wo du glaubst sein zu müssen.
+Die Gewohnheitsstärke beobachtet deine letzte Beständigkeit und wirkt wie ein persönlicher Coach. Hast du ein paar Tage verpasst, schlägt sie ein kleineres Ziel vor. Läuft es richtig gut? Dann motiviert sie dich, höher zu zielen. Sie holt dich dort ab, wo du stehst, nicht dort, wo du angeblich sein solltest.
 
-SIEH DEINEN FORTSCHRITT
+Sieh deinen Fortschritt
 • Heatmap und Abschlusskalender für jede Gewohnheit
-• Streak-Verlauf und Statistiken
-• Strength-Score mit Trendanalysen
+• Seriengeschichte und Statistiken
+• Stärke-Wert mit Trendanalysen
 
-ERINNERUNGEN
-Füge mehrere Benachrichtigungen zu jeder Gewohnheit hinzu. Konfiguriere sie genau dann, wenn du sie brauchst, und an welchen Wochentagen - kein Vergessen mehr.
+Erinnerungen und Wecker
+Füge jeder Gewohnheit mehrere Erinnerungen hinzu, genau an den Tagen und zu den Zeiten, die du brauchst. Für Gewohnheiten, die du nicht verpassen darfst, etwa Medikamente, aktivierst du einen Wecker, der klingelt, bis du ihn beendest. Wähle für jede Gewohnheit einen eigenen Benachrichtigungston.
 
-BACKUP
-Habitt speichert alles auf deinem Gerät. Wenn du eine Cloud-Kopie möchtest, verbinde deinen Google-Account und die App synchronisiert automatisch ein verschlüsseltes Backup in dein eigenes Google Drive. Die Daten werden auf deinem Gerät mit AES-256 verschlüsselt, bevor sie übertragen werden. Wir können sie nicht lesen, und sonst auch niemand.
+Widgets und Apple Watch
+• Widgets für den Startbildschirm: deine Serie, deine Woche, der heutige Fortschritt und was als Nächstes ansteht
+• Apple Watch: Gewohnheiten abhaken, Mengen und Minuten erfassen und sehen, wann dein Tag abgeschlossen ist
 
-SCHNELLSTART
-Importiere all deine Gewohnheiten aus anderen Apps wie HabitKit. Nutze eine vorgefertigte Vorlage, um in Sekunden loszulegen: früh aufstehen, früh ins Bett, Fitnessstudio, Laufen, Spazieren, Wasser trinken, Zähne putzen, Hautpflege, Ernährung, Lernen, Lesen, Medikamente, Produktivitätssessions und mehr.
+Apple-Health-Sync
+Schritte, Schlaf, Training, Achtsamkeitsminuten und Kalorien kommen direkt aus Apple Health. Nur lesend, und alles bleibt auf deinem Gerät.
 
-WIDGETS UND APPLE WATCH
-• Widgets für den Startbildschirm: deine Streak, deine Woche, dein Fortschritt heute und was als Nächstes ansteht.
-• Apple Watch: Gewohnheiten abhaken, Mengen und Minuten eintragen und sehen, wann dein Tag geschafft ist.
+Sync und Backup, ganz wie du willst
+Habitt speichert alles auf deinem Gerät und braucht weder Internet noch Konto. Wenn du eine Kopie möchtest oder deine Gewohnheiten auf mehreren Geräten brauchst, wähle, was zu dir passt:
+• Dein eigener Speicher, ohne Habitt-Konto: Aktiviere das iCloud-Backup, und Habitt legt ein verschlüsseltes Backup in deiner eigenen iCloud ab, der Schlüssel liegt im iCloud-Schlüsselbund. Deine Daten werden auf deinem Gerät mit AES-256 verschlüsselt, bevor sie übertragen werden. Wir können sie nicht lesen, und sonst auch niemand.
+• Habitt Sync, die einfache und schnelle Option: Synchronisierung in Echtzeit über deine Geräte hinweg, innerhalb von Sekunden. Deine Gewohnheiten sind Ende-zu-Ende-verschlüsselt, daher können weder Habitt noch Google sie lesen. Melde dich mit Apple, Google oder E-Mail an, um es zu aktivieren.
+Beides ist optional, und die App funktioniert auch ohne beides vollständig.
 
-ERSCHEINUNGSBILD
-Dunkler und heller Modus.
+Schnellstart
+Importiere deine Gewohnheiten aus anderen Gewohnheits-Apps wie HabitKit oder wähle eine fertige Vorlage: früh aufstehen, früh schlafen gehen, Fitnessstudio, Laufen, Spazierengehen, Wasser trinken, Zähne putzen, Hautpflege, Ernährung, Lernen, Lesen, Medikamente, Produktivitätssitzungen und mehr.
 
-VON EINEM ENTWICKLER
-Habitt wird von einem einzelnen Entwickler erstellt und gepflegt. Jede Funktion ist ohne Einschränkungen bei der Anzahl der verfolgbaren Gewohnheiten verfügbar. Abonnements unterstützen die Weiterentwicklung der App - jeder Abonnent macht wirklich einen Unterschied.
+Von einem Entwickler gemacht
+Habitt wird von einem einzelnen Entwickler gebaut und gepflegt. Es gibt keine Begrenzung, wie viele Gewohnheiten du verfolgen kannst, und du bekommst Dunkel- und Hellmodus sowie Akzentthemen. Abos sind optional und unterstützen die Weiterentwicklung der App. Jeder Abonnent macht wirklich einen Unterschied.
 
-Feedback, Ideen oder Fehlerberichte sind willkommen. Hinterlasse eine Bewertung oder melde dich - es hilft mehr als du denkst.
+Feedback, Ideen oder Fehlerberichte sind willkommen. Hinterlasse eine Bewertung oder melde dich, es hilft mehr, als du denkst.
 
 Nutzungsbedingungen: https://ashellz.github.io/habitt_v2/tos.html

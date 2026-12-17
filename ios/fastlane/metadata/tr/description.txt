@@ -1,44 +1,46 @@
-Habitt, tek bir fikir etrafında kurulmuş bir alışkanlık takip uygulaması: verilerin sana ait.
-Hesap gerekmez. İnternet gerekmez. Analiz yok, reklam yok.
+Günlük alışkanlıklar edin ve serilerini sürdür, verilerinden ödün vermeden.
 
-KENDİ YÖNTEMİNLE TAKİP ET
-Her alışkanlığın nasıl ölçüleceğini sen seç: sayıyla (bardak su, okunan sayfa, tekrar) ya da süreyle (egzersiz dakikası, çalışma saati). Hayatına uyan bir hedef koy, ilerledikçe çıtayı yükselt.
+Habitt, tamamen çevrimdışı çalışan özel bir alışkanlık takipçisi ve rutin planlayıcısıdır. Hesap gerekmez. Analiz yok, reklam yok. Senkronizasyon veya yedekleme seçmedikçe her şey cihazında kalır.
 
-Program esnek, böylece alışkanlıkların senin ritmine uyar:
+Kendi yönteminle takip et
+Her alışkanlığın nasıl ölçüleceğini seç: sayıya göre (su bardağı, okunan sayfa, tekrar) ya da süreye göre (egzersiz dakikası, çalışma saati). Hayatına uygun bir hedef belirle ve geliştikçe yükselt.
 • Günlük, haftalık, aylık veya özel aralıklar
 • Haftanın veya ayın belirli günleri
-• Günün bölümüne göre düzenle: Sabah, Öğleden Sonra, Akşam veya Her Zaman
+• Rutinini günün saatine göre düzenle: sabah, öğleden sonra, akşam veya herhangi bir zaman
 
-MOTİVASYONUNU KORU
-Habitt her alışkanlık için güncel serini ve tüm zamanların en uzun serisini takip eder. Ama sana karşı sert değildir.
+Seni cezalandırmayan seriler
+Habitt her alışkanlık için güncel serini ve tüm zamanların en uzun serisini tutar, ama sert davranmaz.
 
-Alışkanlık Gücü, son dönemdeki istikrarını izler ve kişisel bir koç gibi davranır. Birkaç gün kaçırırsan hedefinin fazla iddialı olabileceğini söyler ve düşürmeni önerir. İşler yolundaysa hedefini yükseltmen için seni iter. Seni olman gerektiğini düşündüğün yerde değil, olduğun yerde karşılar.
+Alışkanlık Gücü son dönemdeki tutarlılığını izler ve kişisel bir koç gibi davranır. Birkaç gün aksatırsan daha küçük bir hedef önerir. Harika gidiyorsan çıtayı yükseltmen için seni teşvik eder. Seninle olduğun yerde buluşur, olman gerektiğini düşündüğün yerde değil.
 
-İLERLEMENİ GÖR
-• Alışkanlık başına ısı haritası ve tamamlama takvimi
+İlerlemeni gör
+• Her alışkanlık için ısı haritası ve tamamlama takvimi
 • Seri geçmişi ve istatistikler
 • Trend analizli güç puanı
 
-HATIRLATICILAR
-Herhangi bir alışkanlığa birden fazla bildirim ekle. Tam ihtiyacın olan saatte ve haftanın hangi günlerinde olacağını ayarla — artık unutmak yok.
+Hatırlatıcılar ve alarmlar
+Her alışkanlığa birden fazla hatırlatıcı ekle, tam ihtiyacın olan gün ve saatlerde. İlaç gibi kaçıramayacağın alışkanlıklar için, sen kapatana kadar çalan bir alarm aç. Her alışkanlık için ayrı bir bildirim sesi seç.
 
-YEDEKLEME
-Habitt her şeyi cihazında saklar. Bulutta bir kopya istediğinde Google hesabını bağla; uygulama şifrelenmiş yedeği otomatik olarak kendi Google Drive'ına eşitler. Veriler aktarılmadan önce cihazında AES-256 ile şifrelenir. Biz okuyamayız, başkası da okuyamaz.
+Widget'lar ve Apple Watch
+• Ana ekran widget'ları: serin, haftan, bugünkü ilerleme ve sıradaki işler
+• Apple Watch: alışkanlıkları işaretle, miktar ve dakika kaydet, gününün ne zaman tamamlandığını gör
 
-HIZLI BAŞLANGIÇ
-Tüm alışkanlıklarını HabitKit gibi diğer uygulamalardan içe aktar. Hazır bir şablonla saniyeler içinde başla: erken kalkmak, erken yatmak, spor salonu, koşu, yürüyüş, su içmek, diş fırçalamak, cilt bakımı, beslenme, ders çalışmak, kitap okumak, ilaçlar, verimlilik seansları ve daha fazlası.
+Apple Sağlık senkronizasyonu
+Adımlar, uyku, egzersiz, farkındalık dakikaları ve kaloriler doğrudan Apple Sağlık'tan gelir. Salt okunur, ve her şey cihazında kalır.
 
-WIDGET'LAR VE APPLE WATCH
-• Ana ekran widget'ları: serin, haftan, bugünkü ilerlemen ve sıradakiler.
-• Apple Watch: alışkanlıkları işaretle, miktar ve dakika kaydet, günün ne zaman tamamlandığını gör.
+Senkronizasyon ve yedekleme, senin tercihinle
+Habitt her şeyi cihazında saklar ve internet ya da hesap gerektirmez. Bir kopya veya alışkanlıklarını birden fazla cihazda istersen, sana uyanı seç:
+• Kendi depolama alanın, Habitt hesabı olmadan: iCloud yedeklemeyi aç, Habitt şifreli bir yedeği kendi iCloud'una kaydetsin; anahtar iCloud Anahtar Zinciri'nde tutulur. Verilerin aktarılmadan önce cihazında AES-256 ile şifrelenir. Biz okuyamayız, kimse de okuyamaz.
+• Habitt Sync, basit ve hızlı seçenek: cihazların arasında saniyeler içinde gerçek zamanlı senkronizasyon. Alışkanlıkların uçtan uca şifrelidir, bu yüzden ne Habitt ne de Google onları okuyabilir. Açmak için Apple, Google veya e-posta ile giriş yap.
+İkisi de isteğe bağlıdır ve uygulama ikisi olmadan da tam çalışır.
 
-GÖRÜNÜM
-Koyu ve açık tema.
+Hızlı başlangıç
+Alışkanlıklarını HabitKit gibi diğer takip uygulamalarından içe aktar ya da hazır bir şablon seç: erken kalkmak, erken yatmak, spor salonu, koşu, yürüyüş, su içmek, diş fırçalamak, cilt bakımı, beslenme, ders çalışma, okuma, ilaçlar, verimlilik seansları ve daha fazlası.
 
-TEK BİR GELİŞTİRİCİ TARAFINDAN YAPILDI
-Habitt tek bir geliştirici tarafından yapılıyor ve sürdürülüyor. Tüm özellikler açık ve takip edebileceğin alışkanlık sayısında sınır yok. Abonelikler uygulamanın gelişimini sürdürüyor — her abone gerçekten fark yaratıyor.
+Tek bir geliştirici yaptı
+Habitt tek bir geliştirici tarafından yapılır ve sürdürülür. Takip edebileceğin alışkanlık sayısında sınır yok; ayrıca koyu ve açık mod ile vurgu temaları da var. Abonelikler isteğe bağlıdır ve uygulamanın gelişimini destekler. Her abone gerçekten fark yaratır.
 
-Geri bildirim, fikir veya hata bildirimleri memnuniyetle karşılanır. Bir değerlendirme bırak ya da bize yaz — sandığından çok daha fazla yardımı dokunuyor.
+Geri bildirim, fikir ve hata raporları memnuniyetle karşılanır. Bir yorum bırak ya da bize ulaş, düşündüğünden çok daha fazla yardımcı olur.
 
 Kullanım Koşulları: https://ashellz.github.io/habitt_v2/tos.html
 

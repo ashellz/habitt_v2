@@ -1,44 +1,46 @@
-O Habitt é uma app de hábitos construída em torno de uma ideia: os seus dados pertencem-lhe.
-Sem conta. Sem internet. Sem rastreio, sem anúncios.
+Crie hábitos diários e mantenha as suas sequências, sem abdicar dos seus dados.
 
-À SUA MANEIRA
-Escolha como cada hábito é medido: por quantidade (copos de água, páginas lidas, repetições) ou por tempo (minutos de exercício, horas de estudo). Defina um objetivo à medida da sua vida e aumente-o à medida que melhora.
+O Habitt é um registo de hábitos e planeador de rotinas privado que funciona totalmente offline. Não precisa de conta. Sem análises, sem anúncios. Tudo fica no seu dispositivo, a menos que escolha sincronizar ou fazer uma cópia de segurança.
 
-O agendamento é flexível para que os hábitos sigam o seu ritmo:
+Acompanhe à sua maneira
+Escolha como cada hábito é medido: por quantidade (copos de água, páginas lidas, repetições) ou por tempo (minutos de exercício, horas de estudo). Defina uma meta que se ajuste à sua vida e aumente-a à medida que evolui.
 • Diário, semanal, mensal ou intervalos personalizados
 • Dias específicos da semana ou do mês
-• Organize por altura do dia: Manhã, Tarde, Noite ou Qualquer Hora
+• Organize a sua rotina por altura do dia: manhã, tarde, noite ou qualquer hora
 
-MANTENHA-SE MOTIVADO
-O Habitt regista a sua sequência atual e a maior sequência de sempre para cada hábito. Mas sem ser duro consigo.
+Sequências que não castigam
+O Habitt regista a sua sequência atual e a sua maior sequência de sempre em cada hábito, mas sem ser rígido.
 
-A Força do Hábito monitoriza a sua consistência recente e funciona como um treinador pessoal. Se falhar alguns dias, avisa que o objetivo pode ser demasiado ambicioso e sugere reduzi-lo. Se estiver a correr bem, incentiva-o a aumentá-lo. Encontra-o onde está, não onde acha que deveria estar.
+A Força do hábito observa a sua consistência recente e funciona como um treinador pessoal. Se falhar alguns dias, sugere uma meta menor. A correr bem? Incentiva-o a subir a fasquia. Encontra-o onde está, não onde acha que devia estar.
 
-VEJA O SEU PROGRESSO
+Veja o seu progresso
 • Mapa de calor e calendário de conclusão por hábito
 • Histórico de sequências e estatísticas
 • Pontuação de força com análise de tendências
 
-LEMBRETES
-Adicione várias notificações a qualquer hábito. Configure-as exatamente quando precisa e em que dias da semana — nunca mais se esquece.
+Lembretes e alarmes
+Adicione vários lembretes a cada hábito, exatamente nos dias e horas de que precisa. Para hábitos que não pode esquecer, como medicação, ative um alarme que toca até o dispensar. Escolha um som de notificação para cada hábito.
 
-CÓPIA DE SEGURANÇA
-O Habitt guarda tudo no seu dispositivo. Quando quiser uma cópia na nuvem, ligue a sua conta Google e a app sincroniza automaticamente uma cópia encriptada no seu próprio Google Drive. Os dados são encriptados no dispositivo com AES-256 antes de qualquer transferência. Nós não os conseguimos ler, nem mais ninguém.
+Widgets e Apple Watch
+• Widgets no ecrã principal: a sua sequência, a sua semana, o progresso de hoje e o que vem a seguir
+• Apple Watch: marque hábitos, registe quantidades e minutos e veja quando o seu dia está completo
 
-INÍCIO RÁPIDO
-Importe todos os seus hábitos de outras apps como o HabitKit. Use um modelo pronto para começar em segundos: acordar cedo, deitar cedo, ginásio, corrida, caminhada, beber água, lavar os dentes, cuidados com a pele, alimentação, estudo, leitura, medicação, sessões de produtividade e mais.
+Sincronização com a Apple Saúde
+Passos, sono, exercício, minutos de atenção plena e calorias vêm diretamente da Apple Saúde. Apenas leitura, e tudo fica no seu dispositivo.
 
-WIDGETS E APPLE WATCH
-• Widgets no ecrã principal: a sua sequência, a sua semana, o progresso de hoje e o que vem a seguir.
-• Apple Watch: marque hábitos, registe quantidades e minutos e veja quando o seu dia está completo.
+Sincronização e cópia de segurança, à sua maneira
+O Habitt guarda tudo no seu dispositivo e não precisa de internet nem de conta. Se quiser uma cópia ou os seus hábitos em mais do que um dispositivo, escolha o que lhe convém:
+• O seu próprio armazenamento, sem conta Habitt: ative a cópia de segurança do iCloud e o Habitt guarda uma cópia encriptada no seu próprio iCloud, com a chave na Chave do iCloud. Os seus dados são encriptados no dispositivo com AES-256 antes de serem transferidos. Nós não os conseguimos ler, e mais ninguém também.
+• Habitt Sync, a opção simples e rápida: sincronização em tempo real entre os seus dispositivos em poucos segundos. Os seus hábitos têm encriptação ponta a ponta, por isso nem o Habitt nem a Google os conseguem ler. Inicie sessão com Apple, Google ou e-mail para ativar.
+Ambas são opcionais, e a app funciona totalmente sem nenhuma delas.
 
-ASPETO
-Modo escuro e claro.
+Comece depressa
+Importe os seus hábitos de outras apps de registo, como o HabitKit, ou use um modelo pronto: acordar cedo, deitar cedo, ginásio, corrida, caminhada, beber água, lavar os dentes, cuidados de pele, alimentação, estudo, leitura, medicação, sessões de produtividade e mais.
 
-FEITO POR UM PROGRAMADOR
-O Habitt é criado e mantido por uma única pessoa. Todas as funcionalidades estão disponíveis, sem limite de quantos hábitos pode acompanhar. As subscrições sustentam o desenvolvimento contínuo da app — cada subscritor faz mesmo diferença.
+Feito por um programador
+O Habitt é criado e mantido por um único programador. Não há limite de hábitos que pode acompanhar, e tem modo escuro e claro e temas de cor. As subscrições são opcionais e apoiam o desenvolvimento contínuo da app. Cada subscritor faz uma diferença real.
 
-Comentários, ideias ou relatos de erros são bem-vindos. Deixe uma avaliação ou entre em contacto — ajuda mais do que pensa.
+Feedback, ideias e relatos de erros são bem-vindos. Deixe uma avaliação ou entre em contacto, ajuda mais do que imagina.
 
 Termos de Utilização: https://ashellz.github.io/habitt_v2/tos.html
 

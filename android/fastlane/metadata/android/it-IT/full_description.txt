@@ -1,46 +1,43 @@
-Habitt è un'app per tracciare le abitudini costruita attorno a un'idea: i tuoi dati appartengono a te.
-Nessun account richiesto. Nessuna connessione necessaria. Nessuna analisi, nessuna pubblicità.
+Costruisci abitudini quotidiane e mantieni le tue serie, senza rinunciare ai tuoi dati.
 
-TIENI TRACCIA A MODO TUO
-Scegli come misurare ogni abitudine: per quantità (bicchieri d'acqua, pagine lette, ripetizioni) o per tempo (minuti di esercizio, ore di studio). Imposta un obiettivo adatto alla tua vita e alzalo man mano che migliori.
+Habitt è un tracker di abitudini e pianificatore di routine privato che funziona completamente offline. Nessun account richiesto. Nessuna analisi, nessuna pubblicità. Tutto resta sul tuo dispositivo, a meno che tu non scelga di sincronizzare o fare un backup.
 
-La pianificazione è flessibile in modo che le tue abitudini seguano il tuo ritmo:
-• Quotidiano, settimanale, mensile o intervalli personalizzati
+Tieni traccia a modo tuo
+Scegli come misurare ogni abitudine: a quantità (bicchieri d'acqua, pagine lette, ripetizioni) o a tempo (minuti di esercizio, ore di studio). Imposta un obiettivo adatto alla tua vita e alzalo man mano che migliori.
+• Giornaliero, settimanale, mensile o intervalli personalizzati
 • Giorni specifici della settimana o del mese
-• Organizza per momento della giornata: Mattina, Pomeriggio, Sera o In Qualsiasi Momento
+• Organizza la tua routine per momento della giornata: mattina, pomeriggio, sera o qualsiasi momento
 
-RIMANI MOTIVATO
-Habitt traccia la tua streak e la streak più lunga di sempre per ogni abitudine. Ma non è severo.
+Serie che non ti puniscono
+Habitt tiene traccia della serie attuale e della serie più lunga di ogni abitudine, ma senza essere severo.
 
-Habit Strength monitora la tua coerenza recente e agisce come un coach personale. Se perdi qualche giorno, ti dirà che il tuo obiettivo potrebbe essere troppo ambizioso e suggerirà di abbassarlo. Se stai andando alla grande, ti spingerà ad alzarlo. Ti incontra dove sei, non dove pensi di dover essere.
+La Forza dell'abitudine osserva la tua costanza recente e fa da coach personale. Se salti qualche giorno, ti suggerisce un obiettivo più piccolo. Stai andando alla grande? Ti spinge a puntare più in alto. Ti incontra dove sei, non dove pensi di dover essere.
 
-VEDI I TUOI PROGRESSI
-• Heatmap e calendario delle completamenti per ogni abitudine
-• Storico delle streak e statistiche
-• Punteggio Strength con analisi dei trend
+Guarda i tuoi progressi
+• Mappa di calore e calendario dei completamenti per abitudine
+• Cronologia delle serie e statistiche
+• Punteggio di forza con analisi delle tendenze
 
-PROMEMORIA
-Aggiungi più notifiche a qualsiasi abitudine. Configurale esattamente quando ne hai bisogno e nei giorni della settimana che vuoi - niente dimenticanze.
+Promemoria e sveglie
+Aggiungi più promemoria a ogni abitudine, nei giorni e negli orari che ti servono. Per le abitudini da non dimenticare, come un farmaco, attiva una sveglia che suona finché non la interrompi. Scegli un suono di notifica per ogni abitudine.
 
-BACKUP
-Habitt conserva tutto sul tuo dispositivo. Quando vuoi una copia cloud, connetti il tuo account Google e l'app sincronizza automaticamente un backup crittografato sul tuo Google Drive personale. I dati vengono crittografati sul dispositivo con AES-256 prima di essere trasferiti. Non possiamo leggerli, e nemmeno nessun altro.
+Widget e Wear OS
+• Widget per la schermata Home: la tua serie, la tua settimana, i progressi di oggi e cosa viene dopo
+• Wear OS: spunta le abitudini, registra quantità e minuti e scopri quando hai completato la giornata
 
-AVVIO RAPIDO
-Importa tutte le tue abitudini da altre app come HabitKit. Usa un modello predefinito per iniziare in pochi secondi: svegliarsi presto, andare a letto presto, palestra, corsa, camminata, bere acqua, lavarsi i denti, skincare, nutrizione, studio, lettura, farmaci, sessioni di produttività e altro ancora.
+Sincronizzazione salute
+Passi, sonno, esercizio, minuti di consapevolezza e calorie arrivano direttamente da Health Connect. Sola lettura, e tutto resta sul tuo dispositivo.
 
-PIÙ DI UN TRACKER DI ABITUDINI
-• Sincronizzazione salute: passi, sonno, esercizio, minuti di mindfulness e calorie arrivano direttamente da Health Connect. Sola lettura, e tutto resta sul tuo dispositivo.
-• Sveglie per le abitudini che non puoi perdere, come i farmaci. Suonano finché non le spegni.
-• Un suono di notifica per ogni abitudine e temi colore per il tuo stile. Tutto gratis.
+Sincronizzazione e backup, a modo tuo
+Habitt conserva tutto sul tuo dispositivo e non richiede internet né un account. Se vuoi una copia o le tue abitudini su più dispositivi, scegli ciò che fa per te:
+• Il tuo spazio di archiviazione, senza account Habitt: collega il tuo account Google e Habitt salva un backup cifrato sul tuo Google Drive. I tuoi dati vengono cifrati sul dispositivo con AES-256 prima di essere trasferiti. Noi non possiamo leggerli, e nemmeno nessun altro.
+• Habitt Sync, l'opzione semplice e veloce: sincronizzazione in tempo reale tra i tuoi dispositivi in pochi secondi. Le tue abitudini sono cifrate end-to-end, quindi né Habitt né Google possono leggerle. Accedi con Google, Apple o email per attivarla.
+Entrambe sono facoltative, e l'app funziona perfettamente anche senza.
 
-WIDGET E WEAR OS
-• Widget nella schermata Home: la tua streak, la tua settimana, i progressi di oggi e cosa ti aspetta.
-• Wear OS: spunta le abitudini, registra quantità e minuti e scopri quando la tua giornata è completa.
+Avvio rapido
+Importa le tue abitudini da altre app di monitoraggio come HabitKit, oppure scegli un modello pronto: svegliarsi presto, andare a letto presto, palestra, corsa, camminata, bere acqua, lavarsi i denti, cura della pelle, alimentazione, studio, lettura, farmaci, sessioni di produttività e altro ancora.
 
-ASPETTO
-Modalità chiara e scura.
+Creato da un solo sviluppatore
+Habitt è creato e mantenuto da un singolo sviluppatore. Non c'è alcun limite al numero di abitudini che puoi monitorare, e hai modalità scura e chiara e temi colore. Gli abbonamenti sono facoltativi e sostengono lo sviluppo continuo dell'app. Ogni abbonato fa davvero la differenza.
 
-CREATO DA UN SOLO SVILUPPATORE
-Habitt è creato e mantenuto da un singolo sviluppatore. Ogni funzionalità è disponibile senza limiti sul numero di abitudini che puoi tracciare. Gli abbonamenti supportano lo sviluppo continuo dell'app. Ogni abbonato fa davvero la differenza.
-
-Feedback, idee o segnalazioni di bug sono benvenuti. Lascia una recensione o contattaci, aiuta più di quanto pensi.
+Feedback, idee o segnalazioni di bug sono i benvenuti. Lascia una recensione o contattaci, aiuta più di quanto pensi.

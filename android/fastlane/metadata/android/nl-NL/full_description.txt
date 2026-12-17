@@ -1,49 +1,46 @@
-Habitt is een gewoonte-tracker gebouwd rond één idee: jouw gegevens zijn van jou.
-Geen account nodig. Geen internet nodig. Geen analytics, geen advertenties.
+Bouw dagelijkse gewoontes op en houd je reeksen vol, zonder je gegevens uit handen te geven.
 
-OP JOUW MANIER
-Kies hoe elke gewoonte gemeten wordt: op aantal (glazen water, gelezen pagina's, herhalingen) of op tijd (minuten sport, uren studie). Stel een doel dat bij je leven past en verhoog het naarmate je beter wordt.
+Habitt is een privé gewoonte-tracker en routineplanner die volledig offline werkt. Geen account nodig. Geen analyses, geen advertenties. Alles blijft op je apparaat, tenzij je kiest voor synchronisatie of een back-up.
 
-De planning is flexibel, zodat je gewoontes jouw ritme volgen:
-• Dagelijks, wekelijks, maandelijks of eigen intervallen
+Houd bij op jouw manier
+Kies hoe elke gewoonte wordt gemeten: op aantal (glazen water, gelezen pagina's, herhalingen) of op tijd (minuten sporten, uren leren). Stel een doel in dat bij je leven past en verhoog het naarmate je beter wordt.
+• Dagelijks, wekelijks, maandelijks of aangepaste intervallen
 • Specifieke dagen van de week of maand
-• Ordenen op moment van de dag: Ochtend, Middag, Avond of Willekeurig
+• Organiseer je routine per dagdeel: ochtend, middag, avond of op elk moment
 
-BLIJF GEMOTIVEERD
-Habitt houdt je huidige reeks en je langste reeks ooit bij voor elke gewoonte. Maar zonder streng te zijn.
+Reeksen die je niet straffen
+Habitt houdt je huidige reeks en je langste reeks ooit bij voor elke gewoonte, maar is daar niet streng in.
 
-Gewoontekracht volgt je recente consistentie en werkt als een persoonlijke coach. Mis je een paar dagen, dan zegt de app dat je doel misschien te ambitieus is en stelt voor het te verlagen. Gaat het juist goed, dan duwt hij je om het te verhogen. Hij ontmoet je waar je bent, niet waar je denkt te moeten zijn.
+Gewoontesterkte kijkt naar je recente consistentie en werkt als een persoonlijke coach. Mis je een paar dagen, dan stelt het een kleiner doel voor. Gaat het geweldig? Dan daagt het je uit hoger te mikken. Het sluit aan bij waar je nu staat, niet bij waar je denkt te moeten zijn.
 
-ZIE JE VOORTGANG
+Zie je voortgang
 • Heatmap en voltooiingskalender per gewoonte
-• Reeksgeschiedenis en statistieken
-• Krachtscore met trendinzichten
+• Reekshistorie en statistieken
+• Sterktescore met trendinzichten
 
-HERINNERINGEN
-Voeg meerdere meldingen toe aan elke gewoonte. Stel ze precies in op het moment dat je ze nodig hebt en op welke dagen van de week — nooit meer vergeten.
+Herinneringen en alarmen
+Voeg meerdere herinneringen toe aan elke gewoonte, precies op de dagen en tijden die jij nodig hebt. Voor gewoontes die je niet mag missen, zoals medicijnen, zet je een alarm aan dat blijft rinkelen tot je het uitzet. Kies een meldingsgeluid per gewoonte.
 
-BACK-UP
-Habitt bewaart alles op je apparaat. Wil je een kopie in de cloud, koppel dan je Google-account en de app synchroniseert automatisch een versleutelde back-up naar je eigen Google Drive. Gegevens worden op je apparaat versleuteld met AES-256 voordat er iets verstuurd wordt. Wij kunnen ze niet lezen, en niemand anders ook.
+Widgets en Wear OS
+• Widgets voor het beginscherm: je reeks, je week, de voortgang van vandaag en wat er nu aan komt
+• Wear OS: vink gewoontes af, log hoeveelheden en minuten en zie wanneer je dag klaar is
 
-SNEL STARTEN
-Importeer al je gewoontes uit andere apps zoals HabitKit. Gebruik een kant-en-klaar sjabloon om binnen enkele seconden te beginnen: vroeg opstaan, vroeg naar bed, sportschool, hardlopen, wandelen, water drinken, tandenpoetsen, huidverzorging, voeding, studeren, lezen, medicatie, productiviteitssessies en meer.
+Gezondheidssync
+Stappen, slaap, beweging, mindfulnessminuten en calorieën komen rechtstreeks uit Health Connect. Alleen-lezen, en alles blijft op je apparaat.
 
-MEER DAN GEWOONTES BIJHOUDEN
-• Gezondheidssync: stappen, slaap, beweging, mindfulness-minuten en calorieën komen rechtstreeks uit Health Connect. Alleen lezen, en alles blijft op je toestel.
-• Alarmen voor gewoontes die je niet mag missen, zoals medicijnen. Ze gaan af tot je ze uitzet.
-• Een meldingsgeluid per gewoonte en accentthema's naar jouw stijl. Alles gratis.
+Synchronisatie en back-up, zoals jij wilt
+Habitt bewaart alles op je apparaat en heeft geen internet of account nodig. Wil je een kopie of je gewoontes op meerdere apparaten, kies dan wat bij je past:
+• Je eigen opslag, zonder Habitt-account: koppel je Google-account en Habitt slaat een versleutelde back-up op in je eigen Google Drive. Je gegevens worden op je apparaat met AES-256 versleuteld voordat ze worden overgedragen. Wij kunnen ze niet lezen, en niemand anders ook niet.
+• Habitt Sync, de simpele en snelle optie: realtime synchronisatie tussen je apparaten binnen enkele seconden. Je gewoontes zijn end-to-end versleuteld, dus noch Habitt noch Google kan ze lezen. Log in met Google, Apple of e-mail om het aan te zetten.
+Beide zijn optioneel, en de app werkt volledig zonder allebei.
 
-WIDGETS EN WEAR OS
-• Widgets op je beginscherm: je reeks, je week, je voortgang van vandaag en wat er nog komt.
-• Wear OS: vink gewoontes af, log aantallen en minuten en zie wanneer je dag compleet is.
+Snel starten
+Importeer je gewoontes uit andere gewoonte-apps zoals HabitKit, of kies een kant-en-klaar sjabloon: vroeg opstaan, vroeg naar bed, sportschool, hardlopen, wandelen, water drinken, tanden poetsen, huidverzorging, voeding, studeren, lezen, medicijnen, productiviteitssessies en meer.
 
-WEERGAVE
-Donkere en lichte modus.
+Gemaakt door één ontwikkelaar
+Habitt wordt gebouwd en onderhouden door één ontwikkelaar. Er is geen limiet aan het aantal gewoontes dat je kunt bijhouden, en je krijgt donkere en lichte modus en accentthema's. Abonnementen zijn optioneel en steunen de verdere ontwikkeling van de app. Elke abonnee maakt echt het verschil.
 
-GEMAAKT DOOR ÉÉN ONTWIKKELAAR
-Habitt wordt gebouwd en onderhouden door één ontwikkelaar. Elke functie is beschikbaar, zonder limiet op het aantal gewoontes dat je kunt bijhouden. Abonnementen ondersteunen de verdere ontwikkeling van de app — elke abonnee maakt echt verschil.
-
-Feedback, ideeën of bugmeldingen zijn welkom. Laat een beoordeling achter of neem contact op — het helpt meer dan je denkt.
+Feedback, ideeën of bugmeldingen zijn welkom. Laat een review achter of neem contact op, het helpt meer dan je denkt.
 
 Gebruiksvoorwaarden: https://ashellz.github.io/habitt_v2/tos.html
 

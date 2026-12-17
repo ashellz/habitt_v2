@@ -1,44 +1,45 @@
-Habitt je aplikacija za praćenje navika izgrađena oko jedne ideje: tvoji podaci pripadaju tebi.
-Nije potreban profil. Nije potreban internet. Nema analitike, nema reklama.
+Izgradi svakodnevne navike i održi nizove, bez odricanja od svojih podataka.
 
-PRATI NA SVOJ NAČIN
-Odaberi kako se mjeri svaka navika: po količini (čaše vode, pročitane stranice, ponavljanja) ili po vremenu (minute vježbanja, sati učenja). Postavi cilj koji odgovara tvom životu i povećavaj ga kako napreduješ.
+Habitt je privatni tracker navika i planer rutina koji radi potpuno offline. Račun nije potreban. Bez analitike, bez reklama. Sve ostaje na tvom uređaju, osim ako odlučiš sinkronizirati ili napraviti sigurnosnu kopiju.
 
-Prilagodite navike za određene dane, a ne svaki dan:
-• Dnevno, sedmično, mjesečno ili svaki određeni dan
-• Određeni odabrani dani u sedmici ili mjesecu
-• Organiziraj po dijelu dana: Jutro, Poslijepodne, Večer ili Bilo Kada
+Prati na svoj način
+Odaberi kako se mjeri svaka navika: količinom (čaše vode, pročitane stranice, ponavljanja) ili vremenom (minute vježbanja, sati učenja). Postavi cilj koji odgovara tvom životu i podiži ga kako napreduješ.
+• Dnevno, tjedno, mjesečno ili prilagođeni intervali
+• Određeni dani u tjednu ili mjesecu
+• Organiziraj rutinu prema dobu dana: jutro, poslijepodne, večer ili bilo kada
 
-OSTANI MOTIVIRAN
-Habitt prati tvoj streak i najduži streak za svaku naviku. Ali nije strog.
+Nizovi koji te ne kažnjavaju
+Habitt bilježi tvoj trenutni i najduži niz za svaku naviku, ali bez strogoće.
 
-Snaga navike prati tvoju konzistentnost i djeluje kao osobni trener. Ako izostagneš nekoliko dana, reći će ti da je tvoj cilj možda preambiciozan i predložiti da ga smanjiš. Ako te ide odlično, potaknut će te da povećaš cilj. Susreće te tamo gdje jesi, ne tamo gdje misliš da bi trebao biti.
+Snaga navike prati tvoju nedavnu dosljednost i djeluje kao osobni trener. Ako propustiš nekoliko dana, predložit će manji cilj. Ide ti odlično? Potaknut će te da ciljaš više. Dočekuje te tamo gdje jesi, a ne tamo gdje misliš da bi trebao biti.
 
-VIDI NAPREDAK
-• Heatmapa i kalendar dovršetka za svaku naviku
-• Povijest streakova i statistike
-• Snaga navike s analizom napretka
+Vidi svoj napredak
+• Toplinska karta i kalendar završenih navika za svaku naviku
+• Povijest nizova i statistika
+• Ocjena snage s uvidom u trendove
 
-PODSJETNICI
-Dodaj više obavijesti bilo kojoj navici. Konfiguriraj ih tačno kada trebaš i u kojem danu u sedmici - nema više zaboravljanja.
+Podsjetnici i alarmi
+Dodaj više podsjetnika svakoj navici, točno u dane i sate koje trebaš. Za navike koje ne smiješ propustiti, poput lijekova, uključi alarm koji zvoni dok ga ne ugasiš. Odaberi zvuk obavijesti za svaku naviku.
 
-BACKUP
-Habitt sve čuva na tvom uređaju. Ako želiš kopiju u cloudu, poveži Google račun i aplikacija automatski sinkronizira enkriptovanu sigurnosnu kopiju na tvoj vlastiti Google Drive. Podaci su enkriptovani na uređaju s AES-256 prije nego što se ikad prenesu. Mi ih ne možemo čitati, niti itko drugi.
+Widgeti i Apple Watch
+• Widgeti za početni zaslon: tvoj niz, tvoj tjedan, današnji napredak i što slijedi
+• Apple Watch: označavaj navike, bilježi količine i minute te vidi kada je tvoj dan gotov
 
-BRZI POČETAK
-Prebaci sve navike iz drugih aplikacija poput HabitKit-a. Koristi spremne navike za početak za samo nekoliko sekundi: rano ustajanje, rano lijeganje, teretana, trčanje, hodanje, pijenje vode, pranje zuba, njega kože, prehrana, učenje, čitanje, lijekovi, produktivne sesije i još mnogo toga.
+Sinkronizacija s Apple Zdravljem
+Koraci, san, vježbanje, minute svjesnosti i kalorije dolaze izravno iz Apple Zdravlja. Samo za čitanje, a sve ostaje na tvom uređaju.
 
-WIDGETI I APPLE WATCH
-• Widgeti na početnom zaslonu: tvoj streak, tvoj tjedan, današnji napredak i što slijedi.
-• Apple Watch: označi navike, unesi količine i minute i vidi kad je dan završen.
+Sinkronizacija i sigurnosna kopija, po tvom izboru
+Habitt sve sprema na tvom uređaju i ne treba mu internet ni račun. Ako želiš kopiju ili navike na više uređaja, odaberi što ti odgovara:
+• Tvoj vlastiti prostor za pohranu, bez Habitt računa: uključi iCloud sigurnosnu kopiju i Habitt sprema šifriranu kopiju u tvoj iCloud, a ključ se čuva u iCloud privjesku ključeva. Tvoji se podaci šifriraju na uređaju pomoću AES-256 prije prijenosa. Mi ih ne možemo čitati, a ni itko drugi.
+• Habitt Sync, jednostavna i brza opcija: sinkronizacija u stvarnom vremenu među tvojim uređajima u nekoliko sekundi. Tvoje su navike šifrirane od kraja do kraja, pa ih ni Habitt ni Google ne mogu čitati. Prijavi se putem Applea, Googlea ili e-pošte da ga uključiš.
+Obje su opcionalne, a aplikacija potpuno radi i bez njih.
 
-IZGLED
-Tamni i svijetli način prikaza.
+Brzi početak
+Uvezi svoje navike iz drugih aplikacija za praćenje navika, poput HabitKita, ili odaberi gotov predložak: rano ustajanje, rano liježenje, teretana, trčanje, hodanje, pijenje vode, pranje zubi, njega kože, prehrana, učenje, čitanje, lijekovi, sesije produktivnosti i više.
 
-NAPRAVIO JEDAN DEVELOPER
-Habitt izrađuje i održava jedan developer. Svaka funkcija dostupna je bez ograničenja. Pretplate podržavaju daljnji razvoj aplikacije - svaki pretplatnik stvarno čini razliku.
+Napravio jedan developer
+Habitt gradi i održava jedan developer. Broj navika koje možeš pratiti nije ograničen, a imaš tamni i svijetli način rada te teme boja. Pretplate su opcionalne i podupiru daljnji razvoj aplikacije. Svaki pretplatnik stvarno čini razliku.
 
-Povratne informacije, ideje ili prijave grešaka su dobrodošle. Ostavi recenziju ili kontaktiraj nas - pomaže više nego što misliš.
+Povratne informacije, ideje i prijave grešaka su dobrodošle. Ostavi recenziju ili nam se javi, pomaže više nego što misliš.
 
 Uvjeti korištenja: https://ashellz.github.io/habitt_v2/tos.html
-
