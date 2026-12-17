@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Habitt v2** is a privacy-first, local-first habit tracking Flutter app (iOS, Android, web, desktop). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. No analytics or server-side data collection.
+**Habitt v2** is a privacy-first, local-first habit tracking Flutter app (iOS, Android, web, desktop). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. Optional Habitt Sync (end-to-end encrypted, our own Firebase backend) is the only feature that stores data on our servers, and only with an account. No analytics.
 
 - **App ID:** `com.shellz.habitt`
 - **Version:** 2.3.0+84
@@ -82,13 +82,21 @@ After modifying any `@HiveType` / `@HiveField` annotated model, regenerate with 
 
 ### Localization
 
-Configured via `l10n.yaml`. ARB files are in `lib/l10n/`. Localized strings are accessed through the generated `AppLocalizations` class. After adding/modifying ARB entries, run `flutter gen-l10n` or `build_runner build`.
+Configured via `l10n.yaml`. ARB files are in `lib/l10n/`. Localized strings are accessed through the generated `AppLocalizations` class. After adding/modifying ARB entries, run `flutter gen-l10n` or `build_runner build`. Translate with the `arb-translate` skill, never by hand.
+
+**Button text rule:** text for a button (dialog actions, CTAs) must be short, usually one verb ("Update", not "Update Habitt"; "Aktualisieren" not "Habitt aktualisieren"). German, French, Spanish, Portuguese and Bosnian run 30-50 % longer than English and get cut off with an ellipsis in half-width buttons, so shorten the English first and check the longest locale fits. Put "button label" in the key's `@key` description so translators shorten it too.
 
 ### Backup & Sync System
 
 The backup/sync system (Google Drive and iCloud cloud backends, plus local file export/import and PIN-protected key wrapping) is documented in full at [`docs/backup_system.md`](docs/backup_system.md). Read it before touching any backup, sync, encryption, or cloud storage integration code.
 
 **Maintenance rule:** Any change to the backup system must also update `docs/backup_system.md`.
+
+### Habitt Sync (real-time sync)
+
+Optional end-to-end encrypted real-time sync between a user's devices through Firebase (Firestore, Storage, Cloud Functions in `europe-west1`), behind `kHabittSyncEnabled`. Key bundle, Recovery Code, QR/code pairing, the sync engine (`lib/services/habitt_sync/`, `backup_provider_habitt_sync.dart`), server rules, the free period (`config/sync.freeUntil`) and the "update to continue" message are documented in full at [`docs/realtime_sync.md`](docs/realtime_sync.md); decisions are in `openspec/changes/add-habitt-sync/design.md`. Read it before touching Habitt Sync, `firestore.rules`, `storage.rules` or `functions/`.
+
+**Maintenance rule:** Any change to Habitt Sync must also update `docs/realtime_sync.md`.
 
 ### Notification Sounds
 

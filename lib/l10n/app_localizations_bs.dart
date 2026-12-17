@@ -4526,7 +4526,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'Habitt Sync je sada dio Habitt Plusa. Ažurirajte Habitt da biste ga nastavili koristiti.';
 
   @override
-  String get habittSyncUpdate => 'Ažuriraj Habitt';
+  String get habittSyncUpdate => 'Ažuriraj';
 
   @override
   String get supportAskTitle => 'Sviđa ti se Habitt?';

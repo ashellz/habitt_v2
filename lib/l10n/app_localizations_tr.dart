@@ -4530,7 +4530,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Habitt Sync artık Habitt Plus\'ın bir parçası. Kullanmaya devam etmek için Habitt\'i güncelleyin.';
 
   @override
-  String get habittSyncUpdate => 'Habitt\'i güncelle';
+  String get habittSyncUpdate => 'Güncelle';
 
   @override
   String get supportAskTitle => 'Habitt\'i sevdin mi?';
