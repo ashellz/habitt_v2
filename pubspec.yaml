@@ -54,7 +54,7 @@ dependencies:
   inner_glow: ^1.0.0
   awesome_notifications_core: ^0.10.1
   awesome_notifications: ^0.12.1
-  cupertino_native_better: ^1.6.0
+  cupertino_native_better: 2.14.0
   device_info_plus:
   confetti: ^0.8.0
   cryptography: ^2.7.0
@@ -113,8 +113,6 @@ dev_dependencies:
 dependency_overrides:
   icloud_storage:
     path: packages/icloud_storage
-  cupertino_native_better:
-    path: packages/cupertino_native_better
   # permission_handler ^13.0.1 pulls in permission_handler_android ^14.0.0,
   # which bumps compileSdk to 37 (a preview-only platform not resolvable on
   # fresh CI machines). Pin to 13.0.1, the last release on stable compileSdk

@@ -380,10 +380,11 @@ packages:
   cupertino_native_better:
     dependency: "direct main"
     description:
-      path: "packages/cupertino_native_better"
-      relative: true
-    source: path
-    version: "1.6.0"
+      name: cupertino_native_better
+      sha256: "6e42137e0b2e0371b0bdf06760f235f455a3d395efdaf61e999697a7fb9c66b6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.14.0"
   dart_style:
     dependency: transitive
     description:

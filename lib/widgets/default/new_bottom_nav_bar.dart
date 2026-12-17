@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/pages/home_page.dart';
@@ -8,11 +9,15 @@ import 'package:provider/provider.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 
 class NewBottomNavBar extends StatefulWidget {
+  /// The selected tab, owned by HomePage. The bar never keeps its own copy,
+  /// so the native Liquid Glass bar always receives one stable index.
+  final int currentIndex;
   final ValueChanged<int>? onItemTapped;
   final bool supportsLiquidGlass;
 
   const NewBottomNavBar({
     super.key,
+    required this.currentIndex,
     this.onItemTapped,
     required this.supportsLiquidGlass,
   });
@@ -22,16 +27,9 @@ class NewBottomNavBar extends StatefulWidget {
 }
 
 class _NewBottomNavBarState extends State<NewBottomNavBar> {
-  int _selectedIndex = 0;
   Locale? _lastLocale;
 
   List<NavItemData> _navItems = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedIndex = 0;
-  }
 
   @override
   void didChangeDependencies() {
@@ -68,12 +66,6 @@ class _NewBottomNavBarState extends State<NewBottomNavBar> {
         defaultLabel: loc.profile,
       ),
     ];
-
-    _selectedIndex = _navItems.indexWhere((item) => item.id == "home");
-
-    if (_selectedIndex == -1) {
-      _selectedIndex = 0;
-    }
   }
 
   Widget _buildNavItem(int index, bool isGlassFeel) {
@@ -81,7 +73,7 @@ class _NewBottomNavBarState extends State<NewBottomNavBar> {
 
     final item = _navItems[index];
     // Use hovered index during dragging, otherwise use selected index
-    final isHighlighted = _selectedIndex == index;
+    final isHighlighted = widget.currentIndex == index;
 
     Color getItemColor() {
       if (isHighlighted) {
@@ -102,14 +94,7 @@ class _NewBottomNavBarState extends State<NewBottomNavBar> {
         color: Colors.transparent,
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: () {
-            if (_selectedIndex != index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            }
-            widget.onItemTapped?.call(index);
-          },
+          onTap: () => widget.onItemTapped?.call(index),
           child: TweenAnimationBuilder<Color?>(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
@@ -185,40 +170,36 @@ class _NewBottomNavBarState extends State<NewBottomNavBar> {
     final platform = Theme.of(context).platform;
 
     if (platform == TargetPlatform.iOS && widget.supportsLiquidGlass) {
-      final brightness =
-          MediaQuery.of(context).platformBrightness == Brightness.dark
-              ? 'dark'
-              : 'light';
+      // Same setup as coaching-app: no key, so the native UITabBar is created
+      // once and only updated in place (tint, labels, theme, index). A key
+      // that changed with theme/colour/locale tore the native bar down and
+      // re-created it. CNTabBar takes light/dark from CupertinoTheme, so pass
+      // the app's theme rather than the device setting.
       return Expanded(
-        child: CNTabBar(
-          key: ValueKey(
-            'cn_tabbar_${cp.isDark}_${cp.main.value}_${widget.supportsLiquidGlass}_${brightness}_${loc.localeName}',
+        child: CupertinoTheme(
+          data: CupertinoTheme.of(context).copyWith(
+            brightness: cp.isDark ? Brightness.dark : Brightness.light,
           ),
-          tint: cp.main,
-          height: widget.supportsLiquidGlass ? 100 : 88,
-          iconSize: 20,
-          items: [
-            CNTabBarItem(label: loc.home, icon: CNSymbol('house')),
-            CNTabBarItem(
-              label:
-                  "${loc.habits[0].toUpperCase()}${loc.habits.substring(1).toLowerCase()}",
-              icon: CNSymbol('square.grid.2x2'),
-            ),
-            CNTabBarItem(label: loc.calendar, icon: CNSymbol('calendar')),
-            CNTabBarItem(
-              label: loc.profile,
-              icon: CNSymbol('person.crop.circle'),
-            ),
-          ],
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            if (_selectedIndex != index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            }
-            widget.onItemTapped?.call(index);
-          },
+          child: CNTabBar(
+            tint: cp.main,
+            height: widget.supportsLiquidGlass ? 100 : 88,
+            iconSize: 20,
+            items: [
+              CNTabBarItem(label: loc.home, icon: CNSymbol('house')),
+              CNTabBarItem(
+                label:
+                    "${loc.habits[0].toUpperCase()}${loc.habits.substring(1).toLowerCase()}",
+                icon: CNSymbol('square.grid.2x2'),
+              ),
+              CNTabBarItem(label: loc.calendar, icon: CNSymbol('calendar')),
+              CNTabBarItem(
+                label: loc.profile,
+                icon: CNSymbol('person.crop.circle'),
+              ),
+            ],
+            currentIndex: widget.currentIndex,
+            onTap: (index) => widget.onItemTapped?.call(index),
+          ),
         ),
       );
     }
