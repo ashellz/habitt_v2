@@ -418,6 +418,7 @@ class _HomePageState extends State<HomePage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   NewBottomNavBar(
+                    currentIndex: _currentPageIndex,
                     onItemTapped: _onPageChangedByNavBar,
                     supportsLiquidGlass: _supportsLiquidGlass,
                   ),
