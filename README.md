@@ -10,11 +10,15 @@
 
 A privacy-first, local-first habit tracker for iOS and Android, built with Flutter.
 
-All data lives on your device. No analytics, no server-side data collection, no accounts required. Optional encrypted backup to your own Google Drive or iCloud, or a manual local backup file.
+**Website: [ashellz.github.io/habitt_v2](https://ashellz.github.io/habitt_v2/)**
+
+All data lives on your device. No analytics, no accounts required. Optional encrypted backup to your own Google Drive or iCloud, a manual local backup file, or the new end-to-end encrypted **Habitt Sync** to keep your devices in sync.
 
 ---
 
 ## Available on
+
+Website: https://ashellz.github.io/habitt_v2/
 
 iOS (App Store): https://apps.apple.com/ba/app/habitt-private-habit-tracker/id6745617462
 Android (Google Play): https://play.google.com/store/apps/details?id=com.shellz.habitt&hl=en
@@ -64,6 +68,14 @@ Quick-start habits: wake up early, go to bed early, brush teeth, skin care, show
 - Today's habits on your wrist: check off or un-check habits, log amounts and durations, see Day complete with your streak
 - The phone stays the source of truth: the watch syncs straight with your phone (WatchConnectivity / Wear OS Data Layer), no server in between
 
+**Habitt Sync (new in 2.7)**
+- Real-time sync between your devices within seconds, optional and opt-in
+- End-to-end encrypted: your habits are encrypted on your device (AES-256-GCM) before upload, so neither Habitt nor Google can read them
+- Sign in with Google, Apple or email, add a new device by scanning a QR code or typing a short pairing code
+- A Recovery Code lets you restore your keys if you lose all your devices
+- Free until April 30, 2027, afterwards a subscription that only covers the costs of running it
+- Works alongside Google Drive / iCloud backup, which stay as they are
+
 **Appearance**
 - Dark and light mode
 - Design done by professional designers, no AI-slop
@@ -71,6 +83,7 @@ Quick-start habits: wake up early, go to bed early, brush teeth, skin care, show
 
 **Backup**
 - Optional cloud backup via Google Drive or iCloud, data stays on your own account, never on our servers
+- Or use Habitt Sync (above) for live, end-to-end encrypted sync between devices
 - Create local backups, export/import a backup file directly on your device, no account needed
 - Local AES-256-GCM encryption (PBKDF2-HMAC-SHA256, 200 000 iterations), with optional PIN protection on the encryption key
 
@@ -116,7 +129,8 @@ Other features:
 | Health data | `health` (Apple HealthKit / Health Connect, read-only) |
 | Charts | fl_chart |
 | Backup storage | Google Drive API, iCloud (`icloud_storage`) |
-| Auth (backup only) | Firebase Auth + Google Sign-In |
+| Auth (backup & sync) | Firebase Auth (Google, Apple, email) |
+| Sync backend | Firebase (Firestore, Storage, Cloud Functions), end-to-end encrypted |
 | Subscriptions | RevenueCat |
 | Encryption | `cryptography` package (AES-256-GCM) |
 | Secure storage | flutter_secure_storage (platform keychain) |
@@ -258,7 +272,7 @@ This project is licensed under the **[Business Source License 1.1](LICENSE)** (B
 | Privacy Policy | [ashellz.github.io/habitt_v2/privacy](https://ashellz.github.io/habitt_v2/privacy) |
 | Terms of Service | [ashellz.github.io/habitt_v2/tos](https://ashellz.github.io/habitt_v2/tos) |
 
-**Privacy at a glance:** Habitt does not collect your habit data. Everything stays on your device. If you enable Google Drive sync, data is encrypted on-device before transfer — we cannot read it. No analytics, no ads. See the full [Privacy Policy](https://ashellz.github.io/habitt_v2/privacy) for details.
+**Privacy at a glance:** Habitt does not collect your habit data. Everything stays on your device. If you enable Google Drive backup or Habitt Sync, data is encrypted on-device before transfer — we cannot read it. No analytics, no ads. See the full [Privacy Policy](https://ashellz.github.io/habitt_v2/privacy) for details.
 
 **Terms at a glance:** You own your data; we own the app code. Habitt Sync is free until April 30, 2027; after that it needs a subscription that only covers the costs of running it. The app is provided "as is" — always maintain your own backups. See the full [Terms of Service](https://ashellz.github.io/habitt_v2/tos) for details.
 
