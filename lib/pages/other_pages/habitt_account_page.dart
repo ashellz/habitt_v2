@@ -12,6 +12,7 @@ import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_text_field.dart';
+import 'package:habitt/widgets/habitt_sync/bloom_route.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,9 +30,10 @@ class HabittAccountPage extends StatefulWidget {
       sync.stage == HabittSyncStage.signedOut && sync.existingAccount == null;
 
   static Future<bool> open(BuildContext context) async =>
-      await Navigator.of(context, rootNavigator: true).push<bool>(
-        MaterialPageRoute(builder: (_) => const HabittAccountPage()),
-      ) ??
+      await Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push<bool>(BloomRoute(builder: (_) => const HabittAccountPage())) ??
       false;
 
   @override
@@ -185,6 +187,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
     final cp = context.watch<ColorProvider>();
     final backToLogin = _step == _Step.forgotPassword;
     final icons = cp.isDark ? Brightness.light : Brightness.dark;
+    final intro = BloomRoute.introOf(context);
 
     return PopScope(
       canPop: !backToLogin,
@@ -201,11 +204,16 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
           systemNavigationBarContrastEnforced: false,
         ),
         child: Scaffold(
-          backgroundColor: cp.bg,
+          // painted by [_GlowPainter], so it can fade in with the bloom
+          backgroundColor: Colors.transparent,
           body: GestureDetector(
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: CustomPaint(
-              painter: _GlowPainter(isDark: cp.isDark),
+              painter: _GlowPainter(
+                isDark: cp.isDark,
+                background: cp.bg,
+                intro: intro,
+              ),
               child: SafeArea(
                 minimum: const EdgeInsets.only(bottom: 24),
                 child: Padding(
@@ -216,7 +224,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
                         maxWidth: 440,
                         maxHeight: 680,
                       ),
-                      child: _card(cp),
+                      child: BloomCard(intro: intro, child: _card(cp, intro)),
                     ),
                   ),
                 ),
@@ -228,7 +236,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
     );
   }
 
-  Widget _card(ColorProvider cp) {
+  Widget _card(ColorProvider cp, ValueListenable<double> intro) {
     final (top, bottom) = switch (_step) {
       _Step.login => _form(cp, signUp: false),
       _Step.signUp => _form(cp, signUp: true),
@@ -253,13 +261,17 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: top,
+                          children: bloomStagger(intro, top),
                         ),
                         Padding(
                           padding: const EdgeInsets.only(top: 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: bottom,
+                            children: bloomStagger(
+                              intro,
+                              bottom,
+                              firstIndex: bloomSlots(top),
+                            ),
                           ),
                         ),
                       ],
@@ -501,17 +513,31 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   );
 }
 
-/// The blurred blue and green glow behind the card, in the proportions of the
-/// 375 × 812 design. Painted because flutter_svg can't blur.
+/// The page background and the blurred blue and green glow behind the card, in
+/// the proportions of the 375 × 812 design. Painted because flutter_svg can't
+/// blur. While the page opens, both follow [intro] (see [Bloom]).
 class _GlowPainter extends CustomPainter {
-  const _GlowPainter({required this.isDark});
+  _GlowPainter({
+    required this.isDark,
+    required this.background,
+    required this.intro,
+  }) : super(repaint: intro);
 
   final bool isDark;
+  final Color background;
+  final ValueListenable<double> intro;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = intro.value;
+    final scale = Bloom.glowScale(t);
+    final opacity = Bloom.glowOpacity(t);
     canvas
       ..clipRect(Offset.zero & size)
+      ..drawRect(
+        Offset.zero & size,
+        Paint()..color = background.withValues(alpha: Bloom.background(t)),
+      )
       ..scale(size.width / 375, size.height / 812);
 
     void glow(Offset center, double rx, double ry, double degrees, Color c) {
@@ -520,9 +546,13 @@ class _GlowPainter extends CustomPainter {
         ..translate(center.dx, center.dy)
         ..rotate(degrees * math.pi / 180)
         ..drawOval(
-          Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: rx * 2 * scale,
+            height: ry * 2 * scale,
+          ),
           Paint()
-            ..color = c
+            ..color = c.withValues(alpha: c.a * opacity)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 112.9),
         )
         ..restore();
@@ -545,5 +575,8 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) => old.isDark != isDark;
+  bool shouldRepaint(_GlowPainter old) =>
+      old.isDark != isDark ||
+      old.background != background ||
+      old.intro != intro;
 }

@@ -102,7 +102,7 @@ Where the Phase 0 code differs from the plan (§4, §8, §9) beyond decisions D2
 
 ## Phase 1 notes (2026-12-12)
 
-Everything is behind the compile-time flag `kHabittSyncEnabled` (`lib/config/feature_flags.dart`), off by default. Turn it on with `--dart-define=HABITT_SYNC=true`. With it off, no Firestore / App Check start-up runs, the provider isn't registered and nothing shows in the app.
+Everything is behind the compile-time flag `kHabittSyncEnabled` (`lib/config/feature_flags.dart`), on by default since the owner's test week, always off on the web (2.18). Leave it out with `--dart-define=HABITT_SYNC=false`. With it off, no Firestore / App Check start-up runs, the provider isn't registered and nothing shows in the app.
 
 **Where things are:** `lib/services/habitt_auth_service.dart`, `lib/services/habitt_key_manager.dart`, `lib/services/habitt_sync/` (crypto, Recovery Code, vault and pairing stores, pairing roles), `lib/providers/habitt_sync_provider.dart` (which step this device is at), `lib/widgets/habitt_sync/` (sheets). Entry point: a row in the Backup & Sync sheet.
 
@@ -146,7 +146,7 @@ An attacker gets one blind 1-in-a-million try per session, and a miss shows as d
 
 ### Trying it on two phones (and task 1.10)
 
-1. Build for both phones with `--dart-define=HABITT_SYNC=true`.
+1. Build for both phones (Habitt Sync is on by default).
 2. Phone 1: profile → Backup & Sync → Habitt Sync → sign in with a **test** account → Set up → save the Recovery Code.
 3. Phone 2: sign in with the same account → Link with another device (shows a QR code).
 4. Phone 1: Link another device → scan it (the QR code is right on "Unlock Habitt Sync"). Both say "Device linked". For the short code, choose "Use a code instead" on both.
@@ -204,7 +204,7 @@ A change that can't be decrypted is skipped and never deleted by this device. Ev
 
 ### Trying the sync on two phones
 
-Build both with `--dart-define=HABITT_SYNC=true`, use a **test** account and make a local backup first.
+Build both as usual (Habitt Sync is on by default), use a **test** account and make a local backup first.
 
 1. Phone 1: set up Habitt Sync. The card says "Everything is up to date".
 2. Phone 2, no habits: log in, scan its QR code with phone 1 ("Link another device"). The habits appear without a question.

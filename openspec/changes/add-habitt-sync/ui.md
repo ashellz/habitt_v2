@@ -1,6 +1,6 @@
 # Habitt Sync UI: what exists and what gets redesigned
 
-The Phase 1 screens work but are placeholders. They get redesigned (tasks 2.11–2.13) before anyone outside the team sees them (beta, 3.4). Nothing here is visible without `--dart-define=HABITT_SYNC=true`.
+The Phase 1 screens work but are placeholders. They get redesigned (tasks 2.11–2.13) before anyone outside the team sees them (beta, 3.4). Nothing here is visible in a build with `--dart-define=HABITT_SYNC=false`.
 
 ## Rules for the redesign
 
