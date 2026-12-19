@@ -15,7 +15,7 @@ After `freeUntil`, Habitt Sync SHALL require an active `plus` entitlement (Habit
 - **THEN** sync works normally on all their devices, whichever store they bought on
 
 ### Requirement: Habitt Plus paywall
-The paywall SHALL offer Habitt Plus as a monthly plan with a 1-week store free trial, a yearly plan with a 1-month store free trial, and a lifetime purchase, shown side by side with the trial stated on each plan. It SHALL be skippable and SHALL NOT require a Habitt account. It SHALL appear once at the end of onboarding and afterwards only when the user taps a Plus feature or when Habitt Sync access ends. A user who skips SHALL keep using the free app; there SHALL be no trial outside the stores.
+The paywall SHALL offer Habitt Plus as a monthly plan with a 1-week store free trial, a yearly plan with a 1-week store free trial, and a lifetime purchase, shown side by side with the trial stated on each plan. It SHALL be skippable and SHALL NOT require a Habitt account. It SHALL appear once at the end of onboarding and afterwards only when the user taps a Plus feature or when Habitt Sync access ends. A user who skips SHALL keep using the free app; there SHALL be no trial outside the stores.
 
 #### Scenario: User skips the paywall
 - **WHEN** a new user skips the paywall at the end of onboarding
@@ -23,7 +23,7 @@ The paywall SHALL offer Habitt Plus as a monthly plan with a 1-week store free t
 
 #### Scenario: User picks the yearly plan
 - **WHEN** a user who has not had a Habitt Plus trial picks the yearly plan
-- **THEN** the store starts a 1-month free trial and Plus features, Habitt Sync included, unlock right away
+- **THEN** the store starts a 1-week free trial and Plus features, Habitt Sync included, unlock right away
 
 ### Requirement: Access-ended paywall
 The app SHALL NOT announce the end of the free period in advance. When access ends, a Habitt Sync user without a subscription SHALL see the paywall, which explains that real-time sync costs money to run and now needs Habitt Plus, states the date server data will be deleted, and says that local data stays on the device.

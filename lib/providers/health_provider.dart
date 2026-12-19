@@ -182,24 +182,40 @@ class HealthProvider extends ChangeNotifier {
             )
             .toList();
 
-    // a habit that is unlinked, deleted or paused loses its cursor, so when it
-    // comes back it starts from that day instead of backfilling the gap. A
-    // device that doesn't read Health drops them all: if it's picked later it
-    // starts from that day, never backfilling over the other device's values
+    // a habit that is deleted or paused loses its cursor, so when it comes
+    // back it starts from that day instead of backfilling the gap. A habit
+    // that is only unlinked keeps it: relinking catches up the unlinked days
+    // that were left empty (see HabitProvider.syncHabitFromHealth). A device
+    // that doesn't read Health drops them all: if it's picked later it starts
+    // from that day, never backfilling over the other device's values
     final readsHere = await _readsHealthHere();
     final cursors = await _loadCursors();
     final loadedCursors = Map<int, DateTime>.of(cursors);
     final linkedIds =
         readsHere ? linkedHabits.map((h) => h.id).toSet() : const <int>{};
+    final unlinkedIds =
+        readsHere
+            ? habitProvider.habits
+                .where(
+                  (h) =>
+                      h.healthMetric == null &&
+                      h.isDeleted != true &&
+                      h.isPaused != true,
+                )
+                .map((h) => h.id)
+                .toSet()
+            : const <int>{};
     final before = cursors.length;
-    cursors.removeWhere((id, _) => !linkedIds.contains(id));
+    cursors.removeWhere(
+      (id, _) => !linkedIds.contains(id) && !unlinkedIds.contains(id),
+    );
     if (cursors.length != before) await _saveCursors(cursors);
 
     if (!readsHere && accessLost) {
       accessLost = false;
       notifyListeners();
     }
-    if (linkedIds.isEmpty) return;
+    if (linkedHabits.isEmpty || !readsHere) return;
 
     await ensureAvailabilityChecked();
     if (!isAvailable) return;

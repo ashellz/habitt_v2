@@ -134,10 +134,16 @@ It never re-reads a fixed window on every open.
   first run.
 - **Floor:** `healthBackfillFloor` — never before the habit's `createdAt`, and
   never before the day it was last paused or unpaused (`timestamps['isPaused']`).
-- **Paused, unlinked and deleted habits lose their cursor.** `syncNow` drops the
-  cursor of any habit it doesn't sync, so unpausing (or relinking) starts from
-  that day. Paused habits don't appear on past days, and unpausing must not
-  re-add the paused stretch.
+- **Paused and deleted habits lose their cursor.** `syncNow` drops it, so
+  unpausing starts from that day. Paused habits don't appear on past days, and
+  unpausing must not re-add the paused stretch.
+- **Unlinked habits keep their cursor.** Relinking catches up from it (still
+  capped at 14 days). A past day recorded while the habit was unlinked has no
+  `healthMetric` on its day copy; if nothing was logged on it
+  (`hasAnyProgress()` is false), `syncHabitFromHealth` gives it the live
+  habit's link back (`Habit.adoptHealthLink`: metric, tracking type, targets,
+  workout filter, bedtime setting, tolerance) and fills it from Health. A day
+  with progress logged by hand while unlinked keeps it and stays unlinked.
 - **Which days are written:** days the habit isn't on (before it existed, not
   scheduled) are skipped without a Health read
   (`HabitProvider.canSyncHealthDay`). Days with `healthManualOverride` keep
