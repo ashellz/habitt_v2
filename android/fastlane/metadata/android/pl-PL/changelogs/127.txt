@@ -1,0 +1,1 @@
+Nowa opcja Habitt Sync – nowy sposób synchronizowania nawyków między urządzeniami w czasie rzeczywistym (szyfrowanie end-to-end). Synchronizacja jest też szybsza i bardziej niezawodna w przypadku pozostałych opcji. Ta aktualizacja zawiera również ulepszenia projektu i poprawki błędów w całej aplikacji.

@@ -1,0 +1,1 @@
+Nieuwe Habitt Sync-optie: een nieuwe manier om je gewoontes in realtime te synchroniseren tussen apparaten (end-to-end versleuteld). Synchroniseren is ook sneller en betrouwbaarder bij de andere opties. Deze update bevat bovendien ontwerpverbeteringen en bugfixes in de hele app.

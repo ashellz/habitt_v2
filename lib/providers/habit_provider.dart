@@ -2679,6 +2679,18 @@ class HabitProvider extends ChangeNotifier {
       return const HealthApplyOutcome(HealthApplyStatus.skipped);
     }
 
+    // a past day recorded while the habit was unlinked: once it's linked again
+    // the catch-up fills that day from Health, but only if nothing was logged
+    // on it by hand meanwhile
+    if (daySimple != todaySimple &&
+        habit.healthMetric == null &&
+        !habit.hasAnyProgress()) {
+      final live = _liveHabit(id);
+      if (live != null && live.healthMetric == metric) {
+        habit.adoptHealthLink(live);
+      }
+    }
+
     // if habit got unlinked by user, dont apply wrongly,
     // instead wait for next sync to reapply if linked differently
     if (habit.healthMetric != metric) {

@@ -1,0 +1,1 @@
+Nouvelle option Habitt Sync : une nouvelle façon de synchroniser vos habitudes entre vos appareils en temps réel (chiffrement de bout en bout). La synchronisation est aussi plus rapide et plus fiable avec les autres options. Cette mise à jour apporte également des améliorations de design et des corrections de bugs dans toute l'application.

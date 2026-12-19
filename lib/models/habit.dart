@@ -400,6 +400,20 @@ class Habit extends HiveObject {
     insightPopstonedUntil = live.insightPopstonedUntil;
   }
 
+  // A day copy recorded while the habit was unlinked from Health takes the
+  // live habit's link (and the tracking setup that goes with it) back, so a
+  // relink can catch up that day. Only for a day with nothing logged on it.
+  void adoptHealthLink(Habit live) {
+    healthMetric = live.healthMetric;
+    trackingType = live.trackingType;
+    amount = live.amount;
+    amountLabel = live.amountLabel;
+    duration = live.duration;
+    healthWorkoutFilter = live.healthWorkoutFilter;
+    healthBedtimeDayBefore = live.healthBedtimeDayBefore;
+    toleranceMinutes = live.toleranceMinutes;
+  }
+
   // using habit pause history we see if it was paused on a day or not
   bool pausedOnDay(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);

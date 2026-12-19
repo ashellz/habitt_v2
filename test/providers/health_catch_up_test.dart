@@ -271,17 +271,74 @@ void main() {
       expect(service.reads, [_ago(0)]);
     });
 
-    test('an unlinked habit loses its cursor', () async {
-      await seedPrefs(cursors: {1: _ago(5), 2: _ago(2)});
+    test('an unlinked habit keeps its cursor, a deleted one loses it', () async {
+      await seedPrefs(cursors: {1: _ago(5), 2: _ago(2), 3: _ago(2)});
       await habitBox.put(1, stepsHabit(id: 1));
       await habitBox.put(2, buildTestHabit(id: 2)); // no healthMetric
+      await habitBox.put(3, stepsHabit(id: 3)..isDeleted = true);
       final habitProvider = await createInitializedProvider();
       final health = HealthProvider(service: _PerDayHealthService((_) => 3000))
         ..attachHabitProvider(habitProvider);
 
       await health.syncNow();
 
-      expect((await storedCursors()).keys, [1]);
+      expect((await storedCursors()).keys.toSet(), {1, 2});
+    });
+
+    test('relinking catches up the empty days it was unlinked on', () async {
+      await seedPrefs(cursors: {1: _ago(2)});
+      await habitBox.put(1, stepsHabit(id: 1));
+      final habitProvider = await createInitializedProvider();
+      final live = habitProvider.habits.firstWhere((h) => h.id == 1);
+
+      // unlinked yesterday: yesterday's record has no link and no progress
+      live.healthMetric = null;
+      final yesterday = habitProvider
+          .getHabitsFromDay(_ago(1), hydrateMissing: true)
+          .firstWhere((h) => h.id == 1)
+        ..healthMetric = null;
+      await habitProvider.updateHabitInDB(yesterday, day: _ago(1));
+
+      final service = _PerDayHealthService((_) => 7000);
+      final health = HealthProvider(service: service)
+        ..attachHabitProvider(habitProvider);
+      await health.syncNow(); // app opened while unlinked
+      expect(service.reads, isEmpty);
+      expect((await storedCursors())[1], _dayKey(_ago(2)));
+
+      // relinked today
+      live.healthMetric = HealthMetricType.steps;
+      await health.syncNow();
+
+      final filled = habitProvider.habitForDay(1, day: _ago(1));
+      expect(filled?.amountCompleted, 7000);
+      expect(filled?.healthMetric, HealthMetricType.steps);
+      expect(live.amountCompleted, 7000);
+      expect((await storedCursors())[1], _dayKey(_ago(0)));
+    });
+
+    test('relinking keeps what was logged by hand while unlinked', () async {
+      await seedPrefs(cursors: {1: _ago(2)});
+      await habitBox.put(1, stepsHabit(id: 1));
+      final habitProvider = await createInitializedProvider();
+      final live = habitProvider.habits.firstWhere((h) => h.id == 1);
+
+      live.healthMetric = null;
+      final yesterday = habitProvider
+          .getHabitsFromDay(_ago(1), hydrateMissing: true)
+          .firstWhere((h) => h.id == 1)
+        ..healthMetric = null
+        ..amountCompleted = 1234;
+      await habitProvider.updateHabitInDB(yesterday, day: _ago(1));
+
+      live.healthMetric = HealthMetricType.steps;
+      final health = HealthProvider(service: _PerDayHealthService((_) => 7000))
+        ..attachHabitProvider(habitProvider);
+      await health.syncNow();
+
+      final kept = habitProvider.habitForDay(1, day: _ago(1));
+      expect(kept?.amountCompleted, 1234);
+      expect(kept?.healthMetric, isNull);
     });
 
     test('a failed read keeps the cursor on that day so it is retried', () async {
