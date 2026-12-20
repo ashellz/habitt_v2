@@ -251,6 +251,13 @@ data class DayBlock(
 
     fun upNextAt(time: LocalTime): UpNextSection? = upNext[PartOfDay.at(time)]
 
+    /** The day's progress: done habits count 1, partial ones their share. */
+    fun dayProgress(): Double {
+        val h = ringHabits()
+        if (h.isEmpty()) return 0.0
+        return h.sumOf { if (it.isDone) 1.0 else it.progress } / h.size
+    }
+
     companion object {
         fun parse(o: JSONObject): DayBlock {
             val habits = o.optJSONArray("habits").objects().map { h ->

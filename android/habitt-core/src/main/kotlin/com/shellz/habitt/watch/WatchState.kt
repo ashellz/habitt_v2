@@ -2,6 +2,10 @@ package com.shellz.habitt.watch
 
 import com.shellz.habitt.widgets.DayBlock
 import com.shellz.habitt.widgets.HabitLog
+import com.shellz.habitt.widgets.PartOfDay
+import com.shellz.habitt.widgets.StreakInfo
+import com.shellz.habitt.widgets.UpNextSection
+import com.shellz.habitt.widgets.WeekDay
 import com.shellz.habitt.widgets.WidgetHabit
 import com.shellz.habitt.widgets.WidgetSnapshot
 import org.json.JSONObject
@@ -121,6 +125,125 @@ object WatchOverlay {
         val counted = out.ringHabits()
         val done = counted.count { it.isDone }
         return out.copy(done = done, total = counted.size, perfect = counted.isNotEmpty() && done == counted.size)
+    }
+
+    /**
+     * What a tap on an Up next row's indicator does, decided when it runs (the
+     * widget may not have redrawn since an earlier tap): complete a habit not
+     * done, un-complete a done one. Null, so nothing is queued, when the row
+     * was drawn for a day that is no longer shown (the widget hadn't redrawn
+     * after midnight), or the habit is missing or read-only.
+     */
+    fun toggleAction(
+        snapshot: WidgetSnapshot,
+        outbox: List<WatchAction>,
+        habitId: Long,
+        day: String,
+        now: LocalDateTime,
+    ): WatchAction? {
+        val shownDay = snapshot.shownDayKey(now)
+        if (day != shownDay) return null
+        val pending = prune(outbox, snapshot, shownDay)
+        val block = apply(snapshot.blockAt(now), shownDay, pending)
+        val habit = block.habit(habitId)?.takeIf { !it.watchReadOnly } ?: return null
+        val type = if (habit.isDone) WatchAction.Type.UNCOMPLETE else WatchAction.Type.COMPLETE
+        return WatchAction.create(type, habitId, shownDay, now = now)
+    }
+
+    /**
+     * [apply], plus what the home screen widgets draw from the day block: Up
+     * next's sections (as `WidgetSnapshotBuilder._upNext`), and the streak and
+     * today's week marker once the overlay makes the day perfect. The streak's
+     * encouragement line stays as it is until the app rewrites the snapshot.
+     */
+    fun applyForWidgets(
+        block: DayBlock,
+        day: String,
+        strings: WidgetSnapshot.Strings,
+        outbox: List<WatchAction>,
+    ): DayBlock {
+        if (outbox.none { it.day == day }) return block
+        val out = apply(block, day, outbox)
+        var streak = out.streak
+        if (out.perfect && !block.streak.perfectToday) {
+            streak = streak.copy(
+                count = streak.count + 1,
+                perfectToday = true,
+                health = StreakInfo.Health.HEALTHY,
+                week = streak.week.mapIndexed { i, d ->
+                    if (i == streak.week.lastIndex) d.copy(status = WeekDay.Status.PERFECT, progress = 1.0) else d
+                },
+            )
+        } else if (!out.perfect) {
+            val last = streak.week.lastOrNull()
+            if (last != null && (last.status == WeekDay.Status.TODAY || last.status == WeekDay.Status.PARTIAL)) {
+                val progress = out.dayProgress()
+                streak = streak.copy(week = streak.week.mapIndexed { i, d -> if (i == streak.week.lastIndex) d.copy(progress = progress) else d })
+            }
+        }
+        return out.copy(upNext = upNextSections(out, block.upNext, strings), streak = streak)
+    }
+
+    /** Up next's three sections for [block], null in all of them once the day is perfect (Day complete). */
+    fun upNextSections(
+        block: DayBlock,
+        previous: Map<PartOfDay, UpNextSection?>,
+        strings: WidgetSnapshot.Strings,
+    ): Map<PartOfDay, UpNextSection?> =
+        PartOfDay.entries.associateWith { part -> if (block.perfect) null else upNextSection(block, part, previous, strings) }
+
+    /** Category ids as in the app: 1 Any time, 2 Morning, 3 Afternoon, 4 Evening. */
+    private const val ANY_TIME = 1
+    private const val MAX_UP_NEXT_ROWS = 3
+
+    private fun categoryOf(part: PartOfDay) = when (part) {
+        PartOfDay.MORNING -> 2
+        PartOfDay.AFTERNOON -> 3
+        PartOfDay.EVENING -> 4
+    }
+
+    private fun upNextSection(
+        block: DayBlock,
+        part: PartOfDay,
+        previous: Map<PartOfDay, UpNextSection?>,
+        strings: WidgetSnapshot.Strings,
+    ): UpNextSection? {
+        val current = categoryOf(part)
+        val parts = listOf(2, 3, 4)
+        val order = listOf(current, ANY_TIME) + parts.filter { it > current } + parts.filter { it < current }
+        for (category in order) {
+            // optional habits never count towards the day, so Up next skips them
+            val section = block.habits.filter { it.category == category && !it.optional }.toMutableList()
+            if (section.none { !it.isDone }) continue
+            while (section.size > MAX_UP_NEXT_ROWS) {
+                val firstDone = section.indexOfFirst { it.isDone }
+                section.removeAt(if (firstDone >= 0) firstDone else section.lastIndex)
+            }
+            val key = sectionKey(category)
+            return UpNextSection(label = sectionLabel(key, part, previous, strings), icon = key, habitIds = section.map { it.id })
+        }
+        return null
+    }
+
+    /** The snapshot's `icon` for a category, also the key of its label in `strings`. */
+    private fun sectionKey(category: Int) = when (category) {
+        2 -> "morning"
+        3 -> "afternoon"
+        4 -> "evening"
+        else -> "anyTime"
+    }
+
+    /** The label in the app's language; an older snapshot without the labels keeps the one the app wrote. */
+    private fun sectionLabel(
+        key: String,
+        part: PartOfDay,
+        previous: Map<PartOfDay, UpNextSection?>,
+        strings: WidgetSnapshot.Strings,
+    ): String {
+        strings.labels[key]?.takeIf { it.isNotEmpty() }?.let { return it }
+        previous[part]?.takeIf { it.icon == key && it.label.isNotEmpty() }?.let { return it.label }
+        PartOfDay.entries.mapNotNull { previous[it] }.firstOrNull { it.icon == key && it.label.isNotEmpty() }?.let { return it.label }
+        return key
     }
 
     /**

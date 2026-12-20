@@ -136,7 +136,7 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 ### Home Screen Widgets
 
-Read-only iOS/Android home screen widgets (Streak, Streak week, Today ring, Up next) draw a JSON "widget snapshot" the app precomputes (`WidgetSnapshotBuilder`, written by `WidgetSnapshotService` through `home_widget`); widget taps go through `WidgetLaunchHandler`. Documented in full at [`docs/home_widgets.md`](docs/home_widgets.md). Read it before touching the snapshot, the widget services, `habit_progress.dart` or the native widget code.
+iOS/Android home screen widgets (Streak, Streak week, Today ring, Up next) draw a JSON "widget snapshot" the app precomputes (`WidgetSnapshotBuilder`, written by `WidgetSnapshotService` through `home_widget`); widget taps go through `WidgetLaunchHandler`. Up next's checks (iOS 17+, Android) complete / un-complete habits in place: they queue `WatchAction`s into the watch apps' pipeline and draw them through `WatchOverlay.applyForWidgets` until acked. Documented in full at [`docs/home_widgets.md`](docs/home_widgets.md). Read it before touching the snapshot, the widget services, `habit_progress.dart` or the native widget code.
 
 **Maintenance rule:** Any change to the widgets, the snapshot fields or when it is written must also update `docs/home_widgets.md`.
 

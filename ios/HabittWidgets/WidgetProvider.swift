@@ -10,13 +10,46 @@ import os
 struct HabittEntry: TimelineEntry {
   let date: Date
   let snapshot: WidgetSnapshot
+  /// Up next taps not yet confirmed by the app (`watchAcks`).
+  var outbox: [WatchAction] = []
 
-  /// The day block for this entry's time: `tomorrow` from `nextDayStartsAt` on.
-  var block: DayBlock { snapshot.block(at: date) }
+  /// The `yyyy-MM-dd` day this entry shows.
+  var shownDay: String { snapshot.shownDayKey(at: date, calendar: .current) }
+
+  /// The day block for this entry's time (`tomorrow` from `nextDayStartsAt`
+  /// on), with the widget's own unconfirmed taps drawn on top.
+  var block: DayBlock {
+    WatchOverlay.applyForWidgets(
+      snapshot.block(at: date), day: shownDay, strings: snapshot.strings, outbox: outbox)
+  }
+
+  /// The block as the app wrote it.
+  var storedBlock: DayBlock { snapshot.block(at: date) }
 }
 
 enum WidgetStore {
   static let log = Logger(subsystem: "com.shellz.habitt.widgets", category: "timeline")
+
+  /// The widget's unconfirmed taps, after dropping the ones the snapshot
+  /// acknowledges and the ones for a day no longer shown (they stay queued
+  /// for the app: WidgetActionStore.pending).
+  static func outbox(_ snapshot: WidgetSnapshot, now: Date) -> [WatchAction] {
+    guard let store = WidgetActionStore.shared() else { return [] }
+    return pruneOutbox(store, snapshot: snapshot, now: now, calendar: .current)
+  }
+
+  @discardableResult
+  static func pruneOutbox(
+    _ store: WidgetActionStore, snapshot: WidgetSnapshot, now: Date, calendar: Calendar
+  ) -> [WatchAction] {
+    let all = store.outbox().compactMap(WatchAction.init(json:))
+    let kept = WatchOverlay.prune(all, snapshot: snapshot, shownDay: snapshot.shownDayKey(at: now, calendar: calendar))
+    if kept.count != all.count {
+      let ids = Set(kept.map(\.id))
+      store.pruneOutbox { ids.contains(($0["id"] as? String) ?? "") }
+    }
+    return kept
+  }
 
   static func load() -> WidgetSnapshot? {
     let json = UserDefaults(suiteName: WidgetSnapshot.appGroup)?.string(forKey: WidgetSnapshot.storageKey)
@@ -92,8 +125,12 @@ struct HabittProvider: TimelineProvider {
   func getSnapshot(in context: Context, completion: @escaping (HabittEntry) -> Void) {
     let now = Date()
     // the gallery shows sample habits until the user has their own
-    let snapshot = context.isPreview ? WidgetStore.gallery(now: now) : WidgetStore.current(now: now)
-    completion(HabittEntry(date: now, snapshot: snapshot))
+    if context.isPreview {
+      completion(HabittEntry(date: now, snapshot: WidgetStore.gallery(now: now)))
+      return
+    }
+    let snapshot = WidgetStore.current(now: now)
+    completion(HabittEntry(date: now, snapshot: snapshot, outbox: WidgetStore.outbox(snapshot, now: now)))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<HabittEntry>) -> Void) {
@@ -106,17 +143,20 @@ struct HabittProvider: TimelineProvider {
       nextDayStartsAt: stored?.nextDayStartsAt,
       calendar: calendar
     )
-    let entries = dates.map { HabittEntry(date: $0, snapshot: snapshot) }
+    // an entry after midnight drops yesterday's taps itself (applyForWidgets
+    // only draws the entry's own day)
+    let outbox = stored == nil ? [] : WidgetStore.outbox(snapshot, now: now)
+    let entries = dates.map { HabittEntry(date: $0, snapshot: snapshot, outbox: outbox) }
     let formatter = ISO8601DateFormatter()
     formatter.timeZone = calendar.timeZone
     let plan = entries.map { e -> String in
-      let block = e.block == snapshot.today ? "today" : "tomorrow"
+      let block = e.date >= snapshot.nextDayStartsAt ? "tomorrow" : "today"
       let part = PartOfDay.at(e.date, calendar: calendar).rawValue
       let up = e.block.upNext(at: e.date, calendar: calendar)?.label ?? "-"
       return "\(formatter.string(from: e.date)) \(block) \(part) upNext=\(up) streak=\(e.block.streak.count)"
     }
     WidgetStore.log.notice(
-      "\(kind, privacy: .public) day=\(snapshot.dayKey, privacy: .public) snapshot=\(stored != nil, privacy: .public) entries: \(plan.joined(separator: " | "), privacy: .public)"
+      "\(kind, privacy: .public) day=\(snapshot.dayKey, privacy: .public) snapshot=\(stored != nil, privacy: .public) outbox=\(outbox.count, privacy: .public) entries: \(plan.joined(separator: " | "), privacy: .public)"
     )
     completion(Timeline(entries: entries, policy: .atEnd))
   }

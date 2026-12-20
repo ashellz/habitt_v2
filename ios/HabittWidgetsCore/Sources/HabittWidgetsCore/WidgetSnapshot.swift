@@ -447,15 +447,14 @@ public enum WidgetTimeline {
 public enum WidgetLinks {
   public static let home = URL(string: "habitt://widget/home?homeWidget")!
 
+  /// Log progress. No widget sends it anymore; the app still understands it.
   public static func log(_ habitId: Int64) -> URL {
     URL(string: "habitt://widget/log?habit=\(habitId)&homeWidget")!
   }
 
-  /// Today ring: Log progress of the first counted habit not done, home when
-  /// the day is perfect or empty.
-  public static func ring(_ block: DayBlock) -> URL {
-    guard !block.perfect, let next = block.firstNotDone else { return home }
-    return log(next.id)
+  /// Up next rows: the habit's details page, whatever its type or state.
+  public static func details(_ habitId: Int64) -> URL {
+    URL(string: "habitt://widget/details?habit=\(habitId)&homeWidget")!
   }
 }
 

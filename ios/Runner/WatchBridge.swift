@@ -15,6 +15,12 @@ import WatchConnectivity
 // through this bridge (`peekActions` / `removeActions`), on the main thread,
 // so an append can never be lost to a concurrent removal. When the app isn't
 // running, the actions wait for the next launch.
+//
+// Home screen widgets (Up next, iOS 17+) queue the same actions in the App
+// Group (WidgetActionStore, another process), so `peekActions` returns both
+// queues and `removeActions` removes from both. The widget posts a Darwin
+// notification after queueing; a running app drains right away, a suspended
+// one on its next resume (docs/home_widgets.md).
 
 final class WatchBridge: NSObject, WCSessionDelegate {
   static let shared = WatchBridge()
@@ -35,6 +41,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
   /// Starts WCSession. Call from `didFinishLaunching`, so actions that woke
   /// the app in the background are received even before Flutter is up.
   func activate() {
+    observeWidgetActions()
     guard WCSession.isSupported() else { return }
     let session = WCSession.default
     session.delegate = self
@@ -51,9 +58,11 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         if let json = call.arguments as? String { self.push(json) }
         result(nil)
       case "peekActions":
-        result(self.queueJSON())
+        result(self.allActionsJSON())
       case "removeActions":
-        self.remove(ids: Set((call.arguments as? [String]) ?? []))
+        let ids = Set((call.arguments as? [String]) ?? [])
+        self.remove(ids: ids)
+        WidgetActionStore.shared()?.removePending(ids: ids)
         result(nil)
       case "drainDone":
         self.endBackgroundTask()
@@ -109,6 +118,46 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         self.channel?.invokeMethod("actionsAvailable", arguments: nil)
       }
     }
+  }
+
+  // MARK: Home screen widgets → phone
+
+  private var observingWidgetActions = false
+
+  private func observeWidgetActions() {
+    guard !observingWidgetActions else { return }
+    observingWidgetActions = true
+    CFNotificationCenterAddObserver(
+      CFNotificationCenterGetDarwinNotifyCenter(),
+      Unmanaged.passUnretained(self).toOpaque(),
+      { _, observer, _, _, _ in
+        guard let observer else { return }
+        Unmanaged<WatchBridge>.fromOpaque(observer).takeUnretainedValue().widgetActionsAvailable()
+      },
+      WidgetActionStore.actionsAvailableNotification as CFString,
+      nil,
+      .deliverImmediately)
+  }
+
+  /// A widget queued an action while the app is running: drain now.
+  private func widgetActionsAvailable() {
+    onMain {
+      guard self.channel != nil else { return }
+      self.beginBackgroundTask()
+      self.channel?.invokeMethod("actionsAvailable", arguments: nil)
+    }
+  }
+
+  /// The watch queue and the widgets' queue, as one JSON array (Dart dedupes
+  /// and collapses them together).
+  private func allActionsJSON() -> String {
+    let widget = WidgetActionStore.shared()?.pending() ?? []
+    if widget.isEmpty { return queueJSON() }
+    let all = queue() + widget
+    guard let data = try? JSONSerialization.data(withJSONObject: all),
+      let raw = String(data: data, encoding: .utf8)
+    else { return queueJSON() }
+    return raw
   }
 
   private func beginBackgroundTask() {

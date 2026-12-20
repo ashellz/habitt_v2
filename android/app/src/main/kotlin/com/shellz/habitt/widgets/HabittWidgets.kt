@@ -12,9 +12,11 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -35,15 +37,17 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import com.shellz.habitt.R
+import com.shellz.habitt.watch.WatchOverlay
 import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import es.antonborri.home_widget.HomeWidgetGlanceWidgetReceiver
 import java.time.LocalDateTime
 
 /**
- * Base of the four read-only widgets: reads the snapshot from home_widget's
- * preferences on every render, picks today/tomorrow and the part of the day
- * from the clock. Until the app wrote one it shows no habits and a 0 streak.
+ * Base of the four widgets: reads the snapshot from home_widget's preferences
+ * on every render, picks today/tomorrow and the part of the day from the
+ * clock, and draws Up next's unconfirmed taps on top (WidgetOutboxStore).
+ * Until the app wrote a snapshot it shows no habits and a 0 streak.
  */
 abstract class HabittWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -57,7 +61,12 @@ abstract class HabittWidget : GlanceAppWidget() {
             val snapshot = WidgetSnapshot.parse(prefs.getString(WidgetStore.SNAPSHOT_KEY, null))
                 ?: WidgetStore.placeholder(context)
             val now = LocalDateTime.now()
-            Content(context, snapshot, snapshot.blockAt(now), now)
+            // read here, not before provideContent: a running session only
+            // recomposes on an update, it doesn't call provideGlance again
+            val day = snapshot.shownDayKey(now)
+            val outbox = WidgetOutboxStore.shown(context, snapshot, day)
+            val block = WatchOverlay.applyForWidgets(snapshot.blockAt(now), day, snapshot.strings, outbox)
+            Content(context, snapshot, block, now)
         }
     }
 
@@ -191,12 +200,10 @@ class StreakWeekWidget : HabittWidget() {
 class TodayRingWidget : HabittWidget() {
     @Composable
     override fun Content(context: Context, snapshot: WidgetSnapshot, block: DayBlock, now: LocalDateTime) {
-        val next = block.firstNotDone()
-        val tap = if (next == null || block.perfect) WidgetLinks.home(context) else WidgetLinks.log(context, next.id)
         Box(
             modifier = GlanceModifier.fillMaxSize().cornerRadius(24.dp)
                 .background(ImageProvider(R.drawable.widget_bg_plain))
-                .clickable(tap),
+                .clickable(WidgetLinks.home(context)),
             contentAlignment = Alignment.Center,
         ) {
             if (!snapshot.hasHabits) {
@@ -286,7 +293,7 @@ class UpNextWidget : HabittWidget() {
                             Spacer(GlanceModifier.height(d.headerGap.dp))
                             section.habitIds.mapNotNull { block.habit(it) }.take(fit).forEachIndexed { i, habit ->
                                 if (i > 0) Spacer(GlanceModifier.height(d.rowGap.dp))
-                                HabitRow(context, snapshot, habit, d)
+                                HabitRow(context, snapshot, habit, d, snapshot.shownDayKey(now))
                             }
                         }
                         !snapshot.hasHabits -> NoHabitsState(snapshot, 46.dp, 12.5.sp, GlanceModifier.fillMaxSize())
@@ -316,43 +323,84 @@ class UpNextWidget : HabittWidget() {
         }
     }
 
+    /**
+     * A habit that can be checked off: the indicator toggles it in place
+     * (ToggleHabitAction), the rest of the row opens its details. A read-only
+     * one (Health-linked, time of day): the whole row opens details.
+     */
     @Composable
-    private fun HabitRow(context: Context, snapshot: WidgetSnapshot, habit: WidgetHabit, d: Dims) {
+    private fun HabitRow(context: Context, snapshot: WidgetSnapshot, habit: WidgetHabit, d: Dims, day: String) {
         val done = habit.isDone
+        val interactive = !habit.watchReadOnly
+        val details = WidgetLinks.details(context, habit.id)
+        val rowModifier = GlanceModifier.fillMaxWidth().height(d.rowH.dp)
         TintedBox(
             shape = R.drawable.widget_shape_row,
             tint = if (done) WidgetColors.doneRowBorder(snapshot) else WidgetColors.cardBorder,
-            modifier = GlanceModifier.fillMaxWidth().height(d.rowH.dp).clickable(WidgetLinks.log(context, habit.id)),
+            modifier = if (interactive) rowModifier else rowModifier.clickable(details),
         ) {
             TintedBox(
                 shape = R.drawable.widget_shape_row_inner,
                 tint = if (done) WidgetColors.doneRow(snapshot) else WidgetColors.card,
                 modifier = GlanceModifier.fillMaxSize().padding(1.dp),
             ) {
-                Row(
-                    modifier = GlanceModifier.fillMaxSize().padding(start = ((d.rowH - d.disc) / 2 - 2).dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = GlanceModifier.size(d.disc.dp), contentAlignment = Alignment.Center) {
-                        Tinted(ImageProvider(R.drawable.widget_circle), if (done) WidgetColors.doneDisc else WidgetColors.disc, d.disc.dp)
-                        Text(habit.emoji, style = style(d.emoji.sp, WidgetColors.text, align = TextAlign.Center), maxLines = 1)
-                    }
-                    Spacer(GlanceModifier.width(9.dp))
-                    Column(modifier = GlanceModifier.defaultWeight()) {
-                        Text(habit.name, style = style(d.name.sp, WidgetColors.text, FontWeight.Medium), maxLines = 1)
-                        // checkbox habits have no progress text: keep the name centred
-                        if (habit.progressText.isNotBlank()) {
-                            Text(habit.progressText, style = style(d.meta.sp, WidgetColors.subPlain), maxLines = 1)
+                val start = ((d.rowH - d.disc) / 2 - 2).dp
+                if (interactive) {
+                    Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(start = start).clickable(details),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RowBody(habit, d)
+                        }
+                        // the indicator 8 dp from the edge, as before, with a bigger tap target
+                        Box(
+                            modifier = GlanceModifier.width((d.indicator + 16).dp).fillMaxHeight().clickable(
+                                actionRunCallback<ToggleHabitAction>(
+                                    actionParametersOf(ToggleHabitAction.HABIT_ID to habit.id, ToggleHabitAction.DAY to day),
+                                ),
+                            ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Indicator(context, snapshot, habit, d.indicator.dp)
                         }
                     }
-                    Spacer(GlanceModifier.width(6.dp))
-                    Indicator(context, snapshot, habit, d.indicator.dp)
+                } else {
+                    Row(
+                        modifier = GlanceModifier.fillMaxSize().padding(start = start, end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RowBody(habit, d)
+                        Spacer(GlanceModifier.width(6.dp))
+                        Indicator(context, snapshot, habit, d.indicator.dp)
+                    }
                 }
             }
         }
     }
 
-    /** The app's habit indicator: grey check-circle, accent pie, or filled accent check. */
+    /** Emoji disc, name and progress text. */
+    @Composable
+    private fun androidx.glance.layout.RowScope.RowBody(habit: WidgetHabit, d: Dims) {
+        Box(modifier = GlanceModifier.size(d.disc.dp), contentAlignment = Alignment.Center) {
+            Tinted(ImageProvider(R.drawable.widget_circle), if (habit.isDone) WidgetColors.doneDisc else WidgetColors.disc, d.disc.dp)
+            Text(habit.emoji, style = style(d.emoji.sp, WidgetColors.text, align = TextAlign.Center), maxLines = 1)
+        }
+        Spacer(GlanceModifier.width(9.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(habit.name, style = style(d.name.sp, WidgetColors.text, FontWeight.Medium), maxLines = 1)
+            // checkbox habits have no progress text: keep the name centred
+            if (habit.progressText.isNotBlank()) {
+                Text(habit.progressText, style = style(d.meta.sp, WidgetColors.subPlain), maxLines = 1)
+            }
+        }
+    }
+
+    /**
+     * The app's habit indicator: grey check-circle, accent pie, or filled
+     * accent check; a read-only habit not started shows a chevron (its row
+     * opens details) instead of a check that looks tappable.
+     */
     @Composable
     private fun Indicator(context: Context, snapshot: WidgetSnapshot, habit: WidgetHabit, size: Dp) {
         when (habit.state) {
@@ -361,7 +409,9 @@ class UpNextWidget : HabittWidget() {
                 Tinted(ImageProvider(WidgetBitmaps.pie(context, habit.progress)), WidgetColors.accent(snapshot), size)
                 Tinted(ImageProvider(R.drawable.widget_ring_pie), WidgetColors.accentAlpha(snapshot, 0.2f), size)
             }
-            WidgetHabit.State.TODO -> Box(modifier = GlanceModifier.size(size), contentAlignment = Alignment.Center) {
+            WidgetHabit.State.TODO -> if (habit.watchReadOnly) {
+                Tinted(ImageProvider(R.drawable.widget_chevron), WidgetColors.offCheck, size)
+            } else Box(modifier = GlanceModifier.size(size), contentAlignment = Alignment.Center) {
                 Tinted(ImageProvider(R.drawable.widget_ring_thin), WidgetColors.offRing, size)
                 Tinted(ImageProvider(R.drawable.widget_check), WidgetColors.offCheck, size)
             }

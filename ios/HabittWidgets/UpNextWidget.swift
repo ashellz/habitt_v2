@@ -3,8 +3,12 @@ import WidgetKit
 
 // Up next: the current part of the day (label and icon), up to 3 habits as
 // rows with their indicator, and a 104 pt streak tile. Day complete when the
-// section is null, the empty box when the app has no habits. Rows open Log
-// progress for their habit, the rest of the widget the home page.
+// section is null, the empty box when the app has no habits. On iOS 17+ the
+// indicator of a habit that can be checked off toggles it in place
+// (ToggleHabitIntent); the rest of a row opens the habit's details.
+// Health-linked and time-of-day habits are read-only (a chevron while not
+// started), their whole row opens details; so does every row on iOS 15–16.
+// The rest of the widget opens the home page.
 
 struct UpNextWidget: Widget {
   let kind = "HabittUpNextWidget"
@@ -80,9 +84,7 @@ struct UpNextWidgetView: View {
       .padding(.horizontal, 6 * u)
       VStack(spacing: 3 * u) {
         ForEach(block.rows(section), id: \.id) { habit in
-          Link(destination: WidgetLinks.log(habit.id)) {
-            row(habit, palette, u)
-          }
+          rowLink(habit, palette, u)
         }
       }
       .padding(.top, 5 * u)
@@ -97,9 +99,52 @@ struct UpNextWidgetView: View {
     }
   }
 
-  private func row(_ habit: WidgetHabit, _ palette: Palette, _ u: CGFloat) -> some View {
+  /// A row and where its taps go.
+  @ViewBuilder
+  private func rowLink(_ habit: WidgetHabit, _ palette: Palette, _ u: CGFloat) -> some View {
+    if #available(iOS 17.0, *), !habit.watchReadOnly {
+      HStack(spacing: 0) {
+        Link(destination: WidgetLinks.details(habit.id)) {
+          rowBody(habit, palette, u)
+            .padding(.trailing, 10 * u)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        Button(intent: ToggleHabitIntent(habitId: habit.id, day: entry.shownDay)) {
+          indicator(habit, palette, 22 * u)
+            .frame(width: 40 * u)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+      }
+      .padding(.leading, 4 * u)
+      .frame(height: 40 * u)
+      .background(rowBackground(habit, palette, u))
+    } else {
+      Link(destination: WidgetLinks.details(habit.id)) {
+        HStack(spacing: 10 * u) {
+          rowBody(habit, palette, u)
+          indicator(habit, palette, 22 * u)
+        }
+        .padding(.leading, 4 * u)
+        .padding(.trailing, 9 * u)
+        .frame(height: 40 * u)
+        .background(rowBackground(habit, palette, u))
+      }
+    }
+  }
+
+  private func rowBackground(_ habit: WidgetHabit, _ palette: Palette, _ u: CGFloat) -> some View {
     let done = habit.isDone
     let shape = RoundedRectangle(cornerRadius: 20 * u, style: .continuous)
+    return shape.fill(done ? palette.doneRow : palette.card)
+      .overlay(shape.strokeBorder(done ? palette.doneRowBorder : palette.cardBorder, lineWidth: 1))
+  }
+
+  /// Emoji disc, name and progress text.
+  private func rowBody(_ habit: WidgetHabit, _ palette: Palette, _ u: CGFloat) -> some View {
+    let done = habit.isDone
     return HStack(spacing: 10 * u) {
       Text(habit.emoji)
         .font(.system(size: 15 * u))
@@ -120,16 +165,12 @@ struct UpNextWidgetView: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      indicator(habit, palette, 22 * u)
     }
-    .padding(.leading, 4 * u)
-    .padding(.trailing, 9 * u)
-    .frame(height: 40 * u)
-    .background(shape.fill(done ? palette.doneRow : palette.card))
-    .overlay(shape.strokeBorder(done ? palette.doneRowBorder : palette.cardBorder, lineWidth: 1))
   }
 
-  /// The app's habit indicator: grey check-circle, accent pie, or filled accent check.
+  /// The app's habit indicator: grey check-circle, accent pie, or filled
+  /// accent check; a read-only habit not started shows a chevron (its row
+  /// opens details) instead of a check that looks tappable.
   @ViewBuilder
   private func indicator(_ habit: WidgetHabit, _ palette: Palette, _ size: CGFloat) -> some View {
     let k = size / 24
@@ -142,6 +183,9 @@ struct UpNextWidgetView: View {
         Circle().inset(by: 1 * k).stroke(palette.pieRing, lineWidth: 2 * k).accentable()
       }
       .frame(width: size, height: size)
+    case .todo where habit.watchReadOnly:
+      Image("icon_chevron").resizable().renderingMode(.template).foregroundColor(palette.offCheck)
+        .frame(width: size, height: size)
     case .todo:
       ZStack {
         Circle().inset(by: 0.63 * k).stroke(palette.offRing, lineWidth: 1.26 * k)

@@ -5,3 +5,8 @@
 # rule R8 merges the four HabittWidget subclasses into one class, so updateAll()
 # on one widget drew it into every widget on the home screen.
 -keep class com.shellz.habitt.widgets.** extends androidx.glance.appwidget.GlanceAppWidget { <init>(); }
+
+# Up next's check (ToggleHabitAction): Glance stores the ActionCallback's class
+# name in the tap's intent and creates it by reflection, so it must keep its
+# name and no-argument constructor.
+-keep class com.shellz.habitt.widgets.** implements androidx.glance.appwidget.action.ActionCallback { <init>(); }

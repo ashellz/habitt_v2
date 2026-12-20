@@ -4,8 +4,7 @@ import WidgetKit
 // Today ring ("Beads"): one segment per counted habit (4° gaps, butt caps,
 // stroke 26 on the 170 card) filled to its progress in the accent, its emoji
 // on the segment, done/total or an accent check in the centre. Above 8 habits
-// one plain ring filled to the day's progress, no emojis. Opens Log progress
-// of the first habit not done, home when the day is perfect or empty.
+// one plain ring filled to the day's progress, no emojis. Opens the home page.
 
 struct TodayRingWidget: Widget {
   let kind = "HabittTodayRingWidget"
@@ -29,7 +28,7 @@ struct TodayRingWidgetView: View {
     TintReader { tinted in
       content(Palette(snapshot: entry.snapshot, scheme: scheme, tinted: tinted))
     }
-    .widgetURL(WidgetLinks.ring(entry.block))
+    .widgetURL(WidgetLinks.home)
   }
 
   private func content(_ palette: Palette) -> some View {
