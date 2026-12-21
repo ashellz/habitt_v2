@@ -11,20 +11,28 @@ sealed class WidgetLaunch {
   const WidgetLaunch();
 }
 
-/// Open the home page (Streak widgets, or Today ring with nothing left).
+/// Open the home page (Streak, Streak week and Today ring widgets).
 class WidgetLaunchHome extends WidgetLaunch {
   const WidgetLaunchHome();
 }
 
-/// Open Log progress for a habit (Up next rows, Today ring).
+/// Open Log progress for a habit. Widgets no longer send it; kept for taps
+/// on widgets drawn before an app update.
 class WidgetLaunchLog extends WidgetLaunch {
   const WidgetLaunchLog(this.habitId);
   final int habitId;
 }
 
+/// Open a habit's details page (Up next rows).
+class WidgetLaunchDetails extends WidgetLaunch {
+  const WidgetLaunchDetails(this.habitId);
+  final int habitId;
+}
+
 /// Routes home screen widget taps. The widgets open `habitt://widget/home` or
-/// `habitt://widget/log?habit=<id>` (iOS adds `homeWidget` to the query so
-/// the plugin recognises it). See docs/home_widgets.md.
+/// `habitt://widget/details?habit=<id>` (iOS adds `homeWidget` to the query so
+/// the plugin recognises it); `habitt://widget/log?habit=<id>` is still
+/// understood for widgets drawn before an update. See docs/home_widgets.md.
 class WidgetLaunchHandler {
   WidgetLaunchHandler._();
 
@@ -41,15 +49,20 @@ class WidgetLaunchHandler {
       case '/log':
         final id = int.tryParse(uri.queryParameters['habit'] ?? '');
         return id == null ? const WidgetLaunchHome() : WidgetLaunchLog(id);
+      case '/details':
+        final id = int.tryParse(uri.queryParameters['habit'] ?? '');
+        return id == null ? const WidgetLaunchHome() : WidgetLaunchDetails(id);
       default:
         return null;
     }
   }
 
-  /// Acts on [uri]. [openHabit] and [openHome] are swappable for tests.
+  /// Acts on [uri]. [openHabit], [openDetails] and [openHome] are swappable
+  /// for tests.
   static void handle(
     Uri? uri, {
     void Function(int habitId, DateTime day)? openHabit,
+    void Function(int habitId, DateTime day)? openDetails,
     VoidCallback? openHome,
     DateTime Function()? now,
   }) {
@@ -61,6 +74,12 @@ class WidgetLaunchHandler {
       case WidgetLaunchLog(:final habitId):
         final t = (now ?? DateTime.now)();
         (openHabit ?? _openHabit)(habitId, DateTime(t.year, t.month, t.day));
+      case WidgetLaunchDetails(:final habitId):
+        final t = (now ?? DateTime.now)();
+        (openDetails ?? _openDetails)(
+          habitId,
+          DateTime(t.year, t.month, t.day),
+        );
     }
   }
 
@@ -84,6 +103,9 @@ class WidgetLaunchHandler {
   // the habit's details when it has nothing to log by hand
   static void _openHabit(int habitId, DateTime day) =>
       NotificationActionHandler.openHabit(habitId, day: day);
+
+  static void _openDetails(int habitId, DateTime day) =>
+      NotificationActionHandler.openHabitDetails(habitId, day: day);
 
   static void _openHome() {
     if (UnsavedChangesGuard.isBlocking) return;

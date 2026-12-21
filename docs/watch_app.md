@@ -23,6 +23,15 @@ Design references: the canvases "Habitt Watch App"
 Everything below the Wear OS section describes the shared protocol and the
 Apple Watch; the Wear OS section lists what differs on Android.
 
+The phone side of this protocol (the native action queues, `WatchSyncService`,
+`applyWatchAction`, `watchAcks`) and `WatchOverlay` also serve the home screen
+widgets: Up next's checks queue the same `WatchAction`s (on iOS in a second,
+App Group queue that `WatchBridge` merges; on Android straight into
+`WearBridge`'s queue) and draw them through `WatchOverlay.applyForWidgets`
+until acked, see `docs/home_widgets.md` ("Interactive Up next"). So
+`watchAcks` holds widget action ids too, and a change to the action format,
+collapsing or acks must keep the widgets working.
+
 **The phone is the single source of truth.** The watch holds no habit,
 schedule or streak logic: it draws the same JSON snapshot the home screen
 widgets use (`docs/home_widgets.md`) and sends absolute "set state" actions
@@ -50,9 +59,9 @@ user's phone and watch (see [Privacy](#privacy)).
 | File | Role |
 |---|---|
 | `ios/HabittWatch/` | The watch app: `WatchStore` (WCSession, persisted snapshot and outbox), `TodayView` (list, day complete, messages), `HabitDetailView` (log / read-only), `HabitIndicator` (the phone's check, pie and ring). |
-| `ios/HabittWidgetsCore/Sources/.../WatchState.swift` | `WatchAction`, `WatchOverlay` (apply/prune), dates. Foundation only, unit tested with `swift test`, compiled into the watch target. |
+| `ios/HabittWidgetsCore/Sources/.../WatchState.swift` | `WatchAction`, `WatchOverlay` (apply/prune; `applyForWidgets` / `toggleAction` for the home screen widgets), dates. Foundation only, unit tested with `swift test`, compiled into the watch target and the widget extension. |
 | `ios/HabittWidgetsCore/Sources/.../WidgetSnapshot.swift` | The snapshot model, shared with the widgets (also compiled into the watch target). |
-| `ios/Runner/WatchBridge.swift` | iPhone side: WCSession delegate, the durable action queue and the `habitt/watch` channel. Activated in `AppDelegate.didFinishLaunching`, channel registered with the implicit engine. |
+| `ios/Runner/WatchBridge.swift` | iPhone side: WCSession delegate, the durable action queue and the `habitt/watch` channel (whose `peekActions` / `removeActions` also cover the widgets' `WidgetActionStore` queue, and which drains on the widgets' Darwin notification). Activated in `AppDelegate.didFinishLaunching`, channel registered with the implicit engine. |
 | `lib/services/watch_action_queue.dart` | `WatchAction` (Dart), `collapseWatchActions`, the channel queue store. |
 | `lib/services/watch_sync_service.dart` | Drains and applies the queue, keeps the last 50 acks, pushes the snapshot. Started in `main.dart` after the first frame; drains on start and resume. |
 | `HabitProvider.applyWatchAction` | Applies one action on its day: `completeHabit` (complete / un-check), `updateHabitAmountCompleted`, `updateHabitDurationCompleted`, without sound. |
@@ -85,8 +94,8 @@ On top of the widget snapshot (`v` 1, additive, widgets ignore them):
   the texts that name the iPhone or Apple Health (`wearHealthNote`,
   `wearLogOnPhone`, `wearUpdateNeededBody`), all in the **app's** language. The watch reads every string through `WatchStore.text(key)`: the
   snapshot's, else its own `.lproj` translation (before the first sync).
-- top level `watchAcks`: ids of the last 50 watch actions the phone applied
-  or dropped, oldest first.
+- top level `watchAcks`: ids of the last 50 watch (and home screen widget)
+  actions the phone applied or dropped, oldest first.
 
 ## Actions (watch → phone)
 
@@ -119,7 +128,10 @@ On the phone, `WatchBridge` appends each action to the queue
 deduped by id, max 500) **before** anything else, then calls
 `actionsAvailable` if Dart is listening. Only the bridge touches the queue;
 Dart reads it with `peekActions` and removes with `removeActions(ids)`, so a
-removal can't race an append.
+removal can't race an append. The home screen widgets' queue lives in the App
+Group instead (`WidgetActionStore`, file coordinated, since the widget
+extension is another process); `peekActions` returns both and
+`removeActions` removes from both.
 
 `WatchSyncService.drain`:
 

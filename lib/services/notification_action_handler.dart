@@ -50,6 +50,10 @@ class NotificationActionHandler {
   /// still applies the correct `selectedDate`.
   static DateTime? _pendingHabitDay;
 
+  /// True when [_pendingHabitRoute] must open the habit's details page
+  /// (home screen widget rows) instead of Log progress.
+  static bool _pendingHabitForceDetails = false;
+
   /// Alarm captured before the navigator was ready (cold start from a
   /// full-screen intent). Consumed by [consumePendingRoute].
   static HabitAlarm? _pendingAlarm;
@@ -254,6 +258,12 @@ class NotificationActionHandler {
   static void openHabit(int habitId, {DateTime? day}) =>
       _navigateToHabit(habitId, day);
 
+  /// Opens [habitId]'s details page for [day], whatever its type or progress
+  /// (home screen widget Up next rows). Same cold-start replay, `selectedDate`
+  /// and stack reconciliation as [openHabit].
+  static void openHabitDetails(int habitId, {DateTime? day}) =>
+      _navigateToHabit(habitId, day, forceDetails: true);
+
   /// Resolves a notification tap.
   ///
   /// Amount and duration habits that can be logged by hand open the
@@ -261,7 +271,11 @@ class NotificationActionHandler {
   /// closed first), with no navigation to details. Anything
   /// else (checkbox habits, Health-linked habits, habits already done or
   /// skipped) opens the habit's details page, see [_openDetails].
-  static void _navigateToHabit(int habitId, DateTime? day) {
+  static void _navigateToHabit(
+    int habitId,
+    DateTime? day, {
+    bool forceDetails = false,
+  }) {
     if (UnsavedChangesGuard.isBlocking) {
       return;
     }
@@ -270,24 +284,26 @@ class NotificationActionHandler {
     if (nav == null) {
       _pendingHabitRoute = habitId;
       _pendingHabitDay = day;
+      _pendingHabitForceDetails = forceDetails;
       return;
     }
 
-    unawaited(_handleTap(nav, habitId, day));
+    unawaited(_handleTap(nav, habitId, day, forceDetails: forceDetails));
   }
 
   static Future<void> _handleTap(
     NavigatorState nav,
     int habitId,
-    DateTime? day,
-  ) async {
+    DateTime? day, {
+    bool forceDetails = false,
+  }) async {
     // a dialog from an earlier tap is still up; a second one would stack on
     // top of it and, with another day selected, log into the wrong day
     if (_logDialogOpen) return;
 
     tapOpening.value = true;
     try {
-      await _openFromTap(nav, habitId, day);
+      await _openFromTap(nav, habitId, day, forceDetails: forceDetails);
     } finally {
       // the dialog clears it when it closes
       if (!_logDialogOpen) tapOpening.value = false;
@@ -297,8 +313,9 @@ class NotificationActionHandler {
   static Future<void> _openFromTap(
     NavigatorState nav,
     int habitId,
-    DateTime? day,
-  ) async {
+    DateTime? day, {
+    bool forceDetails = false,
+  }) async {
     final habitProvider = nav.context.read<HabitProvider>();
     // cold start: habits may still be loading when the tap is replayed
     await _waitUntilInitialized(habitProvider);
@@ -308,7 +325,8 @@ class NotificationActionHandler {
     if (day != null) habitProvider.setSelectedDate(day);
 
     final habit = _habitForDay(habitProvider, habitId, day);
-    final progressType = habit == null ? null : _logProgressTypeFor(habit);
+    final progressType =
+        habit == null || forceDetails ? null : _logProgressTypeFor(habit);
     // the navigator may have changed while waiting on a cold start
     final liveNav = navigatorKey.currentState;
     if (liveNav == null) return;
@@ -400,9 +418,11 @@ class NotificationActionHandler {
     final habitId = _pendingHabitRoute;
     if (habitId == null) return;
     final day = _pendingHabitDay;
+    final forceDetails = _pendingHabitForceDetails;
     _pendingHabitRoute = null;
     _pendingHabitDay = null;
-    _navigateToHabit(habitId, day);
+    _pendingHabitForceDetails = false;
+    _navigateToHabit(habitId, day, forceDetails: forceDetails);
   }
 
   static Habit? _habitForDay(

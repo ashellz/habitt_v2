@@ -4,3 +4,7 @@
 // Flutter/Debug.xcconfig: that pulls in the Runner's Pods, which the
 // extension must not link.
 #include? "../Flutter/Generated.xcconfig"
+
+// AppIntents (Up next's interactive check, iOS 17+) doesn't exist on iOS 15:
+// weak-link it so the extension still loads on the 15.6 deployment target.
+OTHER_LDFLAGS = $(inherited) -weak_framework AppIntents

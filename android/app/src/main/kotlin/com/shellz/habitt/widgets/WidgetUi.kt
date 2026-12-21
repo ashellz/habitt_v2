@@ -80,8 +80,9 @@ object WidgetLinks {
     fun home(context: Context): Action =
         actionStartActivity<MainActivity>(context, Uri.parse("habitt://widget/home"))
 
-    fun log(context: Context, habitId: Long): Action =
-        actionStartActivity<MainActivity>(context, Uri.parse("habitt://widget/log?habit=$habitId"))
+    /** Up next rows: the habit's details page, whatever its type or state. */
+    fun details(context: Context, habitId: Long): Action =
+        actionStartActivity<MainActivity>(context, Uri.parse("habitt://widget/details?habit=$habitId"))
 }
 
 /** Colours from the design canvas, light / dark. The accent comes from the snapshot. */

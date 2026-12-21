@@ -25,6 +25,27 @@ void main() {
       );
     });
 
+    test('details with a habit, including the iOS homeWidget marker', () {
+      final launch = WidgetLaunchHandler.parse(
+        Uri.parse('habitt://widget/details?habit=1795574050137094&homeWidget'),
+      );
+      expect(launch, isA<WidgetLaunchDetails>());
+      expect((launch as WidgetLaunchDetails).habitId, 1795574050137094);
+    });
+
+    test('details without a valid habit falls back to home', () {
+      expect(
+        WidgetLaunchHandler.parse(Uri.parse('habitt://widget/details')),
+        isA<WidgetLaunchHome>(),
+      );
+      expect(
+        WidgetLaunchHandler.parse(
+          Uri.parse('habitt://widget/details?habit=abc'),
+        ),
+        isA<WidgetLaunchHome>(),
+      );
+    });
+
     test('anything else is ignored', () {
       expect(WidgetLaunchHandler.parse(null), isNull);
       expect(
@@ -58,11 +79,40 @@ void main() {
       expect(home, 0);
     });
 
+    test('a details tap opens that habit\'s details for today', () {
+      int? opened;
+      DateTime? openedDay;
+      WidgetLaunchHandler.handle(
+        Uri.parse('habitt://widget/details?habit=9&homeWidget'),
+        openHabit: (_, __) => fail('should not open Log progress'),
+        openDetails: (id, day) {
+          opened = id;
+          openedDay = day;
+        },
+        openHome: () => fail('should not open home'),
+        now: () => DateTime(2026, 12, 20, 23, 59),
+      );
+      expect(opened, 9);
+      expect(openedDay, DateTime(2026, 12, 20));
+    });
+
+    test('a legacy log tap still opens the habit', () {
+      int? opened;
+      WidgetLaunchHandler.handle(
+        Uri.parse('habitt://widget/log?habit=3&homeWidget'),
+        openHabit: (id, _) => opened = id,
+        openDetails: (_, __) => fail('legacy log keeps its routine'),
+        openHome: () => fail('should not open home'),
+      );
+      expect(opened, 3);
+    });
+
     test('a home tap opens the home page', () {
       var home = 0;
       WidgetLaunchHandler.handle(
         Uri.parse('habitt://widget/home'),
         openHabit: (_, __) => fail('should not open a habit'),
+        openDetails: (_, __) => fail('should not open details'),
         openHome: () => home++,
       );
       expect(home, 1);

@@ -138,14 +138,10 @@ final class WidgetSnapshotTests: XCTestCase {
     XCTAssertNil(s.today.upNext(at: date("2026-11-24T20:00:00.000"), calendar: calendar))
   }
 
-  func testRingTapTarget() throws {
-    let s = try XCTUnwrap(WidgetSnapshot.decode(json, calendar: calendar))
-    XCTAssertEqual(WidgetLinks.ring(s.today), WidgetLinks.log(shower))
-    var perfect = s.today
-    perfect.perfect = true
-    XCTAssertEqual(WidgetLinks.ring(perfect), WidgetLinks.home)
-    XCTAssertEqual(WidgetLinks.ring(s.tomorrow), WidgetLinks.home)
+  func testTapLinks() {
     XCTAssertEqual(WidgetLinks.home.absoluteString, "habitt://widget/home?homeWidget")
+    XCTAssertEqual(
+      WidgetLinks.details(shower).absoluteString, "habitt://widget/details?habit=1795574050137094&homeWidget")
   }
 
   func testDayProgressForThePlainRing() throws {
@@ -227,7 +223,6 @@ final class WidgetSnapshotTests: XCTestCase {
     XCTAssertEqual(p.today.streak.week.last?.status, .today)
     XCTAssertEqual(p.today.streak.week.first?.status, WeekDay.Status.none)
     XCTAssertEqual(p.block(at: Date()), p.today)
-    XCTAssertEqual(WidgetLinks.ring(p.today), WidgetLinks.home)
   }
 
   func testDecodesWatchFields() throws {
