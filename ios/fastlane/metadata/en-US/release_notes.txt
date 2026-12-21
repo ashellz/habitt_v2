@@ -1,1 +1,1 @@
-Test build: interactive home screen widgets. Check habits off and back on straight from the Up next widget.
+Home screen widgets are now interactive! Check habits off and back on straight from the Up next widget.

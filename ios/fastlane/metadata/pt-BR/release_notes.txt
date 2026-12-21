@@ -1,1 +1,1 @@
-Nova opção Habitt Sync: uma nova forma de sincronizar seus hábitos entre dispositivos em tempo real (criptografia de ponta a ponta). A sincronização também ficou mais rápida e confiável nas outras opções. Esta atualização inclui ainda melhorias de design e correções de bugs em todo o app.
+Os widgets da tela de início agora são interativos! Marque e desmarque hábitos direto no widget “A seguir”.

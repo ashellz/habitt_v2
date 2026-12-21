@@ -1,1 +1,1 @@
-Neue Habitt-Sync-Option – eine neue Möglichkeit, deine Gewohnheiten in Echtzeit (Ende-zu-Ende-verschlüsselt) auf allen Geräten zu synchronisieren. Auch bei den anderen Optionen ist die Synchronisierung jetzt schneller und zuverlässiger. Dieses Update enthält außerdem Designverbesserungen und Fehlerbehebungen in der ganzen App.
+Die Homescreen-Widgets sind jetzt interaktiv! Hake Gewohnheiten direkt im Widget „Als Nächstes“ ab und wieder zurück.

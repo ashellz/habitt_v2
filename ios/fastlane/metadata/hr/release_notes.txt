@@ -1,1 +1,1 @@
-Nova opcija Habitt Sync – novi način za sinkronizaciju tvojih navika između uređaja u stvarnom vremenu (end-to-end šifrirano). Sinkronizacija je brža i pouzdanija i kod ostalih opcija. Ovo ažuriranje donosi i poboljšanja dizajna te ispravke grešaka u cijeloj aplikaciji.
+Widgeti na početnom zaslonu sada su interaktivni! Označite navike i poništite oznaku izravno u widgetu „Sljedeće”.

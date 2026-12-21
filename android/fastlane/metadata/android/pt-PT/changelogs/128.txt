@@ -1,0 +1,1 @@
+Os widgets do ecrã principal são agora interativos! Marque e desmarque hábitos diretamente no widget “A seguir”.

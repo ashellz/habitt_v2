@@ -1,0 +1,1 @@
+Widgeti na početnom zaslonu sada su interaktivni! Označite navike i poništite oznaku izravno u widgetu „Sljedeće”.

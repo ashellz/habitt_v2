@@ -1,0 +1,1 @@
+Ana ekran widget’ları artık etkileşimli! Alışkanlıklarını doğrudan “Sıradaki” widget’ından işaretle ve işareti geri al.

@@ -1,0 +1,1 @@
+Les widgets de l’écran d’accueil sont désormais interactifs ! Cochez et décochez vos habitudes directement depuis le widget « À suivre ».

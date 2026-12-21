@@ -1,0 +1,1 @@
+Widżety na ekranie głównym są teraz interaktywne! Odhaczaj nawyki i cofaj odhaczenie prosto z widżetu „Up next”.

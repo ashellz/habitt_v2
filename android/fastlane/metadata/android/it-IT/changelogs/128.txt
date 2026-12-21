@@ -1,0 +1,1 @@
+I widget della schermata Home ora sono interattivi! Spunta e deseleziona le abitudini direttamente dal widget «Prossime».
