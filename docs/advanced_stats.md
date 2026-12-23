@@ -123,7 +123,7 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 | Place | Widget | What it does |
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A raised card with an arrow; pressing it opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen. Shows the latest recap's habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green and the user's habit emojis take turns |
+| Calendar, under the title | `InsightsCalendarCard` | Two raised cards with an arrow: the latest recap, which opens the recap itself, and an **Insights** row under it, which opens Insights. "New" on the recap while it is unseen, on the row while a connection is. The recap card shows its habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green, the user's habit emojis take turns and there is no tag. Without a recap yet, one card says when the first comes and opens Insights |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
 | Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 
@@ -144,9 +144,12 @@ for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every 
 
 ## Access
 
-`BillingService.plus` holds the `plus` entitlement; `InsightsProvider` listens, so an open
-page unlocks when the paywall closes. **The entitlement and its products don't exist yet**
-(`add-habitt-sync` 5.1 and 5.4): until then nobody has Plus.
+Habitt Plus is open to **every supporter** for now: `BillingService.plus` is true with any
+active RevenueCat entitlement, the ones `hasPro` goes by. The "I already donated" switch
+does not unlock it. `InsightsProvider` listens, so an open page unlocks when the paywall
+closes, and `BillingService` hears about restores and renewals from RevenueCat. The paywall
+is still the support page; the plan is to turn it into a real paywall later, so the locked
+screens say "Supporters" and "Support".
 
 Without Plus: the real recap headline (completed and percent), the number of connections if
 there are any, and what Plus adds. Never the other habit's name, and never a hint at a

@@ -2244,8 +2244,9 @@
   },
   "supportAskTitle": "Enjoying Habitt?",
   "insightsTitle": "Insights",
+  "insightsHubText": "Connections, forecast and past recaps",
   "insightsNew": "New",
-  "insightsPlus": "Plus",
+  "insightsPlus": "Supporters",
   "insightsRecapTitle": "Your {period} recap",
   "insightsRecapShort": "{period} recap",
   "insightsMonthlyRecap": "Monthly recap",
@@ -2325,7 +2326,7 @@
   "insightsFullRecaps": "Full recaps",
   "insightsFullRecapsText": "Habit of the month, longest streak and what changed, every month and year.",
   "insightsForecastText": "Where your month is heading, and how fast you're back after a miss.",
-  "insightsUnlock": "Unlock",
+  "insightsUnlock": "Support",
   "insightsStaysFree": "Your calendar, streaks and charts stay free.",
   "insightsMoreFrom": "More from {period}",
   "insightsOfWhatPlanned": "{percent}% of what you planned",
@@ -2350,7 +2351,7 @@
     "description": "Small tag: there is something the user hasn't seen"
   },
   "@insightsPlus": {
-    "description": "Name of the paid version, Habitt Plus. Don't translate"
+    "description": "Small tag with a lock on Insights content that is for people who support the app. Keep it short"
   },
   "@insightsRecapTitle": {
     "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -2768,7 +2769,7 @@
     "description": "A miss is a planned day on which the habit was not done, not a break or pause"
   },
   "@insightsUnlock": {
-    "description": "Button label (opens the paid version), keep it to one short verb"
+    "description": "Button label (opens the page for supporting the app), keep it to one short verb"
   },
   "@insightsMoreFrom": {
     "description": "Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -3051,5 +3052,8 @@
         "type": "String"
       }
     }
+  },
+  "@insightsHubText": {
+    "description": "Line under the title Insights on the card that opens it"
   }
 }

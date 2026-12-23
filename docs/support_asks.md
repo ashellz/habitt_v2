@@ -41,7 +41,8 @@ subscription when the page closes.
 ## Who is never asked (`asksHidden`)
 
 `SupportProvider.asksHidden = donated || isSupporter || !platformSupportsAsks`.
-It hides the banner, the milestone card, the sheet and the rows. It does **not**
+Supporters also get Habitt Plus (Insights) for now; `donated` alone does not
+unlock it (see [advanced_stats.md](advanced_stats.md#access)). It hides the banner, the milestone card, the sheet and the rows. It does **not**
 suppress the review prompt: that is not a support ask, though it still takes
 part in the budget.
 

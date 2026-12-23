@@ -365,7 +365,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('1 connection found'), findsOneWidget);
-      expect(find.text('Unlock'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
       for (final name in ['Walk', 'Read', 'Drink water']) {
         expect(find.textContaining(name, findRichText: true), findsNothing);
       }
@@ -434,13 +434,13 @@ void main() {
     ) async {
       final app = await InsightsApp.create(plus: false);
       await app.pump(tester, const RecapPage(period: _november));
-      expect(find.text('Unlock'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
       expect(find.text('Your days'), findsNothing);
       expect(find.textContaining('Drink water'), findsNothing);
 
       app.plus = true;
       await tester.pumpAndSettle();
-      expect(find.text('Unlock'), findsNothing);
+      expect(find.text('Support'), findsNothing);
       expect(find.text('Your days'), findsOneWidget);
     });
   });

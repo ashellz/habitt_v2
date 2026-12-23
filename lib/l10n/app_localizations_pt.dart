@@ -4523,10 +4523,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insightsTitle => 'Insights';
 
   @override
+  String get insightsHubText => 'Conexões, previsão e resumos anteriores';
+
+  @override
   String get insightsNew => 'Novo';
 
   @override
-  String get insightsPlus => 'Plus';
+  String get insightsPlus => 'Apoiadores';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4889,7 +4892,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Para onde seu mês está indo e em quanto tempo você volta após uma falha.';
 
   @override
-  String get insightsUnlock => 'Desbloquear';
+  String get insightsUnlock => 'Apoiar';
 
   @override
   String get insightsStaysFree =>

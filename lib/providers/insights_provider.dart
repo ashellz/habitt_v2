@@ -343,8 +343,11 @@ class InsightsProvider extends ChangeNotifier {
   /// How long changes have to stop before the results are dropped.
   static const Duration settleTime = Duration(milliseconds: 400);
 
-  /// The "New" tag on the Calendar card, for people with Plus.
-  bool get hasNews => hasPlus && (_recapIsNew || _newConnections.isNotEmpty);
+  /// The "New" tags on Calendar, for people with Plus: on the recap, and on
+  /// the way into Insights.
+  bool get hasNewRecap => hasPlus && _recapIsNew;
+  bool get hasNewConnections => hasPlus && _newConnections.isNotEmpty;
+  bool get hasNews => hasNewRecap || hasNewConnections;
 
   /// Works out the news for Home after its first frame, so opening the app
   /// never waits for it.

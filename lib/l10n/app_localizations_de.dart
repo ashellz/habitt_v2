@@ -4536,10 +4536,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insightsTitle => 'Einblicke';
 
   @override
+  String get insightsHubText =>
+      'Zusammenhänge, Prognose und frühere Rückblicke';
+
+  @override
   String get insightsNew => 'Neu';
 
   @override
-  String get insightsPlus => 'Plus';
+  String get insightsPlus => 'Unterstützer';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4903,7 +4907,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wohin dein Monat steuert und wie schnell du nach einem verpassten Tag zurück bist.';
 
   @override
-  String get insightsUnlock => 'Freischalten';
+  String get insightsUnlock => 'Unterstützen';
 
   @override
   String get insightsStaysFree =>

@@ -5,6 +5,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/raised_card.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
@@ -581,6 +582,19 @@ class PlusTag extends StatelessWidget {
   }
 }
 
+/// "New", in the accent colour, on a plain card.
+class NewTag extends StatelessWidget {
+  const NewTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Tag(
+    color: context.watch<ColorProvider>().main,
+    textColor: Colors.white,
+    text: AppLocalizations.of(context)!.insightsNew,
+    locked: false,
+  );
+}
+
 /// White tag on a [LoudCard].
 class LoudTag extends StatelessWidget {
   const LoudTag(this.text, {super.key, this.locked = false, this.color});
@@ -710,9 +724,12 @@ class LoudCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return Semantics(
-      button: true,
-      child: GestureDetector(onTap: onTap, child: card),
+    return RaisedCard(
+      edge: const LinearGradient(
+        colors: [Color(0xFF0D4FA3), Color(0xFF016391), Color(0xFF007F50)],
+      ),
+      onTap: onTap!,
+      child: card,
     );
   }
 }
