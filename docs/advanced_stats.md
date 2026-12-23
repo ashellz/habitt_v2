@@ -11,7 +11,7 @@ is saved, synced or backed up, so editing an old day simply gives new numbers.
 
 | Build option | What it does |
 |---|---|
-| `--dart-define=ADVANCED_STATS=true` | Turns the feature on (`kAdvancedStatsEnabled`). Off by default until Plus ships |
+| `--dart-define=ADVANCED_STATS=false` | Turns the feature off (`kAdvancedStatsEnabled`). On by default |
 | `--dart-define=PREVIEW_PLUS=true` | Shows the Plus version without a subscription. Ignored in release builds |
 
 With the flag off nothing is registered, calculated or shown.

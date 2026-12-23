@@ -142,7 +142,7 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 ### Advanced Stats (Insights)
 
-Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus, behind `kAdvancedStatsEnabled` (off until Plus ships; `--dart-define=ADVANCED_STATS=true`, plus `PREVIEW_PLUS=true` to see the unlocked version). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
+Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus, behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
 
 **Maintenance rule:** Any change to the insights rules, thresholds, entry points, access or local state must also update `docs/advanced_stats.md`.
 
@@ -179,7 +179,7 @@ The following files are auto-generated and must not be edited directly:
 
 ## Platform Notes
 
-- **Android:** Min SDK 26 (Wear OS app 30), Target SDK 36, Compile SDK 36, Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20 (the versions in the Flutter 3.50 template; Flutter 3.50.4 refuses to build below Gradle 9.3.1, AGP 9.1.1 or Kotlin 2.4.10)
+- **Android:** Min SDK 26 (Wear OS app 30), Target SDK 36, Compile SDK 37 (required by `connect-client` 1.2.0-alpha06), Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20 (the versions in the Flutter 3.50 template; Flutter 3.50.4 refuses to build below Gradle 9.3.1, AGP 9.1.1 or Kotlin 2.4.10)
 - **iOS:** Deployment target iOS 15.6+, CocoaPods for native deps
 - Firebase configured per-platform in `lib/firebase_options.dart`
 - Android signing keys are referenced in `android/app/build.gradle.kts` — keystore files must be present locally for release builds

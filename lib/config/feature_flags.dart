@@ -11,10 +11,12 @@ const bool kHabittSyncEnabled =
     !kIsWeb && bool.fromEnvironment('HABITT_SYNC', defaultValue: true);
 
 /// Advanced stats (Insights: recaps, connections, forecast, bounce-back), see
-/// docs/advanced_stats.md. Off until Habitt Plus ships. Turn it on for a build
-/// with `--dart-define=ADVANCED_STATS=true`. While it is off nothing is
-/// calculated, registered or shown.
-const bool kAdvancedStatsEnabled = bool.fromEnvironment('ADVANCED_STATS');
+/// docs/advanced_stats.md. On in every build, including plain Xcode archives
+/// and Codemagic. Turn it off for a build with
+/// `--dart-define=ADVANCED_STATS=false`: then nothing of it is calculated,
+/// registered or shown.
+const bool kAdvancedStatsEnabled =
+    bool.fromEnvironment('ADVANCED_STATS', defaultValue: true);
 
 /// Treats the user as having Habitt Plus, to look at the Plus screens before
 /// the subscription exists: `--dart-define=PREVIEW_PLUS=true`. Never in a
