@@ -34,7 +34,7 @@ and the pure [`AskBudget`](../lib/services/ask_budget.dart). Surfaces live in
 | **Support sheet** | opening cloud backup setup | at most every 30 days | no, user-initiated |
 | **"Support Habitt" row** | bottom of the theme picker and the backup sheet | always, unless hidden | no |
 
-All support surfaces open the support page (`SupportPage`: Ko-fi and Habitt Plus) through
+All support surfaces open the support page (`SupportPage`: Habitt Plus first, then Ko-fi; only Ko-fi where Plus can't be bought or is active) through
 [`openSupportPage`](../lib/util/support_navigator.dart), which re-reads the
 subscription when the page closes.
 

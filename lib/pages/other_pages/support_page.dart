@@ -10,8 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 const String _kofiUrl = 'https://ko-fi.com/shellzbb';
 
-/// Donations through Ko-fi, opened by the support asks. They unlock nothing;
-/// Habitt Plus is sold on the paywall, which this leads to as well.
+/// Ways to support Habitt, opened by the support asks: Habitt Plus first, then
+/// donations through Ko-fi, which unlock nothing.
 class SupportPage extends StatelessWidget {
   const SupportPage({super.key});
 
@@ -52,39 +52,54 @@ class SupportPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    loc.paywallSupportUs,
+                    loc.supportBannerText,
                     textAlign: TextAlign.center,
                     style: _style(16),
                   ),
                   const SizedBox(height: 35),
-                  _donateCard(loc),
-                  const SizedBox(height: 12),
-                  Text(
-                    loc.everyDonationHelpsSupportFutureUpdates,
-                    textAlign: TextAlign.center,
-                    style: _style(14),
-                  ),
-                  if (BillingService.canBuyPlus) ...[
-                    const SizedBox(height: 32),
+                  // ─── Habitt Plus ──────────────────────────
+                  if (BillingService.canBuyPlus)
                     ValueListenableBuilder(
                       valueListenable: BillingService.plus,
                       builder:
                           (context, _, _) =>
                               BillingService.hasPlus
                                   ? const SizedBox.shrink()
-                                  : NewDefaultButton(
-                                    width: double.infinity,
-                                    isGradient: false,
-                                    color: Colors.white.withValues(alpha: 0.16),
-                                    borderColor: Colors.white.withValues(
-                                      alpha: 0.4,
+                                  : Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _card(
+                                      title: 'Habitt Plus',
+                                      desc: loc.plusTagline,
+                                      image: 'gem',
+                                      button: NewDefaultButton(
+                                        onPressed: () => openPaywall(context),
+                                        label: loc.plusGet,
+                                        color: BrandColors.green,
+                                        textColor: Colors.white,
+                                        width: double.infinity,
+                                      ),
                                     ),
-                                    textColor: Colors.white,
-                                    label: loc.plusGet,
-                                    onPressed: () => openPaywall(context),
                                   ),
                     ),
-                  ],
+                  // ─── Ko-fi ────────────────────────────────
+                  _card(
+                    title: loc.buyMeACoffee,
+                    desc: loc.makeOneTimeDonationOfAnyAmount,
+                    image: 'coffee',
+                    button: NewDefaultButton(
+                      onPressed: _donate,
+                      label: loc.donate,
+                      color: BrandColors.greenTint,
+                      textColor: BrandColors.green,
+                      width: double.infinity,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    loc.everyDonationHelpsSupportFutureUpdates,
+                    textAlign: TextAlign.center,
+                    style: _style(14),
+                  ),
                 ],
               ),
             ),
@@ -129,7 +144,12 @@ class SupportPage extends StatelessWidget {
     ),
   );
 
-  Widget _donateCard(AppLocalizations loc) => Container(
+  Widget _card({
+    required String title,
+    required String desc,
+    required String image,
+    required Widget button,
+  }) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
@@ -147,7 +167,7 @@ class SupportPage extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    loc.buyMeACoffee,
+                    title,
                     style: const TextStyle(
                       color: Color(0xFF0C0C0C),
                       fontSize: 18,
@@ -155,7 +175,7 @@ class SupportPage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    loc.makeOneTimeDonationOfAnyAmount,
+                    desc,
                     style: const TextStyle(
                       color: Color(0xFF7A7C81),
                       fontSize: 16,
@@ -165,18 +185,13 @@ class SupportPage extends StatelessWidget {
               ),
             ),
             Image.asset(
-              'assets/images/widget-images/coffee.png',
+              'assets/images/widget-images/$image.png',
+              height: 70,
               excludeFromSemantics: true,
             ),
           ],
         ),
-        NewDefaultButton(
-          onPressed: _donate,
-          label: loc.donate,
-          color: BrandColors.greenTint,
-          textColor: BrandColors.green,
-          width: double.infinity,
-        ),
+        button,
       ],
     ),
   );
