@@ -78,7 +78,7 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 - [ ] 5.6 Update `docs/support_asks.md`, `CLAUDE.md` (feature gating), `tos.md` auto-renew terms
 - [ ] 5.7 End-to-end test in a test Firebase project with sandbox purchases
 - [ ] 5.8 Lock all themes and all extra notification sounds behind `plus` (tapping one opens the paywall); update `docs/themes.md`, `docs/notification_sounds.md`, `CLAUDE.md`. Decide what happens to a theme or sound already picked when Plus is not active
-- [ ] 5.9 Define and build the new advanced stats (Plus only; current stats stay free)
+- [ ] 5.9 Define and build the new advanced stats (Plus only; current stats stay free). Specified in `openspec/changes/add-advanced-stats`, tick this when its release group is done
 - [ ] 5.10 Play: attach the existing monthly donation subscription to `plus`, add the yearly base plan, replace the 49.99 € one-time support product with the 39.99 € lifetime; one-time thank-you screen for current subscribers
 - [ ] 5.11 Notice emails per D14 from the scheduled function via Resend (key as a Function secret, SPF/DKIM on the sending domain): free period ~14 days before `freeUntil`, day 0, day 23; lapsed subscribers day 0, day 60, day 83. Record each sent notice on `users/{uid}/access` so it is never sent twice; skip users who subscribed, turned sync off, deleted the account or have no email. Emulator tests for the schedule and the skips
 - [ ] 5.12 "Plus ends on DATE" line in the app's subscription area after cancelling (no email); localized

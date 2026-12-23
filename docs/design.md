@@ -1,0 +1,186 @@
+# Habitt v2 — Design
+
+How Habitt looks and why, so new screens match the ones we have. The values come
+from the code, which wins if this file and the code disagree. The
+[Figma file](https://www.figma.com/design/O6558bnOyzKvYd5JQBvKtk/Habit-Tracker_v2)
+(page "Ui Kit" has the components, page "Design" the screens) and the
+website screenshots are older than the app in places (paywall prices, the details
+page's edit button, the 7D/30D/ALL selector), so check the code before copying them.
+
+## Principles
+
+1. **The habit is the hero.** Colour is spent on what the user did. Everything around
+   it is black, white and grey.
+2. **Flat and quiet.** No shadows, no decoration. Depth comes from two backgrounds and
+   a 1px border. The only exceptions are the liquid glass nav bar and round settings
+   button.
+3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
+   at a time (streak card, Plus card, Habitt Sync card).
+4. **Say it in one line.** A number, a short label, and at most one sentence.
+5. **Encourage, never scold.** Misses are shown honestly, without red alarm walls or
+   guilt. A bad week still gets a next step.
+6. **Never invent certainty.** When there is too little data, say so and say what is
+   missing. Don't show 0% or an empty chart.
+7. **Light and dark are equals.** Design both. Dark is not an inverted light.
+
+## Colour
+
+Always read colours from [`ColorProvider`](../lib/providers/color_provider.dart)
+(`cp.*`), never literal hex. Base values live in
+[`color_service.dart`](../lib/services/color_service.dart).
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `bg` | `#FFFFFF` | `#0C0C0C` | Page background, stat cards |
+| `habitBg` | `#F4F4F4` | `#181818` | Second background, chart containers |
+| `widget` | `#FFFFFF` | `#202020` | Cards standing on `habitBg` |
+| `field` | `#F4F4F4` | `#202020` | Inputs, month header, icon circles |
+| `habitIconBg` | `#F1F1F1` | `#2F3030` | Emoji circle of a habit |
+| `border` | `#EDECEC` | `#2F3030` | 1px card border |
+| `text` | `#0C0C0C` | `#FFFFFF` | Titles, values |
+| `greyText` | `#7A7C81` | `#7A7C81` | Body and secondary text |
+| `lightGreyText` | `#A4A7AE` | `#8C909E` | Captions, axis labels, inactive |
+| `secondaryButton` | `#E2E3E6` | `#414347` | Secondary buttons |
+| `disabled` | `#DCDCDC` | `#464646` | Disabled, empty tracks |
+| `pill` | `#0C0C0C` | `#202020` | Selected day |
+
+### Colour has meaning
+
+| Colour | Means | Never use it for |
+|---|---|---|
+| `main` (accent: `#02D382` / `#11F29B` in Habitt) | Done, selected, primary action | Decoration |
+| `mainTint` / `mainBorder` (10 % / 20 %) | Soft fill and border of done things | |
+| `mid` `#FFB764` | Partly done | Warnings |
+| `fail` `#FF6464` | Missed, destructive | A lower number than last month |
+| `orange100/200/300` and the streak gradient | Streaks | Anything else |
+| Ice blue (`blueCircle`) | A streak at risk | Information |
+
+- The accent follows the user's theme ([`themes.md`](themes.md)). Check a new screen
+  with at least one non-green theme.
+- Text on an accent button is `cp.bg`. Text on a destructive button is white.
+- Colour is never the only signal: pair it with a number, a word or an icon.
+- `lightGreyText` on light backgrounds is about 2.4:1. Keep it to captions that repeat
+  something. A sentence the user has to read is `greyText` or `text`.
+
+## Type
+
+One family, **Satoshi**. In use, `w500` is "bold": titles, values and buttons are
+`w500`, the rest `w400`. `w700` (Black) is only for the big streak number.
+
+| Size / weight | Use |
+|---|---|
+| 40 / 700 | Streak number |
+| 32 / 500 | Name on Home, login title |
+| 22 / 500 | Page and section titles, large values |
+| 18 / 500 | Large buttons, dialog titles. 18 / 400 grey: the greeting |
+| 16 / 500 | Habit name, card title, card value |
+| 16 or 14 / 400 | Body, line height 1.35 |
+| 13 / 400 | Captions, card labels, axis labels |
+| 12 | Nav labels, compact selector. Nothing smaller, except 11 on dense chart axes |
+
+Numbers lead: the value is larger or darker than its label. Sentence case everywhere.
+
+## Shape and space
+
+- Radius **24** for cards, buttons, fields and chart containers, **32** for the streak
+  card, **100** for pills and circles.
+- Page side padding **16**. Card padding **16** (stat cards 14 × 12).
+- **32** between sections (Calendar), 20 from a section title to its content, 10
+  between cards in a grid, 8 between tight items.
+- Leave 145 at the bottom of a tab page so the nav bar never covers content.
+- Touch targets are at least 44 × 44, also when the icon is 14.
+
+### Two backgrounds
+
+A page is either all `bg`, or split: Home is `bg` on top and `habitBg` below, habit
+details the other way round. A card takes the opposite tone: `bg` + border on a `bg`
+page, `widget` + border on `habitBg`. Charts sit in a `habitBg` container without a
+border.
+
+## Components
+
+Reuse these before drawing something new.
+
+| Need | Widget |
+|---|---|
+| Button | `NewDefaultButton`: 52 high, 36 small, 44 inside a banner |
+| Round button | `NewCircleButton`: 46, border |
+| Two to four options | `MultipleOptionSelector`: 46, or 32 `compact` beside a title |
+| Small stat | `StatCard`: 34 icon circle, label 13, value 16 |
+| Large stat | `CompletionRate`: 44 icon circle, value 22, label 16 |
+| Bars over time | `CompletionBarChart`: the current bar in full `main`, the others faded |
+| Line over time | `StrengthChart`: 2.5 line, area fading from 25 % |
+| Score | `StrengthRing` |
+| Days of a month | Consistency calendar: 38 circles, `main` in five strengths |
+| Card that asks or offers | `SupportBanner`: 42 icon circle, title 16, text 14, one button, dismiss |
+| Habit | `NewHabitWidget`: 42 emoji circle, name 16, meta 13 |
+
+- **Habits are shown with their emoji** in a circle, everywhere. Don't replace it with
+  a colour or an initial.
+- Icons are thin line SVGs from `assets/images/new-svg/`, 16, 20, 24 or 28, tinted from
+  `cp`. Streak and stat icons are full colour.
+- **One primary button per view.** The rest are secondary or plain text.
+- Button labels are one short verb and must fit in German (see `CLAUDE.md`).
+
+### Loud surfaces
+
+Gradient cards are for the few moments that deserve it: the streak card (orange) and
+Plus or Habitt Sync (blue to green, white text, one large faint icon cut off at the
+edge). They look the same in light and dark. White text needs a dark enough part of
+the gradient behind it. New features don't get a gradient of their own.
+
+## Charts
+
+- One message per chart, and the title or the value above it says the message.
+- One accent. Compare by strength of the same colour or with grey, not with a second hue.
+- Highlight one thing (today, this month), fade the rest.
+- Grid lines at 0, 50 and 100 at most. Bars have round tops.
+- Give the amount behind a percentage ("18 of 21 days") when it is small enough to matter.
+- A smaller number than before is neutral grey text, not red.
+
+## States
+
+Every screen that shows data needs all of these designed:
+
+- **Not enough data:** what will appear here, and what it takes. Show progress if it
+  can be counted ("12 of 28 days").
+- **Empty because the user was away:** say so without blame, never as 0 %.
+- **Partial:** hide the parts that can't be trusted rather than showing weak numbers.
+- **Locked (Plus):** see below.
+- **Loading:** keep the layout and fade the content in. No spinners for local data.
+
+### Locked (Plus) features
+
+- Things that are free today stay free, and free things are never called premium.
+- Show what the feature is with the user's own real headline, then what Plus adds.
+  Never blur invented numbers, or hint at a result that doesn't exist.
+- One lock per section, not one per row. The paywall opens only on a tap.
+- An offer that comes to the user counts as an ask: see [`support_asks.md`](support_asks.md).
+
+## Motion
+
+- Short and purposeful: 150 to 250 ms for state changes, 400 for layout, 650 for a
+  number counting up. Curves `easeOut` / `easeOutCubic`.
+- Content blurs and fades in, numbers count up, colours cross-fade in 200.
+- Celebrate only when something was achieved, and never block the next tap.
+- Respect the reduced motion setting.
+
+## Words
+
+- Short, plain, warm. Talk to the user ("you"), like a friend who keeps notes.
+- Say what the app knows and where it comes from ("Based on the last 6 months").
+- Statistics describe, they don't explain: "On days with Walk, you complete Read more
+  often", never "Walking makes you read".
+- Habit names are the user's own text. Put them into a sentence unchanged, don't turn
+  them into verbs.
+- No blame, no exclamation marks outside celebrations, no jargon ("correlation").
+- All text goes through ARB files. Assume 30 to 50 % longer translations.
+
+## Checklist for a new screen
+
+- [ ] Light and dark, and one non-green theme
+- [ ] German and large text sizes fit, nothing important ends in an ellipsis
+- [ ] Not enough data, empty, partial and locked states
+- [ ] One primary button, one loud surface at most
+- [ ] Colours from `cp`, existing widgets reused
+- [ ] Touch targets of 44, meaning not carried by colour alone, reduced motion

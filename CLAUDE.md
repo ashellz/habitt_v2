@@ -116,6 +116,12 @@ Where and how often the app asks for support (main-page banner, streak milestone
 
 **Maintenance rule:** Any change to the support asks, their timing or their state keys must also update `docs/support_asks.md`.
 
+### Design
+
+How the app looks and why (principles, colours and what they mean, type, spacing, components, charts, empty and locked states, motion, wording) is documented in full at [`docs/design.md`](docs/design.md). Read it before designing, mocking up or building any UI.
+
+**Maintenance rule:** Any change to the shared look (colours, type, spacing, a shared widget) must also update `docs/design.md`.
+
 ### Themes
 
 Accent themes (Habitt green plus five more, free for everyone today; planned to move behind Habitt Plus, see `openspec/changes/add-habitt-sync` D13) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
