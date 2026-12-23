@@ -171,14 +171,24 @@ void main() {
     testWidgets('has the New tag until Insights was opened', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
-      expect(find.text('New'), findsOneWidget);
+      // on the recap, and on Insights for the connection
+      expect(find.text('New'), findsNWidgets(2));
 
       // the habit is the headline, not a sentence about it
       expect(find.text('Habit of the month'), findsOneWidget);
       expect(find.text('Drink water'), findsOneWidget);
-      expect(find.text('Insights'), findsNothing);
 
+      // the recap opens itself, not Insights first
       await tester.tap(find.text('November recap'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecapPage), findsOneWidget);
+      expect(find.byType(InsightsPage), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      // the connection is still unseen
+      expect(find.text('New'), findsOneWidget);
+
+      await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
       expect(find.byType(InsightsPage), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -205,13 +215,19 @@ void main() {
       expect(find.text('Your next recap comes on January 1'), findsOneWidget);
     });
 
-    testWidgets('shows Plus instead of New without it', (tester) async {
+    testWidgets('has no tag without Plus, and opens the recap', (
+      tester,
+    ) async {
       final app = await InsightsApp.create(plus: false);
       await app.pump(tester, _in(card));
-      expect(find.text('Plus'), findsOneWidget);
+      expect(find.text('Supporters'), findsNothing);
       expect(find.text('New'), findsNothing);
       expect(find.text('Habit of the month'), findsNothing);
       expect(find.text('Drink water'), findsNothing);
+
+      await tester.tap(find.text('November recap'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecapPage), findsOneWidget);
     });
   });
 
@@ -265,12 +281,12 @@ void main() {
     ) async {
       await pump(tester, 2, plus: false);
       expect(find.text('1 connection found'), findsOneWidget);
-      expect(find.text('Unlock'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
       expect(find.textContaining('Walk', findRichText: true), findsNothing);
 
       await pump(tester, 4, plus: false);
       expect(find.text('No clear connections'), findsOneWidget);
-      expect(find.text('Unlock'), findsNothing);
+      expect(find.text('Support'), findsNothing);
     });
   });
 

@@ -142,7 +142,7 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 ### Advanced Stats (Insights)
 
-Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus, behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
+Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus (open to every supporter for now), behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
 
 **Maintenance rule:** Any change to the insights rules, thresholds, entry points, access or local state must also update `docs/advanced_stats.md`.
 

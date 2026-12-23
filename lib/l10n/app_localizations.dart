@@ -7543,16 +7543,22 @@ abstract class AppLocalizations {
   /// **'Insights'**
   String get insightsTitle;
 
+  /// Line under the title Insights on the card that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'Connections, forecast and past recaps'**
+  String get insightsHubText;
+
   /// Small tag: there is something the user hasn't seen
   ///
   /// In en, this message translates to:
   /// **'New'**
   String get insightsNew;
 
-  /// Name of the paid version, Habitt Plus. Don't translate
+  /// Small tag with a lock on Insights content that is for people who support the app. Keep it short
   ///
   /// In en, this message translates to:
-  /// **'Plus'**
+  /// **'Supporters'**
   String get insightsPlus;
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
@@ -8029,10 +8035,10 @@ abstract class AppLocalizations {
   /// **'Where your month is heading, and how fast you\'re back after a miss.'**
   String get insightsForecastText;
 
-  /// Button label (opens the paid version), keep it to one short verb
+  /// Button label (opens the page for supporting the app), keep it to one short verb
   ///
   /// In en, this message translates to:
-  /// **'Unlock'**
+  /// **'Support'**
   String get insightsUnlock;
 
   /// No description provided for @insightsStaysFree.

@@ -4495,10 +4495,13 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsTitle => 'Uvidi';
 
   @override
+  String get insightsHubText => 'Veze, prognoza i prošli pregledi';
+
+  @override
   String get insightsNew => 'Novo';
 
   @override
-  String get insightsPlus => 'Plus';
+  String get insightsPlus => 'Podržavaoci';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4868,7 +4871,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'Kuda ide tvoj mjesec i koliko brzo se vraćaš nakon propusta.';
 
   @override
-  String get insightsUnlock => 'Otključaj';
+  String get insightsUnlock => 'Podrži';
 
   @override
   String get insightsStaysFree =>

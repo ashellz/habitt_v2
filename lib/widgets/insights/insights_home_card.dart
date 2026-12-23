@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -10,6 +9,7 @@ import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/raised_card.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:provider/provider.dart';
 
@@ -144,8 +144,7 @@ class _Card extends StatelessWidget {
                 Color.lerp(cp.bg, c, strength) ?? cp.bg,
             ],
           );
-          return _RaisedCard(
-            surface: tint(cp.isDark ? .32 : .22),
+          return RaisedCard(
             edge: tint(cp.isDark ? .6 : .45),
             onTap: () {
               if (news.recap case final recap?) {
@@ -154,13 +153,41 @@ class _Card extends StatelessWidget {
                 openConnection(context, news.connection!);
               }
             },
-            onDismiss: () => insights.dismissCard(news),
-            child: InsightRow(
-              leading: picture,
-              title: title,
-              text: line,
-              // grey is too light on a colour
-              textColor: Color.lerp(insightGrey(cp), cp.text, .4),
+            corner: InsightDismiss(onTap: () => insights.dismissCard(news)),
+            child: AnimatedContainer(
+              duration:
+                  MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+              decoration: BoxDecoration(
+                gradient: tint(cp.isDark ? .32 : .22),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Stack(
+                children: [
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 94),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.fromLTRB(16, 16, 56, 16),
+                    child: InsightRow(
+                      leading: picture,
+                      title: title,
+                      text: line,
+                      // grey is too light on a colour
+                      textColor: Color.lerp(insightGrey(cp), cp.text, .4),
+                    ),
+                  ),
+                  Positioned(
+                    right: 14,
+                    bottom: 12,
+                    child: RaisedArrow(
+                      key: const ValueKey('home card arrow'),
+                      color: cp.text,
+                      iconColor: cp.bg,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -169,100 +196,3 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A card that looks like a key: it stands on an edge in a stronger shade and
-/// goes down onto it while pressed. The arrow says that it opens something.
-class _RaisedCard extends StatefulWidget {
-  const _RaisedCard({
-    required this.surface,
-    required this.edge,
-    required this.onTap,
-    required this.onDismiss,
-    required this.child,
-  });
-
-  final Gradient surface;
-  final Gradient edge;
-  final VoidCallback onTap;
-  final VoidCallback onDismiss;
-  final Widget child;
-
-  @override
-  State<_RaisedCard> createState() => _RaisedCardState();
-}
-
-class _RaisedCardState extends State<_RaisedCard> {
-  static const _height = 5.0;
-
-  bool _pressed = false;
-
-  void _press(bool pressed) => setState(() => _pressed = pressed);
-
-  @override
-  Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
-    final still = MediaQuery.disableAnimationsOf(context);
-    final radius = BorderRadius.circular(24);
-
-    return AnimatedContainer(
-      duration: still ? Duration.zero : const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
-      margin: EdgeInsets.only(top: _pressed ? _height : 0),
-      padding: EdgeInsets.only(bottom: _pressed ? 0 : _height),
-      decoration: BoxDecoration(gradient: widget.edge, borderRadius: radius),
-      child: AnimatedContainer(
-        duration: still ? Duration.zero : const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          gradient: widget.surface,
-          borderRadius: radius,
-        ),
-        child: Stack(
-          children: [
-            Semantics(
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (_) => _press(true),
-                onTapUp: (_) => _press(false),
-                onTapCancel: () => _press(false),
-                onTap: widget.onTap,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 94),
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 56, 16),
-                  child: widget.child,
-                ),
-              ),
-            ),
-            Positioned(
-              right: 14,
-              bottom: 12,
-              child: IgnorePointer(
-                child: Container(
-                  key: const ValueKey('home card arrow'),
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: cp.text,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SvgPicture.asset(
-                    insightIcon('arrow'),
-                    width: 16,
-                    height: 16,
-                    colorFilter: ColorFilter.mode(cp.bg, BlendMode.srcIn),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              right: 9,
-              child: InsightDismiss(onTap: widget.onDismiss),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

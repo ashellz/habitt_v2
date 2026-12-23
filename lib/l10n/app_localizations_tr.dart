@@ -4499,10 +4499,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get insightsTitle => 'İçgörüler';
 
   @override
+  String get insightsHubText => 'Bağlantılar, tahmin ve geçmiş özetler';
+
+  @override
   String get insightsNew => 'Yeni';
 
   @override
-  String get insightsPlus => 'Plus';
+  String get insightsPlus => 'Destekçiler';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4865,7 +4868,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ayının nereye gittiği ve bir günü kaçırdıktan sonra ne kadar hızlı geri döndüğün.';
 
   @override
-  String get insightsUnlock => 'Kilidi aç';
+  String get insightsUnlock => 'Destekle';
 
   @override
   String get insightsStaysFree =>

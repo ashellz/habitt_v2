@@ -11,15 +11,21 @@ class BillingService {
 
   static bool hasPro = false;
 
-  /// RevenueCat entitlement of Habitt Plus (openspec add-habitt-sync D13).
-  /// Matched by name only: unlike [hasPro], an older support purchase never
-  /// unlocks it.
-  static const plusEntitlement = 'plus';
+  /// What Plus unlocks is open to every supporter: any active entitlement
+  /// counts, the same ones [hasPro] goes by.
   static bool get hasPlus => plus.value;
   static final ValueNotifier<bool> plus = ValueNotifier(false);
 
-  static void _readPlus(CustomerInfo info) =>
-      plus.value = info.entitlements.active.containsKey(plusEntitlement);
+  static void _readPlus(CustomerInfo info) => plus.value = isSupporter(info);
+
+  @visibleForTesting
+  static bool isSupporter(CustomerInfo info) =>
+      info.entitlements.active.isNotEmpty;
+
+  static void _readCustomer(CustomerInfo info) {
+    hasPro = _entitlementActive(info);
+    _readPlus(info);
+  }
 
   static Future<void> init() async {
     if (kIsWeb) {
@@ -35,6 +41,8 @@ class BillingService {
     debugPrint('Initializing BillingService for ${Platform.operatingSystem}');
     await Purchases.setDebugLogsEnabled(true);
     await Purchases.configure(PurchasesConfiguration(apiKey));
+    // restores, renewals and purchases made on the paywall
+    Purchases.addCustomerInfoUpdateListener(_readCustomer);
 
     hasPro = await checkHasPro();
   }

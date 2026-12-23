@@ -13,7 +13,7 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
    it is black, white and grey.
 2. **Flat and quiet.** No shadows, no decoration. Depth comes from two backgrounds and
    a 1px border. The only exceptions are the liquid glass nav bar, the round settings
-   button and the raised card about something new on Home.
+   button and raised cards (the news card on Home, the recap and Insights cards).
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
    at a time (streak card, recap card, Plus card, Habitt Sync card).
 4. **Say it in one line.** A number, a short label, and at most one sentence.
@@ -139,11 +139,18 @@ the emoji 96 (116 on the recap page), without its circle. How the habit improved
 white chip ("21 → 26 days") with the period it is compared with after it. Without Plus the
 card is blue to green and several emojis take turns.
 
+### Raised cards
+
+A card that opens a recap or Insights is raised (`RaisedCard`), so people see that it can be
+pressed: it stands on a 5 high edge in a stronger or darker shade of its own colours (no
+shadow), goes down onto it while pressed, and carries a 34 circle with an arrow
+(`RaisedArrow`). On a gradient the circle is white, on a plain or tinted card it is the text
+colour.
+
 The card about something new on Home (`InsightsHomeCard`) is the quiet version: the same
-colours as a light tint, no border, normal text colours. It is the only raised card, so
-people see that it can be pressed: it stands on a 5 high edge in a stronger shade of the
-same colours (no shadow) and goes down onto it while pressed. A 34 circle in the text
-colour with an arrow, bottom right, says that it opens; the X sits above it in the corner.
+colours as a light tint, no border, normal text colours, the arrow bottom right and the X
+above it in the corner. On Calendar the recap card has the arrow top right, and the plain
+**Insights** row under it has it at the end.
 
 ### Two habits together
 

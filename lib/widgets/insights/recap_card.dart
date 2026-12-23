@@ -10,6 +10,7 @@ import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/raised_card.dart';
 import 'package:provider/provider.dart';
 
 /// Blue to green, where no habit gives its colours.
@@ -18,6 +19,9 @@ const List<Color> kRecapBrandColors = [
   Color(0xFF0374A8),
   Color(0xFF00B873),
 ];
+
+/// Text and arrows on white, where no habit gives its colours.
+const Color kRecapInk = Color(0xFF0B3F7A);
 
 /// The headline of a recap on Calendar and Insights: its habit of the month,
 /// or how much was completed when there is none or without Plus.
@@ -79,6 +83,10 @@ class RecapCard extends StatelessWidget {
                 child: Text(title, style: const TextStyle(fontSize: 16)),
               ),
               if (tag != null) LoudTag(tag!),
+              if (onTap != null) ...[
+                const SizedBox(width: 10),
+                const RaisedArrow(color: Colors.white, iconColor: kRecapInk),
+              ],
             ],
           ),
           Column(
@@ -208,10 +216,28 @@ class HabitRecapCard extends StatelessWidget {
       emojis: locked ? const [] : emojis,
       builder: (context, colors) => _card(context, colors.firstOrNull),
     );
+    if (onTap == null) return MergeSemantics(child: card);
     return MergeSemantics(
-      child: Semantics(
-        button: onTap != null,
-        child: GestureDetector(onTap: onTap, child: card),
+      child: EmojiColorsBuilder(
+        emojis: locked ? const [] : emojis,
+        builder: (context, found) {
+          final c = found.firstOrNull;
+          final colors =
+              c == null ? kRecapBrandColors : [c.start, c.middle, c.end];
+          return RaisedCard(
+            edge: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                for (final color in colors)
+                  Color.lerp(color, Colors.black, .35)!,
+              ],
+              stops: const [0, .65, 1],
+            ),
+            onTap: onTap!,
+            child: card,
+          );
+        },
       ),
     );
   }
@@ -279,9 +305,15 @@ class HabitRecapCard extends StatelessWidget {
                         ),
                         if (tag != null)
                           LoudTag(tag!, locked: locked, color: colors?.ink),
+                        if (onTap != null)
+                          RaisedArrow(
+                            color: Colors.white,
+                            iconColor: colors?.ink ?? kRecapInk,
+                          ),
                       ],
                     ),
-                    SizedBox(height: size * .42),
+                    // the arrow makes the title row taller
+                    SizedBox(height: size * .42 - (onTap == null ? 0 : 10)),
                     Padding(
                       padding: EdgeInsets.only(right: size + 14),
                       child: placeholder ? _bars() : _texts(),
