@@ -5232,4 +5232,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String plusSyncEndedDescDate(String date) {
     return 'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus\'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin $date tarihinde sunucularımızdan silinir.';
   }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden $date tarihinde Habitt Plus\'ın bir parçası olacak. O zamana kadar eskisi gibi çalışır. Alışkanlıkların her zaman bu cihazda kalır.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return '$date tarihine kadar ücretsiz';
+  }
 }

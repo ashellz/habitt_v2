@@ -1383,5 +1383,7 @@
   "plusThanksDesc": "Ton soutien inclut désormais Habitt Plus : synchronisation en temps réel, statistiques avancées, tous les thèmes et tous les sons de rappel.",
   "plusOnPhone": "Abonne-toi dans Habitt sur ton iPhone ou ton téléphone Android avec le même compte, et la synchronisation reprendra ici.",
   "plusNeeded": "Nécessite Habitt Plus",
-  "plusSyncEndedDescDate": "La synchronisation en temps réel a un coût, elle fait donc désormais partie de Habitt Plus. Tes habitudes restent sur cet appareil, mais tes données synchronisées seront supprimées de nos serveurs le {date}."
+  "plusSyncEndedDescDate": "La synchronisation en temps réel a un coût, elle fait donc désormais partie de Habitt Plus. Tes habitudes restent sur cet appareil, mais tes données synchronisées seront supprimées de nos serveurs le {date}.",
+  "plusSyncFreeUntilDesc": "La synchronisation en temps réel a un coût, elle fera donc partie de Habitt Plus à partir du {date}. D’ici là, elle fonctionne comme avant. Tes habitudes restent toujours sur cet appareil.",
+  "habittSyncFreeUntil": "Gratuit jusqu’au {date}"
 }

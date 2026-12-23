@@ -74,6 +74,7 @@ void main() {
   ) async {
     await open(tester, FakePlusStore());
     expect(find.text('Save 44%'), findsOneWidget);
+    expect(find.text('7 days free'), findsOneWidget, reason: 'yearly only');
     expect(
       find.text('7 days free, then €19.99 per year. Cancel anytime.'),
       findsOneWidget,
@@ -91,10 +92,8 @@ void main() {
       tester.getTopLeft(find.text('Monthly')) + const Offset(8, 8),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('7 days free, then €2.99 per month. Cancel anytime.'),
-      findsOneWidget,
-    );
+    expect(find.text('€2.99 per month. Cancel anytime.'), findsOneWidget);
+    expect(find.text('Subscribe'), findsOneWidget);
     await tester.ensureVisible(find.text('Lifetime'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lifetime'));

@@ -5224,4 +5224,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String plusSyncEndedDescDate(String date) {
     return 'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on $date.';
   }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Real-time sync costs money to run, so it becomes part of Habitt Plus on $date. Until then it keeps working as before. Your habits always stay on this device.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Free until $date';
+  }
 }

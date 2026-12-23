@@ -388,8 +388,40 @@ void main() {
       expect(b.names, {'read', 'walk'});
     });
 
+    test('without Plus it goes on until the date, told once', () async {
+      final (a, b) = await linkedPair();
+      final until = DateTime.now().add(const Duration(days: 15));
+      lab.server.freeUntil = until;
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      a.access.plus.value = false;
+      await a.settle();
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.backup.habittSyncFreeUntil, until);
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+
+      // moved: told again
+      await lab.use(a);
+      lab.server.freeUntil = until.add(const Duration(days: 5));
+      await a.restart();
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.restart();
+      expect(a.takeNotice(), isNull);
+
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      await a.restart();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+    });
+
     test('without Plus it pauses, and buying it catches up', () async {
       final (a, b) = await linkedPair();
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
       a.access.plus.value = false;
       await a.settle();
       expect(a.backup.habittSyncEnded, isTrue);

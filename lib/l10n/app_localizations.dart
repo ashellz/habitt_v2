@@ -8604,6 +8604,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.'**
   String plusSyncEndedDescDate(String date);
+
+  /// Notice for people who sync without Habitt Plus, shown once
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it becomes part of Habitt Plus on {date}. Until then it keeps working as before. Your habits always stay on this device.'**
+  String plusSyncFreeUntilDesc(String date);
+
+  /// Short line on the Habitt Sync card, the last day of syncing without Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}'**
+  String habittSyncFreeUntil(String date);
 }
 
 class _AppLocalizationsDelegate

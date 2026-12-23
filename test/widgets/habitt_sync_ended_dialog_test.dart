@@ -15,6 +15,9 @@ class _Backup extends BackupProvider {
 
   @override
   Future<DateTime?> habittSyncDeletionDate() => date.future;
+
+  @override
+  DateTime? get habittSyncFreeUntil => DateTime(2027, 1, 8);
 }
 
 void main() {
@@ -47,18 +50,33 @@ void main() {
             home: Scaffold(
               body: Builder(
                 builder:
-                    (context) => TextButton(
-                      onPressed: () => showHabittSyncEndedDialog(context),
-                      child: const Text('open'),
+                    (context) => Column(
+                      children: [
+                        TextButton(
+                          onPressed: () => showHabittSyncEndedDialog(context),
+                          child: const Text('open'),
+                        ),
+                        TextButton(
+                          onPressed:
+                              () => showHabittSyncFreeUntilDialog(context),
+                          child: const Text('notice'),
+                        ),
+                      ],
                     ),
               ),
             ),
           ),
         ),
       );
+      final loc = await AppLocalizations.delegate.load(locale);
+      await tester.tap(find.text('notice'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2027'), findsOneWidget);
+      await tester.tap(find.text(loc.notNow));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      final loc = await AppLocalizations.delegate.load(locale);
       expect(find.textContaining(loc.plusSyncEndedDesc), findsOneWidget);
 
       backup.date.complete(DateTime(2027, 2, 9));

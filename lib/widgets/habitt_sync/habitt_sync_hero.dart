@@ -9,6 +9,7 @@ import 'package:habitt/util/time_ago.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_sheet.dart';
 import 'package:habitt/widgets/habitt_sync/keep_data_dialog.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 const _mark = 'assets/images/new-svg/habitt-sync.svg';
@@ -181,6 +182,15 @@ class HabittSyncStatusCard extends StatelessWidget {
               sync.email ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ],
+          if (backup.habittSyncFreeUntil case final until?) ...[
+            const SizedBox(height: 4),
+            Text(
+              loc.habittSyncFreeUntil(
+                DateFormat.yMMMd(loc.localeName).format(until),
+              ),
               style: const TextStyle(color: Colors.white, fontSize: 14),
             ),
           ],

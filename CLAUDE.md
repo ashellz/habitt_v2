@@ -94,7 +94,7 @@ The backup/sync system (Google Drive and iCloud cloud backends, plus local file 
 
 ### Habitt Sync (real-time sync)
 
-Optional end-to-end encrypted real-time sync between a user's devices through Firebase (Firestore, Storage, Cloud Functions in `europe-west1`), behind `kHabittSyncEnabled`. Key bundle, Recovery Code, QR/code pairing, the sync engine (`lib/services/habitt_sync/`, `backup_provider_habitt_sync.dart`), server rules and access (Habitt Plus, `config/sync.freeUntil` for old versions) are documented in full at [`docs/realtime_sync.md`](docs/realtime_sync.md); decisions are in `openspec/changes/add-habitt-sync/design.md`. Read it before touching Habitt Sync, `firestore.rules`, `storage.rules` or `functions/`.
+Optional end-to-end encrypted real-time sync between a user's devices through Firebase (Firestore, Storage, Cloud Functions in `europe-west1`), behind `kHabittSyncEnabled`. Key bundle, Recovery Code, QR/code pairing, the sync engine (`lib/services/habitt_sync/`, `backup_provider_habitt_sync.dart`), server rules and access (Habitt Plus, `config/sync.freeUntil` for who synced before Plus) are documented in full at [`docs/realtime_sync.md`](docs/realtime_sync.md); decisions are in `openspec/changes/add-habitt-sync/design.md`. Read it before touching Habitt Sync, `firestore.rules`, `storage.rules` or `functions/`.
 
 **Maintenance rule:** Any change to Habitt Sync must also update `docs/realtime_sync.md`.
 

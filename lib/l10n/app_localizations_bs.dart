@@ -5234,4 +5234,14 @@ class AppLocalizationsBs extends AppLocalizations {
   String plusSyncEndedDescDate(String date) {
     return 'Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, ali se sinhronizovani podaci brišu s naših servera $date';
   }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Sinhronizacija u stvarnom vremenu košta, pa postaje dio Habitt Plusa $date Do tada radi kao i dosad. Tvoje navike uvijek ostaju na ovom uređaju.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Besplatno do $date';
+  }
 }

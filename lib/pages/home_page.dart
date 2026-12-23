@@ -278,9 +278,15 @@ class _HomePageState extends State<HomePage>
     final pending = backupProvider.pendingNotification;
     if (pending == null) return;
     backupProvider.clearPendingNotification();
-    if (pending == BackupProvider.habittSyncEndedNotice) {
+    if (pending == BackupProvider.habittSyncEndedNotice ||
+        pending == BackupProvider.habittSyncFreeUntilNotice) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(showHabittSyncEndedDialog(context));
+        if (!mounted) return;
+        unawaited(
+          pending == BackupProvider.habittSyncEndedNotice
+              ? showHabittSyncEndedDialog(context)
+              : showHabittSyncFreeUntilDialog(context),
+        );
       });
       return;
     }

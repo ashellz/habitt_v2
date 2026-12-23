@@ -129,6 +129,7 @@ class BackupProvider extends ChangeNotifier {
   static const habittSyncFailedNotice = 'habitt_sync_failed';
   static const habittSyncRemovedNotice = 'habitt_sync_removed';
   static const habittSyncEndedNotice = 'habitt_sync_ended';
+  static const habittSyncFreeUntilNotice = 'habitt_sync_free_until';
 
   @visibleForTesting
   static ({String name, String platform, String appVersion})? debugDevice;
@@ -528,6 +529,15 @@ class BackupProvider extends ChangeNotifier {
   /// Habitt Sync is on but paused, because it needs Habitt Plus.
   bool get habittSyncEnded => _habittSyncEnded;
   bool _habittSyncEnded = false;
+
+  /// Until when this device syncs without Habitt Plus. Null with Plus, once it
+  /// ended and while it isn't known.
+  DateTime? get habittSyncFreeUntil =>
+      _engine != null && _syncAccess.isLocked && !_habittSyncEnded
+          ? _habittSyncFreeUntil
+          : null;
+  DateTime? _habittSyncFreeUntil;
+  DateTime? _habittSyncFreeUntilReadAt;
 
   /// With [habittSyncEnded]: when the synced data is deleted from the server.
   /// Null when it isn't known, also offline.

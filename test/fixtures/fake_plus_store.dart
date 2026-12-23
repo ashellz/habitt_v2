@@ -18,7 +18,6 @@ const monthlyPlan = PlusPlan(
   period: PlusPeriod.monthly,
   price: 2.99,
   priceString: '€2.99',
-  trialDays: 7,
 );
 const lifetimePlan = PlusPlan(
   period: PlusPeriod.lifetime,

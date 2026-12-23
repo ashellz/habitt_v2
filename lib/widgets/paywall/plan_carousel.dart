@@ -121,12 +121,6 @@ class _PlanCard extends StatelessWidget {
       PlusPeriod.monthly => (loc.paywallMonthly, loc.paywallPerMonth),
       PlusPeriod.lifetime => (loc.paywallLifetime, null),
     };
-    final note =
-        plan.period == PlusPeriod.lifetime
-            ? loc.paywallOneTimePurchase
-            : plan.trialDays > 0
-            ? loc.plusTrialDays(plan.trialDays)
-            : null;
 
     return Semantics(
       button: true,
@@ -151,7 +145,6 @@ class _PlanCard extends StatelessWidget {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // ─── Name ─────────────────────────────────
                   Row(
@@ -187,7 +180,26 @@ class _PlanCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (note != null) Text(note, style: _style(14)),
+                  // ─── Trial ────────────────────────────────
+                  // only some plans have one: a pill, so it stands out
+                  if (plan.trialDays > 0) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.24),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Text(
+                        loc.plusTrialDays(plan.trialDays),
+                        style: _style(14),
+                      ),
+                    ),
+                  ] else if (plan.period == PlusPeriod.lifetime)
+                    Text(loc.paywallOneTimePurchase, style: _style(14)),
                 ],
               ),
             ),

@@ -1383,5 +1383,7 @@
   "plusThanksDesc": "Desteğin artık Habitt Plus’ı da içeriyor: gerçek zamanlı senkronizasyon, gelişmiş istatistikler, tüm temalar ve tüm hatırlatıcı sesleri.",
   "plusOnPhone": "iPhone veya Android telefonundaki Habitt’te aynı hesapla abone ol, senkronizasyon burada devam etsin.",
   "plusNeeded": "Habitt Plus gerekir",
-  "plusSyncEndedDescDate": "Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin {date} tarihinde sunucularımızdan silinir."
+  "plusSyncEndedDescDate": "Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin {date} tarihinde sunucularımızdan silinir.",
+  "plusSyncFreeUntilDesc": "Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden {date} tarihinde Habitt Plus'ın bir parçası olacak. O zamana kadar eskisi gibi çalışır. Alışkanlıkların her zaman bu cihazda kalır.",
+  "habittSyncFreeUntil": "{date} tarihine kadar ücretsiz"
 }

@@ -1,7 +1,7 @@
 # Habitt Plus
 
 The one paid tier. Prices and rules were decided in
-`openspec/changes/add-habitt-sync/design.md` (D4, D13, D14, D15).
+`openspec/changes/add-habitt-sync/design.md` (D4, D13–D17).
 
 **Maintenance rule:** any change to what Plus includes, the paywall, billing or the
 server's access check must also update this file.
@@ -23,7 +23,7 @@ A theme or sound that is already in use is never taken away. Always call it "Plu
 | Plan | Price | Trial | RevenueCat package |
 |---|---|---|---|
 | Yearly | €19.99 | 1 week | `$rc_annual` |
-| Monthly | €2.99 | 1 week | `$rc_monthly` |
+| Monthly | €2.99 | none | `$rc_monthly` |
 | Lifetime | €39.99, non-consumable | none | `$rc_lifetime` |
 
 All unlock the entitlement `plus` and are packages of the **current** offering. The app
@@ -45,7 +45,9 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 - To gate something: `if (!await openPaywall(context, PaywallReason.x)) return;`. It
   returns true right away with Plus, and when Plus was bought on the paywall.
 - `plusLocked` is for taps. `plusKnownLocked` also needs the store account to have been
-  read; Habitt Sync stops on that one, so being offline never pauses a subscriber.
+  read; Habitt Sync goes by that one, so being offline never pauses a subscriber.
+- Who synced before Plus came keeps syncing until `config/sync.freeUntil`, see
+  [realtime_sync.md](realtime_sync.md#access-habitt-plus).
 - Where there is no store (web, desktop) nothing local is locked. Habitt Sync is still
   decided by the server there.
 - `--dart-define=PREVIEW_PLUS=true` unlocks everything local in non-release builds.
@@ -53,7 +55,7 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 **The paywall** shows once as the last onboarding step, and after that only when it is
 asked for. The onboarding step is skipped when no plans could be loaded. It can always be
 closed and needs no account. The reason decides which benefit comes first. A trial is only
-promised when the store says this person can get it.
+promised when the store says this person can get it; the plan that has one shows it as a pill.
 
 **Accounts:** RevenueCat uses an anonymous ID until the user signs in to Habitt Sync, then
 the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
@@ -83,8 +85,7 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 | Access ended, ever paid | day 0, day 60, day 83 | day 90 |
 | Trial or subscription about to renew | 2 to 3 days before, once per period | - |
 
-- **Nobody's time starts before `freeUntil` has passed**, also not when the app already
-  locked sync. It starts on the day the job first sees that access ended, so a `freeUntil`
+- **Nobody's time starts before `freeUntil` has passed.** It starts on the day the job first sees that access ended, so a `freeUntil`
   far in the past still gives everyone the full 30 days.
 - Nothing is deleted until the last email went out at least 7 days before. If emails fail,
   the deletion waits. People we don't write to (sync turned off, no confirmed address) are
@@ -100,10 +101,9 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 
 ## Setting it up
 
-1. **App Store Connect:** a subscription group with the monthly and yearly plan, each with
-   a 1-week free introductory offer for new subscribers, and a non-consumable for lifetime.
-2. **Play Console:** the yearly plan and a 7-day free-trial offer for new customers on both
-   base plans, and a one-time product for lifetime. The monthly donation subscription
+1. **App Store Connect:** a subscription group with the monthly and yearly plan, the yearly
+   one with a 1-week free introductory offer for new subscribers, and a non-consumable for lifetime.
+2. **Play Console:** the yearly plan with a 7-day free-trial offer for new customers, and a one-time product for lifetime. The monthly donation subscription
    becomes Plus monthly; its subscribers keep their price.
 3. **RevenueCat:** entitlement `plus` with all of these products, and the three packages in
    the current offering. Take the old €49.99 support product out of the offering.
@@ -113,9 +113,9 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
    `firebase functions:secrets:set RESEND`, then deploy functions and both
    rules files. Storage rules read Firestore, so the first deploy asks to allow that: say yes.
 6. **RevenueCat webhook:** URL of `revenueCatWebhook`, Authorization header = `webhookAuth`.
-7. Release the app and set `config/sync.freeUntil` to about 15 days later. Whoever syncs
-   without Plus gets an email about it the next morning, and versions from before Plus stop
-   syncing on that date.
+7. Release the app and set `config/sync.freeUntil` to 15 to 20 days later. Whoever syncs
+   without Plus gets an email about it the next morning, and is told in the app after
+   updating. On that date syncing without Plus ends in every version.
 
 ## Testing
 

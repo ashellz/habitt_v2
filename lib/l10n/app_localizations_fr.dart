@@ -5273,4 +5273,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String plusSyncEndedDescDate(String date) {
     return 'La synchronisation en temps réel a un coût, elle fait donc désormais partie de Habitt Plus. Tes habitudes restent sur cet appareil, mais tes données synchronisées seront supprimées de nos serveurs le $date.';
   }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'La synchronisation en temps réel a un coût, elle fera donc partie de Habitt Plus à partir du $date. D’ici là, elle fonctionne comme avant. Tes habitudes restent toujours sur cet appareil.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Gratuit jusqu’au $date';
+  }
 }

@@ -3172,5 +3172,23 @@
         "type": "String"
       }
     }
+  },
+  "plusSyncFreeUntilDesc": "Real-time sync costs money to run, so it becomes part of Habitt Plus on {date}. Until then it keeps working as before. Your habits always stay on this device.",
+  "@plusSyncFreeUntilDesc": {
+    "description": "Notice for people who sync without Habitt Plus, shown once",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habittSyncFreeUntil": "Free until {date}",
+  "@habittSyncFreeUntil": {
+    "description": "Short line on the Habitt Sync card, the last day of syncing without Habitt Plus",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }
