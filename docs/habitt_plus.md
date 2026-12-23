@@ -117,7 +117,10 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
    Communication, otherwise people who hide their email don't get the emails.
 5. **Firebase:** `firebase functions:secrets:set REVENUECAT` and
    `firebase functions:secrets:set GMAIL`, then deploy functions and both
-   rules files. Storage rules read Firestore, so the first deploy asks to allow that: say yes.
+   rules files. Storage rules read Firestore, which needs the IAM role
+   `roles/firebaserules.firestoreServiceAgent` on Google's Storage service agent. An
+   interactive deploy offers to grant it (say yes); `--non-interactive` skips it silently
+   and then every upload is refused.
 6. **RevenueCat webhook:** URL of `revenueCatWebhook`, Authorization header = `webhookAuth`.
 7. Release the app and set `config/sync.freeUntil` to 15 to 20 days later. Whoever syncs
    without Plus gets an email about it the next morning, and is told in the app after
