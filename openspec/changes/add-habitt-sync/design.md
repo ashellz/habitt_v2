@@ -82,6 +82,8 @@ The full technical design (data model, security rules text, Cloud Functions pseu
 
 **D17. Trial on the yearly plan only (owner, 2026-12-23).** 1 week on yearly, none on monthly and lifetime. Replaces the trial on both plans in D13. The paywall shows the trial as a pill on the plan that has one.
 
+**D18. Emails through Gmail for now (owner, 2026-12-23).** Habitt has no domain and Resend needs one, so the emails in D14 go out through a free Gmail account of Habitt's own. Replaces Resend in D14 until there is a domain. The sender address is a Gmail one and there is a daily limit; what doesn't fit goes out the next day.
+
 **D16. Deletion and emails as built (2026-12-23).** `dailyRetention` (`functions/src/retention.ts`), rules in `docs/habitt_plus.md`. Where it differs from D14:
 - The days count from when the job first saw that access ended (`users/{uid}/meta/notices` `endedAt`), and never before `freeUntil` has passed. A wrong or back-dated `freeUntil` can't delete anything at once.
 - The last email always goes out at least 7 days before the deletion; if emails fail, the deletion waits. Accounts we don't email (sync turned off, no confirmed address) are deleted on time without one.

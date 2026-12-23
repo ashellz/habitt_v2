@@ -25,7 +25,7 @@ import { logger } from "firebase-functions";
 import { auth } from "./admin";
 import { deleteOwnedObject, deleteUserData } from "./userData";
 import { AppleSignInConfig, revokeAppleSignIn } from "./apple";
-import { ResendConfig, resendSender } from "./emails";
+import { GmailConfig, gmailSender } from "./emails";
 import { runRetention } from "./retention";
 import { handleWebhook, RevenueCatConfig, revenueCatReader, syncAccess } from "./access";
 
@@ -51,8 +51,8 @@ const APPLE_SIGN_IN = defineJsonSecret<AppleSignInConfig>("APPLE_SIGN_IN");
 /** RevenueCat credentials as JSON: {"apiKey" (sk_...),"webhookAuth"}. */
 const REVENUECAT = defineJsonSecret<RevenueCatConfig>("REVENUECAT");
 
-/** Resend credentials as JSON: {"apiKey" (re_...),"from"}. */
-const RESEND = defineJsonSecret<ResendConfig>("RESEND");
+/** The Gmail account that sends, as JSON: {"user","appPassword"}. */
+const GMAIL = defineJsonSecret<GmailConfig>("GMAIL");
 
 /** How recent the sign-in must be to delete the account (seconds). */
 const RECENT_LOGIN_SECONDS = 5 * 60;
@@ -117,7 +117,7 @@ export const dailyRetention = onSchedule(
   {
     schedule: "every day 09:00",
     timeZone: "Europe/Rome",
-    secrets: [REVENUECAT, RESEND],
+    secrets: [REVENUECAT, GMAIL],
     memory: "512MiB",
     timeoutSeconds: 1800,
     maxInstances: 1,
@@ -129,7 +129,7 @@ export const dailyRetention = onSchedule(
       logger.error("The REVENUECAT secret is not set");
       return;
     }
-    await runRetention({ read: revenueCatReader(apiKey), send: resendSender(RESEND.value()) });
+    await runRetention({ read: revenueCatReader(apiKey), send: gmailSender(GMAIL.value()) });
   },
 );
 

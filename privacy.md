@@ -76,7 +76,7 @@ We use the following processors:
 - **Google:** Google Drive (your own Drive, only if you choose Drive backup), Google Play (payments, Play Integrity), and Google Play services (Wear OS Data Layer, only if you use the Wear OS app; see Section 4).
 - **Apple:** Sign in with Apple, iCloud and iCloud Keychain (only if you use them), App Attest and DeviceCheck, and App Store payments.
 - **RevenueCat:** For managing the purchase and status of Habitt Plus.
-- **Resend:** For sending the account emails described in Section 4. It gets your email address and the text of the email.
+- **Google (Gmail):** For sending the account emails described in Section 4. It gets your email address and the text of the email, and a copy stays in the account we send from.
 
 **9. CHILDREN’S PRIVACY**  
 The App is not marketed to children under 13. Given our local-first nature, we do not knowingly collect personal data from children.

@@ -1,11 +1,12 @@
-/** Account notices, sent through Resend. Plain text, English only. */
+/** Account notices, sent through a Gmail account. Plain text, English only. */
+import { createTransport, SendMailOptions } from "nodemailer";
 
-/** Contents of the RESEND secret. */
-export interface ResendConfig {
-  /** API key (re_...), "sending access" is enough. */
-  apiKey?: string;
-  /** Sender on a domain verified in Resend, e.g. "Habitt <hello@example.com>". */
-  from?: string;
+/** Contents of the GMAIL secret. */
+export interface GmailConfig {
+  /** The account that sends, e.g. "example@gmail.com". Recipients see it. */
+  user?: string;
+  /** An app password of that account, not its normal password. */
+  appPassword?: string;
 }
 
 /** The contact address in privacy.md. */
@@ -78,21 +79,47 @@ export function textOf(notice: Notice): { subject: string; text: string } {
   }
 }
 
-export function resendSender({ apiKey, from }: ResendConfig): SendEmail {
+/** The only part of nodemailer's transport used here. */
+interface Transport {
+  sendMail(message: SendMailOptions): Promise<unknown>;
+}
+
+/**
+ * Sends one after another. When Gmail refuses the login or the daily limit is
+ * reached, the rest of the run doesn't try again; tomorrow's does.
+ */
+export function gmailSender({ user, appPassword }: GmailConfig, transport?: Transport): SendEmail {
+  let mailer = transport;
+  let refused: Error | undefined;
   return async (to, notice, key) => {
-    if (!apiKey || !from) throw new Error("The RESEND secret is not set");
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": key,
-      },
-      body: JSON.stringify({ from, to: [to], reply_to: REPLY_TO, ...textOf(notice) }),
-      signal: AbortSignal.timeout(10_000),
+    if (!user || !appPassword) throw new Error("The GMAIL secret is not set");
+    if (refused) throw refused;
+    mailer ??= createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      // Google shows it in groups of four
+      auth: { user, pass: appPassword.replace(/\s/g, "") },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     });
-    if (!response.ok) throw new Error(`Resend answered ${response.status}`);
-    // well below the limit on requests per second
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    try {
+      await mailer.sendMail({
+        from: { name: "Habitt", address: user },
+        to,
+        replyTo: REPLY_TO,
+        // the same on a retry, so mail apps can drop a duplicate
+        messageId: `<${key}@habitt>`,
+        ...textOf(notice),
+      });
+    } catch (err) {
+      const { code, response = "" } = err as { code?: string; response?: string };
+      // The server's answer can quote the address, so it isn't passed on.
+      const limit = /5\.4\.5|4\.7\.0|limit/i.test(response);
+      const error = new Error(`Gmail didn't send: ${limit ? "sending limit" : (code ?? "unknown")}`);
+      if (limit || code === "EAUTH") refused = error;
+      throw error;
+    }
   };
 }

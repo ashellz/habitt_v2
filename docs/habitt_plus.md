@@ -96,8 +96,13 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 - Cancelled, lifetime and billing-problem subscriptions get no renewal email.
 - State: `users/{uid}/meta/notices` `{endedAt, deleteAt, sent}`. The app shows `deleteAt`
   in the "sync is paused" dialog.
-- Secret `RESEND`: `{"apiKey": "re_...", "from": "Habitt <hello@habitt.thinking-app.com>"}`. Replies go
-  to the contact address in `privacy.md`.
+- Sent through a free Gmail account (`gmailSender`), because Habitt has no domain yet. Secret
+  `GMAIL`: `{"user": "...@gmail.com", "appPassword": "..."}`. Replies go to the contact address
+  in `privacy.md`.
+- Gmail allows a personal account a few hundred emails a day at most. When it refuses, the
+  run stops sending and the next day goes on, so a very large first day takes longer.
+- With a domain, replace `gmailSender` by a service such as Resend and update the processor
+  in `privacy.md`; nothing else depends on Gmail.
 
 ## Setting it up
 
@@ -107,10 +112,11 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
    becomes Plus monthly; its subscribers keep their price.
 3. **RevenueCat:** entitlement `plus` with all of these products, and the three packages in
    the current offering. Take the old €49.99 support product out of the offering.
-4. **Resend:** verify the sending domain `habitt.thinking-app.com` (it gives you the DNS records) and create
-   an API key with sending access only.
+4. **Gmail:** an account just for Habitt, with 2-Step Verification and an app password. In the
+   Apple Developer portal, register its address under Sign in with Apple for Email
+   Communication, otherwise people who hide their email don't get the emails.
 5. **Firebase:** `firebase functions:secrets:set REVENUECAT` and
-   `firebase functions:secrets:set RESEND`, then deploy functions and both
+   `firebase functions:secrets:set GMAIL`, then deploy functions and both
    rules files. Storage rules read Firestore, so the first deploy asks to allow that: say yes.
 6. **RevenueCat webhook:** URL of `revenueCatWebhook`, Authorization header = `webhookAuth`.
 7. Release the app and set `config/sync.freeUntil` to 15 to 20 days later. Whoever syncs
