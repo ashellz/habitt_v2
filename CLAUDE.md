@@ -167,7 +167,7 @@ The following files are auto-generated and must not be edited directly:
 
 ## Platform Notes
 
-- **Android:** Min SDK ~21, Target SDK 35, Compile SDK 36, Kotlin 2.3.0, Gradle 8.9.1
+- **Android:** Min SDK 26 (Wear OS app 30), Target SDK 36, Compile SDK 36, Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20 (the versions in the Flutter 3.50 template; Flutter 3.50.4 refuses to build below Gradle 9.3.1, AGP 9.1.1 or Kotlin 2.4.10)
 - **iOS:** Deployment target iOS 15.6+, CocoaPods for native deps
 - Firebase configured per-platform in `lib/firebase_options.dart`
 - Android signing keys are referenced in `android/app/build.gradle.kts` — keystore files must be present locally for release builds

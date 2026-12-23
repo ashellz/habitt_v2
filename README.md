@@ -222,7 +222,7 @@ flutter build web              # Web
 
 | Platform | Details |
 |---|---|
-| Android | Min SDK 21, Target SDK 35, Compile SDK 36, Kotlin 2.3.0, Gradle 8.9.1 |
+| Android | Min SDK 26, Target SDK 36, Compile SDK 36, Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20 |
 | iOS | Deployment target iOS 15.6+, CocoaPods |
 | Web | Supported; splash screen disabled |
 
