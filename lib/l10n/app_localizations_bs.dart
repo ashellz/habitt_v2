@@ -1877,47 +1877,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get youreDoingGreat => 'Odlično ti ide!';
 
   @override
-  String get onboardingStep1Title => 'Izgradi navike koje zaista traju';
-
-  @override
-  String get onboardingStep1Subtitle =>
-      'Prati napredak. Ostani dosljedan. Vidi svoj rast.';
-
-  @override
-  String get onboardingStep2Title => 'Gradi navike na svoj način';
-
-  @override
-  String get onboardingStep2Subtitle =>
-      'Broji ponavljanja, mjeri trajanje ili jednostavno označi naviku kao završenu.';
-
-  @override
-  String get onboardingStep3Title => 'Vidi svoju konzistentnost';
-
-  @override
-  String get onboardingStep3Subtitle =>
-      'Streakovi, snaga navike, sedmični prikaz i uvidi u napredak na jednom mjestu.';
-
-  @override
-  String get onboardingStep4Title => 'Ne brini o zaboravljanju';
-
-  @override
-  String get onboardingStep4Subtitle =>
-      'Jutarnji, podnevni i večernji podsjetnici s punom kontrolom.';
-
-  @override
   String get getStarted => 'Počni';
-
-  @override
-  String get onboardingDemoHabitStudying => 'Učenje';
-
-  @override
-  String get onboardingDemoHabitBrushTeeth => 'Pranje zuba';
-
-  @override
-  String get onboardingDemoHabitReadBook => 'Čitanje knjige';
-
-  @override
-  String get onboardingDemoHabitPushUps => 'Sklekovi';
 
   @override
   String get supportDeveloper =>
@@ -4979,4 +4939,245 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get insightsChangedText => 'Navike koje su porasle ili pale';
+
+  @override
+  String get onboardingWelcomeTitle =>
+      'Bez računa.\nBez reklama.\nTvoje navike ostaju na telefonu.';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Sigurnosna kopija je opciona i šifrirana.';
+
+  @override
+  String get onboardingPickTitle => 'Odaberi navike';
+
+  @override
+  String get onboardingPickSubtitle =>
+      'Počni s dvije ili tri. Uvijek možeš dodati još.';
+
+  @override
+  String get onboardingAddOwn => 'Dodaj svoju';
+
+  @override
+  String get onboardingYourOwn => 'Tvoje navike';
+
+  @override
+  String get onboardingPopular => 'Popularno';
+
+  @override
+  String onboardingSelectedCount(int count) {
+    return 'Odabrano: $count';
+  }
+
+  @override
+  String get onboardingJustExploring => 'Samo razgledam';
+
+  @override
+  String get onboardingSetupTitle => 'Podesi ih';
+
+  @override
+  String get onboardingSetupSubtitle =>
+      'Popunili smo ovo. Dodirni bilo šta za izmjenu.';
+
+  @override
+  String get onboardingGoal => 'Cilj';
+
+  @override
+  String get onboardingTime => 'Vrijeme';
+
+  @override
+  String get onboardingRepeat => 'Ponavljanje';
+
+  @override
+  String get onboardingEveryDay => 'Svaki dan';
+
+  @override
+  String onboardingDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dana',
+      few: '$count dana',
+      one: '$count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingSyncWith(String source) {
+    return 'Sinhronizuj sa $source';
+  }
+
+  @override
+  String onboardingHealthCaption(String source) {
+    return 'Popunjava se iz $source kada otvoriš Habitt.';
+  }
+
+  @override
+  String get onboardingDailyGoal => 'Dnevni cilj';
+
+  @override
+  String get onboardingSetTime => 'Podesi vrijeme';
+
+  @override
+  String get onboardingPartOfDay => 'Ili dio dana';
+
+  @override
+  String get onboardingRemindTitle => 'Želiš li podsjetnik?';
+
+  @override
+  String get onboardingRemindSubtitle =>
+      'Jedan po navici, u vrijeme koje podesiš.';
+
+  @override
+  String get onboardingRemindMe => 'Podsjeti me';
+
+  @override
+  String get onboardingDeniedTitle => 'Obavijesti su isključene';
+
+  @override
+  String get onboardingDeniedSubtitle => 'Tvoje navike rade i bez njih.';
+
+  @override
+  String get onboardingDeniedCardTitle => 'Promjena mišljenja?';
+
+  @override
+  String get onboardingDeniedCardDesc =>
+      'Uključi ih u postavkama telefona. Habitt čuva vremena koja si podesio.';
+
+  @override
+  String get onboardingBreakTitle => 'Šta ti obično prekine niz?';
+
+  @override
+  String get onboardingBreakSubtitle =>
+      'Odaberi jedno i Habitt će se prilagoditi.';
+
+  @override
+  String get onboardingBreakForgetting => 'Zaboravljanje';
+
+  @override
+  String get onboardingBreakForgettingDesc => 'Jednostavno smetnem s uma';
+
+  @override
+  String get onboardingBreakNoPlan => 'Nema plana za dan';
+
+  @override
+  String get onboardingBreakNoPlanDesc => 'Ne znam kada da uklopim';
+
+  @override
+  String get onboardingBreakLowEnergy => 'Manjak energije ili zauzet dan';
+
+  @override
+  String get onboardingBreakLowEnergyDesc => 'Puni cilj djeluje previše';
+
+  @override
+  String get onboardingBreakMissed => 'Jedan propušten dan postane sedmica';
+
+  @override
+  String get onboardingBreakMissedDesc => 'Teško je ponovo početi';
+
+  @override
+  String get onboardingNoneOfThese => 'Ništa od ovog';
+
+  @override
+  String get onboardingAlarmTitle => 'Zvoni dok ne reaguješ';
+
+  @override
+  String get onboardingAlarmSubtitle =>
+      'Alarm zvoni dok ga ne isključiš. Idealno za navike koje ne smiješ propustiti.';
+
+  @override
+  String get onboardingAlarmSubtitleShort => 'Alarm zvoni dok ga ne isključiš.';
+
+  @override
+  String get onboardingAlarmNeedsTitle => 'Alarmima trebaju obavijesti';
+
+  @override
+  String get onboardingAlarmNeedsDesc =>
+      'Omogući ih i izaberi koje navike trebaju zvoniti.';
+
+  @override
+  String get onboardingAllow => 'Dozvoli';
+
+  @override
+  String get onboardingAlarm => 'Alarm';
+
+  @override
+  String get onboardingPlanTitle => 'Pogledaj dan kao plan';
+
+  @override
+  String get onboardingPlanSubtitle =>
+      'Navike s vremenom redaju se od jutra do večeri.';
+
+  @override
+  String get onboardingUsePlan => 'Koristi plan';
+
+  @override
+  String get onboardingKeepList => 'Zadrži listu';
+
+  @override
+  String get onboardingLighterTitle => 'Lakši cilj za zauzete dane';
+
+  @override
+  String get onboardingLighterSubtitle =>
+      'Smanji današnji cilj i sačuvaj streak. Tvoj uobičajeni cilj ostaje.';
+
+  @override
+  String get onboardingShorterStillCounts =>
+      'I kraća sesija se računa kao završena.';
+
+  @override
+  String get onboardingMissedTitle => 'Propusti jednom, ne dvaput';
+
+  @override
+  String get onboardingMissedSubtitle =>
+      'Navečer ti Habitt nudi manji cilj za naviku s kojom kasniš.';
+
+  @override
+  String get onboardingMissedSubtitleInApp =>
+      'Navečer otvori Habitt i ponudit će ti manji cilj za naviku s kojom kasniš.';
+
+  @override
+  String onboardingOnePerDay(String time) {
+    return 'Najviše jednom dnevno, u $time.';
+  }
+
+  @override
+  String get onboardingFirstTitle => 'Uradi prvu sada';
+
+  @override
+  String get onboardingFirstSubtitle =>
+      'Čaša vode, jedna stranica, sve što si danas već uradio se računa.';
+
+  @override
+  String get onboardingFirstHint =>
+      'Dodirni krug za unos. Zadrži da odmah završiš.';
+
+  @override
+  String get onboardingNotYet => 'Ne još';
+
+  @override
+  String get onboardingDoneTitle => 'Prva završena!';
+
+  @override
+  String onboardingDoneDesc(int streak, String habit) {
+    return 'Dan $streak tvog niza za $habit.';
+  }
+
+  @override
+  String get onboardingStart => 'Kreni';
+
+  @override
+  String get log => 'Unesi';
+
+  @override
+  String get logHowMuchToday => 'Koliko dosad danas?';
+
+  @override
+  String get logHowMuchThatDay => 'Koliko tog dana?';
+
+  @override
+  String logOfTarget(String target) {
+    return 'od $target';
+  }
 }

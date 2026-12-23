@@ -274,8 +274,18 @@ the last 3 days (`shouldHintHealthAccess` in
 habits younger than 3 days are never flagged). Android reports denial reliably,
 so it gets the full revert / re-ask / Settings flow above.
 
-Demo habits (`lib/demo/`) and onboarding never create Health-linked habits
-from templates, so they don't touch this flow.
+Onboarding's setup step has a "Sync with Apple Health / Health Connect" switch
+on habits whose template has a metric, **off by default** (only shown when
+Health can read that metric). Turning it on shows the same
+`PremadeHealthSyncDialog` unless the setting is already on, saves the answer as
+the setting, then requests access (`OnboardingServices.connectHealth`); a
+refusal leaves the switch off. Off means the habit is tracked by hand, like
+declining the premade dialog (bedtime / wake time become a plain check, sleep a
+duration). The new habits are first synced when onboarding ends, so Health
+can't complete the "first completion" step on its own.
+
+Demo habits (`lib/demo/`) never create Health-linked habits from templates, so
+they don't touch this flow.
 
 ## Several devices
 

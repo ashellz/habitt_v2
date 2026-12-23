@@ -71,7 +71,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 - Tomorrow: a tentative notification for 20:25 tomorrow for the first habit not done today that is due tomorrow (it would be "missed yesterday" with no progress). Replaced on the next evaluation, so it only fires when the app isn't opened.
 - Fixed ids `1950000000` (today) and `1950000001` (tomorrow), payload `notification_type = goal_check_in`, `habit_id`, `habit_day`, `goal` (the progress at scheduling time).
 - Buttons: **Count it** (only with progress; `SilentBackgroundAction` → `PendingDayGoalQueue` → `setTodayGoal` when the app drains, entries for a past day are dropped), **Choose a smaller goal** / **Log progress** (opens the app; `GoalCheckInFlow.requestLighterDay` shows that habit's sheet right away, the main page listens to `GoalCheckInFlow.requestedHabit`), **Keep** (dismiss).
-- Off when `NotificationsProvider.isGoalCheckInEnabled` is false: its own toggle ("Goal check-in" in notification settings, on by default, key `notifications_goal_check_in_enabled`) and the master switch.
+- Off when `NotificationsProvider.isGoalCheckInEnabled` is false: its own toggle ("Goal check-in" in notification settings, on by default, key `notifications_goal_check_in_enabled`) and the master switch. Onboarding shows the same toggle to people who say a missed day is what breaks their streak (`MissedAnswerStep`).
 
 ## How it looks
 

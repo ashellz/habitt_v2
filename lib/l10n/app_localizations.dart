@@ -3061,83 +3061,11 @@ abstract class AppLocalizations {
   /// **'You\'re doing really great!'**
   String get youreDoingGreat;
 
-  /// No description provided for @onboardingStep1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Build habits that actually stick'**
-  String get onboardingStep1Title;
-
-  /// No description provided for @onboardingStep1Subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track your progress. Stay consistent. See your growth over time.'**
-  String get onboardingStep1Subtitle;
-
-  /// No description provided for @onboardingStep2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Track habits your way'**
-  String get onboardingStep2Title;
-
-  /// No description provided for @onboardingStep2Subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Count reps, measure duration, or simply mark your habit complete.'**
-  String get onboardingStep2Subtitle;
-
-  /// No description provided for @onboardingStep3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'See your real consistency'**
-  String get onboardingStep3Title;
-
-  /// No description provided for @onboardingStep3Subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Streaks, strength, weekly ratio and progress insights in one place.'**
-  String get onboardingStep3Subtitle;
-
-  /// No description provided for @onboardingStep4Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay on track'**
-  String get onboardingStep4Title;
-
-  /// No description provided for @onboardingStep4Subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Morning, mid-day and wrap-up reminders with full control.'**
-  String get onboardingStep4Subtitle;
-
   /// No description provided for @getStarted.
   ///
   /// In en, this message translates to:
   /// **'Get started'**
   String get getStarted;
-
-  /// No description provided for @onboardingDemoHabitStudying.
-  ///
-  /// In en, this message translates to:
-  /// **'Studying'**
-  String get onboardingDemoHabitStudying;
-
-  /// No description provided for @onboardingDemoHabitBrushTeeth.
-  ///
-  /// In en, this message translates to:
-  /// **'Brush teeth'**
-  String get onboardingDemoHabitBrushTeeth;
-
-  /// No description provided for @onboardingDemoHabitReadBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Read a book'**
-  String get onboardingDemoHabitReadBook;
-
-  /// No description provided for @onboardingDemoHabitPushUps.
-  ///
-  /// In en, this message translates to:
-  /// **'Push ups'**
-  String get onboardingDemoHabitPushUps;
 
   /// No description provided for @supportDeveloper.
   ///
@@ -8208,6 +8136,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Habits that went up or down'**
   String get insightsChangedText;
+
+  /// Welcome headline on first launch, three short lines separated by line breaks
+  ///
+  /// In en, this message translates to:
+  /// **'No account.\nNo ads.\nYour habits stay on your phone.'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup is optional and encrypted.'**
+  String get onboardingWelcomeSubtitle;
+
+  /// No description provided for @onboardingPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your habits'**
+  String get onboardingPickTitle;
+
+  /// No description provided for @onboardingPickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with two or three. You can add more any time.'**
+  String get onboardingPickSubtitle;
+
+  /// Button and dialog title: create your own habit
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own'**
+  String get onboardingAddOwn;
+
+  /// Heading above the habits the user created
+  ///
+  /// In en, this message translates to:
+  /// **'Your own'**
+  String get onboardingYourOwn;
+
+  /// Heading above the popular habits
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get onboardingPopular;
+
+  /// No description provided for @onboardingSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String onboardingSelectedCount(int count);
+
+  /// Button label: skip setup and just look around
+  ///
+  /// In en, this message translates to:
+  /// **'Just exploring'**
+  String get onboardingJustExploring;
+
+  /// No description provided for @onboardingSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set them up'**
+  String get onboardingSetupTitle;
+
+  /// No description provided for @onboardingSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We filled these in. Tap anything to change it.'**
+  String get onboardingSetupSubtitle;
+
+  /// Tiny label above the daily target of a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get onboardingGoal;
+
+  /// Tiny label above the time of day of a habit: clock time, NOT 'times' as in a count
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get onboardingTime;
+
+  /// Tiny label and dialog title: how often a habit repeats
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get onboardingRepeat;
+
+  /// Very short value in a narrow tile
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get onboardingEveryDay;
+
+  /// Very short value in a narrow tile
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String onboardingDaysCount(int count);
+
+  /// source is Apple Health or Health Connect
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with {source}'**
+  String onboardingSyncWith(String source);
+
+  /// source is Apple Health or Health Connect
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in from {source} when you open Habitt.'**
+  String onboardingHealthCaption(String source);
+
+  /// No description provided for @onboardingDailyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get onboardingDailyGoal;
+
+  /// Dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get onboardingSetTime;
+
+  /// Label above the Morning, Afternoon, Evening, Any time buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Or a part of the day'**
+  String get onboardingPartOfDay;
+
+  /// No description provided for @onboardingRemindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want a reminder?'**
+  String get onboardingRemindTitle;
+
+  /// No description provided for @onboardingRemindSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One per habit, at the time you set.'**
+  String get onboardingRemindSubtitle;
+
+  /// Button label, keep it to one short verb (turns reminders on)
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get onboardingRemindMe;
+
+  /// No description provided for @onboardingDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get onboardingDeniedTitle;
+
+  /// No description provided for @onboardingDeniedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits work without them.'**
+  String get onboardingDeniedSubtitle;
+
+  /// No description provided for @onboardingDeniedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mind?'**
+  String get onboardingDeniedCardTitle;
+
+  /// No description provided for @onboardingDeniedCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn them on in your phone’s Settings. Habitt keeps the times you set.'**
+  String get onboardingDeniedCardDesc;
+
+  /// No description provided for @onboardingBreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What usually breaks your streak?'**
+  String get onboardingBreakTitle;
+
+  /// No description provided for @onboardingBreakSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one and Habitt sets itself up for it.'**
+  String get onboardingBreakSubtitle;
+
+  /// No description provided for @onboardingBreakForgetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgetting'**
+  String get onboardingBreakForgetting;
+
+  /// No description provided for @onboardingBreakForgettingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'It slips my mind'**
+  String get onboardingBreakForgettingDesc;
+
+  /// No description provided for @onboardingBreakNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan for the day'**
+  String get onboardingBreakNoPlan;
+
+  /// No description provided for @onboardingBreakNoPlanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'I don’t know when to fit it in'**
+  String get onboardingBreakNoPlanDesc;
+
+  /// No description provided for @onboardingBreakLowEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Low energy or a busy day'**
+  String get onboardingBreakLowEnergy;
+
+  /// No description provided for @onboardingBreakLowEnergyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The full goal feels too much'**
+  String get onboardingBreakLowEnergyDesc;
+
+  /// No description provided for @onboardingBreakMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'One missed day becomes a week'**
+  String get onboardingBreakMissed;
+
+  /// No description provided for @onboardingBreakMissedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard to start again'**
+  String get onboardingBreakMissedDesc;
+
+  /// Button label, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get onboardingNoneOfThese;
+
+  /// No description provided for @onboardingAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring until you act'**
+  String get onboardingAlarmTitle;
+
+  /// No description provided for @onboardingAlarmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An alarm keeps ringing until you dismiss it. Best for habits you can’t miss.'**
+  String get onboardingAlarmSubtitle;
+
+  /// No description provided for @onboardingAlarmSubtitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'An alarm keeps ringing until you dismiss it.'**
+  String get onboardingAlarmSubtitleShort;
+
+  /// No description provided for @onboardingAlarmNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms need notifications'**
+  String get onboardingAlarmNeedsTitle;
+
+  /// No description provided for @onboardingAlarmNeedsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow them and pick which habits should ring.'**
+  String get onboardingAlarmNeedsDesc;
+
+  /// Button label, keep it to one short verb (allow notifications)
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get onboardingAllow;
+
+  /// Tiny label next to a switch that makes a habit ring like an alarm clock
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get onboardingAlarm;
+
+  /// No description provided for @onboardingPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See your day as a plan'**
+  String get onboardingPlanTitle;
+
+  /// No description provided for @onboardingPlanSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits with a time line up from morning to night.'**
+  String get onboardingPlanSubtitle;
+
+  /// Button label, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Use plan view'**
+  String get onboardingUsePlan;
+
+  /// Button label, keep the list view instead of the plan view; keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Keep list'**
+  String get onboardingKeepList;
+
+  /// No description provided for @onboardingLighterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A lighter goal for busy days'**
+  String get onboardingLighterTitle;
+
+  /// No description provided for @onboardingLighterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower today’s goal and keep your streak. Your usual goal stays.'**
+  String get onboardingLighterSubtitle;
+
+  /// No description provided for @onboardingShorterStillCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'A shorter session still counts as completed.'**
+  String get onboardingShorterStillCounts;
+
+  /// No description provided for @onboardingMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Miss once, not twice'**
+  String get onboardingMissedTitle;
+
+  /// No description provided for @onboardingMissedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In the evening, Habitt offers a smaller goal for a habit you’re behind on.'**
+  String get onboardingMissedSubtitle;
+
+  /// No description provided for @onboardingMissedSubtitleInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the evening, open Habitt and it offers a smaller goal for a habit you’re behind on.'**
+  String get onboardingMissedSubtitleInApp;
+
+  /// About the evening check-in notification; time is a clock time like 20:25
+  ///
+  /// In en, this message translates to:
+  /// **'At most one a day, at {time}.'**
+  String onboardingOnePerDay(String time);
+
+  /// No description provided for @onboardingFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the first one now'**
+  String get onboardingFirstTitle;
+
+  /// No description provided for @onboardingFirstSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A glass of water, one page, anything you’ve already done today counts.'**
+  String get onboardingFirstSubtitle;
+
+  /// No description provided for @onboardingFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the circle to log it. Hold to complete it at once.'**
+  String get onboardingFirstHint;
+
+  /// Button label: nothing to log yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get onboardingNotYet;
+
+  /// No description provided for @onboardingDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First one done!'**
+  String get onboardingDoneTitle;
+
+  /// No description provided for @onboardingDoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {streak} of your {habit} streak.'**
+  String onboardingDoneDesc(int streak, String habit);
+
+  /// Button label: enter the app
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get onboardingStart;
+
+  /// Button label: verb, record progress (not a log file)
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get log;
+
+  /// No description provided for @logHowMuchToday.
+  ///
+  /// In en, this message translates to:
+  /// **'How much so far today?'**
+  String get logHowMuchToday;
+
+  /// Shown when logging progress for a past or other day
+  ///
+  /// In en, this message translates to:
+  /// **'How much that day?'**
+  String get logHowMuchThatDay;
+
+  /// Under a big number: "6" then "of 10 dl". target is the amount with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'of {target}'**
+  String logOfTarget(String target);
 }
 
 class _AppLocalizationsDelegate

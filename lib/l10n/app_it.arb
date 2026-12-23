@@ -736,19 +736,7 @@
   "youreDoingGreat": "Stai andando alla grande!",
   "timesPer": "Volte per {period}:",
   "habitWillAppearPeriod": "Questa abitudine apparirà {amount} {label} per {period} fino al completamento.",
-  "onboardingStep1Title": "Crea abitudini che durano davvero",
-  "onboardingStep1Subtitle": "Monitora i tuoi progressi. Rimani costante. Guarda la tua crescita.",
-  "onboardingStep2Title": "Traccia le abitudini a modo tuo",
-  "onboardingStep2Subtitle": "Conta le ripetizioni, misura la durata o segna semplicemente la tua abitudine come completata.",
-  "onboardingStep3Title": "Vedi la tua vera costanza",
-  "onboardingStep3Subtitle": "Serie, forza, rapporto settimanale e approfondimenti sui progressi in un unico posto.",
-  "onboardingStep4Title": "Rimani in pista",
-  "onboardingStep4Subtitle": "Promemoria mattutini, di mezzogiorno e serali con pieno controllo.",
   "getStarted": "Inizia",
-  "onboardingDemoHabitStudying": "Studio",
-  "onboardingDemoHabitBrushTeeth": "Lavarsi i denti",
-  "onboardingDemoHabitReadBook": "Leggere un libro",
-  "onboardingDemoHabitPushUps": "Flessioni",
   "supportDeveloper": "Aiuta a mantenere l'app gratuita e in crescita",
   "autoBackup": "Sincronizzazione e backup automatici",
   "backUpNow": "Esegui backup ora",
@@ -858,11 +846,9 @@
   "paywallOneTimePurchase": "Acquisto unico",
   "paywallProductsUnavailable": "Impossibile caricare i piani. Riprova più tardi.",
   "paywallRestorePurchases": "Ripristina acquisti",
-
   "premadeSectionWellnessSelfCare": "Benessere / Cura di sé",
   "premadeSectionHealthFitness": "Salute & Fitness",
   "premadeSectionProductivityGrowth": "Produttività & Crescita",
-
   "premadeHabitGoToBedEarly": "Andare a letto presto",
   "premadeHabitBrushTeeth": "Lavarsi i denti",
   "premadeHabitSkinCare": "Cura della pelle",
@@ -880,11 +866,9 @@
   "premadeHabitRead": "Leggere",
   "premadeHabitPraying": "Pregare",
   "premadeHabitProductivitySession": "Sessione di produttività",
-
   "premadeSheetTitle": "Seleziona abitudine",
   "premadeSheetDescCreate": "Scegli un'abitudine dalle categorie — o salta e crea la tua abitudine",
   "premadeSheetDescEdit": "Notifiche, stile dell'interfaccia e testo vengono personalizzati in base all'abitudine scelta.",
-
   "overrideCurrentConfigTitle": "Sovrascrivere la configurazione attuale?",
   "overrideCurrentConfigDesc": "Sovrascrivere i dettagli attuali dell'abitudine con il modello o mantenere le opzioni attuali?",
   "overrideCurrentConfigOverride": "Sovrascrivi",
@@ -901,11 +885,9 @@
   "overwriteLocalDataTitle": "Sovrascrivere i dati locali?",
   "overwriteLocalDataDesc": "Questo sostituirà definitivamente tutti i tuoi dati locali con il backup. Questa azione non può essere annullata.",
   "overwrite": "Sovrascrivi",
-
   "syncSectionTitle": "Sincronizzazione",
   "disconnectGoogleDrive": "Disconnetti Google Drive",
   "connectGoogleDrive": "Collega Google Drive",
-
   "unpauseHabit": "Riprendi abitudine",
   "pauseHabitDesc": "Mentre è in pausa, questa abitudine non apparirà nella tua lista giornaliera. La tua serie e le statistiche saranno conservate.",
   "habitPaused": "Abitudine in pausa!",
@@ -954,8 +936,6 @@
   "singularHint": "es. bicchiere",
   "plural": "Plurale",
   "pluralHint": "es. bicchieri",
-  "weekly": "Settimanale",
-  "monthly": "Mensile",
   "habitNames": "Nomi delle abitudini",
   "habitNamesDesc": "Imposta un nome personalizzato per ogni lingua. Quando cambi la lingua dell'app, verrà mostrato automaticamente il nome corrispondente.",
   "autoAssignHabitNames": "Assegna automaticamente i nomi delle abitudini",
@@ -968,7 +948,9 @@
   "syncOverlayUpdatesRemaining": "{count} aggiornamenti rimanenti...",
   "@syncOverlayUpdatesRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncOverlayDownloadingBackup": "Download del backup...",
@@ -979,25 +961,30 @@
   "syncOverlayOptimizingRemaining": "{count} file rimanenti...",
   "@syncOverlayOptimizingRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "followHabitSchedule": "Segui la pianificazione dell'abitudine",
   "notificationScheduleDependencyTip": "Questo promemoria viene mostrato solo nei giorni in cui l'abitudine è pianificata.",
   "notificationWeekdaysFixedTip": "L'abitudine non apparirà mai nei giorni disattivati; per modificarlo, modifica le opzioni di pianificazione.",
-
   "importFromOtherApps": "Importa da altre app",
   "importHabitKitTitle": "Importa i dati di {appName}",
   "@importHabitKitTitle": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "importHabitKitDesc": "Le tue abitudini e la cronologia verranno importate.",
   "importHabitKitMergeDesc": "Mantieni le tue abitudini e aggiungi quelle di {appName}. Le abitudini con lo stesso nome vengono unite.",
   "@importHabitKitMergeDesc": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "importHabitKitReplaceDesc": "Elimina prima le tue abitudini attuali, poi importa. L'operazione non può essere annullata.",
@@ -1055,7 +1042,9 @@
   "timerSwitchDesc": "Interrompere il timer attuale e avviarne uno per \"{name}\"?",
   "@timerSwitchDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "timerStopAndStart": "Interrompi e avvia",
@@ -1081,12 +1070,13 @@
   "streakCriticalWarning2": "Non saltare oggi!",
   "streakCriticalPartial1": "Finisci oggi per allungare la tua serie",
   "streakCriticalPartial2": "Ci sei quasi, finisci e continuerà a crescere",
-
   "timerCompletedNotificationTitle": "Obiettivo raggiunto",
   "timerCompletedNotificationBody": "'{name}' ha raggiunto l'obiettivo.",
   "@timerCompletedNotificationBody": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "deletedToday": "Oggi",
@@ -1652,5 +1642,73 @@
   "insightsBestText": "Quella che hai mantenuto meglio",
   "insightsMostDoneText": "Quella che hai completato più spesso",
   "insightsStreakText": "La tua serie migliore e l'abitudine dietro di essa",
-  "insightsChangedText": "Abitudini in aumento o in calo"
+  "insightsChangedText": "Abitudini in aumento o in calo",
+  "onboardingWelcomeTitle": "Nessun account.\nNessuna pubblicità.\nLe tue abitudini restano sul telefono.",
+  "onboardingWelcomeSubtitle": "Il backup è facoltativo e crittografato.",
+  "onboardingPickTitle": "Scegli le tue abitudini",
+  "onboardingPickSubtitle": "Inizia con due o tre. Puoi aggiungerne altre quando vuoi.",
+  "onboardingAddOwn": "Aggiungi la tua",
+  "onboardingYourOwn": "Le tue",
+  "onboardingPopular": "Popolari",
+  "onboardingSelectedCount": "{count} selezionate",
+  "onboardingJustExploring": "Solo un'occhiata",
+  "onboardingSetupTitle": "Configurale",
+  "onboardingSetupSubtitle": "Le abbiamo precompilate. Tocca per modificare.",
+  "onboardingGoal": "Obiettivo",
+  "onboardingTime": "Orario",
+  "onboardingRepeat": "Ripeti",
+  "onboardingEveryDay": "Ogni giorno",
+  "onboardingDaysCount": "{count, plural, =1{1 giorno} other{{count} giorni}}",
+  "onboardingSyncWith": "Sincronizza con {source}",
+  "onboardingHealthCaption": "Si compila da {source} quando apri Habitt.",
+  "onboardingDailyGoal": "Obiettivo giornaliero",
+  "onboardingSetTime": "Imposta orario",
+  "onboardingPartOfDay": "O una parte della giornata",
+  "onboardingRemindTitle": "Vuoi un promemoria?",
+  "onboardingRemindSubtitle": "Uno per abitudine, all'orario scelto.",
+  "onboardingRemindMe": "Ricordamelo",
+  "onboardingDeniedTitle": "Notifiche disattivate",
+  "onboardingDeniedSubtitle": "Le tue abitudini funzionano anche senza.",
+  "onboardingDeniedCardTitle": "Hai cambiato idea?",
+  "onboardingDeniedCardDesc": "Attivale nelle Impostazioni del telefono. Habitt conserva gli orari scelti.",
+  "onboardingBreakTitle": "Cosa interrompe di solito la tua serie?",
+  "onboardingBreakSubtitle": "Scegline una e Habitt si adatta di conseguenza.",
+  "onboardingBreakForgetting": "Dimenticanza",
+  "onboardingBreakForgettingDesc": "Mi passa di mente",
+  "onboardingBreakNoPlan": "Nessun piano per la giornata",
+  "onboardingBreakNoPlanDesc": "Non so quando inserirla",
+  "onboardingBreakLowEnergy": "Poca energia o giornata intensa",
+  "onboardingBreakLowEnergyDesc": "L'obiettivo completo sembra troppo",
+  "onboardingBreakMissed": "Un giorno saltato diventa una settimana",
+  "onboardingBreakMissedDesc": "Difficile ricominciare",
+  "onboardingNoneOfThese": "Nessuna di queste",
+  "onboardingAlarmTitle": "Suona finché non agisci",
+  "onboardingAlarmSubtitle": "Una sveglia continua a suonare finché non la chiudi. Ideale per le abitudini da non perdere.",
+  "onboardingAlarmSubtitleShort": "Una sveglia suona finché non la chiudi.",
+  "onboardingAlarmNeedsTitle": "Le sveglie richiedono le notifiche",
+  "onboardingAlarmNeedsDesc": "Consentile e scegli quali abitudini devono suonare.",
+  "onboardingAllow": "Consenti",
+  "onboardingAlarm": "Sveglia",
+  "onboardingPlanTitle": "Vedi la giornata come un piano",
+  "onboardingPlanSubtitle": "Le abitudini con un orario si ordinano dalla mattina alla sera.",
+  "onboardingUsePlan": "Usa vista piano",
+  "onboardingKeepList": "Mantieni elenco",
+  "onboardingLighterTitle": "Un obiettivo più leggero per i giorni pieni",
+  "onboardingLighterSubtitle": "Abbassa l'obiettivo di oggi e mantieni la serie. Il tuo obiettivo abituale resta.",
+  "onboardingShorterStillCounts": "Anche una sessione più breve conta come completata.",
+  "onboardingMissedTitle": "Salta una volta, non due",
+  "onboardingMissedSubtitle": "La sera, Habitt propone un obiettivo più piccolo per un'abitudine su cui sei indietro.",
+  "onboardingMissedSubtitleInApp": "La sera, apri Habitt per ricevere un obiettivo più piccolo per un'abitudine su cui sei indietro.",
+  "onboardingOnePerDay": "Al massimo una al giorno, alle {time}.",
+  "onboardingFirstTitle": "Fai la prima adesso",
+  "onboardingFirstSubtitle": "Un bicchiere d'acqua, una pagina, qualsiasi cosa tu abbia già fatto oggi conta.",
+  "onboardingFirstHint": "Tocca il cerchio per registrarla. Tieni premuto per completarla subito.",
+  "onboardingNotYet": "Non ancora",
+  "onboardingDoneTitle": "Prima fatta!",
+  "onboardingDoneDesc": "Giorno {streak} della tua serie di {habit}.",
+  "onboardingStart": "Inizia",
+  "log": "Registra",
+  "logHowMuchToday": "Quanto finora oggi?",
+  "logHowMuchThatDay": "Quanto quel giorno?",
+  "logOfTarget": "su {target}"
 }

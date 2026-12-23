@@ -736,19 +736,7 @@
   "youreDoingGreat": "Du machst das wirklich toll!",
   "timesPer": "Zeiten pro {period}:",
   "habitWillAppearPeriod": "Diese Gewohnheit erscheint {amount} {label} pro {period} bis zum Abschluss",
-  "onboardingStep1Title": "Gewohnheiten aufbauen, die wirklich halten",
-  "onboardingStep1Subtitle": "Verfolge deinen Fortschritt. Bleib konsequent. Sieh dein Wachstum.",
-  "onboardingStep2Title": "Gewohnheiten nach deinem Tempo",
-  "onboardingStep2Subtitle": "Zähle Wiederholungen, messe Zeit oder markiere deine Gewohnheit einfach als erledigt.",
-  "onboardingStep3Title": "Sieh deine echte Konstanz",
-  "onboardingStep3Subtitle": "Streaks, Stärke, Wochenquote und Fortschritts-Insights an einem Ort.",
-  "onboardingStep4Title": "Bleib auf Kurs",
-  "onboardingStep4Subtitle": "Morgen-, Mittags- und Abenderinnerungen mit voller Kontrolle.",
   "getStarted": "Loslegen",
-  "onboardingDemoHabitStudying": "Lernen",
-  "onboardingDemoHabitBrushTeeth": "Zähne putzen",
-  "onboardingDemoHabitReadBook": "Ein Buch lesen",
-  "onboardingDemoHabitPushUps": "Liegestütze",
   "supportDeveloper": "Hilf mit, die App kostenlos zu halten und weiterzuentwickeln",
   "autoBackup": "Automatische Synchronisierung und Sicherung",
   "backUpNow": "Jetzt sichern",
@@ -858,11 +846,9 @@
   "paywallOneTimePurchase": "Einmalige Zahlung",
   "paywallProductsUnavailable": "Pläne konnten nicht geladen werden. Bitte versuche es später erneut.",
   "paywallRestorePurchases": "Käufe wiederherstellen",
-
   "premadeSectionWellnessSelfCare": "Wellness / Selbstpflege",
   "premadeSectionHealthFitness": "Gesundheit & Fitness",
   "premadeSectionProductivityGrowth": "Produktivität & Wachstum",
-
   "premadeHabitGoToBedEarly": "Früh ins Bett",
   "premadeHabitBrushTeeth": "Zähne putzen",
   "premadeHabitSkinCare": "Hautpflege",
@@ -880,11 +866,9 @@
   "premadeHabitRead": "Lesen",
   "premadeHabitPraying": "Beten",
   "premadeHabitProductivitySession": "Produktivitätssitzung",
-
   "premadeSheetTitle": "Gewohnheit auswählen",
   "premadeSheetDescCreate": "Wähle eine Gewohnheit aus Kategorien — oder überspringe und erstelle deine eigene",
   "premadeSheetDescEdit": "Benachrichtigungen, UI-Stil und Text werden basierend auf der gewählten Gewohnheit angepasst.",
-
   "overrideCurrentConfigTitle": "Aktuelle Konfiguration überschreiben?",
   "overrideCurrentConfigDesc": "Aktuelle Gewohnheitsdetails mit der Vorlage überschreiben oder aktuelle Optionen behalten?",
   "overrideCurrentConfigOverride": "Überschreiben",
@@ -901,11 +885,9 @@
   "overwriteLocalDataTitle": "Lokale Daten überschreiben?",
   "overwriteLocalDataDesc": "Dadurch werden alle deine lokalen Daten dauerhaft durch das Backup ersetzt. Diese Aktion kann nicht rückgängig gemacht werden.",
   "overwrite": "Überschreiben",
-
   "syncSectionTitle": "Sync",
   "disconnectGoogleDrive": "Google Drive trennen",
   "connectGoogleDrive": "Google Drive verbinden",
-
   "unpauseHabit": "Pausierung aufheben",
   "pauseHabitDesc": "Während der Pause erscheint diese Gewohnheit nicht in deiner Tagesliste. Dein Streak und deine Statistiken bleiben erhalten.",
   "habitPaused": "Gewohnheit pausiert!",
@@ -954,8 +936,6 @@
   "singularHint": "z. B. Glas",
   "plural": "Mehrzahl",
   "pluralHint": "z. B. Gläser",
-  "weekly": "Wöchentlich",
-  "monthly": "Monatlich",
   "habitNames": "Gewohnheitsnamen",
   "habitNamesDesc": "Lege für jede Sprache einen eigenen Gewohnheitsnamen fest. Wenn du die App-Sprache wechselst, wird automatisch der passende Name angezeigt.",
   "autoAssignHabitNames": "Gewohnheitsnamen automatisch zuweisen",
@@ -968,7 +948,9 @@
   "syncOverlayUpdatesRemaining": "Noch {count} Aktualisierungen...",
   "@syncOverlayUpdatesRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncOverlayDownloadingBackup": "Backup wird heruntergeladen...",
@@ -979,25 +961,30 @@
   "syncOverlayOptimizingRemaining": "{count} Dateien verbleibend...",
   "@syncOverlayOptimizingRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "followHabitSchedule": "Gewohnheitsplan folgen",
   "notificationScheduleDependencyTip": "Diese Erinnerung erscheint nur an Tagen, an denen die Gewohnheit geplant ist.",
   "notificationWeekdaysFixedTip": "Die Gewohnheit erscheint nie an deaktivierten Tagen. Um dies zu ändern, bearbeite deine Planungsoptionen.",
-
   "importFromOtherApps": "Aus anderen Apps importieren",
   "importHabitKitTitle": "{appName}-Daten importieren",
   "@importHabitKitTitle": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "importHabitKitDesc": "Deine Gewohnheiten und dein Verlauf werden importiert.",
   "importHabitKitMergeDesc": "Behalte deine Gewohnheiten und füge die aus {appName} hinzu. Gewohnheiten mit gleichem Namen werden zusammengeführt.",
   "@importHabitKitMergeDesc": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "importHabitKitReplaceDesc": "Lösche zuerst deine aktuellen Gewohnheiten und importiere dann. Dies kann nicht rückgängig gemacht werden.",
@@ -1055,7 +1042,9 @@
   "timerSwitchDesc": "Aktuellen Timer stoppen und stattdessen einen für „{name}“ starten?",
   "@timerSwitchDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "timerStopAndStart": "Stoppen & starten",
@@ -1081,12 +1070,13 @@
   "streakCriticalWarning2": "Verpass heute nicht!",
   "streakCriticalPartial1": "Heute abschließen und deinen Streak verlängern",
   "streakCriticalPartial2": "So nah dran, mach fertig und er wächst",
-
   "timerCompletedNotificationTitle": "Ziel erreicht",
   "timerCompletedNotificationBody": "'{name}' hat das Ziel erreicht.",
   "@timerCompletedNotificationBody": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "deletedToday": "Heute",
@@ -1238,7 +1228,6 @@
   "healthNoRecentDataHintIos": "Seit einigen Tagen keine {source}-Daten. Falls du Habitt den Zugriff nicht erlaubt hast, öffne Einstellungen → Health → Datenzugriff & Geräte → Habitt und aktiviere die benötigten Daten.",
   "healthOpenSettings": "Einstellungen öffnen",
   "premadeHealthSettingDesc": "Ob {source} automatisch für neue Gewohnheiten aktiviert wird, die dies unterstützen.",
-  
   "healthAccessLostMessage": "Die Synchronisierung mit {source} funktioniert nicht mehr, weil Habitt keine Berechtigung hat. Deine Health-Gewohnheiten werden erst wieder aktualisiert, wenn du den Zugriff in den Einstellungen erlaubst.",
   "separateOptionalHabits": "Optionale Gewohnheiten trennen",
   "separateOptionalHabitsDesc": "Optionale Gewohnheiten wandern aus ihren Kategorien in einen eigenen Bereich am Ende, den du einklappen kannst.",
@@ -1653,5 +1642,73 @@
   "insightsBestText": "Die du am besten durchgehalten hast",
   "insightsMostDoneText": "Die du am häufigsten erledigt hast",
   "insightsStreakText": "Dein bester Lauf und die Gewohnheit dahinter",
-  "insightsChangedText": "Gewohnheiten, die gestiegen oder gefallen sind"
+  "insightsChangedText": "Gewohnheiten, die gestiegen oder gefallen sind",
+  "onboardingWelcomeTitle": "Kein Konto.\nKeine Werbung.\nDeine Gewohnheiten bleiben auf deinem Handy.",
+  "onboardingWelcomeSubtitle": "Backup ist optional und verschlüsselt.",
+  "onboardingPickTitle": "Wähle deine Gewohnheiten",
+  "onboardingPickSubtitle": "Starte mit zwei oder drei. Du kannst jederzeit mehr hinzufügen.",
+  "onboardingAddOwn": "Eigene erstellen",
+  "onboardingYourOwn": "Deine eigenen",
+  "onboardingPopular": "Beliebt",
+  "onboardingSelectedCount": "{count} ausgewählt",
+  "onboardingJustExploring": "Nur umschauen",
+  "onboardingSetupTitle": "Einrichten",
+  "onboardingSetupSubtitle": "Wir haben das vorausgefüllt. Tippe zum Ändern.",
+  "onboardingGoal": "Ziel",
+  "onboardingTime": "Zeit",
+  "onboardingRepeat": "Wiederholen",
+  "onboardingEveryDay": "Täglich",
+  "onboardingDaysCount": "{count, plural, =1{1 Tag} other{{count} Tage}}",
+  "onboardingSyncWith": "Mit {source} synchronisieren",
+  "onboardingHealthCaption": "Wird aus {source} geladen, wenn du Habitt öffnest.",
+  "onboardingDailyGoal": "Tagesziel",
+  "onboardingSetTime": "Zeit festlegen",
+  "onboardingPartOfDay": "Oder eine Tageszeit",
+  "onboardingRemindTitle": "Erinnerung gewünscht?",
+  "onboardingRemindSubtitle": "Eine pro Gewohnheit, zur gewählten Zeit.",
+  "onboardingRemindMe": "Erinnern",
+  "onboardingDeniedTitle": "Mitteilungen sind aus",
+  "onboardingDeniedSubtitle": "Deine Gewohnheiten funktionieren auch ohne.",
+  "onboardingDeniedCardTitle": "Anders überlegt?",
+  "onboardingDeniedCardDesc": "Aktiviere sie in den Handy-Einstellungen. Habitt behält deine Zeiten.",
+  "onboardingBreakTitle": "Was bricht deinen Streak meistens?",
+  "onboardingBreakSubtitle": "Wähle eins, und Habitt passt sich an.",
+  "onboardingBreakForgetting": "Vergessen",
+  "onboardingBreakForgettingDesc": "Es fällt mir einfach nicht ein",
+  "onboardingBreakNoPlan": "Kein Plan für den Tag",
+  "onboardingBreakNoPlanDesc": "Ich weiß nicht, wann es passt",
+  "onboardingBreakLowEnergy": "Wenig Energie oder viel los",
+  "onboardingBreakLowEnergyDesc": "Das volle Ziel fühlt sich zu viel an",
+  "onboardingBreakMissed": "Ein verpasster Tag wird eine Woche",
+  "onboardingBreakMissedDesc": "Schwer, wieder anzufangen",
+  "onboardingNoneOfThese": "Nichts davon",
+  "onboardingAlarmTitle": "Klingelt, bis du handelst",
+  "onboardingAlarmSubtitle": "Ein Wecker klingelt, bis du ihn ausschaltest. Ideal für unverzichtbare Gewohnheiten.",
+  "onboardingAlarmSubtitleShort": "Ein Wecker klingelt, bis du ihn ausschaltest.",
+  "onboardingAlarmNeedsTitle": "Wecker brauchen Benachrichtigungen",
+  "onboardingAlarmNeedsDesc": "Erlaube sie und wähle, welche Gewohnheiten klingeln sollen.",
+  "onboardingAllow": "Erlauben",
+  "onboardingAlarm": "Wecker",
+  "onboardingPlanTitle": "Sieh deinen Tag als Plan",
+  "onboardingPlanSubtitle": "Gewohnheiten mit Uhrzeit reihen sich von morgens bis abends ein.",
+  "onboardingUsePlan": "Plan nutzen",
+  "onboardingKeepList": "Liste behalten",
+  "onboardingLighterTitle": "Ein leichteres Ziel für volle Tage",
+  "onboardingLighterSubtitle": "Senke das heutige Ziel und halte deinen Streak. Dein normales Ziel bleibt.",
+  "onboardingShorterStillCounts": "Auch eine kürzere Einheit zählt als erledigt.",
+  "onboardingMissedTitle": "Einmal verpassen, nicht zweimal",
+  "onboardingMissedSubtitle": "Abends bietet dir Habitt ein kleineres Ziel für eine Gewohnheit an, bei der du zurückliegst.",
+  "onboardingMissedSubtitleInApp": "Öffne Habitt abends, um ein kleineres Ziel für eine Gewohnheit zu erhalten, bei der du zurückliegst.",
+  "onboardingOnePerDay": "Höchstens einmal am Tag, um {time}.",
+  "onboardingFirstTitle": "Erledige jetzt die erste",
+  "onboardingFirstSubtitle": "Ein Glas Wasser, eine Seite – alles, was du heute schon geschafft hast, zählt.",
+  "onboardingFirstHint": "Tippe zum Eintragen auf den Kreis. Halte gedrückt, um sie sofort abzuschließen.",
+  "onboardingNotYet": "Noch nicht",
+  "onboardingDoneTitle": "Erste geschafft!",
+  "onboardingDoneDesc": "Tag {streak} deines {habit}-Streaks.",
+  "onboardingStart": "Starten",
+  "log": "Eintragen",
+  "logHowMuchToday": "Wie viel heute bisher?",
+  "logHowMuchThatDay": "Wie viel an diesem Tag?",
+  "logOfTarget": "von {target}"
 }

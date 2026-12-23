@@ -14,7 +14,7 @@
   "amountName": "Amount name",
   "anyTime": "Any time",
   "deleteHabitDesc": "Are you sure you want to delete this habit?",
-  "optOutOfBackup": "Are you sure you want to opt out of data backup? This will disconnect your Google account and stop all backups. Your existing backups on Google Drive will remain unless you delete them manually.",
+  "optOutOfBackup": "Opt out of Backup?",
   "backupData": "Backup Data",
   "backupDataDownloadedFromCloud": "Backup data downloaded from cloud.",
   "backupDataFailedToDownloadFromCloud": "Backup data failed to download from cloud.",
@@ -54,7 +54,6 @@
   "duration": "Duration",
   "edit": "Edit",
   "editHabit": "Edit Habit",
-  
   "editProfile": "Edit profile",
   "enable": "Enable",
   "endTime": "End time",
@@ -178,7 +177,6 @@
   "missingPermissions": "Missing Permissions",
   "mon": "Mon",
   "moreOptions": "More options",
-  "morning": "Morning",
   "never": "Never",
   "newHabit": "New Habit",
   "noHabitsFoundUsingDefaultCategoryOrder": "No habits found, using default category order.",
@@ -312,7 +310,6 @@
   "numberOfDaysInARowYouHaveCompletedAllYourHabits": "Number of days in a row you have completed all your habits.",
   "onlyVisibleOnDailyPlanEnableColorfulModeInSettingsToShowOnCompletion": "Only visible on Daily plan. Enable 'Colorful' mode in Settings to show on completion.",
   "optOut": "Opt out",
-  "optOutOfBackup": "Opt out of Backup?",
   "optionalHabit": "Optional habit",
   "optionalHabits": "Optional habits",
   "orToChangeLabel": "or the amount label",
@@ -679,13 +676,13 @@
   "longestStreak": "Longest streak",
   "day": "day",
   "days": "days",
-  "completionRate":"Completion rate",
-  "completionRatio":"Completion ratio",
-  "last7Days":"Last 7 days",
-  "consistency":"Consistency",
-  "yourActivityOverTime":"Your Activity Over Time",
-  "less":"Less",
-  "more":"More",
+  "completionRate": "Completion rate",
+  "completionRatio": "Completion ratio",
+  "last7Days": "Last 7 days",
+  "consistency": "Consistency",
+  "yourActivityOverTime": "Your Activity Over Time",
+  "less": "Less",
+  "more": "More",
   "allHabits": "All habits",
   "isScheduledToday": "Scheduled today",
   "time2": "Time",
@@ -731,19 +728,7 @@
   "youDontHaveAnEmailYet": "You don't have an email yet",
   "yourUsername": "Your username",
   "youreDoingGreat": "You're doing really great!",
-  "onboardingStep1Title": "Build habits that actually stick",
-  "onboardingStep1Subtitle": "Track your progress. Stay consistent. See your growth over time.",
-  "onboardingStep2Title": "Track habits your way",
-  "onboardingStep2Subtitle": "Count reps, measure duration, or simply mark your habit complete.",
-  "onboardingStep3Title": "See your real consistency",
-  "onboardingStep3Subtitle": "Streaks, strength, weekly ratio and progress insights in one place.",
-  "onboardingStep4Title": "Stay on track",
-  "onboardingStep4Subtitle": "Morning, mid-day and wrap-up reminders with full control.",
   "getStarted": "Get started",
-  "onboardingDemoHabitStudying": "Studying",
-  "onboardingDemoHabitBrushTeeth": "Brush teeth",
-  "onboardingDemoHabitReadBook": "Read a book",
-  "onboardingDemoHabitPushUps": "Push ups",
   "supportDeveloper": "Help keep the app free and growing",
   "autoBackup": "Auto sync and backup",
   "backUpNow": "Back up now",
@@ -854,11 +839,9 @@
   "paywallOneTimePurchase": "One-time purchase",
   "paywallProductsUnavailable": "Couldn't load plans. Please try again later.",
   "paywallRestorePurchases": "Restore purchases",
-
   "premadeSectionWellnessSelfCare": "Wellness / Self-care",
   "premadeSectionHealthFitness": "Health & Fitness",
   "premadeSectionProductivityGrowth": "Productivity & Growth",
-
   "premadeHabitGoToBedEarly": "Go to bed early",
   "premadeHabitBrushTeeth": "Brush teeth",
   "premadeHabitSkinCare": "Skin care",
@@ -876,11 +859,9 @@
   "premadeHabitRead": "Read",
   "premadeHabitPraying": "Praying",
   "premadeHabitProductivitySession": "Productivity session",
-
   "premadeSheetTitle": "Select Habit",
   "premadeSheetDescCreate": "Choose a habit from categories — or skip and create your own habit",
   "premadeSheetDescEdit": "Notifications, UI styling, and text gets customized based on the chosen habit.",
-
   "overrideCurrentConfigTitle": "Override current configuration?",
   "overrideCurrentConfigDesc": "Override current habit details with the template or keep current options?",
   "overrideCurrentConfigOverride": "Override",
@@ -897,11 +878,9 @@
   "overwriteLocalDataTitle": "Overwrite local data?",
   "overwriteLocalDataDesc": "This will permanently replace all your local data with the backup. This action cannot be undone.",
   "overwrite": "Overwrite",
-
   "syncSectionTitle": "Sync",
   "disconnectGoogleDrive": "Disconnect Google Drive",
   "connectGoogleDrive": "Connect Google Drive",
-
   "pauseHabit": "Pause Habit",
   "pauseHabitName": "Pause '{name}'",
   "@pauseHabitName": {
@@ -957,8 +936,6 @@
   "singularHint": "e.g. glass",
   "plural": "Plural",
   "pluralHint": "e.g. glasses",
-  "weekly": "Weekly",
-  "monthly": "Monthly",
   "habitNames": "Habit names",
   "habitNamesDesc": "Set a custom habit name for each language. When you switch the app language, the matching name will be shown automatically.",
   "autoAssignHabitNames": "Auto-assign habit names",
@@ -971,7 +948,9 @@
   "syncOverlayUpdatesRemaining": "{count} updates remaining...",
   "@syncOverlayUpdatesRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncOverlayDownloadingBackup": "Downloading backup...",
@@ -982,18 +961,21 @@
   "syncOverlayOptimizingRemaining": "{count} files remaining...",
   "@syncOverlayOptimizingRemaining": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "followHabitSchedule": "Follow habit schedule",
   "notificationScheduleDependencyTip": "This reminder only fires on days the habit is scheduled to appear.",
   "notificationWeekdaysFixedTip": "Habit will never appear on disabled days, to change this edit your weekly scheduling options.",
-
   "importHabitKitDesc": "Your habits and history will be imported.",
   "importHabitKitMergeDesc": "Keep your habits and add {appName}'s. Habits with the same name combine.",
   "@importHabitKitMergeDesc": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "importHabitKitReplaceDesc": "Deletes your current habits first, then imports from {appName}. This can't be undone.",
@@ -1003,7 +985,9 @@
   "importHabitKitTitle": "Import {appName} data",
   "@importHabitKitTitle": {
     "placeholders": {
-      "appName": { "type": "String" }
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "backupBeforeImporting": "It's strongly recommended to back up your data before proceeding.",
@@ -1035,7 +1019,9 @@
   "soundNumbered": "Sound {number}",
   "@soundNumbered": {
     "placeholders": {
-      "number": { "type": "int" }
+      "number": {
+        "type": "int"
+      }
     }
   },
   "notificationSoundAppDefault": "App Default",
@@ -1063,13 +1049,14 @@
   "timerSwitchDesc": "Stop the current timer and start one for \"{name}\" instead?",
   "@timerSwitchDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "timerStopAndStart": "Stop & start",
   "habitPausedDesc": "This habit is currently paused. To add any progress you must unpause it first.",
   "habitDeletedDesc": "This habit has been deleted. To add any progress you must restore it first.",
-  "restore": "Restore",
   "deleted": "Deleted",
   "noDeletedHabits": "No deleted habits",
   "deletedHabits": "Deleted habits",
@@ -1146,13 +1133,11 @@
   "healthMetricDescTotalCalories": "Tracks your total calories burned",
   "healthMetricDescBedtime": "Tracks when you went to sleep",
   "healthMetricDescWakeTime": "Tracks when you woke up",
-
   "premadeHabitMindfulness": "Mindfulness",
   "premadeHabitActivity": "Activity",
   "premadeHabitSleepTime": "Sleep time",
   "premadeHabitActiveCalories": "Active calories",
   "premadeHabitTotalCalories": "Total calories",
-
   "healthWorkoutTypePickerTitle": "Choose a workout type",
   "healthWorkoutFilterAny": "Any",
   "healthWorkoutLabelAnySingular": "workout",
@@ -1177,7 +1162,6 @@
   "healthWorkoutLabelRowingPlural": "rows",
   "healthMindfulnessLabelSingular": "session",
   "healthMindfulnessLabelPlural": "sessions",
-
   "overrideFieldsDialogTitle": "Choose what to update",
   "overrideFieldsDialogDesc": "Pick which parts of your habit should update to match this template. Anything left unchecked keeps its current value.",
   "overrideFieldsSelectAll": "Select all",
@@ -1189,12 +1173,13 @@
   "overrideFieldHealthSync": "Health sync",
   "overrideFieldSchedule": "Schedule",
   "overrideFieldNotifications": "Notifications",
-
   "timerCompletedNotificationTitle": "Target reached",
   "timerCompletedNotificationBody": "'{name}' reached its target.",
   "@timerCompletedNotificationBody": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "healthBedtimeDayTitle": "Count bedtime on",
@@ -1330,13 +1315,49 @@
   "pausedTag": "Paused",
   "tomorrow": "Tomorrow",
   "dayMonthLabel": "{day}{daySuffix} {month}",
-  "@dayMonthLabel": {"placeholders": {"day": {"type": "String"}, "daySuffix": {"type": "String"}, "month": {"type": "String"}}},
+  "@dayMonthLabel": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "daySuffix": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "dayMonthYearLabel": "{day}{daySuffix} {month} {year}",
-  "@dayMonthYearLabel": {"placeholders": {"day": {"type": "String"}, "daySuffix": {"type": "String"}, "month": {"type": "String"}, "year": {"type": "String"}}},
+  "@dayMonthYearLabel": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "daySuffix": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "nextScheduledTitle": "Next scheduled",
   "nextResetTitle": "Next reset",
   "dateWithTimeLabel": "{date}, {time}",
-  "@dateWithTimeLabel": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@dateWithTimeLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "weeklyResetInfo": "Weekly progress resets every Monday.\nYour overall goal and streak won't be affected.",
   "monthlyResetInfo": "Monthly progress resets on the 1st of every month.\nYour overall goal and streak won't be affected.",
   "ok": "Ok",
@@ -1374,33 +1395,82 @@
   "backupFoundDescICloud": "Your iCloud has a backup. Which data do you want to keep? Syncing won’t start until you choose an option.",
   "useThisDevice": "Use this device",
   "useThisDeviceDesc": "Replaces the {cloud} backup with the habits on this device",
-  "@useThisDeviceDesc": {"placeholders": {"cloud": {"type": "String"}}},
+  "@useThisDeviceDesc": {
+    "placeholders": {
+      "cloud": {
+        "type": "String"
+      }
+    }
+  },
   "useCloud": "Use {cloud}",
-  "@useCloud": {"description": "Option title; {cloud} is Google Drive or iCloud", "placeholders": {"cloud": {"type": "String"}}},
+  "@useCloud": {
+    "description": "Option title; {cloud} is Google Drive or iCloud",
+    "placeholders": {
+      "cloud": {
+        "type": "String"
+      }
+    }
+  },
   "useCloudDesc": "Replaces the habits on this device with the backup",
   "mergeBoth": "Merge both",
   "replaceCloudBackupTitle": "Replace the existing backup?",
   "replaceCloudBackupDesc": "The existing backup in {cloud} will be permanently deleted and replaced with the data on this device. This action cannot be undone.",
-  "@replaceCloudBackupDesc": {"placeholders": {"cloud": {"type": "String"}}},
+  "@replaceCloudBackupDesc": {
+    "placeholders": {
+      "cloud": {
+        "type": "String"
+      }
+    }
+  },
   "replaceCloudBackup": "Replace backup",
   "overwriteLocalDataDescWithDate": "Are you sure you want to overwrite your local data with the most recent backup ({date})? This action cannot be undone.",
-  "@overwriteLocalDataDescWithDate": {"placeholders": {"date": {"type": "String"}}},
+  "@overwriteLocalDataDescWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "healthForeignMetricOffTitle": "Turn off Health sync?",
   "healthForeignMetricOffDesc": "{metric} can't be read on this phone, so you won't be able to turn it back on from here.",
-  "@healthForeignMetricOffDesc": {"placeholders": {"metric": {"type": "String"}}},
+  "@healthForeignMetricOffDesc": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
   "healthForeignMetricOffConfirm": "Turn off",
   "healthDeviceUnavailableInfo": "{source} isn't available on this phone, so it can't read Health.",
-  "@healthDeviceUnavailableInfo": {"placeholders": {"source": {"type": "String"}}},
+  "@healthDeviceUnavailableInfo": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "healthDeviceIosOnlyBlocked": "Activity and Mindfulness habits can't be tracked on Android. Keep an iPhone as the Health sync device for them to sync.",
   "healthRestoreOfferTitle": "Sync Health habits from this phone?",
   "healthRestoreOfferDesc": "Your restored habits are linked to Health. This phone can keep them updated from {source}.",
-  "@healthRestoreOfferDesc": {"placeholders": {"source": {"type": "String"}}},
+  "@healthRestoreOfferDesc": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "healthRestoreNoneDesc": "Your Health habits keep their data and can be edited by hand, but they won't update from Health on this phone.",
   "healthRestoreSyncHere": "Sync",
   "healthDeviceSwitchAnyway": "Switch anyway",
   "healthRestoreIosOnlyDesc": "These habits are Apple Health exclusive. They can't be synced on this phone.",
   "healthSourceUnavailableTitle": "{source} unavailable",
-  "@healthSourceUnavailableTitle": {"placeholders": {"source": {"type": "String"}}},
+  "@healthSourceUnavailableTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "healthRestoreAppleHealthOnly": "Apple Health only",
   "alarmRingingChannelName": "Ringing alarms",
   "alarmSilenceAction": "Silence",
@@ -1423,10 +1493,18 @@
   "widgetUpNextDescription": "The habits for this part of the day, with your streak.",
   "dayStreakLabel": "day streak",
   "daysStreakLabel": "days streak",
-  "@dayStreakLabel": {"description": "Under a streak count of 1, e.g. on the home page streak card and the widgets: '1 day streak'"},
-  "@daysStreakLabel": {"description": "Under a streak count other than 1: '12 days streak'"},
-  "@widgetDayComplete": {"description": "Home screen widget: shown when every habit today is done"},
-  "@widgetStreakName": {"description": "Name of the Streak home screen widget in the system widget picker"},
+  "@dayStreakLabel": {
+    "description": "Under a streak count of 1, e.g. on the home page streak card and the widgets: '1 day streak'"
+  },
+  "@daysStreakLabel": {
+    "description": "Under a streak count other than 1: '12 days streak'"
+  },
+  "@widgetDayComplete": {
+    "description": "Home screen widget: shown when every habit today is done"
+  },
+  "@widgetStreakName": {
+    "description": "Name of the Streak home screen widget in the system widget picker"
+  },
   "goalCheckInTitle": "Your weekly check-in",
   "goalCheckInAllSet": "All set for this week",
   "goalCheckInSubtitle": "Based on what you logged in the last 2 weeks",
@@ -1434,58 +1512,211 @@
   "goalCheckInNotNow": "Not now",
   "goalCheckInUndo": "Undo",
   "goalCheckInLowerTo": "Lower to {value}",
-  "@goalCheckInLowerTo": {"placeholders": {"value": {"type": "String"}}},
+  "@goalCheckInLowerTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInRaiseTo": "Raise to {value}",
-  "@goalCheckInRaiseTo": {"placeholders": {"value": {"type": "String"}}},
+  "@goalCheckInRaiseTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInLoweredTo": "Lowered to {value}",
-  "@goalCheckInLoweredTo": {"placeholders": {"value": {"type": "String"}}},
+  "@goalCheckInLoweredTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInRaisedTo": "Raised to {value}",
-  "@goalCheckInRaisedTo": {"placeholders": {"value": {"type": "String"}}},
+  "@goalCheckInRaisedTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInSkipped": "Not for 2 weeks",
   "goalCheckInReasonLower": "Goal met {met} of {total} days, you usually stop near {value}",
-  "@goalCheckInReasonLower": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}, "value": {"type": "String"}}},
+  "@goalCheckInReasonLower": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInReasonLighter": "{count} lighter days lately, you usually reach {value}",
-  "@goalCheckInReasonLighter": {"placeholders": {"count": {"type": "int"}, "value": {"type": "String"}}},
+  "@goalCheckInReasonLighter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInReasonRaise": "Past your goal {count} of {total} days",
-  "@goalCheckInReasonRaise": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "@goalCheckInReasonRaise": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "lighterDayTitle": "Not a {goal} day?",
-  "@lighterDayTitle": {"placeholders": {"goal": {"type": "String"}}},
+  "@lighterDayTitle": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayDescPartial": "You did {done} of {goal}. Lower today's goal and make your streak grow.",
-  "@lighterDayDescPartial": {"placeholders": {"done": {"type": "String"}, "goal": {"type": "String"}}},
+  "@lighterDayDescPartial": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayTitleZero": "A short one today?",
   "lighterDayDescZeroMissed": "You missed {habit} yesterday. A shorter session still counts as completed.",
-  "@lighterDayDescZeroMissed": {"placeholders": {"habit": {"type": "String"}}},
+  "@lighterDayDescZeroMissed": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayDescZero": "A shorter session still counts as completed.",
   "lighterDayStreakTitle": "Your {count}-day streak ends tonight",
-  "@lighterDayStreakTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@lighterDayStreakTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lighterDayStreakDesc": "Even {value} keeps it going.",
-  "@lighterDayStreakDesc": {"placeholders": {"value": {"type": "String"}}},
+  "@lighterDayStreakDesc": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayUsualGoal": "Usual goal",
   "lighterDayToday": "Today",
   "lighterDayDoneOption": "{value} · done",
-  "@lighterDayDoneOption": {"placeholders": {"value": {"type": "String"}}},
+  "@lighterDayDoneOption": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayKeep": "Keep {value}",
-  "@lighterDayKeep": {"placeholders": {"value": {"type": "String"}}},
+  "@lighterDayKeep": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDaySetTo": "Set to {value}",
-  "@lighterDaySetTo": {"placeholders": {"value": {"type": "String"}}},
+  "@lighterDaySetTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "lighterDayCountIt": "Count it",
   "lighterDaysLeft": "{count, plural, =0{No lighter days left this week} =1{1 lighter day left this week} other{{count} lighter days left this week}}",
-  "@lighterDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@lighterDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "saveStreakTitle": "Log any amount to keep your {count}-day streak",
-  "@saveStreakTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@saveStreakTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "saveStreakDesc": "You've used this week's lighter days. Any progress today keeps your streak alive.",
   "saveStreakLog": "Log progress",
   "lighterDayUsualGoalNote": "Usual goal {value}",
-  "@lighterDayUsualGoalNote": {"placeholders": {"value": {"type": "String"}}},
+  "@lighterDayUsualGoalNote": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInNotifTitle": "{habit}: {done} of {goal}",
-  "@goalCheckInNotifTitle": {"placeholders": {"habit": {"type": "String"}, "done": {"type": "String"}, "goal": {"type": "String"}}},
+  "@goalCheckInNotifTitle": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInNotifBody": "Not a {goal} day? Lower today's goal and your streak can still grow.",
-  "@goalCheckInNotifBody": {"placeholders": {"goal": {"type": "String"}}},
+  "@goalCheckInNotifBody": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInNotifBodyZero": "A short one still counts as completed. Pick a smaller goal for today.",
   "goalCheckInNotifStreakBody": "Your {count}-day streak ends tonight. Even a little keeps it going.",
-  "@goalCheckInNotifStreakBody": {"placeholders": {"count": {"type": "int"}}},
+  "@goalCheckInNotifStreakBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "goalCheckInNotifCountIt": "Count {value} for today",
-  "@goalCheckInNotifCountIt": {"placeholders": {"value": {"type": "String"}}},
+  "@goalCheckInNotifCountIt": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInNotifChoose": "Choose a smaller goal",
   "goalCheckInSettingTitle": "Goal check-in",
   "goalCheckInSettingDesc": "An evening nudge at 20:25 to lower today's goal when a habit is behind",
@@ -1501,27 +1732,66 @@
   "watchUncompleteHabit": "Mark {name} as not done",
   "watchLess": "Less",
   "watchMore": "More",
-  "@watchOfTarget": {"description": "Apple Watch / Wear OS log screen, under the logged value inside the ring: '/10', '/10m' (the target has no unit). Keep it a bare slash, it must fit inside the ring", "placeholders": {"target": {"type": "String"}}},
-  "@watchCompleteHabit": {"description": "Apple Watch: accessibility label of a habit's check when not done", "placeholders": {"name": {"type": "String"}}},
-  "@watchUncompleteHabit": {"description": "Apple Watch: accessibility label of a habit's check when done", "placeholders": {"name": {"type": "String"}}},
-  "@watchOpenOnIPhone": {"description": "Apple Watch app before the iPhone app sent any data"},
-  "@watchLogOnIPhone": {"description": "Apple Watch: tapping a habit that can only be logged on the phone (bedtime, wake time)"},
+  "@watchOfTarget": {
+    "description": "Apple Watch / Wear OS log screen, under the logged value inside the ring: '/10', '/10m' (the target has no unit). Keep it a bare slash, it must fit inside the ring",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@watchCompleteHabit": {
+    "description": "Apple Watch: accessibility label of a habit's check when not done",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@watchUncompleteHabit": {
+    "description": "Apple Watch: accessibility label of a habit's check when done",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@watchOpenOnIPhone": {
+    "description": "Apple Watch app before the iPhone app sent any data"
+  },
+  "@watchLogOnIPhone": {
+    "description": "Apple Watch: tapping a habit that can only be logged on the phone (bedtime, wake time)"
+  },
   "wearOpenOnPhone": "Open Habitt on your phone",
   "wearHealthNote": "Updates from Health Connect on your phone",
   "wearLogOnPhone": "Log this one on your phone",
   "wearUpdateNeededBody": "Update Habitt on your phone and watch to keep syncing.",
-  "@wearOpenOnPhone": {"description": "Wear OS app before the phone app sent any data"},
-  "@wearLogOnPhone": {"description": "Wear OS: tapping a habit that can only be logged on the phone (bedtime, wake time)"},
+  "@wearOpenOnPhone": {
+    "description": "Wear OS app before the phone app sent any data"
+  },
+  "@wearLogOnPhone": {
+    "description": "Wear OS: tapping a habit that can only be logged on the phone (bedtime, wake time)"
+  },
   "goalCheckInRaise": "Raise",
   "goalCheckInLower": "Lower",
   "goalCheckInRaised": "Raised",
   "goalCheckInLowered": "Lowered",
   "lighterDayClose": "Close",
-  "@goalCheckInRaise": {"description": "Weekly check-in card button: raise the usual goal to the suggested value shown above it"},
-  "@goalCheckInLower": {"description": "Weekly check-in card button: lower the usual goal to the suggested value shown above it"},
-  "@goalCheckInRaised": {"description": "Weekly check-in card: label above the new goal once it was raised"},
-  "@goalCheckInLowered": {"description": "Weekly check-in card: label above the new goal once it was lowered"},
-  "@lighterDayClose": {"description": "Lighter-day sheet: close without changing today's goal"},
+  "@goalCheckInRaise": {
+    "description": "Weekly check-in card button: raise the usual goal to the suggested value shown above it"
+  },
+  "@goalCheckInLower": {
+    "description": "Weekly check-in card button: lower the usual goal to the suggested value shown above it"
+  },
+  "@goalCheckInRaised": {
+    "description": "Weekly check-in card: label above the new goal once it was raised"
+  },
+  "@goalCheckInLowered": {
+    "description": "Weekly check-in card: label above the new goal once it was lowered"
+  },
+  "@lighterDayClose": {
+    "description": "Lighter-day sheet: close without changing today's goal"
+  },
   "habittSyncTitle": "Habitt Sync",
   "habittSyncDesc": "Keep your habits the same on all your devices. They are encrypted, and only your devices can read them.",
   "habittSyncTagline": "Real-time sync on all your devices",
@@ -1602,86 +1872,256 @@
   "habittSyncDeleteDesc": "Deletes your account and everything synced from our servers for good. Habits on this device stay.",
   "habittSyncDeleteDescDrive": "Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.",
   "habittSyncSignInAgain": "You'll be asked to sign in once more to confirm.",
-  "@habittSyncTitle": {"description": "Name of the sync feature, keep as is"},
-  "@habittSyncDesc": {"description": "Under the title of the Habitt Sync sheet, signed out"},
-  "@habittSyncTagline": {"description": "Short line on the big Habitt Sync card, under the name"},
-  "@habittSyncAccountNeeded": {"description": "Small note on the Habitt Sync card: this option needs a Habitt account, Google Drive and iCloud don't"},
-  "@habittSyncAccount": {"description": "Row and page title: the user's Habitt account"},
-  "@backupOwnCloud": {"description": "Above the Google Drive and iCloud cards, under the Habitt Sync card"},
-  "@backupSavedInDrive": {"description": "Google Drive card. Drive is a name"},
-  "@backupSavedInICloud": {"description": "iCloud card"},
-  "@backupJustConnect": {"description": "Small label on the Google Drive and iCloud cards: no Habitt account needed, only connect. Very short"},
-  "@habittSyncContinueAs": {"description": "Button: use the account already signed in for Google Drive backup", "placeholders": {"email": {"type": "String"}}},
-  "@habittSyncLogIn": {"description": "Title, button and link of the login page"},
-  "@habittSyncSignUp": {"description": "Title, button and link of the sign-up page"},
-  "@habittSyncNoAccount": {"description": "Login page, in front of the link habittSyncSignUp"},
-  "@habittSyncHaveAccount": {"description": "Sign-up page, in front of the link habittSyncLogIn"},
-  "@habittSyncOr": {"description": "Between the email form and the Google / Apple buttons"},
-  "@habittSyncContinueWithGoogle": {"description": "Button"},
-  "@habittSyncContinueWithApple": {"description": "Button"},
-  "@habittSyncForgotDesc": {"description": "Forgot password page, above the email field"},
-  "@habittSyncVerifyTitle": {"description": "Dialog title after signing up: the link in the email has to be opened"},
-  "@habittSyncPassword": {"description": "Text field hint"},
-  "@habittSyncForgotPassword": {"description": "Link, sends a password reset email"},
-  "@habittSyncResetSent": {"description": "After Forgot password; must not reveal whether the account exists"},
-  "@habittSyncVerifyDesc": {"description": "Dialog text under habittSyncVerifyTitle", "placeholders": {"email": {"type": "String"}}},
-  "@habittSyncVerifyNotYet": {"description": "Error when logging in with an email address that isn't confirmed yet"},
-  "@habittSyncUseOtherAccount": {"description": "Button, signs out and goes back to the sign-in options"},
-  "@habittSyncSetUp": {"description": "Button, starts the first setup"},
-  "@habittSyncRecoveryCode": {"description": "The 28-character code that opens the synced data without another device. Menu row and sheet title"},
-  "@habittSyncRecoveryCodeDesc": {"description": "Above the Recovery Code"},
-  "@habittSyncCopy": {"description": "Button, copies the Recovery Code"},
-  "@habittSyncCopied": {"description": "Confirmation popup after copying the Recovery Code"},
-  "@habittSyncSavedIt": {"description": "Checkbox that has to be ticked before setup continues"},
-  "@habittSyncContinue": {"description": "Button"},
-  "@habittSyncNewCode": {"description": "Button, replaces the Recovery Code"},
-  "@habittSyncNewCodeDesc": {"description": "Above a newly made Recovery Code that isn't active yet"},
-  "@habittSyncCodeReplaced": {"description": "Instead of the Recovery Code, when it was changed on another device"},
-  "@habittSyncUnlockTitle": {"description": "Sheet title: this device is signed in but has no key yet"},
-  "@habittSyncKeysReplaced": {"description": "Instead of habittSyncUnlockDesc when sync was reset elsewhere"},
-  "@habittSyncUseRecoveryCode": {"description": "Button"},
-  "@habittSyncRecoveryInvalid": {"description": "Error: typed Recovery Code has a typo"},
-  "@habittSyncRecoveryWrong": {"description": "Error: valid Recovery Code but not the current one of this account"},
-  "@habittSyncHaveNeither": {"description": "Button under the two ways to unlock: no other device and no Recovery Code"},
-  "@habittSyncStartOver": {"description": "Dialog title and button: deletes the synced data"},
-  "@habittSyncStartOverDesc": {"description": "Warning before deleting the synced data"},
-  "@habittSyncLinkAnother": {"description": "Button on a linked device and the sheet's title: adds a new device"},
-  "@habittSyncShowQrDesc": {"description": "New device, above the QR code. 'Link another device' is habittSyncLinkAnother"},
-  "@habittSyncShowCodeDesc": {"description": "New device, above the 8-character code. 'Link another device' is habittSyncLinkAnother"},
-  "@habittSyncUseCode": {"description": "Button: switch from the QR code to a short code"},
-  "@habittSyncUseQr": {"description": "Button: switch from the short code to the QR code"},
-  "@habittSyncScanDesc": {"description": "Linked device, above the camera."},
-  "@habittSyncEnterCodeDesc": {"description": "Linked device, above the field for the code. The quoted name is habittSyncUseCode"},
-  "@habittSyncCode": {"description": "Text field hint: the 8-character code from the other device"},
-  "@habittSyncNoCamera": {"description": "In place of the camera view when it can't be used"},
-  "@habittSyncCompareDesc": {"description": "Both devices show a 6-digit number; a security check"},
-  "@habittSyncYes": {"description": "Answer to 'Do both devices show this number?'"},
-  "@habittSyncNo": {"description": "Answer to 'Do both devices show this number?'"},
-  "@habittSyncConfirmOther": {"description": "The number was confirmed here, waiting for the other device"},
-  "@habittSyncLinkedDone": {"description": "Confirmation popup after linking a device"},
-  "@habittSyncTryAgain": {"description": "Button"},
-  "@habittSyncPairConnection": {"description": "Linking failed: server unreachable or the device clock is wrong"},
-  "@habittSyncPairExpired": {"description": "Linking failed: the code is only valid for 5 minutes"},
-  "@habittSyncPairCancelled": {"description": "Linking failed"},
-  "@habittSyncPairInvalidQr": {"description": "Linking failed: scanned some unrelated QR code"},
-  "@habittSyncPairNotFound": {"description": "Linking failed"},
-  "@habittSyncPairTampered": {"description": "Linking failed the security check"},
-  "@habittSyncPairWrongKeys": {"description": "Linking failed: sync was reset and the other device still has the old key"},
-  "@habittSyncErrorNetwork": {"description": "Error"},
-  "@habittSyncErrorUnknown": {"description": "Error"},
-  "@habittSyncErrorCredentials": {"description": "Error"},
-  "@habittSyncErrorInvalidEmail": {"description": "Error"},
-  "@habittSyncErrorEmailInUse": {"description": "Error when creating an account"},
-  "@habittSyncErrorWeakPassword": {"description": "Error when choosing a password"},
-  "@habittSyncErrorTooMany": {"description": "Error"},
-  "@habittSyncErrorOtherMethod": {"description": "Error: account with this email was created with Google, Apple or a password"},
-  "@habittSyncErrorWrongAccount": {"description": "Error when confirming with a different Google/Apple account"},
-  "@habittSyncErrorVaultExists": {"description": "Two devices were set up at the same time"},
-  "@habittSyncDisconnect": {"description": "Button and dialog title"},
-  "@habittSyncDisconnectDesc": {"description": "Dialog before disconnecting this device"},
-  "@habittSyncDeleteDesc": {"description": "Dialog before deleting the account"},
-  "@habittSyncDeleteDescDrive": {"description": "Added to habittSyncDeleteDesc when Google Drive backup uses the same account"},
-  "@habittSyncSignInAgain": {"description": "Added to the delete-account dialog when the user confirms with Google or Apple"},
+  "@habittSyncTitle": {
+    "description": "Name of the sync feature, keep as is"
+  },
+  "@habittSyncDesc": {
+    "description": "Under the title of the Habitt Sync sheet, signed out"
+  },
+  "@habittSyncTagline": {
+    "description": "Short line on the big Habitt Sync card, under the name"
+  },
+  "@habittSyncAccountNeeded": {
+    "description": "Small note on the Habitt Sync card: this option needs a Habitt account, Google Drive and iCloud don't"
+  },
+  "@habittSyncAccount": {
+    "description": "Row and page title: the user's Habitt account"
+  },
+  "@backupOwnCloud": {
+    "description": "Above the Google Drive and iCloud cards, under the Habitt Sync card"
+  },
+  "@backupSavedInDrive": {
+    "description": "Google Drive card. Drive is a name"
+  },
+  "@backupSavedInICloud": {
+    "description": "iCloud card"
+  },
+  "@backupJustConnect": {
+    "description": "Small label on the Google Drive and iCloud cards: no Habitt account needed, only connect. Very short"
+  },
+  "@habittSyncContinueAs": {
+    "description": "Button: use the account already signed in for Google Drive backup",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@habittSyncLogIn": {
+    "description": "Title, button and link of the login page"
+  },
+  "@habittSyncSignUp": {
+    "description": "Title, button and link of the sign-up page"
+  },
+  "@habittSyncNoAccount": {
+    "description": "Login page, in front of the link habittSyncSignUp"
+  },
+  "@habittSyncHaveAccount": {
+    "description": "Sign-up page, in front of the link habittSyncLogIn"
+  },
+  "@habittSyncOr": {
+    "description": "Between the email form and the Google / Apple buttons"
+  },
+  "@habittSyncContinueWithGoogle": {
+    "description": "Button"
+  },
+  "@habittSyncContinueWithApple": {
+    "description": "Button"
+  },
+  "@habittSyncForgotDesc": {
+    "description": "Forgot password page, above the email field"
+  },
+  "@habittSyncVerifyTitle": {
+    "description": "Dialog title after signing up: the link in the email has to be opened"
+  },
+  "@habittSyncPassword": {
+    "description": "Text field hint"
+  },
+  "@habittSyncForgotPassword": {
+    "description": "Link, sends a password reset email"
+  },
+  "@habittSyncResetSent": {
+    "description": "After Forgot password; must not reveal whether the account exists"
+  },
+  "@habittSyncVerifyDesc": {
+    "description": "Dialog text under habittSyncVerifyTitle",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@habittSyncVerifyNotYet": {
+    "description": "Error when logging in with an email address that isn't confirmed yet"
+  },
+  "@habittSyncUseOtherAccount": {
+    "description": "Button, signs out and goes back to the sign-in options"
+  },
+  "@habittSyncSetUp": {
+    "description": "Button, starts the first setup"
+  },
+  "@habittSyncRecoveryCode": {
+    "description": "The 28-character code that opens the synced data without another device. Menu row and sheet title"
+  },
+  "@habittSyncRecoveryCodeDesc": {
+    "description": "Above the Recovery Code"
+  },
+  "@habittSyncCopy": {
+    "description": "Button, copies the Recovery Code"
+  },
+  "@habittSyncCopied": {
+    "description": "Confirmation popup after copying the Recovery Code"
+  },
+  "@habittSyncSavedIt": {
+    "description": "Checkbox that has to be ticked before setup continues"
+  },
+  "@habittSyncContinue": {
+    "description": "Button"
+  },
+  "@habittSyncNewCode": {
+    "description": "Button, replaces the Recovery Code"
+  },
+  "@habittSyncNewCodeDesc": {
+    "description": "Above a newly made Recovery Code that isn't active yet"
+  },
+  "@habittSyncCodeReplaced": {
+    "description": "Instead of the Recovery Code, when it was changed on another device"
+  },
+  "@habittSyncUnlockTitle": {
+    "description": "Sheet title: this device is signed in but has no key yet"
+  },
+  "@habittSyncKeysReplaced": {
+    "description": "Instead of habittSyncUnlockDesc when sync was reset elsewhere"
+  },
+  "@habittSyncUseRecoveryCode": {
+    "description": "Button"
+  },
+  "@habittSyncRecoveryInvalid": {
+    "description": "Error: typed Recovery Code has a typo"
+  },
+  "@habittSyncRecoveryWrong": {
+    "description": "Error: valid Recovery Code but not the current one of this account"
+  },
+  "@habittSyncHaveNeither": {
+    "description": "Button under the two ways to unlock: no other device and no Recovery Code"
+  },
+  "@habittSyncStartOver": {
+    "description": "Dialog title and button: deletes the synced data"
+  },
+  "@habittSyncStartOverDesc": {
+    "description": "Warning before deleting the synced data"
+  },
+  "@habittSyncLinkAnother": {
+    "description": "Button on a linked device and the sheet's title: adds a new device"
+  },
+  "@habittSyncShowQrDesc": {
+    "description": "New device, above the QR code. 'Link another device' is habittSyncLinkAnother"
+  },
+  "@habittSyncShowCodeDesc": {
+    "description": "New device, above the 8-character code. 'Link another device' is habittSyncLinkAnother"
+  },
+  "@habittSyncUseCode": {
+    "description": "Button: switch from the QR code to a short code"
+  },
+  "@habittSyncUseQr": {
+    "description": "Button: switch from the short code to the QR code"
+  },
+  "@habittSyncScanDesc": {
+    "description": "Linked device, above the camera."
+  },
+  "@habittSyncEnterCodeDesc": {
+    "description": "Linked device, above the field for the code. The quoted name is habittSyncUseCode"
+  },
+  "@habittSyncCode": {
+    "description": "Text field hint: the 8-character code from the other device"
+  },
+  "@habittSyncNoCamera": {
+    "description": "In place of the camera view when it can't be used"
+  },
+  "@habittSyncCompareDesc": {
+    "description": "Both devices show a 6-digit number; a security check"
+  },
+  "@habittSyncYes": {
+    "description": "Answer to 'Do both devices show this number?'"
+  },
+  "@habittSyncNo": {
+    "description": "Answer to 'Do both devices show this number?'"
+  },
+  "@habittSyncConfirmOther": {
+    "description": "The number was confirmed here, waiting for the other device"
+  },
+  "@habittSyncLinkedDone": {
+    "description": "Confirmation popup after linking a device"
+  },
+  "@habittSyncTryAgain": {
+    "description": "Button"
+  },
+  "@habittSyncPairConnection": {
+    "description": "Linking failed: server unreachable or the device clock is wrong"
+  },
+  "@habittSyncPairExpired": {
+    "description": "Linking failed: the code is only valid for 5 minutes"
+  },
+  "@habittSyncPairCancelled": {
+    "description": "Linking failed"
+  },
+  "@habittSyncPairInvalidQr": {
+    "description": "Linking failed: scanned some unrelated QR code"
+  },
+  "@habittSyncPairNotFound": {
+    "description": "Linking failed"
+  },
+  "@habittSyncPairTampered": {
+    "description": "Linking failed the security check"
+  },
+  "@habittSyncPairWrongKeys": {
+    "description": "Linking failed: sync was reset and the other device still has the old key"
+  },
+  "@habittSyncErrorNetwork": {
+    "description": "Error"
+  },
+  "@habittSyncErrorUnknown": {
+    "description": "Error"
+  },
+  "@habittSyncErrorCredentials": {
+    "description": "Error"
+  },
+  "@habittSyncErrorInvalidEmail": {
+    "description": "Error"
+  },
+  "@habittSyncErrorEmailInUse": {
+    "description": "Error when creating an account"
+  },
+  "@habittSyncErrorWeakPassword": {
+    "description": "Error when choosing a password"
+  },
+  "@habittSyncErrorTooMany": {
+    "description": "Error"
+  },
+  "@habittSyncErrorOtherMethod": {
+    "description": "Error: account with this email was created with Google, Apple or a password"
+  },
+  "@habittSyncErrorWrongAccount": {
+    "description": "Error when confirming with a different Google/Apple account"
+  },
+  "@habittSyncErrorVaultExists": {
+    "description": "Two devices were set up at the same time"
+  },
+  "@habittSyncDisconnect": {
+    "description": "Button and dialog title"
+  },
+  "@habittSyncDisconnectDesc": {
+    "description": "Dialog before disconnecting this device"
+  },
+  "@habittSyncDeleteDesc": {
+    "description": "Dialog before deleting the account"
+  },
+  "@habittSyncDeleteDescDrive": {
+    "description": "Added to habittSyncDeleteDesc when Google Drive backup uses the same account"
+  },
+  "@habittSyncSignInAgain": {
+    "description": "Added to the delete-account dialog when the user confirms with Google or Apple"
+  },
   "habittSyncKeepTitle": "Which data do you want to keep?",
   "habittSyncKeepDesc": "This phone and Habitt Sync have different habits.",
   "habittSyncKeepBoth": "Keep both",
@@ -1707,32 +2147,101 @@
   "habittSyncSwitchFrom": "{cloud} sync turns off on this device. Your backups there stay.",
   "autoBackups": "Automatic backups",
   "autoBackupsDesc": "Saved before Habitt Sync replaced habits on this device.",
-  "@habittSyncKeepTitle": {"description": "Dialog title, when this phone and the synced data differ"},
-  "@habittSyncKeepBothDesc": {"description": "Under 'Keep both'"},
-  "@habittSyncThisPhone": {"description": "Label of the phone the user is holding"},
-  "@habittSyncHabitCount": {"placeholders": {"count": {"type": "int"}}},
-  "@habittSyncHabitsChanged": {"description": "habits is habittSyncHabitCount, when is one of the timeAgo texts or a date", "placeholders": {"habits": {"type": "String"}, "when": {"type": "String"}}},
-  "@timeAgoNow": {"description": "In the middle of a sentence or alone"},
-  "@timeAgoMinutes": {"placeholders": {"count": {"type": "int"}}},
-  "@timeAgoHours": {"placeholders": {"count": {"type": "int"}}},
-  "@timeAgoYesterday": {"description": "In the middle of a sentence or alone"},
-  "@habittSyncUpToDate": {"description": "Status: all changes are synced"},
-  "@habittSyncChooseData": {"description": "Status and button: syncing waits until the user chose"},
-  "@habittSyncRemove": {"description": "Button: removes a device from the list"},
-  "@habittSyncRemoveTitle": {"placeholders": {"device": {"type": "String"}}},
-  "@habittSyncRemoveDesc": {"description": "'It' is the removed device"},
-  "@habittSyncSwitch": {"description": "Button and title: choose between Habitt Sync, Google Drive and iCloud"},
-  "@habittSyncSwitchFrom": {"description": "cloud is 'Google Drive' or 'iCloud'", "placeholders": {"cloud": {"type": "String"}}},
-  "@autoBackups": {"description": "Title of a list of backup files the app saved by itself"},
+  "@habittSyncKeepTitle": {
+    "description": "Dialog title, when this phone and the synced data differ"
+  },
+  "@habittSyncKeepBothDesc": {
+    "description": "Under 'Keep both'"
+  },
+  "@habittSyncThisPhone": {
+    "description": "Label of the phone the user is holding"
+  },
+  "@habittSyncHabitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@habittSyncHabitsChanged": {
+    "description": "habits is habittSyncHabitCount, when is one of the timeAgo texts or a date",
+    "placeholders": {
+      "habits": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeAgoNow": {
+    "description": "In the middle of a sentence or alone"
+  },
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeAgoYesterday": {
+    "description": "In the middle of a sentence or alone"
+  },
+  "@habittSyncUpToDate": {
+    "description": "Status: all changes are synced"
+  },
+  "@habittSyncChooseData": {
+    "description": "Status and button: syncing waits until the user chose"
+  },
+  "@habittSyncRemove": {
+    "description": "Button: removes a device from the list"
+  },
+  "@habittSyncRemoveTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "@habittSyncRemoveDesc": {
+    "description": "'It' is the removed device"
+  },
+  "@habittSyncSwitch": {
+    "description": "Button and title: choose between Habitt Sync, Google Drive and iCloud"
+  },
+  "@habittSyncSwitchFrom": {
+    "description": "cloud is 'Google Drive' or 'iCloud'",
+    "placeholders": {
+      "cloud": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoBackups": {
+    "description": "Title of a list of backup files the app saved by itself"
+  },
   "habittSyncImportReplaces": "The habits on your other Habitt Sync devices get replaced too. If you don't want that, cancel and disconnect Habitt Sync first.",
   "habittSyncDeletedToo": "If you use Habitt Sync, everything synced there is deleted too.",
-  "@habittSyncImportReplaces": {"description": "Warning before importing a backup file"},
-  "@habittSyncDeletedToo": {"description": "Warning before deleting the account used for Google Drive backup"},
+  "@habittSyncImportReplaces": {
+    "description": "Warning before importing a backup file"
+  },
+  "@habittSyncDeletedToo": {
+    "description": "Warning before deleting the account used for Google Drive backup"
+  },
   "soundPickerMore": "More sounds",
   "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay.",
   "habittSyncEnded": "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.",
   "habittSyncUpdate": "Update",
-  "@habittSyncUpdate": {"description": "Button label (opens the store page), keep it to one short verb"},
+  "@habittSyncUpdate": {
+    "description": "Button label (opens the store page), keep it to one short verb"
+  },
   "supportAskTitle": "Enjoying Habitt?",
   "insightsTitle": "Insights",
   "insightsNew": "New",
@@ -1834,88 +2343,717 @@
   "insightsMostDoneText": "The one you completed most often",
   "insightsStreakText": "Your best run, and the habit behind it",
   "insightsChangedText": "Habits that went up or down",
-  "@insightsTitle": {"description": "Page title: statistics that explain a user's habits. Keep it to one word"},
-  "@insightsNew": {"description": "Small tag: there is something the user hasn't seen"},
-  "@insightsPlus": {"description": "Name of the paid version, Habitt Plus. Don't translate"},
-  "@insightsRecapTitle": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsRecapShort": {"description": "Recap: a summary of the month or year. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsMonthlyRecap": {"description": "Page title"},
-  "@insightsYearlyRecap": {"description": "Page title"},
-  "@insightsIsHabitOfMonth": {"placeholders": {"habit": {"type": "String"}}},
-  "@insightsIsHabitOfYear": {"placeholders": {"habit": {"type": "String"}}},
-  "@insightsHabitsCompleted": {"description": "How often habits were completed in a month", "placeholders": {"count": {"type": "int"}}},
-  "@insightsHabitsUnit": {"description": "Shown under the number, which is not part of the text", "placeholders": {"count": {"type": "int"}}},
-  "@insightsDays": {"placeholders": {"count": {"type": "int"}}},
-  "@insightsTimes": {"description": "How often a habit was done", "placeholders": {"count": {"type": "int"}}},
-  "@insightsDaysOf": {"description": "total is never 1", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
-  "@insightsTimesOf": {"description": "How often a habit was done out of how often it was planned", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
-  "@insightsOfTotal": {"description": "Under a number, as in '7 of 30'", "placeholders": {"total": {"type": "int"}}},
-  "@insightsUpFromCount": {"description": "A habit was done more often than in the period before. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"count": {"type": "int"}, "period": {"type": "String"}}},
-  "@insightsUpFrom": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"percent": {"type": "int"}, "period": {"type": "String"}}},
-  "@insightsDownFrom": {"description": "Neutral, no blame. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"percent": {"type": "int"}, "period": {"type": "String"}}},
-  "@insightsSameAs": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsMostDone": {"description": "Label above the habit completed most often"},
-  "@insightsPerfectDays": {"description": "Days on which every habit was completed"},
-  "@insightsCompletion": {"description": "Section title: share of planned habits that were completed"},
-  "@insightsBestMonth": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsWhatChanged": {"description": "Section title"},
-  "@insightsFromPercent": {"description": "Under the new value, as in '87% from 68%'", "placeholders": {"percent": {"type": "int"}}},
-  "@insightsConnection": {"description": "Page title: two habits that tend to be completed on the same days"},
-  "@insightsConnections": {"description": "Section title: habits that tend to be completed on the same days"},
-  "@insightsMoreOften": {"description": "first and second are habit names like Walk or Read. Don't say that one causes the other", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
-  "@insightsLessOften": {"description": "first and second are habit names like Walk or Read. Don't say that one causes the other", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
-  "@insightsGoTogether": {"description": "Two habits are often completed on the same days", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
-  "@insightsWith": {"description": "On days the habit was done. Very short label", "placeholders": {"habit": {"type": "String"}}},
-  "@insightsWithout": {"description": "On days the habit was not done. Very short label", "placeholders": {"habit": {"type": "String"}}},
-  "@insightsMonthByMonth": {"description": "Section title"},
-  "@insightsOtherWay": {"description": "Section title: the same connection seen from the other habit"},
-  "@insightsConnectionNote": {"description": "period is a range like 'June – November'", "placeholders": {"count": {"type": "int"}, "period": {"type": "String"}}},
-  "@insightsHide": {"description": "Button label on a wide button: stop showing this connection between two habits. Two words at most if possible"},
-  "@insightsShowHidden": {"description": "Button label: show the hidden connections again. Keep it short"},
-  "@insightsYourDays": {"description": "Section title above a calendar of the month"},
-  "@insightsLoggedDays": {"description": "Logged: marked at least one habit as done", "placeholders": {"logged": {"type": "int"}, "total": {"type": "int"}}},
-  "@insightsUnusedMonths": {"description": "months is one month name or a list, in its basic form", "placeholders": {"months": {"type": "String"}}},
-  "@insightsQuietTitle": {"description": "A month in which the app was barely used. Kind, no blame"},
-  "@insightsQuietText": {"placeholders": {"logged": {"type": "int"}, "total": {"type": "int"}}},
-  "@insightsBasedOn": {"description": "period is a range like 'June – November'", "placeholders": {"period": {"type": "String"}}},
-  "@insightsPastRecaps": {"description": "Section title"},
-  "@insightsNothingLogged": {"description": "Under the name of a month in which the app wasn't used"},
-  "@insightsFirstRecap": {"placeholders": {"date": {"type": "String"}}},
-  "@insightsNextRecap": {"placeholders": {"date": {"type": "String"}}},
-  "@insightsFirstRecapText": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsNoRecap": {"description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsNoRecapText": {"placeholders": {"date": {"type": "String"}}},
-  "@insightsComparedOn": {"description": "date is a day such as January 1, always in the future", "placeholders": {"date": {"type": "String"}}},
-  "@insightsWaitText": {"description": "Both habits have to be planned on the same days", "placeholders": {"habit": {"type": "String"}, "count": {"type": "int"}}},
-  "@insightsNoneHabitText": {"placeholders": {"habit": {"type": "String"}}},
-  "@insightsFlexTitle": {"description": "Connections only work for habits planned on fixed days"},
-  "@insightsFlexText": {"placeholders": {"habit": {"type": "String"}}},
-  "@insightsForecast": {"description": "Section title"},
-  "@insightsAfterMiss": {"description": "Section title. A miss is a planned day on which the habit was not done, not a break or pause"},
-  "@insightsBackNext": {"description": "Follows a large percentage: '64%' of the time"},
-  "@insightsMissNext": {"description": "Row label"},
-  "@insightsMissTwo": {"description": "Row label"},
-  "@insightsMissLater": {"description": "Row label: planned days"},
-  "@insightsSlowest": {"description": "Of all habits, this is the one the user resumes slowest after not doing it on a planned day", "placeholders": {"habit": {"type": "String"}, "count": {"type": "int"}}},
-  "@insightsWholePicture": {"description": "Title above what the paid version adds"},
-  "@insightsFoundCount": {"placeholders": {"count": {"type": "int"}}},
-  "@insightsFoundHabitText": {"placeholders": {"habit": {"type": "String"}}},
-  "@insightsForecastText": {"description": "A miss is a planned day on which the habit was not done, not a break or pause"},
-  "@insightsUnlock": {"description": "Button label (opens the paid version), keep it to one short verb"},
-  "@insightsMoreFrom": {"description": "Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsOfWhatPlanned": {"placeholders": {"percent": {"type": "int"}}},
-  "@insightsOfPlanned": {"description": "Under a percentage: share of the planned habits"},
-  "@insightsDoneCount": {"description": "How many habits or days were completed, very short. count is usually well above 1, so use the plural where the language has one", "placeholders": {"count": {"type": "int"}}},
-  "@insightsSince": {"description": "Small text after a change such as '21 → 26 days': compared with that earlier period, as in 'vs. October' (not 'since October'). period is a month name like 'November' or a year like '2026', in its basic form; phrase it so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsSeeAll": {"description": "Button label next to a title, keep it very short"},
-  "@insightsHideText": {"description": "Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)"},
-  "@insightsSoFar": {"description": "Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case", "placeholders": {"period": {"type": "String"}}},
-  "@insightsHeadingFor": {"description": "Estimate for the end of this month, total is never 1", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
-  "@insightsAboutMore": {"description": "Days that will probably still be done this month. Short label", "placeholders": {"count": {"type": "int"}}},
-  "@insightsStreakInSight": {"description": "count is at least 7", "placeholders": {"count": {"type": "int"}}},
-  "@insightsStreakOn": {"description": "Under the title: a streak of 14 days in sight. date is a day such as January 1", "placeholders": {"habit": {"type": "String"}, "date": {"type": "String"}}},
-  "@insightsBestText": {"description": "Under the title: Habit of the month"},
-  "@insightsMostDoneText": {"description": "Under the title: Most done, about a habit"},
-  "@insightsStreakText": {"description": "Under the title: Longest streak"},
-  "@insightsChangedText": {"description": "Under the title: What changed"}
+  "@insightsTitle": {
+    "description": "Page title: statistics that explain a user's habits. Keep it to one word"
+  },
+  "@insightsNew": {
+    "description": "Small tag: there is something the user hasn't seen"
+  },
+  "@insightsPlus": {
+    "description": "Name of the paid version, Habitt Plus. Don't translate"
+  },
+  "@insightsRecapTitle": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsRecapShort": {
+    "description": "Recap: a summary of the month or year. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsMonthlyRecap": {
+    "description": "Page title"
+  },
+  "@insightsYearlyRecap": {
+    "description": "Page title"
+  },
+  "@insightsIsHabitOfMonth": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsIsHabitOfYear": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsHabitsCompleted": {
+    "description": "How often habits were completed in a month",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsHabitsUnit": {
+    "description": "Shown under the number, which is not part of the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsTimes": {
+    "description": "How often a habit was done",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsDaysOf": {
+    "description": "total is never 1",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsTimesOf": {
+    "description": "How often a habit was done out of how often it was planned",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsOfTotal": {
+    "description": "Under a number, as in '7 of 30'",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsUpFromCount": {
+    "description": "A habit was done more often than in the period before. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsUpFrom": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsDownFrom": {
+    "description": "Neutral, no blame. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsSameAs": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsMostDone": {
+    "description": "Label above the habit completed most often"
+  },
+  "@insightsPerfectDays": {
+    "description": "Days on which every habit was completed"
+  },
+  "@insightsCompletion": {
+    "description": "Section title: share of planned habits that were completed"
+  },
+  "@insightsBestMonth": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsWhatChanged": {
+    "description": "Section title"
+  },
+  "@insightsFromPercent": {
+    "description": "Under the new value, as in '87% from 68%'",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsConnection": {
+    "description": "Page title: two habits that tend to be completed on the same days"
+  },
+  "@insightsConnections": {
+    "description": "Section title: habits that tend to be completed on the same days"
+  },
+  "@insightsMoreOften": {
+    "description": "first and second are habit names like Walk or Read. Don't say that one causes the other",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsLessOften": {
+    "description": "first and second are habit names like Walk or Read. Don't say that one causes the other",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsGoTogether": {
+    "description": "Two habits are often completed on the same days",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsWith": {
+    "description": "On days the habit was done. Very short label",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsWithout": {
+    "description": "On days the habit was not done. Very short label",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsMonthByMonth": {
+    "description": "Section title"
+  },
+  "@insightsOtherWay": {
+    "description": "Section title: the same connection seen from the other habit"
+  },
+  "@insightsConnectionNote": {
+    "description": "period is a range like 'June – November'",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsHide": {
+    "description": "Button label on a wide button: stop showing this connection between two habits. Two words at most if possible"
+  },
+  "@insightsShowHidden": {
+    "description": "Button label: show the hidden connections again. Keep it short"
+  },
+  "@insightsYourDays": {
+    "description": "Section title above a calendar of the month"
+  },
+  "@insightsLoggedDays": {
+    "description": "Logged: marked at least one habit as done",
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsUnusedMonths": {
+    "description": "months is one month name or a list, in its basic form",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsQuietTitle": {
+    "description": "A month in which the app was barely used. Kind, no blame"
+  },
+  "@insightsQuietText": {
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsBasedOn": {
+    "description": "period is a range like 'June – November'",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsPastRecaps": {
+    "description": "Section title"
+  },
+  "@insightsNothingLogged": {
+    "description": "Under the name of a month in which the app wasn't used"
+  },
+  "@insightsFirstRecap": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsNextRecap": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsFirstRecapText": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsNoRecap": {
+    "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsNoRecapText": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsComparedOn": {
+    "description": "date is a day such as January 1, always in the future",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsWaitText": {
+    "description": "Both habits have to be planned on the same days",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsNoneHabitText": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsFlexTitle": {
+    "description": "Connections only work for habits planned on fixed days"
+  },
+  "@insightsFlexText": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsForecast": {
+    "description": "Section title"
+  },
+  "@insightsAfterMiss": {
+    "description": "Section title. A miss is a planned day on which the habit was not done, not a break or pause"
+  },
+  "@insightsBackNext": {
+    "description": "Follows a large percentage: '64%' of the time"
+  },
+  "@insightsMissNext": {
+    "description": "Row label"
+  },
+  "@insightsMissTwo": {
+    "description": "Row label"
+  },
+  "@insightsMissLater": {
+    "description": "Row label: planned days"
+  },
+  "@insightsSlowest": {
+    "description": "Of all habits, this is the one the user resumes slowest after not doing it on a planned day",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsWholePicture": {
+    "description": "Title above what the paid version adds"
+  },
+  "@insightsFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsFoundHabitText": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsForecastText": {
+    "description": "A miss is a planned day on which the habit was not done, not a break or pause"
+  },
+  "@insightsUnlock": {
+    "description": "Button label (opens the paid version), keep it to one short verb"
+  },
+  "@insightsMoreFrom": {
+    "description": "Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsOfWhatPlanned": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsOfPlanned": {
+    "description": "Under a percentage: share of the planned habits"
+  },
+  "@insightsDoneCount": {
+    "description": "How many habits or days were completed, very short. count is usually well above 1, so use the plural where the language has one",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsSince": {
+    "description": "Small text after a change such as '21 → 26 days': compared with that earlier period, as in 'vs. October' (not 'since October'). period is a month name like 'November' or a year like '2026', in its basic form; phrase it so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsSeeAll": {
+    "description": "Button label next to a title, keep it very short"
+  },
+  "@insightsHideText": {
+    "description": "Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)"
+  },
+  "@insightsSoFar": {
+    "description": "Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsHeadingFor": {
+    "description": "Estimate for the end of this month, total is never 1",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsAboutMore": {
+    "description": "Days that will probably still be done this month. Short label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsStreakInSight": {
+    "description": "count is at least 7",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightsStreakOn": {
+    "description": "Under the title: a streak of 14 days in sight. date is a day such as January 1",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@insightsBestText": {
+    "description": "Under the title: Habit of the month"
+  },
+  "@insightsMostDoneText": {
+    "description": "Under the title: Most done, about a habit"
+  },
+  "@insightsStreakText": {
+    "description": "Under the title: Longest streak"
+  },
+  "@insightsChangedText": {
+    "description": "Under the title: What changed"
+  },
+  "onboardingWelcomeTitle": "No account.\nNo ads.\nYour habits stay on your phone.",
+  "@onboardingWelcomeTitle": {
+    "description": "Welcome headline on first launch, three short lines separated by line breaks"
+  },
+  "onboardingWelcomeSubtitle": "Backup is optional and encrypted.",
+  "onboardingPickTitle": "Pick your habits",
+  "onboardingPickSubtitle": "Start with two or three. You can add more any time.",
+  "onboardingAddOwn": "Add your own",
+  "@onboardingAddOwn": {
+    "description": "Button and dialog title: create your own habit"
+  },
+  "onboardingYourOwn": "Your own",
+  "@onboardingYourOwn": {
+    "description": "Heading above the habits the user created"
+  },
+  "onboardingPopular": "Popular",
+  "@onboardingPopular": {
+    "description": "Heading above the popular habits"
+  },
+  "onboardingSelectedCount": "{count} selected",
+  "@onboardingSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingJustExploring": "Just exploring",
+  "@onboardingJustExploring": {
+    "description": "Button label: skip setup and just look around"
+  },
+  "onboardingSetupTitle": "Set them up",
+  "onboardingSetupSubtitle": "We filled these in. Tap anything to change it.",
+  "onboardingGoal": "Goal",
+  "@onboardingGoal": {
+    "description": "Tiny label above the daily target of a habit"
+  },
+  "onboardingTime": "Time",
+  "@onboardingTime": {
+    "description": "Tiny label above the time of day of a habit: clock time, NOT 'times' as in a count"
+  },
+  "onboardingRepeat": "Repeat",
+  "@onboardingRepeat": {
+    "description": "Tiny label and dialog title: how often a habit repeats"
+  },
+  "onboardingEveryDay": "Every day",
+  "@onboardingEveryDay": {
+    "description": "Very short value in a narrow tile"
+  },
+  "onboardingDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@onboardingDaysCount": {
+    "description": "Very short value in a narrow tile",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSyncWith": "Sync with {source}",
+  "@onboardingSyncWith": {
+    "description": "source is Apple Health or Health Connect",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingHealthCaption": "Fills in from {source} when you open Habitt.",
+  "@onboardingHealthCaption": {
+    "description": "source is Apple Health or Health Connect",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingDailyGoal": "Daily goal",
+  "onboardingSetTime": "Set time",
+  "@onboardingSetTime": {
+    "description": "Dialog title"
+  },
+  "onboardingPartOfDay": "Or a part of the day",
+  "@onboardingPartOfDay": {
+    "description": "Label above the Morning, Afternoon, Evening, Any time buttons"
+  },
+  "onboardingRemindTitle": "Want a reminder?",
+  "onboardingRemindSubtitle": "One per habit, at the time you set.",
+  "onboardingRemindMe": "Remind me",
+  "@onboardingRemindMe": {
+    "description": "Button label, keep it to one short verb (turns reminders on)"
+  },
+  "onboardingDeniedTitle": "Notifications are off",
+  "onboardingDeniedSubtitle": "Your habits work without them.",
+  "onboardingDeniedCardTitle": "Changed your mind?",
+  "onboardingDeniedCardDesc": "Turn them on in your phone’s Settings. Habitt keeps the times you set.",
+  "onboardingBreakTitle": "What usually breaks your streak?",
+  "onboardingBreakSubtitle": "Pick one and Habitt sets itself up for it.",
+  "onboardingBreakForgetting": "Forgetting",
+  "onboardingBreakForgettingDesc": "It slips my mind",
+  "onboardingBreakNoPlan": "No plan for the day",
+  "onboardingBreakNoPlanDesc": "I don’t know when to fit it in",
+  "onboardingBreakLowEnergy": "Low energy or a busy day",
+  "onboardingBreakLowEnergyDesc": "The full goal feels too much",
+  "onboardingBreakMissed": "One missed day becomes a week",
+  "onboardingBreakMissedDesc": "Hard to start again",
+  "onboardingNoneOfThese": "None of these",
+  "@onboardingNoneOfThese": {
+    "description": "Button label, keep it short"
+  },
+  "onboardingAlarmTitle": "Ring until you act",
+  "onboardingAlarmSubtitle": "An alarm keeps ringing until you dismiss it. Best for habits you can’t miss.",
+  "onboardingAlarmSubtitleShort": "An alarm keeps ringing until you dismiss it.",
+  "onboardingAlarmNeedsTitle": "Alarms need notifications",
+  "onboardingAlarmNeedsDesc": "Allow them and pick which habits should ring.",
+  "onboardingAllow": "Allow",
+  "@onboardingAllow": {
+    "description": "Button label, keep it to one short verb (allow notifications)"
+  },
+  "onboardingAlarm": "Alarm",
+  "@onboardingAlarm": {
+    "description": "Tiny label next to a switch that makes a habit ring like an alarm clock"
+  },
+  "onboardingPlanTitle": "See your day as a plan",
+  "onboardingPlanSubtitle": "Habits with a time line up from morning to night.",
+  "onboardingUsePlan": "Use plan view",
+  "@onboardingUsePlan": {
+    "description": "Button label, keep it short"
+  },
+  "onboardingKeepList": "Keep list",
+  "@onboardingKeepList": {
+    "description": "Button label, keep the list view instead of the plan view; keep it short"
+  },
+  "onboardingLighterTitle": "A lighter goal for busy days",
+  "onboardingLighterSubtitle": "Lower today’s goal and keep your streak. Your usual goal stays.",
+  "onboardingShorterStillCounts": "A shorter session still counts as completed.",
+  "onboardingMissedTitle": "Miss once, not twice",
+  "onboardingMissedSubtitle": "In the evening, Habitt offers a smaller goal for a habit you’re behind on.",
+  "onboardingMissedSubtitleInApp": "In the evening, open Habitt and it offers a smaller goal for a habit you’re behind on.",
+  "onboardingOnePerDay": "At most one a day, at {time}.",
+  "@onboardingOnePerDay": {
+    "description": "About the evening check-in notification; time is a clock time like 20:25",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingFirstTitle": "Do the first one now",
+  "onboardingFirstSubtitle": "A glass of water, one page, anything you’ve already done today counts.",
+  "onboardingFirstHint": "Tap the circle to log it. Hold to complete it at once.",
+  "onboardingNotYet": "Not yet",
+  "@onboardingNotYet": {
+    "description": "Button label: nothing to log yet"
+  },
+  "onboardingDoneTitle": "First one done!",
+  "onboardingDoneDesc": "Day {streak} of your {habit} streak.",
+  "@onboardingDoneDesc": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStart": "Start",
+  "@onboardingStart": {
+    "description": "Button label: enter the app"
+  },
+  "log": "Log",
+  "@log": {
+    "description": "Button label: verb, record progress (not a log file)"
+  },
+  "logHowMuchToday": "How much so far today?",
+  "logHowMuchThatDay": "How much that day?",
+  "@logHowMuchThatDay": {
+    "description": "Shown when logging progress for a past or other day"
+  },
+  "logOfTarget": "of {target}",
+  "@logOfTarget": {
+    "description": "Under a big number: \"6\" then \"of 10 dl\". target is the amount with its unit",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  }
 }
