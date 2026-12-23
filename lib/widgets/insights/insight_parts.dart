@@ -550,15 +550,16 @@ class PlusTag extends StatelessWidget {
 
 /// White tag on a [LoudCard].
 class LoudTag extends StatelessWidget {
-  const LoudTag(this.text, {super.key, this.locked = false});
+  const LoudTag(this.text, {super.key, this.locked = false, this.color});
 
   final String text;
   final bool locked;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => _Tag(
     color: Colors.white,
-    textColor: const Color(0xFF0B3F7A),
+    textColor: color ?? const Color(0xFF0B3F7A),
     text: text,
     locked: locked,
   );

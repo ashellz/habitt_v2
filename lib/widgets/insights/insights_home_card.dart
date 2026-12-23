@@ -86,8 +86,10 @@ class _Card extends StatelessWidget {
     final text = InsightText(context, insights);
 
     final String title, line;
+    String? emoji;
     if (news.recap case final recap?) {
       final best = insights.hasPlus ? recap.habitOfPeriod : null;
+      if (best != null) emoji = text.emoji(best.habitId);
       title = capitalized(loc.insightsRecapTitle(text.period(recap.period)));
       line = switch (best) {
         null => loc.insightsHabitsCompleted(recap.completed),
@@ -131,11 +133,14 @@ class _Card extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 4, 14),
                     child: InsightRow(
-                      leading: InsightCircle.icon(
-                        news.recap != null ? 'stats' : 'heatmap',
-                        color: cp.mainTint,
-                        iconColor: cp.main,
-                      ),
+                      leading:
+                          emoji != null
+                              ? InsightCircle.emoji(emoji)
+                              : InsightCircle.icon(
+                                news.recap != null ? 'stats' : 'heatmap',
+                                color: cp.mainTint,
+                                iconColor: cp.main,
+                              ),
                       title: title,
                       text: line,
                     ),

@@ -1788,7 +1788,7 @@
   "insightsNothingLogged": "Nothing logged",
   "insightsFirstRecap": "Your first recap comes on {date}",
   "insightsNextRecap": "Your next recap comes on {date}",
-  "insightsFirstRecapText": "It sums up {period}: your habit of the month, longest streak and perfect days.",
+  "insightsFirstRecapText": "It sums up {period}: your habit of the month, longest streak, perfect days and more.",
   "insightsNoRecap": "No recap for {period}",
   "insightsNoRecapText": "Nothing was logged, so there's nothing to sum up. The next one comes on {date}.",
   "insightsFindingTitle": "Finding out what goes together",

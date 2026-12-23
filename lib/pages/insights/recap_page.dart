@@ -11,6 +11,7 @@ import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:habitt/widgets/stats/stat_card.dart';
 import 'package:provider/provider.dart';
 
@@ -299,54 +300,12 @@ class _Hero extends StatelessWidget {
       detail = loc.insightsUpFromCount(old.done, before);
     }
 
-    return LoudCard(
-      icon: 'stats',
-      iconSize: 190,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      child: MergeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 30,
-          children: [
-            Text(
-              isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
-              style: const TextStyle(fontSize: 16),
-            ),
-            Row(
-              children: [
-                InsightCircle.emoji(
-                  text.emoji(best.habitId),
-                  size: 72,
-                  color: const Color(0x38FFFFFF),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        text.habit(best.habitId),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 32,
-                          height: 1.15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${_doneOf(loc, best)}\n$detail',
-                        style: const TextStyle(fontSize: 14, height: 1.4),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return HabitRecapCard(
+      emoji: text.emoji(best.habitId),
+      emojiSize: 116,
+      title: isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
+      habit: text.habit(best.habitId),
+      text: '${_doneOf(loc, best)}\n$detail',
     );
   }
 }
@@ -537,7 +496,6 @@ class _LockedRecap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
@@ -548,7 +506,7 @@ class _LockedRecap extends StatelessWidget {
     final more = [
       if (r.habitOfPeriod != null)
         (
-          'rate-star',
+          'sparkle-star',
           isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
         ),
       if (r.mostDone != null) ('completed', loc.insightsMostDone),
@@ -593,7 +551,6 @@ class _LockedRecap extends StatelessWidget {
                         child: InsightRow(
                           leading: InsightCircle.icon(
                             icon,
-                            iconColor: cp.text,
                             keepColors:
                                 icon == 'longest-streak' || icon == 'completed',
                           ),

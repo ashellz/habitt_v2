@@ -119,7 +119,7 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 | Place | Widget | What it does |
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. Opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen |
+| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen. Shows the latest recap's habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
 | Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 

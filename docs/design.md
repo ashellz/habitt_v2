@@ -15,7 +15,7 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
    a 1px border. The only exceptions are the liquid glass nav bar and round settings
    button.
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
-   at a time (streak card, Plus card, Habitt Sync card).
+   at a time (streak card, recap card, Plus card, Habitt Sync card).
 4. **Say it in one line.** A number, a short label, and at most one sentence.
 5. **Encourage, never scold.** Misses are shown honestly, without red alarm walls or
    guilt. A bad week still gets a next step.
@@ -128,6 +128,14 @@ Gradient cards are for the few moments that deserve it: the streak card (orange)
 Plus or Habitt Sync (blue to green, white text, one large faint icon cut off at the
 edge). They look the same in light and dark. White text needs a dark enough part of
 the gradient behind it. New features don't get a gradient of their own.
+
+The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) is the one
+exception: it belongs to the habit of the month, so its gradient is made from that
+habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neighbouring
+one, and picks how dark they are by contrast, so white text is readable on every colour.
+Yellow and orange go from red orange to gold (dark yellow is brown), and a black, white
+or grey emoji gets the usual blue to green. The name is 32 / 500 (26 or 22 when long) and
+the emoji 96 (116 on the recap page), without its circle.
 
 ## Charts
 

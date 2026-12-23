@@ -14,6 +14,7 @@ import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:provider/provider.dart';
 
 Future<void> openInsights(BuildContext context) => Navigator.of(
@@ -48,7 +49,12 @@ class _InsightsPageState extends State<InsightsPage> {
     return InsightPage(
       title: loc.insightsTitle,
       children: [
-        recap == null ? const _NoRecapNote() : _RecapCard(recap: recap),
+        recap == null
+            ? const _NoRecapNote()
+            : RecapCard(
+              recap: recap,
+              onTap: () => openRecap(context, recap.period),
+            ),
         if (insights.hasPlus) ...[
           const _Connections(),
           if (insights.forecast != null || insights.milestone != null)
@@ -58,77 +64,6 @@ class _InsightsPageState extends State<InsightsPage> {
         ] else
           const _WholePicture(),
       ],
-    );
-  }
-}
-
-class _RecapCard extends StatelessWidget {
-  const _RecapCard({required this.recap});
-
-  final Recap recap;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    final insights = context.watch<InsightsProvider>();
-    final text = InsightText(context, insights);
-    final best = insights.hasPlus ? recap.habitOfPeriod : null;
-    final percent = recap.quiet ? null : recap.percent;
-
-    return LoudCard(
-      onTap: () => openRecap(context, recap.period),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 24,
-        children: [
-          Text(
-            capitalized(loc.insightsRecapShort(text.period(recap.period))),
-            style: const TextStyle(fontSize: 14),
-          ),
-          Row(
-            children: [
-              if (best != null) ...[
-                InsightCircle.emoji(
-                  text.emoji(best.habitId),
-                  size: 56,
-                  color: const Color(0x38FFFFFF),
-                ),
-                const SizedBox(width: 14),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      best != null
-                          ? text.habit(best.habitId)
-                          : loc.insightsHabitsCompleted(recap.completed),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        height: 1.25,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (best != null)
-                      Text(
-                        recap.period.isYear
-                            ? loc.insightsHabitOfYear
-                            : loc.insightsHabitOfMonth,
-                        style: const TextStyle(fontSize: 14),
-                      )
-                    else if (percent != null)
-                      Text(
-                        loc.insightsOfWhatPlanned(percent),
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

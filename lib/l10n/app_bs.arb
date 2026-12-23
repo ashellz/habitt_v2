@@ -1598,7 +1598,7 @@
   "insightsNothingLogged": "Ništa nije zabilježeno",
   "insightsFirstRecap": "Tvoj prvi pregled stiže {date}",
   "insightsNextRecap": "Tvoj sljedeći pregled stiže {date}",
-  "insightsFirstRecapText": "Pregled za {period}: tvoja navika mjeseca, najduži streak i savršeni dani.",
+  "insightsFirstRecapText": "Pregled za {period}: tvoja navika mjeseca, najduži streak, savršeni dani i više.",
   "insightsNoRecap": "Nema pregleda za {period}",
   "insightsNoRecapText": "Ništa nije zabilježeno, pa se nema šta sabrati. Sljedeći stiže {date}.",
   "insightsFindingTitle": "Otkrivanje šta ide zajedno",

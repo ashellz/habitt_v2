@@ -7,10 +7,11 @@ class TextIcon extends StatelessWidget {
   final double size;
   final Color? color;
 
+  /// The emoji drawn for [text], habits from old versions have an asset path.
+  static String shown(String text) => text.contains("assets") ? "📘" : text;
+
   @override
   Widget build(BuildContext context) {
-    final bool isOld = text.contains("assets");
-
     return SizedBox(
       width: size,
       height: size,
@@ -18,7 +19,7 @@ class TextIcon extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.contain,
           child: Text(
-            isOld ? "📘" : text,
+            shown(text),
             textAlign: TextAlign.center,
             textHeightBehavior: const TextHeightBehavior(
               applyHeightToFirstAscent: false,

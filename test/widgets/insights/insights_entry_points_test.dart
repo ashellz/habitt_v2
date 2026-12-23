@@ -142,13 +142,18 @@ void main() {
       await app.pump(tester, _in(card));
       expect(find.text('New'), findsOneWidget);
 
-      await tester.tap(find.text('Your November recap'));
+      // the habit is the headline, not a sentence about it
+      expect(find.text('Habit of the month'), findsOneWidget);
+      expect(find.text('Drink water'), findsOneWidget);
+      expect(find.text('Insights'), findsNothing);
+
+      await tester.tap(find.text('November recap'));
       await tester.pumpAndSettle();
       expect(find.byType(InsightsPage), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('New'), findsNothing);
-      expect(find.text('Your November recap'), findsOneWidget);
+      expect(find.text('November recap'), findsOneWidget);
     });
 
     testWidgets('says when the first recap comes', (tester) async {
@@ -174,6 +179,8 @@ void main() {
       await app.pump(tester, _in(card));
       expect(find.text('Plus'), findsOneWidget);
       expect(find.text('New'), findsNothing);
+      expect(find.text('Habit of the month'), findsNothing);
+      expect(find.text('Drink water'), findsNothing);
     });
   });
 
