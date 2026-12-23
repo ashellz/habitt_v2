@@ -6,6 +6,7 @@ import {
   RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import { FirebaseStorage, deleteObject, getBytes, ref, uploadBytes } from "firebase/storage";
+import { Firestore, Timestamp, doc, setDoc } from "firebase/firestore";
 import { PROJECT_ID, hostAndPort, readRules } from "./helpers";
 
 let env: RulesTestEnvironment;
@@ -21,12 +22,14 @@ function storageAs(uid: string | null): FirebaseStorage {
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
+    firestore: { rules: readRules("firestore.rules"), ...hostAndPort("FIRESTORE_EMULATOR_HOST") },
     storage: { rules: readRules("storage.rules"), ...hostAndPort("FIREBASE_STORAGE_EMULATOR_HOST") },
   });
 });
 
 after(async () => {
   await env?.clearStorage();
+  await env?.clearFirestore();
   await env?.cleanup();
 });
 
@@ -61,6 +64,29 @@ describe("storage.rules", () => {
     await assertFails(uploadBytes(ref(s, "users/alice/backups/b4.habitt"), blob(20)));
     await assertFails(uploadBytes(ref(s, "users/alice/backups/b5.txt"), blob(10)));
     await assertFails(uploadBytes(ref(s, "users/alice/delta_blobs/d3.habitt"), blob(10)));
+  });
+
+  it("after the free period only Plus may upload", async () => {
+    const seed = (path: string, data: object) =>
+      env.withSecurityRulesDisabled((ctx) =>
+        setDoc(doc(ctx.firestore() as unknown as Firestore, path), data),
+      );
+    const inDays = (d: number) => Timestamp.fromMillis(Date.now() + d * 86400000);
+    const s = storageAs("alice");
+    const kept = ref(s, "users/alice/backups/kept.habitt");
+    await assertSucceeds(uploadBytes(kept, blob(10)));
+
+    await seed("config/sync", { freeUntil: inDays(-1) });
+    await assertFails(uploadBytes(ref(s, "users/alice/backups/p1.habitt"), blob(10)));
+    await assertSucceeds(getBytes(kept));
+    await seed("users/alice/meta/access", { active: true, expiresAt: inDays(1) });
+    await assertSucceeds(uploadBytes(ref(s, "users/alice/backups/p1.habitt"), blob(10)));
+    await seed("users/alice/meta/access", { active: true, expiresAt: null });
+    await assertSucceeds(uploadBytes(ref(s, "users/alice/delta_blobs/p2.habittd"), blob(10)));
+    await seed("users/alice/meta/access", { active: true, expiresAt: inDays(-1) });
+    await assertFails(uploadBytes(ref(s, "users/alice/backups/p3.habitt"), blob(10)));
+    await assertSucceeds(deleteObject(kept));
+    await env.clearFirestore();
   });
 
   it("unknown paths are denied", async () => {

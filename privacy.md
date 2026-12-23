@@ -14,7 +14,7 @@
 ### FULL PRIVACY POLICY
 
 **Effective Date:** May 9, 2026  
-**Last Updated:** December 17, 2026
+**Last Updated:** December 23, 2026
 
 **1. INTRODUCTION**  
 Habitt ("the App") is published by ThinkingApp (Legal Entity: Ibrahim Bećirović), based in Pordenone, Italy. We are committed to a "privacy-by-design" approach. This policy explains how we handle the very limited data involved in your use of the App.
@@ -40,7 +40,7 @@ We do not collect or store:
 - **Cloud Backup:** If you enable Google Drive or iCloud backup, the App stores an encrypted backup file in your own Google Drive or iCloud. All data is encrypted locally on your device before transfer. We do not hold the encryption keys and cannot access this data.
 - **Smartwatch Apps:** If you install Habitt on an Apple Watch or a Wear OS watch (such as a Pixel Watch or Galaxy Watch), the phone app sends the watch a summary of today's habits (names, emoji, progress, completion and streak) so the watch can show them, and the watch sends back the habits you complete, un-complete or log there. This data goes directly between your phone and your watch and is never sent to us. On Apple Watch it uses Apple's WatchConnectivity. On Wear OS it uses the Wearable Data Layer of Google Play services: when your watch and phone are close it travels over Bluetooth or your local Wi-Fi, and when your watch is away from your phone but connected to Wi-Fi or a mobile network, Google relays it through its servers for your Google account, as it does for other phone–watch data such as notifications. Uninstalling Habitt from the watch removes the data stored there.
 - **Authentication:** We use Firebase Authentication to sign you in for Google Drive backup and Habitt Sync. It stores your email address and account ID.
-- **Payments:** If you choose a voluntary subscription, processing is handled by Apple App Store/Google Play Store and RevenueCat. We see only a transaction ID and subscription status; we never see your credit card details.
+- **Payments:** If you buy Habitt Plus, processing is handled by Apple App Store/Google Play Store and RevenueCat. We see only a transaction ID and subscription status; we never see your credit card details. Without a Habitt account, RevenueCat knows you by a random ID. If you use Habitt Sync, it gets your account ID instead, so Habitt Plus works on all your devices, and we store with your account whether Habitt Plus is active, when it ends and whether you have ever paid.
 
 **5. HEALTH DATA (APPLE HEALTH & HEALTH CONNECT)**  
 Habitt offers an optional feature that lets you link individual habits to health and fitness data stored on your phone, either in Apple Health (iOS) or Health Connect (Android). This feature is entirely opt-in: Habitt asks for access only when you link a habit to a health metric (or accept the in-app offer to do so for a premade habit), and you can decline or revoke access at any time.
@@ -56,7 +56,7 @@ Habitt offers an optional feature that lets you link individual habits to health
 **6. LEGAL BASIS (GDPR)**  
 We process data based on:
 
-- **Contract:** To run your Habitt account and Habitt Sync, and to fulfill your voluntary subscription purchase (Art. 6(1)(b)).
+- **Contract:** To run your Habitt account and Habitt Sync, and to fulfill your Habitt Plus purchase (Art. 6(1)(b)).
 - **Consent:** When you choose to link your Google Drive or iCloud (Art. 6(1)(a)), and, for health data (a special category of data under Article 9 GDPR), your explicit consent when you grant Habitt access to Apple Health or Health Connect, including when that progress is synced (Art. 9(2)(a)). You can withdraw it at any time by revoking access.
 - **Legitimate interest:** To protect Habitt Sync from abuse with the security checks described in Section 4 (Art. 6(1)(f)).
 
@@ -64,7 +64,7 @@ We process data based on:
 
 - **Local Data:** You may delete your data at any time by uninstalling the App or using the "Wipe All Data" button within settings.
 - **Google Drive and iCloud Backups:** You can delete the backup files directly from your Google Drive or iCloud.
-- **Habitt Sync:** Each synced change is deleted once it is included in a full backup, and after 7 days at the latest. We keep your 3 most recent encrypted full backups. A device's entry is deleted when you remove that device. Everything else is kept while you have a Habitt account and access to Habitt Sync. If the free period (until April 30, 2027) or your subscription ends, we delete your synced data after 30 days if you never paid, or 90 days if you have ever paid. Data on your devices is not affected.
+- **Habitt Sync:** Each synced change is deleted once it is included in a full backup, and after 7 days at the latest. We keep your 3 most recent encrypted full backups. A device's entry is deleted when you remove that device. Everything else is kept while you have a Habitt account and access to Habitt Sync. If you don't have Habitt Plus, or your subscription ends, we delete your synced data after 30 days if you never paid, or 90 days if you have ever paid. Data on your devices is not affected.
 - **Deleting Your Account:** In Habitt, go to Backup & Sync and choose Delete account. This deletes your Habitt account and everything stored for it on our servers, and, if you signed in with Apple, revokes Habitt's Sign in with Apple access. Data on your devices stays until you delete it. You can also follow the steps on our [account deletion page](delete-account.html) or ask us by email (see Section 11); we handle email requests within 30 days. We don't keep server backups, so deleted data can't be restored.
 - **Subscriptions:** Deleting your account doesn't cancel a subscription. Cancel it in your App Store or Google Play settings.
 
@@ -74,7 +74,7 @@ We use the following processors:
 - **Google Cloud and Firebase:** Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, and App Check, under Google's Cloud Data Processing Addendum. Firestore and Cloud Functions run in Belgium (europe-west1); stored files are in the EU.
 - **Google:** Google Drive (your own Drive, only if you choose Drive backup), Google Play (payments, Play Integrity), and Google Play services (Wear OS Data Layer, only if you use the Wear OS app; see Section 4).
 - **Apple:** Sign in with Apple, iCloud and iCloud Keychain (only if you use them), App Attest and DeviceCheck, and App Store payments.
-- **RevenueCat:** For managing subscription status.
+- **RevenueCat:** For managing the purchase and status of Habitt Plus.
 
 **9. CHILDREN’S PRIVACY**  
 The App is not marketed to children under 13. Given our local-first nature, we do not knowingly collect personal data from children.

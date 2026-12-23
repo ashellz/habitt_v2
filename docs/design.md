@@ -186,7 +186,9 @@ Every screen that shows data needs all of these designed:
 - Show what the feature is with the user's own real headline, then what Plus adds.
   Never blur invented numbers, or hint at a result that doesn't exist. Empty bars in place
   of the results may be blurred, fading into the background.
-- One lock per section, not one per row. The paywall opens only on a tap.
+- One lock per section, not one per row. The paywall opens only on a tap (and once at the end
+  of onboarding). In a picker each locked choice carries a small lock instead, and what is in
+  use is never locked.
 - An offer that comes to the user counts as an ask: see [`support_asks.md`](support_asks.md).
 
 ## Motion

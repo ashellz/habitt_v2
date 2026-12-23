@@ -247,12 +247,9 @@ Future<void> main() async {
             create:
                 (_) => InsightsProvider(
                   store: InsightsStore(prefs),
-                  readHasPlus: () => kPreviewPlus || BillingService.hasPlus,
+                  readHasPlus: () => BillingService.hasPlus,
                   accessChanges: BillingService.plus,
-                  canBuyPlus:
-                      !kIsWeb &&
-                      (defaultTargetPlatform == TargetPlatform.iOS ||
-                          defaultTargetPlatform == TargetPlatform.android),
+                  canBuyPlus: BillingService.canBuyPlus,
                 ),
             update:
                 (_, habitProvider, previous) =>
@@ -279,12 +276,9 @@ Future<void> main() async {
           create:
               (_) => SupportProvider(
                 prefs,
-                readSupporter: () => BillingService.hasPro,
-                checkSupporter: () async {
-                  final hasPro = await BillingService.checkHasPro();
-                  BillingService.hasPro = hasPro;
-                  return hasPro;
-                },
+                readSupporter: () => BillingService.hasPlus,
+                checkSupporter: BillingService.refresh,
+                accessChanges: BillingService.plus,
               ),
           lazy: false,
         ),

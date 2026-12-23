@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/health_metric_type.dart';
+import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/pages/onboarding/onboarding_pages.dart';
+import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_progress.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_widget.dart';
 
+import '../fixtures/fake_plus_store.dart';
 import '../fixtures/onboarding_harness.dart';
 
 void main() {
@@ -17,8 +20,12 @@ void main() {
   late FakeOnboardingServices services;
   late int finished;
 
-  Future<void> start(WidgetTester tester, {bool allow = true}) async {
-    services = FakeOnboardingServices(allowNotifications: allow);
+  Future<void> start(
+    WidgetTester tester, {
+    bool allow = true,
+    List<PlusPlan> plans = const [],
+  }) async {
+    services = FakeOnboardingServices(allowNotifications: allow, plans: plans);
     finished = 0;
     await harness.pump(
       tester,
@@ -98,6 +105,42 @@ void main() {
     expect(harness.liveHabits, isEmpty);
     expect(harness.prefs.getBool('didOnboard'), isTrue);
     expect(services.reminderRequests, 0);
+  });
+
+  testWidgets('Habitt Plus comes once at the end and can be skipped', (
+    tester,
+  ) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+
+    expect(find.byType(PaywallPage), findsOneWidget);
+    expect(finished, 0);
+    // closing the app here must not start onboarding again
+    expect(harness.prefs.getBool('didOnboard'), isTrue);
+    expect(find.text('Already subscribed? Log in'), findsNothing);
+
+    await text(tester, 'Not now');
+    expect(finished, 1);
+  });
+
+  testWidgets('the system back skips Habitt Plus too', (tester) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+    await tester.binding.handlePopRoute();
+    await harness.settle(tester);
+    expect(finished, 1);
+  });
+
+  testWidgets('buying Habitt Plus opens the app', (tester) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+    await text(tester, 'Try for free');
+    expect(services.plusStore.bought, [yearlyPlan]);
+    expect(finished, 1);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('picking, setting up and logging the first habit', (

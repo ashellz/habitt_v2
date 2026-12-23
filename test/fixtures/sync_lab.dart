@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:habitt/hive/hive_adapters.dart';
 import 'package:habitt/hive/hive_registrar.g.dart';
 import 'package:habitt/models/backup_metadata.dart';
@@ -15,6 +16,7 @@ import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
+import 'package:habitt/services/habitt_sync/sync_access.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -169,6 +171,7 @@ class SyncDevice {
   late BackupProvider backup;
   HabittSyncProvider? sync;
   FakeHabittSyncStore? store;
+  FakeSyncAccess access = FakeSyncAccess();
   final keychain = FakeKeyStorage();
 
   /// Google Drive is the chosen option.
@@ -308,8 +311,42 @@ class SyncDevice {
   ];
 }
 
+/// Habitt Plus as the store reports it, active unless [plus] is turned off.
+class FakeSyncAccess extends SyncAccess {
+  final ValueNotifier<bool> plus = ValueNotifier(true);
+  int serverRefreshes = 0;
+  void Function()? onServerRefresh;
+
+  @override
+  bool get isLocked => !plus.value;
+
+  @override
+  bool get hasPlus => plus.value;
+
+  @override
+  Listenable get changes => plus;
+
+  @override
+  Future<void> identify(String uid) async {}
+
+  @override
+  Future<void> refreshServer() async {
+    serverRefreshes++;
+    onServerRefresh?.call();
+  }
+}
+
+/// A computer: no store, so nothing is known about Plus.
+class NoStoreSyncAccess extends FakeSyncAccess {
+  @override
+  bool get isLocked => false;
+
+  @override
+  bool get hasPlus => false;
+}
+
 class _LabBackup extends BackupProvider {
-  _LabBackup(this._device);
+  _LabBackup(this._device) : super(syncAccess: _device.access);
 
   final SyncDevice _device;
 

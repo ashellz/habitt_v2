@@ -2,9 +2,8 @@
 
 ## Overview
 
-Users can pick an accent theme in Settings → Appearance. All themes are free for
-everyone today. **Planned:** every theme moves behind Habitt Plus (`plus` entitlement,
-openspec `add-habitt-sync` D13, task 5.8); update this doc when that ships. A theme changes **only the accent role**: the colour of completed
+Users can pick an accent theme in Settings → Appearance. Habitt
+(green) is free, the others need [Habitt Plus](habitt_plus.md). A theme changes **only the accent role**: the colour of completed
 things, primary buttons, selections and check marks. Everything else is the same
 in every theme, so every theme is still recognisably Habitt:
 
@@ -13,7 +12,7 @@ in every theme, so every theme is still recognisably Habitt:
 - the streak orange family (`orange*`, the fading-orange gradients),
 - the day progress arcs in the week strip and month calendar, which use
   `cp.progressGreen` (Habitt green for the current light/dark mode, not `cp.main`),
-- brand surfaces: the support page and its artwork, the app icon, the splash
+- brand surfaces: the paywall, the support page and their artwork, the app icon, the splash
   screen and onboarding artwork.
 
 The default and the brand is **Habitt** (green). Its values are the same
@@ -94,7 +93,7 @@ complete" button), the status toast, the hold tip, the sync overlay and the
 language and sound pickers all use it. SVGs that are drawn with a plain colour
 filter need nothing.
 
-Not themed on purpose: `PaywallPage` and the Profile support card artwork stay
+Not themed on purpose: `PaywallPage`, `SupportPage` and the Profile card artwork stay
 Habitt green (`BrandColors` in `color_service.dart`), and a few stat icons have
 their own colour identity (`completed.svg`, `increase.svg`, the stat card icons).
 
@@ -105,8 +104,10 @@ The consistency calendar ramp and the weekly completion bars are derived from
 
 [`ThemePicker`](../lib/widgets/settings/theme_picker.dart) shows the themes as
 swatch chips drawn in the current light/dark mode, under "Mode" in the Appearance
-card. Picking a theme applies it live. The first pick (and then at most every 30
-days) also offers the support sheet, see `docs/support_asks.md`. Theme names are
+card. Picking a theme applies it live. Without Plus the others carry a lock and open
+the paywall; after buying, the tapped theme is applied. The theme in use is never
+locked or taken away, also when it was picked before Plus existed or Plus ended.
+The gate is only in the picker: `ColorProvider` knows nothing about Plus. Theme names are
 localised (`themeName*` in the ARB files).
 
 ## Adding a theme

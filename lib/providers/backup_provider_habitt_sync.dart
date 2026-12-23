@@ -62,6 +62,7 @@ extension _HabittSync on BackupProvider {
 
     final metadata = await BackupService.buildMetadata();
     final prefs = await SharedPreferences.getInstance();
+    await _syncAccess.identify(uid);
     // anything may have changed during the awaits
     if (sync.stage != HabittSyncStage.ready ||
         sync.auth.currentUser?.uid != uid ||
@@ -149,6 +150,15 @@ extension _HabittSync on BackupProvider {
     final full = mode != SyncMode.uploadOnly && mode != SyncMode.realtimeDelta;
     // nothing syncs until the user answered; an app start asks again
     if (engine.question != null && !full) return;
+    if (_syncAccess.isLocked) {
+      engine.unwatch();
+      _periodicSyncTimer?.cancel();
+      _hasLocalChanges = true;
+      _lastError = null;
+      syncState = SyncState.idle;
+      await _setHabittSyncEnded(true);
+      return;
+    }
 
     final upload = mode != SyncMode.realtimeDelta || _hasLocalChanges;
     if (upload) _hasLocalChanges = false;
@@ -197,7 +207,14 @@ extension _HabittSync on BackupProvider {
       _outsideRun(() => _habittSync!.refresh().ignore());
     }
 
-    final ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    var ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    // Just bought or renewed: the server may not have heard of it yet. The
+    // retry goes through once it has.
+    final serverBehind = ended && _syncAccess.hasPlus;
+    if (serverBehind) {
+      ended = false;
+      await _syncAccess.refreshServer();
+    }
     if (!identical(engine, _engine)) return;
 
     _consecutiveSyncFailures++;
@@ -211,7 +228,9 @@ extension _HabittSync on BackupProvider {
     }
     // Being offline is normal and goes by itself. Anything else, a rejected
     // write above all, is told once.
-    if (!_isConnectionError(e) && !_habittErrorShown) {
+    if (!_isConnectionError(e) &&
+        !_habittErrorShown &&
+        !(serverBehind && _consecutiveSyncFailures < 3)) {
       _habittErrorShown = true;
       _pendingNotification = BackupProvider.habittSyncFailedNotice;
     }
@@ -232,6 +251,13 @@ extension _HabittSync on BackupProvider {
       debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
       return false;
     }
+  }
+
+  /// Bought: goes on right away. Ended: the next run pauses it.
+  Future<void> _onPlusChanged() async {
+    if (_engine == null) return;
+    if (_syncAccess.hasPlus) await _syncAccess.refreshServer();
+    if (_engine != null) performSync().ignore();
   }
 
   /// A run can succeed without writing anything, so only a write that goes

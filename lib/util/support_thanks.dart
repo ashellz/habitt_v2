@@ -31,9 +31,12 @@ Future<void> Function() donationSound =
 /// top, confetti fans down from it and the completion sound plays (unless the
 /// user turned completion sounds off). Safe to call right before closing the
 /// widget that triggered it.
-void showDonationThanks(BuildContext context) {
+void showDonationThanks(BuildContext context) =>
+    showThanks(context, AppLocalizations.of(context)!.supporterThankYouTitle);
+
+/// The same with another [title], also used when Habitt Plus was bought.
+void showThanks(BuildContext context, String title) {
   final cp = context.read<ColorProvider>();
-  final loc = AppLocalizations.of(context)!;
 
   HapticFeedback.mediumImpact();
   if (context.read<PreferencesProvider>().playCompletionSound) {
@@ -42,7 +45,7 @@ void showDonationThanks(BuildContext context) {
   StatusOverlayPopupController(vsync: const _DetachedTickers()).show(
     context: context,
     cp: cp,
-    title: loc.supporterThankYouTitle,
+    title: title,
     isError: false,
     iconWidget: Image.asset('assets/images/widget-images/love-bubble.png'),
   );

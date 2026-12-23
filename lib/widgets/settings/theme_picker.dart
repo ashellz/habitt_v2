@@ -5,12 +5,14 @@ import 'package:habitt/models/app_theme.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/services/theme_catalog.dart';
-import 'package:habitt/util/support_sheet_flow.dart';
+import 'package:habitt/services/billing_service.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/support/support_row.dart';
 import 'package:provider/provider.dart';
 
 /// The accent themes as swatch chips, each drawn in the current light/dark mode
-/// so the choice previews what the app will look like. All are free for everyone.
+/// so the choice previews what the app will look like. All but the Habitt green
+/// need Plus; a theme picked before that stays.
 class ThemePicker extends StatelessWidget {
   const ThemePicker({super.key});
 
@@ -34,25 +36,23 @@ class ThemePicker extends StatelessWidget {
             fontWeight: FontWeight.w400,
           ),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final theme in ThemeCatalog.all)
-              _ThemeChip(
-                theme: theme,
-                name: _themeName(loc, theme),
-                selected: cp.theme.id == theme.id,
-                onTap: () async {
-                  if (cp.theme.id == theme.id) return;
-                  HapticFeedback.selectionClick();
-                  cp.setTheme(theme);
-                  // let them see the new theme first, then the one-time sheet
-                  await Future<void>.delayed(const Duration(milliseconds: 600));
-                  if (context.mounted) maybeShowSupportSheet(context);
-                },
+        ValueListenableBuilder(
+          valueListenable: BillingService.plus,
+          builder:
+              (context, _, _) => Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final theme in ThemeCatalog.all)
+                    _ThemeChip(
+                      theme: theme,
+                      name: _themeName(loc, theme),
+                      selected: cp.theme.id == theme.id,
+                      locked: _isLocked(cp, theme),
+                      onTap: () => _pick(context, cp, theme),
+                    ),
+                ],
               ),
-          ],
         ),
         // ─── Support ──────────────────────────────────────
         if (!asksHidden) ...[
@@ -61,6 +61,25 @@ class ThemePicker extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  bool _isLocked(ColorProvider cp, AppTheme theme) =>
+      BillingService.plusLocked &&
+      theme.id != ThemeCatalog.habitt.id &&
+      theme.id != cp.theme.id;
+
+  Future<void> _pick(
+    BuildContext context,
+    ColorProvider cp,
+    AppTheme theme,
+  ) async {
+    if (cp.theme.id == theme.id) return;
+    HapticFeedback.selectionClick();
+    if (_isLocked(cp, theme) &&
+        !await openPaywall(context, PaywallReason.themes)) {
+      return;
+    }
+    cp.setTheme(theme);
   }
 
   String _themeName(AppLocalizations loc, AppTheme theme) => switch (theme.id) {
@@ -78,12 +97,14 @@ class _ThemeChip extends StatelessWidget {
     required this.theme,
     required this.name,
     required this.selected,
+    required this.locked,
     required this.onTap,
   });
 
   final AppTheme theme;
   final String name;
   final bool selected;
+  final bool locked;
   final VoidCallback onTap;
 
   static const _duration = Duration(milliseconds: 200);
@@ -98,6 +119,7 @@ class _ThemeChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: name,
+      hint: locked ? AppLocalizations.of(context)!.plusNeeded : null,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -131,6 +153,12 @@ class _ThemeChip extends StatelessWidget {
                   fontSize: 16,
                 ),
               ),
+              if (locked)
+                Icon(
+                  Icons.lock_outline_rounded,
+                  size: 14,
+                  color: cp.lightGreyText,
+                ),
             ],
           ),
         ),

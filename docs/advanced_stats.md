@@ -144,12 +144,10 @@ for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every 
 
 ## Access
 
-Habitt Plus is open to **every supporter** for now: `BillingService.plus` is true with any
-active RevenueCat entitlement, the ones `hasPro` goes by. The "I already donated" switch
-does not unlock it. `InsightsProvider` listens, so an open page unlocks when the paywall
-closes, and `BillingService` hears about restores and renewals from RevenueCat. The paywall
-is still the support page; the plan is to turn it into a real paywall later, so the locked
-screens say "Supporters" and "Support".
+Insights are part of [Habitt Plus](habitt_plus.md). `InsightsProvider` listens to
+`BillingService.plus`, so an open page unlocks when the paywall closes. The "I already
+donated" switch does not unlock it. Locked screens carry a "Plus" tag and an "Unlock"
+button that opens the paywall.
 
 Without Plus: the real recap headline (completed and percent), the number of connections if
 there are any, and what Plus adds. Never the other habit's name, and never a hint at a

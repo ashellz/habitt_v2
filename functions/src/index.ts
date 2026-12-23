@@ -2,6 +2,8 @@
  * Habitt Sync Cloud Functions (europe-west1).
  *
  * - deleteUserAccount: in-app "Delete account" (callable).
+ * - revenueCatWebhook / refreshPlusAccess: keep users/{uid}/meta/access in
+ *   step with the Habitt Plus subscription (see access.ts).
  * - onDeltaDeleted / onBackupDeleted: remove the matching Storage file so
  *   Storage never keeps orphans (covers TTL expiry and compaction).
  * - cleanupDeletedUser: safety net when an Auth user is deleted elsewhere
@@ -11,7 +13,7 @@
  * No FCM in v1 (design D2), so there is no onDeltaCreated.
  */
 import { setGlobalOptions } from "firebase-functions/v2";
-import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
 import { onDocumentDeleted } from "firebase-functions/v2/firestore";
 import { defineJsonSecret } from "firebase-functions/params";
 import * as functionsV1 from "firebase-functions/v1";
@@ -20,6 +22,7 @@ import { logger } from "firebase-functions";
 import { auth } from "./admin";
 import { deleteOwnedObject, deleteUserData } from "./userData";
 import { AppleSignInConfig, revokeAppleSignIn } from "./apple";
+import { handleWebhook, RevenueCatConfig, revenueCatReader, syncAccess } from "./access";
 
 const REGION = "europe-west1";
 
@@ -40,6 +43,9 @@ const ENFORCE_APP_CHECK = false;
  */
 const APPLE_SIGN_IN = defineJsonSecret<AppleSignInConfig>("APPLE_SIGN_IN");
 
+/** RevenueCat credentials as JSON: {"apiKey" (sk_...),"webhookAuth"}. */
+const REVENUECAT = defineJsonSecret<RevenueCatConfig>("REVENUECAT");
+
 /** How recent the sign-in must be to delete the account (seconds). */
 const RECENT_LOGIN_SECONDS = 5 * 60;
 
@@ -50,6 +56,54 @@ function appleConfig(): AppleSignInConfig | undefined {
     return undefined;
   }
 }
+
+function revenueCatConfig(): RevenueCatConfig {
+  try {
+    return REVENUECAT.value();
+  } catch {
+    return {};
+  }
+}
+
+/** RevenueCat calls this after every purchase, renewal, end and transfer. */
+export const revenueCatWebhook = onRequest(
+  { secrets: [REVENUECAT], memory: "256MiB", timeoutSeconds: 60 },
+  async (request, response) => {
+    const { apiKey, webhookAuth } = revenueCatConfig();
+    if (!apiKey || !webhookAuth) {
+      logger.error("The REVENUECAT secret is not set");
+      response.sendStatus(500);
+      return;
+    }
+    const status = await handleWebhook(
+      { authorization: request.get("authorization"), body: request.body },
+      webhookAuth,
+      revenueCatReader(apiKey),
+    );
+    response.sendStatus(status);
+  },
+);
+
+/** The app calls this right after buying, so it needn't wait for the webhook. */
+export const refreshPlusAccess = onCall(
+  { enforceAppCheck: ENFORCE_APP_CHECK, secrets: [REVENUECAT], memory: "256MiB", timeoutSeconds: 30 },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign-in required.");
+    }
+    const { apiKey } = revenueCatConfig();
+    if (!apiKey) {
+      throw new HttpsError("failed-precondition", "not-configured");
+    }
+    try {
+      const { active } = await syncAccess(request.auth.uid, revenueCatReader(apiKey));
+      return { active };
+    } catch (err) {
+      logger.error("Refreshing Plus access failed", { message: (err as Error).message });
+      throw new HttpsError("unavailable", "try-again");
+    }
+  },
+);
 
 export const deleteUserAccount = onCall(
   {

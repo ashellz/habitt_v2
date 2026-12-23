@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/insights_provider.dart';
-import 'package:habitt/util/support_navigator.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
@@ -17,7 +17,7 @@ class UnlockButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = AppLocalizations.of(context)!.insightsUnlock;
-    void open() => openSupportPage(context);
+    void open() => openPaywall(context, PaywallReason.insights);
 
     return secondary
         ? NewDefaultButton.secondary(

@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/l10n/app_localizations_en.dart';
 import 'package:habitt/pages/other_pages/habitt_account_page.dart';
+import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/pairing.dart';
@@ -27,7 +29,9 @@ void main() {
   late FakePairingStore pairing;
   late SharedPreferences prefs;
 
+  tearDown(() => BillingService.plus.value = false);
   setUp(() async {
+    BillingService.plus.value = true;
     vault = FakeVaultStore();
     pairing = FakePairingStore();
     SharedPreferences.setMockInitialValues({HabittSyncProvider.uidPref: 'u'});
@@ -50,7 +54,7 @@ void main() {
 
   /// Not pumpAndSettle: loading spinners never settle.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 14; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -100,6 +104,19 @@ void main() {
     await tester.tap(find.text(text).last);
     await settle(tester);
   }
+
+  testWidgets('starting without Plus opens the paywall first', (tester) async {
+    BillingService.plus.value = false;
+    await prefs.clear();
+    await open(tester, device(firebase: FakeFirebaseAuth()));
+    expect(find.byType(PaywallPage), findsOneWidget);
+    expect(find.byType(HabittAccountPage), findsNothing);
+    expect(find.text(_loc.plusLogIn), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await settle(tester);
+    expect(find.byType(HabittAccountPage), findsNothing);
+  });
 
   testWidgets('signing up leads to the filled-in login page', (tester) async {
     await prefs.clear();

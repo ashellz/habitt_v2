@@ -6,6 +6,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/preferences_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/theme_catalog.dart';
 import 'package:habitt/util/support_sheet_flow.dart';
 import 'package:habitt/widgets/support/support_sheet.dart';
@@ -266,43 +267,18 @@ void main() {
   });
 
   group('theme picker', () {
-    testWidgets('the first new theme shows the sheet after it is applied', (
-      tester,
-    ) async {
+    testWidgets('picking a theme asks for nothing', (tester) async {
+      BillingService.plus.value = true;
+      addTearDown(() => BillingService.plus.value = false);
       await _pump(tester, body: const ThemePicker());
       expect(find.text('Support Habitt'), findsOneWidget);
 
       await tester.tap(find.text('Ocean'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump(const Duration(milliseconds: 400));
       expect(_cp.theme, ThemeCatalog.ocean);
       expect(find.byType(SupportSheet), findsNothing);
-
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(SupportSheet), findsOneWidget);
-    });
-
-    testWidgets('later picks, and tapping the current theme, show nothing', (
-      tester,
-    ) async {
-      await _pump(tester, body: const ThemePicker());
-
-      await tester.tap(find.text('Habitt'));
-      await tester.pump(const Duration(milliseconds: 1100));
-      expect(find.byType(SupportSheet), findsNothing);
       expect(_support.sheetDue, isTrue);
-
-      await tester.tap(find.text('Ocean'));
-      await tester.pump(const Duration(milliseconds: 1100));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Violet'));
-      await tester.pump(const Duration(milliseconds: 1100));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(SupportSheet), findsNothing);
-      expect(_cp.theme, ThemeCatalog.violet);
     });
 
     testWidgets('the row is gone for a donor', (tester) async {

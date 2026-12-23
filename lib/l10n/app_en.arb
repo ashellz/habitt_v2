@@ -654,7 +654,6 @@
       "toValue": {}
     }
   },
-  "getPremium": "Support the project",
   "enjoyAllBenefits": "Enjoy all the benefits of the app",
   "rateUs": "Rate us",
   "reportBug": "Report a bug",
@@ -729,7 +728,6 @@
   "yourUsername": "Your username",
   "youreDoingGreat": "You're doing really great!",
   "getStarted": "Get started",
-  "supportDeveloper": "Help keep the app free and growing",
   "autoBackup": "Auto sync and backup",
   "backUpNow": "Back up now",
   "restoreFromBackup": "Restore from backup",
@@ -804,18 +802,9 @@
   "discardOldBackupDesc": "Your old encrypted backup will be permanently deleted from Google Drive and replaced with a fresh one. Your current local data is safe.",
   "discardOldBackupConfirm": "Discard",
   "paywallUpgradeTo": "Support the project",
-  "paywallSupportUs": "Support Habitt by becoming a supporter or making a one-time donation",
-  "paywallCustomScheduling": "Custom habit scheduling",
-  "paywallPerHabitNotifications": "Per habit notifications",
-  "paywallImprovementSuggestions": "Habit improvement suggestions",
-  "paywallCloudBackupSync": "Cloud backup and sync",
+  "paywallSupportUs": "No ads and no tracking. A one-time donation helps keep Habitt going.",
   "paywallBestValue": "Best value",
-  "paywallMostPopular": "Most popular",
-  "paywallUpgradeNow": "Support Now",
-  "paywallManageSubscription": "Manage Support",
-  "paywallCancel": "Stop Supporting",
-  "paywallDowngrade": "Support Less",
-  "paywallUpgrade": "Increase Support",
+  "paywallManageSubscription": "Manage",
   "currentPlan": "Current plan",
   "renewsOn": "Renews {date}",
   "@renewsOn": {
@@ -825,17 +814,11 @@
       }
     }
   },
-  "paywallYearly": "Yearly Supporter",
-  "paywallMonthly": "Monthly Supporter",
-  "paywallLifetime": "Lifetime Supporter",
-  "paywallSixMonths": "6-Month Supporter",
-  "paywallThreeMonths": "3-Month Supporter",
-  "paywallWeekly": "Weekly Supporter",
+  "paywallYearly": "Yearly",
+  "paywallMonthly": "Monthly",
+  "paywallLifetime": "Lifetime",
   "paywallPerYear": "/ year",
   "paywallPerMonth": "/ month",
-  "paywallPerSixMonths": "/ 6 months",
-  "paywallPerThreeMonths": "/ 3 months",
-  "paywallPerWeek": "/ week",
   "paywallOneTimePurchase": "One-time purchase",
   "paywallProductsUnavailable": "Couldn't load plans. Please try again later.",
   "paywallRestorePurchases": "Restore purchases",
@@ -1027,8 +1010,6 @@
   "notificationSoundAppDefault": "App Default",
   "notificationSoundSystemDefault": "System Default",
   "optional": "Optional",
-  "becomeASupporter": "Become a supporter",
-  "or": "or",
   "buyMeACoffee": "Buy me a coffee",
   "makeOneTimeDonationOfAnyAmount": "Make a one-time donation of any amount",
   "donate": "Donate",
@@ -1296,7 +1277,6 @@
   "supportAlreadyDonated": "I already donated",
   "supportBannerDismiss": "Dismiss",
   "supporterThankYouTitle": "Thank you for supporting Habitt",
-  "supporterThankYouDesc": "You help keep Habitt going, without ads.",
   "supportMilestoneText": "Enjoying your streak? Your support keeps Habitt going.",
   "themeSettingTitle": "Theme",
   "themeNameHabitt": "Habitt",
@@ -1306,7 +1286,7 @@
   "themeNameViolet": "Violet",
   "themeNameOrchid": "Orchid",
   "supportSheetTitle": "Support Habitt",
-  "supportSheetDesc": "Themes and cloud backup are free for everyone. Supporters help keep Habitt going.",
+  "supportSheetDesc": "Cloud backup is free for everyone. Supporters help keep Habitt going.",
   "supportNotNow": "Not now",
   "supportHabittRow": "Support Habitt",
   "notificationsOffInSystemTitle": "Notifications are turned off",
@@ -1371,7 +1351,7 @@
   "whatsNewStrengthTitle": "Strength over time",
   "whatsNewStrengthDesc": "Watch each habit grow stronger with a chart right in its details.",
   "whatsNewThemesTitle": "New theme colors",
-  "whatsNewThemesDesc": "Make Habitt yours with new accent colors, free for everyone.",
+  "whatsNewThemesDesc": "Make Habitt yours with new accent colors.",
   "scheduleReminderTitle": "Update your reminder?",
   "scheduleReminderDescReplace": "Your current reminders will be replaced by a single reminder at the time you choose.",
   "scheduleReminderDescAdd": "Pick when you want to be reminded about this habit.",
@@ -2237,16 +2217,12 @@
   },
   "soundPickerMore": "More sounds",
   "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay.",
-  "habittSyncEnded": "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.",
-  "habittSyncUpdate": "Update",
-  "@habittSyncUpdate": {
-    "description": "Button label (opens the store page), keep it to one short verb"
-  },
+  "habittSyncEnded": "Paused. Real-time sync is now part of Habitt Plus.",
   "supportAskTitle": "Enjoying Habitt?",
   "insightsTitle": "Insights",
   "insightsHubText": "Connections, forecast and past recaps",
   "insightsNew": "New",
-  "insightsPlus": "Supporters",
+  "insightsPlus": "Plus",
   "insightsRecapTitle": "Your {period} recap",
   "insightsRecapShort": "{period} recap",
   "insightsMonthlyRecap": "Monthly recap",
@@ -2326,7 +2302,7 @@
   "insightsFullRecaps": "Full recaps",
   "insightsFullRecapsText": "Habit of the month, longest streak and what changed, every month and year.",
   "insightsForecastText": "Where your month is heading, and how fast you're back after a miss.",
-  "insightsUnlock": "Support",
+  "insightsUnlock": "Unlock",
   "insightsStaysFree": "Your calendar, streaks and charts stay free.",
   "insightsMoreFrom": "More from {period}",
   "insightsOfWhatPlanned": "{percent}% of what you planned",
@@ -2351,7 +2327,7 @@
     "description": "Small tag: there is something the user hasn't seen"
   },
   "@insightsPlus": {
-    "description": "Small tag with a lock on Insights content that is for people who support the app. Keep it short"
+    "description": "Small tag with a lock on content that is part of Habitt Plus. Keep the name Plus"
   },
   "@insightsRecapTitle": {
     "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -2769,7 +2745,7 @@
     "description": "A miss is a planned day on which the habit was not done, not a break or pause"
   },
   "@insightsUnlock": {
-    "description": "Button label (opens the page for supporting the app), keep it to one short verb"
+    "description": "Button label (opens the page for buying Habitt Plus), keep it to one short verb"
   },
   "@insightsMoreFrom": {
     "description": "Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -3055,5 +3031,137 @@
   },
   "@insightsHubText": {
     "description": "Line under the title Insights on the card that opens it"
+  },
+  "plusUpgradeTo": "Upgrade to",
+  "@plusUpgradeTo": {
+    "description": "Paywall title, followed by a badge with the word Plus"
+  },
+  "plusTagline": "Build stronger habits with more control",
+  "plusOnboardingDesc": "Habitt is free to use. Plus gives you more:",
+  "@plusOnboardingDesc": {
+    "description": "Paywall subtitle at the end of onboarding"
+  },
+  "plusSyncEndedDesc": "Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, and your synced data is kept for at least 30 days.",
+  "@plusSyncEndedDesc": {
+    "description": "Why real-time sync stopped, on the paywall and in a dialog"
+  },
+  "plusBenefitSync": "Real-time sync on all your devices",
+  "plusBenefitInsights": "Advanced stats and insights",
+  "plusBenefitThemes": "All themes",
+  "plusBenefitSounds": "All reminder sounds",
+  "plusSave": "Save {percent}%",
+  "@plusSave": {
+    "description": "Small badge on the yearly plan, compared with paying monthly for a year",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plusTrialDays": "{days, plural, =1{1 day free} other{{days} days free}}",
+  "@plusTrialDays": {
+    "description": "On a plan card: length of the free trial",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plusTermsTrialYearly": "{trial}, then {price} per year. Cancel anytime.",
+  "@plusTermsTrialYearly": {
+    "description": "Under the plans. trial is \"7 days free\", price has its currency",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsTrialMonthly": "{trial}, then {price} per month. Cancel anytime.",
+  "@plusTermsTrialMonthly": {
+    "description": "Under the plans. trial is \"7 days free\", price has its currency",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsYearly": "{price} per year. Cancel anytime.",
+  "@plusTermsYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsMonthly": "{price} per month. Cancel anytime.",
+  "@plusTermsMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsLifetime": "Pay once, keep it forever.",
+  "plusTry": "Try for free",
+  "@plusTry": {
+    "description": "Button label: start the free trial of the selected plan"
+  },
+  "plusSubscribe": "Subscribe",
+  "@plusSubscribe": {
+    "description": "Button label: buy the selected subscription"
+  },
+  "plusBuy": "Buy",
+  "@plusBuy": {
+    "description": "Button label: buy the one-time plan"
+  },
+  "plusLogIn": "Already subscribed? Log in",
+  "@plusLogIn": {
+    "description": "Link on the paywall for people who subscribed on another device"
+  },
+  "plusNotFound": "No Habitt Plus purchase was found.",
+  "@plusNotFound": {
+    "description": "After Restore purchases or logging in found nothing"
+  },
+  "plusFailed": "That didn’t work. Please try again.",
+  "plusPending": "Your payment is still being processed. Plus unlocks as soon as it goes through.",
+  "plusWelcome": "Welcome to Habitt Plus",
+  "@plusWelcome": {
+    "description": "Toast after buying"
+  },
+  "plusGet": "Get Habitt Plus",
+  "@plusGet": {
+    "description": "Title of the card that opens the paywall, and a button label"
+  },
+  "plusCardDesc": "Enjoy all the benefits of the app",
+  "plusActiveDesc": "Everything is unlocked. Thank you!",
+  "@plusActiveDesc": {
+    "description": "Under \"Habitt Plus\" on the profile when the user has it"
+  },
+  "plusEndsOn": "Ends {date}",
+  "@plusEndsOn": {
+    "description": "Subscription was cancelled and runs out on this date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusThanksDesc": "Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.",
+  "@plusThanksDesc": {
+    "description": "Shown once to people who already supported Habitt with a subscription"
+  },
+  "plusOnPhone": "Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.",
+  "@plusOnPhone": {
+    "description": "On computers, where Habitt Plus cannot be bought"
+  },
+  "plusNeeded": "Needs Habitt Plus",
+  "@plusNeeded": {
+    "description": "Read aloud for a locked theme or sound"
   }
 }
