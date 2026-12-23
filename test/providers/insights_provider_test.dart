@@ -48,6 +48,10 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  Future<void> settle() => Future<void>.delayed(
+    InsightsProvider.settleTime + const Duration(milliseconds: 100),
+  );
+
   Future<InsightsProvider> boot({
     Map<Habit, bool Function(DateTime)>? done,
   }) async {
@@ -102,7 +106,7 @@ void main() {
 
     final yesterday = daysBox.get(dateKey(today))!;
     await daysBox.put(dateKey(today), yesterday);
-    await pumpEventQueue();
+    await settle();
     expect(notified, 0);
     expect(p.builds, 1);
 
@@ -117,7 +121,7 @@ void main() {
       key,
       Day(date: day.date, habits: day.habits, timestamp: DateTime.now()),
     );
-    await pumpEventQueue();
+    await settle();
     expect(notified, 1);
     expect(p.latestRecap!.completed, before + 1);
     expect(p.builds, 2);
@@ -131,7 +135,7 @@ void main() {
     habits.habits.firstWhere((h) => h.id == 1).isDeleted = true;
     // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
     habits.notifyListeners();
-    await pumpEventQueue();
+    await settle();
     expect(p.connections.connections.where((c) => c.involves(1)), isEmpty);
     expect(p.statusFor(1), isNull);
   });

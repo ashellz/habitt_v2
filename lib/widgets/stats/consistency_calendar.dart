@@ -21,11 +21,6 @@ class ConsistencyCalendar extends StatefulWidget {
   final DateTime? today;
   final bool isDemo;
 
-  @override
-  State<ConsistencyCalendar> createState() => _ConsistencyCalendarState();
-}
-
-class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
   // Softer steps of the accent for partial days, the full accent for 100% only.
   // The 100% colour is the light accent in both modes, as it always was.
   static const List<double> _progressAlphasDark = [
@@ -43,12 +38,31 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
     0.42,
   ];
 
-  List<Color> _progressScale(ColorProvider cp) => [
+  static List<Color> progressScale(ColorProvider cp) => [
     for (final alpha in cp.isDark ? _progressAlphasDark : _progressAlphasLight)
       cp.main.withValues(alpha: alpha),
     cp.theme.light.main,
   ];
 
+  /// The step of [scale] for a day's [progress] (0-1), null when it is 0.
+  static Color? colorForProgress(double progress, List<Color> scale) {
+    if (progress <= 0) return null;
+    // Only fully completed days get the brightest color.
+    if (progress >= 1.0) return scale.last;
+    // Partial progress maps across all buckets except the last.
+    final partialBuckets = scale.length - 1;
+    final index = (progress * partialBuckets).floor().clamp(
+      0,
+      partialBuckets - 1,
+    );
+    return scale[index];
+  }
+
+  @override
+  State<ConsistencyCalendar> createState() => _ConsistencyCalendarState();
+}
+
+class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
   late DateTime _focusedDay;
 
   @override
@@ -105,7 +119,7 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
     final calendarFirstDay = _monthStart(selectableFirstDay);
     final focusedDay = _clampFocusedDay(_focusedDay, calendarFirstDay, today);
 
-    final dots = _progressScale(cp);
+    final dots = ConsistencyCalendar.progressScale(cp);
 
     final loc = AppLocalizations.of(context)!;
 
@@ -378,7 +392,10 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
       fillColor = outsideDisabledFill;
       textColor = outsideDisabledText;
     } else {
-      fillColor = _colorForProgress(progress, _progressScale(cp)) ?? cp.habitBg;
+      fillColor = ConsistencyCalendar.colorForProgress(
+            progress,
+            ConsistencyCalendar.progressScale(cp),
+          ) ?? cp.habitBg;
       textColor = cp.text;
     }
 
@@ -417,19 +434,6 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
 
   static bool _isOutsideMonth(DateTime day, DateTime focusedDay) {
     return day.year != focusedDay.year || day.month != focusedDay.month;
-  }
-
-  Color? _colorForProgress(double progress, List<Color> progressScale) {
-    if (progress <= 0) return null;
-    // Only fully completed days get the brightest color.
-    if (progress >= 1.0) return progressScale.last;
-    // Partial progress maps across all buckets except the last.
-    final partialBuckets = progressScale.length - 1;
-    final index = (progress * partialBuckets).floor().clamp(
-      0,
-      partialBuckets - 1,
-    );
-    return progressScale[index];
   }
 
   static DateTime _normalize(DateTime date) {

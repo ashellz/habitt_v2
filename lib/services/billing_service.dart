@@ -15,10 +15,11 @@ class BillingService {
   /// Matched by name only: unlike [hasPro], an older support purchase never
   /// unlocks it.
   static const plusEntitlement = 'plus';
-  static bool hasPlus = false;
+  static bool get hasPlus => plus.value;
+  static final ValueNotifier<bool> plus = ValueNotifier(false);
 
   static void _readPlus(CustomerInfo info) =>
-      hasPlus = info.entitlements.active.containsKey(plusEntitlement);
+      plus.value = info.entitlements.active.containsKey(plusEntitlement);
 
   static Future<void> init() async {
     if (kIsWeb) {

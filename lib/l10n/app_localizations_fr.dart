@@ -4572,4 +4572,412 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportAskTitle => 'Tu aimes Habitt ?';
+
+  @override
+  String get insightsTitle => 'Analyses';
+
+  @override
+  String get insightsNew => 'Nouveau';
+
+  @override
+  String get insightsPlus => 'Plus';
+
+  @override
+  String insightsRecapTitle(String period) {
+    return 'Ton bilan : $period';
+  }
+
+  @override
+  String insightsRecapShort(String period) {
+    return 'Bilan : $period';
+  }
+
+  @override
+  String get insightsMonthlyRecap => 'Bilan mensuel';
+
+  @override
+  String get insightsYearlyRecap => 'Bilan annuel';
+
+  @override
+  String get insightsHabitOfMonth => 'Habitude du mois';
+
+  @override
+  String get insightsHabitOfYear => 'Habitude de l\'année';
+
+  @override
+  String insightsIsHabitOfMonth(String habit) {
+    return '$habit est ton habitude du mois';
+  }
+
+  @override
+  String insightsIsHabitOfYear(String habit) {
+    return '$habit est ton habitude de l\'année';
+  }
+
+  @override
+  String insightsHabitsCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habitudes terminées',
+      one: '$count habitude terminée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsHabitsUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'habitudes',
+      one: 'habitude',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '$count jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fois',
+      one: '$count fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsDaysOf(int done, int total) {
+    return '$done jours sur $total';
+  }
+
+  @override
+  String insightsTimesOf(int done, int total) {
+    return '$done fois sur $total';
+  }
+
+  @override
+  String insightsOfTotal(int total) {
+    return 'sur $total';
+  }
+
+  @override
+  String insightsUpFromCount(int count, String period) {
+    return 'En hausse par rapport à $count ($period)';
+  }
+
+  @override
+  String insightsUpFrom(int percent, String period) {
+    return 'En hausse par rapport à $percent% ($period)';
+  }
+
+  @override
+  String insightsDownFrom(int percent, String period) {
+    return 'En baisse par rapport à $percent% ($period)';
+  }
+
+  @override
+  String insightsSameAs(String period) {
+    return 'À peu près comme $period';
+  }
+
+  @override
+  String get insightsMostDone => 'La plus faite';
+
+  @override
+  String get insightsPerfectDays => 'Jours parfaits';
+
+  @override
+  String get insightsCompletion => 'Réalisation';
+
+  @override
+  String insightsBestMonth(String period) {
+    return '$period a été ton meilleur mois';
+  }
+
+  @override
+  String get insightsWhatChanged => 'Ce qui a changé';
+
+  @override
+  String insightsFromPercent(int percent) {
+    return 'contre $percent%';
+  }
+
+  @override
+  String get insightsOthersSame => 'Tes autres habitudes sont restées stables';
+
+  @override
+  String get insightsAllSame => 'Tes habitudes sont restées stables';
+
+  @override
+  String get insightsConnection => 'Lien';
+
+  @override
+  String get insightsConnections => 'Liens';
+
+  @override
+  String get insightsConnectionNew => 'Nouveau lien trouvé';
+
+  @override
+  String insightsMoreOften(String first, String second) {
+    return 'Les jours avec $first, tu termines $second plus souvent';
+  }
+
+  @override
+  String insightsLessOften(String first, String second) {
+    return 'Les jours avec $first, tu termines $second moins souvent';
+  }
+
+  @override
+  String insightsGoTogether(String first, String second) {
+    return '$first et $second vont ensemble';
+  }
+
+  @override
+  String insightsWith(String habit) {
+    return 'Avec $habit';
+  }
+
+  @override
+  String insightsWithout(String habit) {
+    return 'Sans $habit';
+  }
+
+  @override
+  String get insightsMonthByMonth => 'Mois par mois';
+
+  @override
+  String get insightsOtherWay => 'Dans l\'autre sens';
+
+  @override
+  String insightsConnectionNote(int count, String period) {
+    return 'Ceci montre ce qui arrive ensemble, pas pourquoi. Cela compte $count jours où les deux habitudes étaient prévues ($period).';
+  }
+
+  @override
+  String get insightsHide => 'Masquer';
+
+  @override
+  String get insightsShowHidden => 'Afficher masquées';
+
+  @override
+  String get insightsYourDays => 'Tes jours';
+
+  @override
+  String get insightsYourYear => 'Ton année';
+
+  @override
+  String insightsLoggedDays(int logged, int total) {
+    return 'Tu as noté quelque chose $logged jours sur $total';
+  }
+
+  @override
+  String insightsUnusedMonths(String months) {
+    return 'Rien de noté en $months, donc ce n\'est pas compté contre toi';
+  }
+
+  @override
+  String get insightsQuietTitle => 'Un mois calme';
+
+  @override
+  String insightsQuietText(int logged, int total) {
+    return 'Tu as noté $logged jours sur $total. C\'est trop peu pour comparer, voici donc simplement ce que tu as fait.';
+  }
+
+  @override
+  String insightsBasedOn(String period) {
+    return 'Basé sur $period';
+  }
+
+  @override
+  String get insightsPastRecaps => 'Bilans passés';
+
+  @override
+  String get insightsNothingLogged => 'Rien de noté';
+
+  @override
+  String insightsFirstRecap(String date) {
+    return 'Ton premier bilan arrive le $date';
+  }
+
+  @override
+  String insightsNextRecap(String date) {
+    return 'Ton prochain bilan arrive le $date';
+  }
+
+  @override
+  String insightsFirstRecapText(String period) {
+    return 'Il résume $period : ton habitude du mois, ta plus longue série et tes jours parfaits.';
+  }
+
+  @override
+  String insightsNoRecap(String period) {
+    return 'Aucun bilan pour $period';
+  }
+
+  @override
+  String insightsNoRecapText(String date) {
+    return 'Rien n\'a été noté, il n\'y a donc rien à résumer. Le prochain arrive le $date.';
+  }
+
+  @override
+  String get insightsFindingTitle => 'Découvrir ce qui va ensemble';
+
+  @override
+  String get insightsFindingText =>
+      'Après environ 4 semaines de jours prévus, Habitt compare tes habitudes entre elles.';
+
+  @override
+  String insightsComparedOn(String date) {
+    return 'Il y a assez de jours maintenant. Habitt comparera tes habitudes le $date.';
+  }
+
+  @override
+  String get insightsWaitTitle => 'Pas encore assez de jours';
+
+  @override
+  String insightsWaitText(String habit, int count) {
+    return '$habit a besoin de $count jours prévus avec une autre habitude.';
+  }
+
+  @override
+  String get insightsNoneTitle => 'Aucun lien évident';
+
+  @override
+  String get insightsNoneText =>
+      'Rien ne ressort entre tes habitudes pour l\'instant.';
+
+  @override
+  String insightsNoneHabitText(String habit) {
+    return 'Rien ne ressort entre $habit et tes autres habitudes pour l\'instant.';
+  }
+
+  @override
+  String get insightsFlexTitle => 'Fonctionne avec des jours fixes';
+
+  @override
+  String insightsFlexText(String habit) {
+    return '$habit peut être faite n\'importe quel jour, ses jours ne peuvent donc pas être comparés.';
+  }
+
+  @override
+  String get insightsForecast => 'Prévisions';
+
+  @override
+  String insightsForecastRange(int low, int high, int total, String period) {
+    return 'Probablement $low à $high jours sur $total en $period';
+  }
+
+  @override
+  String insightsForecastExact(int count, int total, String period) {
+    return 'Probablement $count jours sur $total en $period';
+  }
+
+  @override
+  String get insightsForecastBasis =>
+      'Si tu continues comme ces 8 dernières semaines';
+
+  @override
+  String insightsMilestone(String habit, int count, String date) {
+    return '$habit pourrait atteindre $count jours de suite le $date';
+  }
+
+  @override
+  String get insightsAfterMiss => 'Après un jour manqué';
+
+  @override
+  String get insightsBackNext =>
+      'du temps, tu reprends dès le prochain jour prévu';
+
+  @override
+  String get insightsMissNext => 'Jour prévu suivant';
+
+  @override
+  String get insightsMissTwo => 'Après 2 jours prévus';
+
+  @override
+  String get insightsMissLater => 'Après 3 ou plus';
+
+  @override
+  String insightsSlowest(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Après avoir manqué $habit, c\'est là que tu mets le plus de temps à reprendre : environ $count jours prévus',
+      one:
+          'Après avoir manqué $habit, c\'est là que tu mets le plus de temps à reprendre : environ $count jour prévu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsWholePicture => 'Voir l\'ensemble';
+
+  @override
+  String insightsFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count liens trouvés',
+      one: '1 lien trouvé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFoundText =>
+      'Vois lesquelles de tes habitudes vont ensemble.';
+
+  @override
+  String insightsFoundHabitText(String habit) {
+    return 'Vois ce qui va avec $habit.';
+  }
+
+  @override
+  String get insightsConnectionsText =>
+      'Montre les habitudes que tu fais souvent les mêmes jours, dès qu\'il y a assez de données.';
+
+  @override
+  String get insightsFullRecaps => 'Bilans complets';
+
+  @override
+  String get insightsFullRecapsText =>
+      'Habitude du mois, plus longue série et changements, chaque mois et chaque année.';
+
+  @override
+  String get insightsForecastText =>
+      'Où va ton mois, et à quelle vitesse tu reprends après un jour manqué.';
+
+  @override
+  String get insightsUnlock => 'Débloquer';
+
+  @override
+  String get insightsStaysFree =>
+      'Ton calendrier, tes séries et tes graphiques restent gratuits.';
+
+  @override
+  String insightsMoreFrom(String period) {
+    return 'Plus sur $period';
+  }
+
+  @override
+  String insightsOfWhatPlanned(int percent) {
+    return '$percent% de ce que tu as prévu';
+  }
+
+  @override
+  String get insightsOfPlanned => 'du prévu';
 }

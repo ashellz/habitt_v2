@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/stats/value_blur_cloud.dart';
 import 'package:provider/provider.dart';
 
@@ -9,14 +10,22 @@ class StatCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.value,
-    required this.iconPath,
+    this.iconPath,
+    this.emoji,
+    this.subtitle,
     this.fullWidth = false,
     this.cloudProgress,
-  });
+  }) : assert(iconPath != null || emoji != null);
 
   final String title;
   final String value;
-  final String iconPath;
+  final String? iconPath;
+
+  /// A habit's emoji in place of [iconPath].
+  final String? emoji;
+
+  /// A caption under the value.
+  final String? subtitle;
   final bool fullWidth;
   final double? cloudProgress;
 
@@ -45,7 +54,10 @@ class StatCard extends StatelessWidget {
               shape: const OvalBorder(),
             ),
             padding: const EdgeInsets.all(7),
-            child: SvgPicture.asset(iconPath),
+            child:
+                emoji != null
+                    ? TextIcon(emoji!, size: 20)
+                    : SvgPicture.asset(iconPath!),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -70,6 +82,13 @@ class StatCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: cp.lightGreyText, fontSize: 13),
+                  ),
               ],
             ),
           ),

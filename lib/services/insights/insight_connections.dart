@@ -210,6 +210,34 @@ class ConnectionAnalyzer {
     );
   }
 
+  /// For each fixed-day habit, the most days before [end] it was planned on
+  /// together with another one.
+  static Map<int, int> sharedDays(InsightHistory history, DateTime end) {
+    final days =
+        history
+            .between(addCalendarDays(end, -windowDays), end)
+            .where((d) => d.logged)
+            .toList();
+    final ids = history.habits.keys.toList();
+    final most = {for (final id in ids) id: 0};
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = i + 1; j < ids.length; j++) {
+        final a = ids[i], b = ids[j];
+        final shared =
+            days
+                .where(
+                  (d) =>
+                      (d.records[a]?.plannedFixed ?? false) &&
+                      (d.records[b]?.plannedFixed ?? false),
+                )
+                .length;
+        most[a] = math.max(most[a]!, shared);
+        most[b] = math.max(most[b]!, shared);
+      }
+    }
+    return most;
+  }
+
   static PairCounts _count(List<int> a, List<int> b, int from, int to) {
     var both = 0, withA = 0, bOnly = 0, withoutA = 0;
     for (var i = from; i < to; i++) {

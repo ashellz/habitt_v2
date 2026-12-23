@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:habitt/models/day.dart';
@@ -35,12 +36,14 @@ class InsightsProvider extends ChangeNotifier {
     required this.store,
     required bool Function() readHasPlus,
     required this.canBuyPlus,
+    this.accessChanges,
     Box<Day>? daysBox,
     DateTime Function()? clock,
   }) : _readHasPlus = readHasPlus,
        _clock = clock ?? DateTime.now,
        _daysBox = daysBox ?? Hive.box<Day>('days') {
     _hadPlus = hasPlus;
+    accessChanges?.addListener(refreshAccess);
     _daySubscription = _daysBox.watch().listen((event) {
       // today never counts, and it is written on every tap
       if (event.key != dateKey(_clock())) _changed();
@@ -52,16 +55,21 @@ class InsightsProvider extends ChangeNotifier {
 
   /// Whether this platform has a store to buy Plus in.
   final bool canBuyPlus;
+
+  /// Fires when Plus starts or ends.
+  final Listenable? accessChanges;
   final DateTime Function() _clock;
   final Box<Day> _daysBox;
   late final StreamSubscription<BoxEvent> _daySubscription;
 
   HabitProvider? _habitProvider;
   int? _habitsStamp;
-  bool _disposed = false;
-  bool _changeScheduled = false;
+  Timer? _pending;
   bool _hadPlus = false;
   bool _warm = false;
+
+  /// False until [warmUp] had a chance to run.
+  bool get isWarm => _warm;
 
   /// The number of times the history was built, for tests.
   @visibleForTesting
@@ -110,14 +118,13 @@ class InsightsProvider extends ChangeNotifier {
       ),
   ]);
 
-  // a merge writes many days at once, so they share one redraw
+  // A merge writes hundreds of days one after the other, and calculating again
+  // after each would stall it. The results stay until it is quiet.
   void _changed() {
-    _clear();
-    if (_changeScheduled) return;
-    _changeScheduled = true;
-    scheduleMicrotask(() {
-      _changeScheduled = false;
-      if (!_disposed) notifyListeners();
+    _pending?.cancel();
+    _pending = Timer(settleTime, () {
+      _clear();
+      notifyListeners();
     });
   }
 
@@ -125,6 +132,7 @@ class InsightsProvider extends ChangeNotifier {
     _history = null;
     _recaps = null;
     _connections.clear();
+    _sharedDays = null;
     _forecast = null;
     _milestone = null;
     _bounceBack = null;
@@ -132,13 +140,13 @@ class InsightsProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
+    _pending?.cancel();
     _daySubscription.cancel();
+    accessChanges?.removeListener(refreshAccess);
     _habitProvider?.removeListener(_onHabitsChanged);
     super.dispose();
   }
 
-  /// Call after the paywall closed or the app resumed.
   void refreshAccess() {
     if (hasPlus == _hadPlus) return;
     _hadPlus = hasPlus;
@@ -150,6 +158,7 @@ class InsightsProvider extends ChangeNotifier {
   InsightHistory? _history;
   RecapAnalyzer? _recaps;
   final Map<DateTime, ConnectionReport> _connections = {};
+  Map<int, int>? _sharedDays;
   ({MonthForecast? value})? _forecast;
   ({MilestoneForecast? value})? _milestone;
   ({BounceBack? value})? _bounceBack;
@@ -197,6 +206,16 @@ class InsightsProvider extends ChangeNotifier {
           report.connections.where((c) => !hidden.contains(c.pairKey)).toList(),
       closestDays: report.closestDays,
     );
+  }
+
+  /// How far a habit is towards its first comparison, counted up to yesterday
+  /// while the comparisons themselves wait for the 1st. Without [habitId] the
+  /// furthest of all.
+  int sharedDays([int? habitId]) {
+    final h = history;
+    final shared = _sharedDays ??= ConnectionAnalyzer.sharedDays(h, h.today);
+    if (habitId != null) return shared[habitId] ?? 0;
+    return shared.values.fold(0, math.max);
   }
 
   /// Whether hiding a connection is why some of this month's don't show.
@@ -259,6 +278,9 @@ class InsightsProvider extends ChangeNotifier {
       .where((c) => !store.connectionSeen(c.pairKey));
 
   static const int maxShownConnections = 3;
+
+  /// How long changes have to stop before the results are dropped.
+  static const Duration settleTime = Duration(milliseconds: 400);
 
   /// The "New" tag on the Calendar card, for people with Plus.
   bool get hasNews => hasPlus && (_recapIsNew || _newConnections.isNotEmpty);

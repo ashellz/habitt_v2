@@ -248,6 +248,7 @@ Future<void> main() async {
                 (_) => InsightsProvider(
                   store: InsightsStore(prefs),
                   readHasPlus: () => kPreviewPlus || BillingService.hasPlus,
+                  accessChanges: BillingService.plus,
                   canBuyPlus:
                       !kIsWeb &&
                       (defaultTargetPlatform == TargetPlatform.iOS ||

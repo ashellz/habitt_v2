@@ -84,8 +84,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -93,9 +92,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -7611,6 +7608,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enjoying Habitt?'**
   String get supportAskTitle;
+
+  /// Page title: statistics that explain a user's habits. Keep it to one word
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Small tag: there is something the user hasn't seen
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get insightsNew;
+
+  /// Name of the paid version, Habitt Plus. Don't translate
+  ///
+  /// In en, this message translates to:
+  /// **'Plus'**
+  String get insightsPlus;
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Your {period} recap'**
+  String insightsRecapTitle(String period);
+
+  /// Recap: a summary of the month or year. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'{period} recap'**
+  String insightsRecapShort(String period);
+
+  /// Page title
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly recap'**
+  String get insightsMonthlyRecap;
+
+  /// Page title
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly recap'**
+  String get insightsYearlyRecap;
+
+  /// No description provided for @insightsHabitOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit of the month'**
+  String get insightsHabitOfMonth;
+
+  /// No description provided for @insightsHabitOfYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit of the year'**
+  String get insightsHabitOfYear;
+
+  /// No description provided for @insightsIsHabitOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} is your habit of the month'**
+  String insightsIsHabitOfMonth(String habit);
+
+  /// No description provided for @insightsIsHabitOfYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} is your habit of the year'**
+  String insightsIsHabitOfYear(String habit);
+
+  /// How often habits were completed in a month
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit completed} other{{count} habits completed}}'**
+  String insightsHabitsCompleted(int count);
+
+  /// Shown under the number, which is not part of the text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{habit} other{habits}}'**
+  String insightsHabitsUnit(int count);
+
+  /// No description provided for @insightsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String insightsDays(int count);
+
+  /// How often a habit was done
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 time} other{{count} times}}'**
+  String insightsTimes(int count);
+
+  /// total is never 1
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} days'**
+  String insightsDaysOf(int done, int total);
+
+  /// How often a habit was done out of how often it was planned
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} times'**
+  String insightsTimesOf(int done, int total);
+
+  /// Under a number, as in '7 of 30'
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String insightsOfTotal(int total);
+
+  /// A habit was done more often than in the period before. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Up from {count} in {period}'**
+  String insightsUpFromCount(int count, String period);
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Up from {percent}% in {period}'**
+  String insightsUpFrom(int percent, String period);
+
+  /// Neutral, no blame. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Down from {percent}% in {period}'**
+  String insightsDownFrom(int percent, String period);
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as {period}'**
+  String insightsSameAs(String period);
+
+  /// Label above the habit completed most often
+  ///
+  /// In en, this message translates to:
+  /// **'Most done'**
+  String get insightsMostDone;
+
+  /// Days on which every habit was completed
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect days'**
+  String get insightsPerfectDays;
+
+  /// Section title: share of planned habits that were completed
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get insightsCompletion;
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'{period} was your best month'**
+  String insightsBestMonth(String period);
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get insightsWhatChanged;
+
+  /// Under the new value, as in '87% from 68%'
+  ///
+  /// In en, this message translates to:
+  /// **'from {percent}%'**
+  String insightsFromPercent(int percent);
+
+  /// No description provided for @insightsOthersSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other habits stayed about the same'**
+  String get insightsOthersSame;
+
+  /// No description provided for @insightsAllSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits stayed about the same'**
+  String get insightsAllSame;
+
+  /// Page title: two habits that tend to be completed on the same days
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get insightsConnection;
+
+  /// Section title: habits that tend to be completed on the same days
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get insightsConnections;
+
+  /// No description provided for @insightsConnectionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New connection found'**
+  String get insightsConnectionNew;
+
+  /// first and second are habit names like Walk or Read. Don't say that one causes the other
+  ///
+  /// In en, this message translates to:
+  /// **'On days with {first}, you complete {second} more often'**
+  String insightsMoreOften(String first, String second);
+
+  /// first and second are habit names like Walk or Read. Don't say that one causes the other
+  ///
+  /// In en, this message translates to:
+  /// **'On days with {first}, you complete {second} less often'**
+  String insightsLessOften(String first, String second);
+
+  /// Two habits are often completed on the same days
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} go together'**
+  String insightsGoTogether(String first, String second);
+
+  /// On days the habit was done. Very short label
+  ///
+  /// In en, this message translates to:
+  /// **'With {habit}'**
+  String insightsWith(String habit);
+
+  /// On days the habit was not done. Very short label
+  ///
+  /// In en, this message translates to:
+  /// **'Without {habit}'**
+  String insightsWithout(String habit);
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get insightsMonthByMonth;
+
+  /// Section title: the same connection seen from the other habit
+  ///
+  /// In en, this message translates to:
+  /// **'The other way round'**
+  String get insightsOtherWay;
+
+  /// period is a range like 'June – November'
+  ///
+  /// In en, this message translates to:
+  /// **'This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).'**
+  String insightsConnectionNote(int count, String period);
+
+  /// Button label, menu entry: stop showing this connection. One short verb
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get insightsHide;
+
+  /// Button label: show the hidden connections again. Keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden'**
+  String get insightsShowHidden;
+
+  /// Section title above a calendar of the month
+  ///
+  /// In en, this message translates to:
+  /// **'Your days'**
+  String get insightsYourDays;
+
+  /// No description provided for @insightsYourYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year'**
+  String get insightsYourYear;
+
+  /// Logged: marked at least one habit as done
+  ///
+  /// In en, this message translates to:
+  /// **'You logged something on {logged} of {total} days'**
+  String insightsLoggedDays(int logged, int total);
+
+  /// months is one month name or a list, in its basic form
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged in {months}, so it isn\'t counted against you'**
+  String insightsUnusedMonths(String months);
+
+  /// A month in which the app was barely used. Kind, no blame
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet month'**
+  String get insightsQuietTitle;
+
+  /// No description provided for @insightsQuietText.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged {logged} of {total} days. That\'s too few to compare, so here\'s just what you did.'**
+  String insightsQuietText(int logged, int total);
+
+  /// period is a range like 'June – November'
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {period}'**
+  String insightsBasedOn(String period);
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Past recaps'**
+  String get insightsPastRecaps;
+
+  /// Under the name of a month in which the app wasn't used
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged'**
+  String get insightsNothingLogged;
+
+  /// No description provided for @insightsFirstRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first recap comes on {date}'**
+  String insightsFirstRecap(String date);
+
+  /// No description provided for @insightsNextRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next recap comes on {date}'**
+  String insightsNextRecap(String date);
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'It sums up {period}: your habit of the month, longest streak and perfect days.'**
+  String insightsFirstRecapText(String period);
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'No recap for {period}'**
+  String insightsNoRecap(String period);
+
+  /// No description provided for @insightsNoRecapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was logged, so there\'s nothing to sum up. The next one comes on {date}.'**
+  String insightsNoRecapText(String date);
+
+  /// No description provided for @insightsFindingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding out what goes together'**
+  String get insightsFindingTitle;
+
+  /// No description provided for @insightsFindingText.
+  ///
+  /// In en, this message translates to:
+  /// **'After about 4 weeks of planned days, Habitt compares your habits with each other.'**
+  String get insightsFindingText;
+
+  /// date is a day such as January 1, always in the future
+  ///
+  /// In en, this message translates to:
+  /// **'There are enough days now. Habitt compares your habits on {date}.'**
+  String insightsComparedOn(String date);
+
+  /// No description provided for @insightsWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough days yet'**
+  String get insightsWaitTitle;
+
+  /// Both habits have to be planned on the same days
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} needs {count} planned days next to another habit.'**
+  String insightsWaitText(String habit, int count);
+
+  /// No description provided for @insightsNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear connections'**
+  String get insightsNoneTitle;
+
+  /// No description provided for @insightsNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing stands out between your habits so far.'**
+  String get insightsNoneText;
+
+  /// No description provided for @insightsNoneHabitText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing stands out between {habit} and your other habits so far.'**
+  String insightsNoneHabitText(String habit);
+
+  /// Connections only work for habits planned on fixed days
+  ///
+  /// In en, this message translates to:
+  /// **'Works with fixed days'**
+  String get insightsFlexTitle;
+
+  /// No description provided for @insightsFlexText.
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} can be done on any day, so its days can\'t be compared.'**
+  String insightsFlexText(String habit);
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast'**
+  String get insightsForecast;
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Likely {low} to {high} of {total} days in {period}'**
+  String insightsForecastRange(int low, int high, int total, String period);
+
+  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'Likely {count} of {total} days in {period}'**
+  String insightsForecastExact(int count, int total, String period);
+
+  /// No description provided for @insightsForecastBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'If you keep going like the last 8 weeks'**
+  String get insightsForecastBasis;
+
+  /// count is at least 7
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} could reach {count} days in a row on {date}'**
+  String insightsMilestone(String habit, int count, String date);
+
+  /// Section title. A miss is a planned day on which the habit was not done, not a break or pause
+  ///
+  /// In en, this message translates to:
+  /// **'After a miss'**
+  String get insightsAfterMiss;
+
+  /// Follows a large percentage: '64%' of the time
+  ///
+  /// In en, this message translates to:
+  /// **'of the time you\'re back the next planned day'**
+  String get insightsBackNext;
+
+  /// Row label
+  ///
+  /// In en, this message translates to:
+  /// **'Next planned day'**
+  String get insightsMissNext;
+
+  /// Row label
+  ///
+  /// In en, this message translates to:
+  /// **'After 2 planned days'**
+  String get insightsMissTwo;
+
+  /// Row label: planned days
+  ///
+  /// In en, this message translates to:
+  /// **'After 3 or more'**
+  String get insightsMissLater;
+
+  /// Of all habits, this is the one the user resumes slowest after not doing it on a planned day
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{After missing {habit}, you take longest to come back: about 1 planned day} other{After missing {habit}, you take longest to come back: about {count} planned days}}'**
+  String insightsSlowest(String habit, int count);
+
+  /// Title above what the paid version adds
+  ///
+  /// In en, this message translates to:
+  /// **'See the whole picture'**
+  String get insightsWholePicture;
+
+  /// No description provided for @insightsFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connection found} other{{count} connections found}}'**
+  String insightsFoundCount(int count);
+
+  /// No description provided for @insightsFoundText.
+  ///
+  /// In en, this message translates to:
+  /// **'See which of your habits go together.'**
+  String get insightsFoundText;
+
+  /// No description provided for @insightsFoundHabitText.
+  ///
+  /// In en, this message translates to:
+  /// **'See what goes with {habit}.'**
+  String insightsFoundHabitText(String habit);
+
+  /// No description provided for @insightsConnectionsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows which habits you tend to do on the same days, once there\'s enough to compare.'**
+  String get insightsConnectionsText;
+
+  /// No description provided for @insightsFullRecaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Full recaps'**
+  String get insightsFullRecaps;
+
+  /// No description provided for @insightsFullRecapsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit of the month, longest streak and what changed, every month and year.'**
+  String get insightsFullRecapsText;
+
+  /// A miss is a planned day on which the habit was not done, not a break or pause
+  ///
+  /// In en, this message translates to:
+  /// **'Where your month is heading, and how fast you\'re back after a miss.'**
+  String get insightsForecastText;
+
+  /// Button label (opens the paid version), keep it to one short verb
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get insightsUnlock;
+
+  /// No description provided for @insightsStaysFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar, streaks and charts stay free.'**
+  String get insightsStaysFree;
+
+  /// Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'More from {period}'**
+  String insightsMoreFrom(String period);
+
+  /// No description provided for @insightsOfWhatPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of what you planned'**
+  String insightsOfWhatPlanned(int percent);
+
+  /// Under a percentage: share of the planned habits
+  ///
+  /// In en, this message translates to:
+  /// **'of planned'**
+  String get insightsOfPlanned;
 }
 
 class _AppLocalizationsDelegate

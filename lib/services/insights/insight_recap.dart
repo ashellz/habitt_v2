@@ -98,6 +98,7 @@ class Recap {
     required this.longestStreakHabitId,
     required this.longestStreak,
     required this.changes,
+    required this.comparedHabits,
     required this.trend,
     required this.bestMonth,
     required this.dayRates,
@@ -130,6 +131,9 @@ class Recap {
   final int? longestStreakHabitId;
   final int longestStreak;
   final List<HabitChange> changes;
+
+  /// How many habits could be compared with the period before.
+  final int comparedHabits;
   final List<TrendMonth> trend;
 
   /// Year only.
@@ -247,6 +251,9 @@ class RecapAnalyzer {
           ranked.reduce((a, b) => b.percent! > a.percent! ? b : a).month;
     }
 
+    final compared =
+        comparable ? _compared(s, before, minPlanned) : const <HabitChange>[];
+
     return Recap(
       period: p,
       quiet: quiet,
@@ -263,8 +270,8 @@ class RecapAnalyzer {
       mostDone: mostDone,
       longestStreakHabitId: streakId,
       longestStreak: streak,
-      changes:
-          comparable ? _changes(s, before, minPlanned) : const <HabitChange>[],
+      changes: _largest(compared),
+      comparedHabits: compared.length,
       trend: trend,
       bestMonth: bestMonth,
       dayRates: s.dayRates,
@@ -302,18 +309,20 @@ class RecapAnalyzer {
     return best;
   }
 
-  List<HabitChange> _changes(
+  List<HabitChange> _compared(
     _PeriodStats s,
     _PeriodStats before,
     int minPlanned,
-  ) {
+  ) => [
+    for (final h in s.habits.values)
+      if (before.habits[h.habitId] case final old?
+          when h.planned >= minPlanned && old.planned >= minPlanned)
+        HabitChange(old, h),
+  ];
+
+  List<HabitChange> _largest(List<HabitChange> compared) {
     final changes =
-        [
-          for (final h in s.habits.values)
-            if (before.habits[h.habitId] case final old?
-                when h.planned >= minPlanned && old.planned >= minPlanned)
-              HabitChange(old, h),
-        ].where((c) => c.points.abs() >= minChangePoints).toList();
+        compared.where((c) => c.points.abs() >= minChangePoints).toList();
     // sort() isn't stable, so equal changes keep the habit order explicitly
     final order = history.habits.keys.toList();
     changes.sort((a, b) {

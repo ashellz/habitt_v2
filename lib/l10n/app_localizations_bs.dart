@@ -4530,4 +4530,418 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supportAskTitle => 'Sviđa ti se Habitt?';
+
+  @override
+  String get insightsTitle => 'Uvidi';
+
+  @override
+  String get insightsNew => 'Novo';
+
+  @override
+  String get insightsPlus => 'Plus';
+
+  @override
+  String insightsRecapTitle(String period) {
+    return 'Tvoj pregled za $period';
+  }
+
+  @override
+  String insightsRecapShort(String period) {
+    return 'Pregled za $period';
+  }
+
+  @override
+  String get insightsMonthlyRecap => 'Mjesečni pregled';
+
+  @override
+  String get insightsYearlyRecap => 'Godišnji pregled';
+
+  @override
+  String get insightsHabitOfMonth => 'Navika mjeseca';
+
+  @override
+  String get insightsHabitOfYear => 'Navika godine';
+
+  @override
+  String insightsIsHabitOfMonth(String habit) {
+    return '$habit je tvoja navika mjeseca';
+  }
+
+  @override
+  String insightsIsHabitOfYear(String habit) {
+    return '$habit je tvoja navika godine';
+  }
+
+  @override
+  String insightsHabitsCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count navika završeno',
+      few: '$count navike završene',
+      one: '$count navika završena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsHabitsUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'navika',
+      few: 'navike',
+      one: 'navika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dana',
+      few: '$count dana',
+      one: '$count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puta',
+      few: '$count puta',
+      one: '$count put',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsDaysOf(int done, int total) {
+    return '$done od $total dana';
+  }
+
+  @override
+  String insightsTimesOf(int done, int total) {
+    return '$done od $total puta';
+  }
+
+  @override
+  String insightsOfTotal(int total) {
+    return 'od $total';
+  }
+
+  @override
+  String insightsUpFromCount(int count, String period) {
+    return 'Više nego $count ($period)';
+  }
+
+  @override
+  String insightsUpFrom(int percent, String period) {
+    return 'Rast sa $percent% ($period)';
+  }
+
+  @override
+  String insightsDownFrom(int percent, String period) {
+    return 'Pad sa $percent% ($period)';
+  }
+
+  @override
+  String insightsSameAs(String period) {
+    return 'Otprilike isto kao $period';
+  }
+
+  @override
+  String get insightsMostDone => 'Najčešće rađeno';
+
+  @override
+  String get insightsPerfectDays => 'Savršeni dani';
+
+  @override
+  String get insightsCompletion => 'Ispunjenost';
+
+  @override
+  String insightsBestMonth(String period) {
+    return '$period je bio tvoj najbolji mjesec';
+  }
+
+  @override
+  String get insightsWhatChanged => 'Šta se promijenilo';
+
+  @override
+  String insightsFromPercent(int percent) {
+    return 'sa $percent%';
+  }
+
+  @override
+  String get insightsOthersSame => 'Ostale navike su ostale otprilike iste';
+
+  @override
+  String get insightsAllSame => 'Tvoje navike su ostale otprilike iste';
+
+  @override
+  String get insightsConnection => 'Veza';
+
+  @override
+  String get insightsConnections => 'Veze';
+
+  @override
+  String get insightsConnectionNew => 'Pronađena nova veza';
+
+  @override
+  String insightsMoreOften(String first, String second) {
+    return 'Danima kada radiš $first, češće završiš $second';
+  }
+
+  @override
+  String insightsLessOften(String first, String second) {
+    return 'Danima kada radiš $first, rjeđe završiš $second';
+  }
+
+  @override
+  String insightsGoTogether(String first, String second) {
+    return '$first i $second idu zajedno';
+  }
+
+  @override
+  String insightsWith(String habit) {
+    return 'Uz $habit';
+  }
+
+  @override
+  String insightsWithout(String habit) {
+    return 'Bez $habit';
+  }
+
+  @override
+  String get insightsMonthByMonth => 'Iz mjeseca u mjesec';
+
+  @override
+  String get insightsOtherWay => 'Obrnuto';
+
+  @override
+  String insightsConnectionNote(int count, String period) {
+    return 'Ovo pokazuje šta se dešava zajedno, ne i zašto. Računa $count dana kada su obje navike bile planirane ($period).';
+  }
+
+  @override
+  String get insightsHide => 'Sakrij';
+
+  @override
+  String get insightsShowHidden => 'Prikaži skrivene';
+
+  @override
+  String get insightsYourDays => 'Tvoji dani';
+
+  @override
+  String get insightsYourYear => 'Tvoja godina';
+
+  @override
+  String insightsLoggedDays(int logged, int total) {
+    return 'Zabilježeno je nešto $logged od $total dana';
+  }
+
+  @override
+  String insightsUnusedMonths(String months) {
+    return 'Ništa nije zabilježeno ($months), pa se ne računa protiv tebe';
+  }
+
+  @override
+  String get insightsQuietTitle => 'Miran mjesec';
+
+  @override
+  String insightsQuietText(int logged, int total) {
+    return 'Zabilježeno je $logged od $total dana. To je premalo za poređenje, pa evo samo onoga što je urađeno.';
+  }
+
+  @override
+  String insightsBasedOn(String period) {
+    return 'Na osnovu perioda $period';
+  }
+
+  @override
+  String get insightsPastRecaps => 'Prošli pregledi';
+
+  @override
+  String get insightsNothingLogged => 'Ništa nije zabilježeno';
+
+  @override
+  String insightsFirstRecap(String date) {
+    return 'Tvoj prvi pregled stiže $date';
+  }
+
+  @override
+  String insightsNextRecap(String date) {
+    return 'Tvoj sljedeći pregled stiže $date';
+  }
+
+  @override
+  String insightsFirstRecapText(String period) {
+    return 'Pregled za $period: tvoja navika mjeseca, najduži streak i savršeni dani.';
+  }
+
+  @override
+  String insightsNoRecap(String period) {
+    return 'Nema pregleda za $period';
+  }
+
+  @override
+  String insightsNoRecapText(String date) {
+    return 'Ništa nije zabilježeno, pa se nema šta sabrati. Sljedeći stiže $date.';
+  }
+
+  @override
+  String get insightsFindingTitle => 'Otkrivanje šta ide zajedno';
+
+  @override
+  String get insightsFindingText =>
+      'Nakon otprilike 4 sedmice planiranih dana, Habitt poredi tvoje navike jednu s drugom.';
+
+  @override
+  String insightsComparedOn(String date) {
+    return 'Sada ima dovoljno dana. Habitt će uporediti tvoje navike $date.';
+  }
+
+  @override
+  String get insightsWaitTitle => 'Još nema dovoljno dana';
+
+  @override
+  String insightsWaitText(String habit, int count) {
+    return '$habit treba $count planiranih dana uz drugu naviku.';
+  }
+
+  @override
+  String get insightsNoneTitle => 'Nema jasnih veza';
+
+  @override
+  String get insightsNoneText =>
+      'Za sada se ništa ne izdvaja među tvojim navikama.';
+
+  @override
+  String insightsNoneHabitText(String habit) {
+    return 'Za sada se ništa ne izdvaja između $habit i tvojih drugih navika.';
+  }
+
+  @override
+  String get insightsFlexTitle => 'Radi s fiksnim danima';
+
+  @override
+  String insightsFlexText(String habit) {
+    return '$habit se može raditi bilo kojeg dana, pa se njeni dani ne mogu porediti.';
+  }
+
+  @override
+  String get insightsForecast => 'Prognoza';
+
+  @override
+  String insightsForecastRange(int low, int high, int total, String period) {
+    return 'Vjerovatno $low do $high od $total dana ($period)';
+  }
+
+  @override
+  String insightsForecastExact(int count, int total, String period) {
+    return 'Vjerovatno $count od $total dana ($period)';
+  }
+
+  @override
+  String get insightsForecastBasis =>
+      'Ako nastaviš kao u posljednjih 8 sedmica';
+
+  @override
+  String insightsMilestone(String habit, int count, String date) {
+    return '$habit bi mogla dostići $count dana zaredom $date';
+  }
+
+  @override
+  String get insightsAfterMiss => 'Nakon propusta';
+
+  @override
+  String get insightsBackNext =>
+      'slučajeva se vraćaš sljedećeg planiranog dana';
+
+  @override
+  String get insightsMissNext => 'Sljedeći planirani dan';
+
+  @override
+  String get insightsMissTwo => 'Nakon 2 planirana dana';
+
+  @override
+  String get insightsMissLater => 'Nakon 3 ili više';
+
+  @override
+  String insightsSlowest(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nakon propusta za $habit, najduže se vraćaš: oko $count planiranih dana',
+      few:
+          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirana dana',
+      one:
+          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirani dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsWholePicture => 'Pogledaj cijelu sliku';
+
+  @override
+  String insightsFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pronađeno $count veza',
+      few: 'Pronađene $count veze',
+      one: 'Pronađena $count veza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFoundText => 'Pogledaj koje tvoje navike idu zajedno.';
+
+  @override
+  String insightsFoundHabitText(String habit) {
+    return 'Pogledaj šta ide uz $habit.';
+  }
+
+  @override
+  String get insightsConnectionsText =>
+      'Prikazuje koje navike obično radiš istim danima, kad bude dovoljno za poređenje.';
+
+  @override
+  String get insightsFullRecaps => 'Puni pregledi';
+
+  @override
+  String get insightsFullRecapsText =>
+      'Navika mjeseca, najduži streak i šta se promijenilo, svakog mjeseca i godine.';
+
+  @override
+  String get insightsForecastText =>
+      'Kuda ide tvoj mjesec i koliko brzo se vraćaš nakon propusta.';
+
+  @override
+  String get insightsUnlock => 'Otključaj';
+
+  @override
+  String get insightsStaysFree =>
+      'Tvoj kalendar, streakovi i grafikoni ostaju besplatni.';
+
+  @override
+  String insightsMoreFrom(String period) {
+    return 'Više za: $period';
+  }
+
+  @override
+  String insightsOfWhatPlanned(int percent) {
+    return '$percent% od planiranog';
+  }
+
+  @override
+  String get insightsOfPlanned => 'od planiranog';
 }
