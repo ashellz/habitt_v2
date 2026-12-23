@@ -29,6 +29,7 @@ import 'package:habitt/widgets/habit_details/health_stats/health_stats_card.dart
 import 'package:habitt/widgets/habit_details/strength_over_time_section.dart';
 import 'package:habitt/widgets/habit_details/strength_ring.dart';
 import 'package:habitt/widgets/habit_details/new/habit_detail_stats_sections.dart';
+import 'package:habitt/widgets/insights/connections_section.dart';
 import 'package:habitt/widgets/stats/consistency_calendar.dart';
 import 'package:habitt/widgets/habit_widget/new_habit_icon.dart';
 import 'package:habitt/providers/language_provider.dart';
@@ -291,6 +292,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
                       currentStreakOverride: effectiveStreak,
                       longestStreakOverride: effectiveLongest,
                     ),
+                    ConnectionsSection(habitId: habit.id),
                     SizedBox(height: 28),
                     StrengthOverTimeSection(stats: stats),
                     SizedBox(height: 24),

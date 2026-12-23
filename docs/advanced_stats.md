@@ -113,3 +113,51 @@ Over 180 days, counted in **planned** days, so three fixed days a week isn't slo
 definition. A pause or an unused month ends a miss without counting it. A miss that is
 still running counts from the third planned day. Needs 10 misses; the slowest habit is
 named from 5 of its own, if it takes at least one planned day longer than average.
+
+## Where it shows
+
+| Place | Widget | What it does |
+|---|---|---|
+| Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. Opens it. The support banner waits meanwhile |
+| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen |
+| Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
+| Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
+
+`InsightsProvider` is only registered with the flag on. The entry points read it as
+`InsightsProvider?` and take no room without it, so they need no flag check.
+
+**First weeks.** The date of the first recap, and the shared planned days so far out of 28,
+counted up to yesterday (`sharedDays`). Connections themselves wait for the 1st of the
+month, so once there are 28 the note gives that date instead.
+
+**What is new.** The latest recap until it or Insights was opened, and each shown connection
+until it or Insights was opened. The Home card also ends when dismissed or 14 calendar days
+after it first showed. Recap and connections are worked out after Home's first frame
+(`warmUp`), never before it.
+
+**Changes.** After a past day or a habit changes, results are dropped once it has been quiet
+for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every day.
+
+## Access
+
+`BillingService.plus` holds the `plus` entitlement; `InsightsProvider` listens, so an open
+page unlocks when the paywall closes. **The entitlement and its products don't exist yet**
+(`add-habitt-sync` 5.1 and 5.4): until then nobody has Plus.
+
+Without Plus: the real recap headline (completed and percent), the number of connections if
+there are any, and what Plus adds. Never the other habit's name, and never a hint at a
+result that isn't there. The Home card then only announces recaps and follows the
+support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have
+it, nothing shows.
+
+## Local state
+
+SharedPreferences on this device only, not synced and not in backups:
+
+| Key | Holds |
+|---|---|
+| `insights_recap_seen` | latest recap opened |
+| `insights_connections_seen` | connections seen |
+| `insights_cards_closed` | Home cards dismissed or opened |
+| `insights_card_first_shown` | when each Home card first showed |
+| `insights_hidden_pairs` | connections hidden with Hide |

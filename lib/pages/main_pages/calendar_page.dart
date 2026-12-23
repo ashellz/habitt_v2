@@ -8,6 +8,7 @@ import 'package:habitt/providers/stats_provider.dart';
 import 'package:habitt/util/stats_range.dart';
 import 'package:habitt/widgets/default/blur_fade.dart';
 import 'package:habitt/widgets/habit_details/strength_chart.dart';
+import 'package:habitt/widgets/insights/insights_calendar_card.dart';
 import 'package:habitt/widgets/stats/completion_bar_chart.dart';
 import 'package:habitt/widgets/stats/completion_rate.dart';
 import 'package:habitt/widgets/stats/completion_ratio_text.dart';
@@ -57,6 +58,7 @@ class CalendarPage extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 24),
+              const InsightsCalendarCard(),
               StreakCalendarSection(
                 streak: streak,
                 longestStreak: longestStreak,

@@ -29,6 +29,7 @@ and the pure [`AskBudget`](../lib/services/ask_budget.dart). Surfaces live in
 | **Review prompt** (native) | after the celebration, or at launch/resume | first perfect-days streak of 7 **or** 7 days of use and 10 completions, 90-day guard, native review available | yes |
 | **Milestone support card** | inside the streak celebration dialog | the celebration shows and the streak crossed 7 or 30 | yes |
 | **Main-page banner** | end of the habit list (list view) | 7 days of use, 10 completions, dismiss schedule, budget free | no, it yields |
+| **Insights card without Plus** | above the habits on Home | a new recap, budget free, Insights on (see [advanced_stats.md](advanced_stats.md)) | no, it yields |
 | **Support sheet** | theme pick, opening cloud backup setup | at most every 30 days | no, user-initiated |
 | **"Support Habitt" row** | bottom of the theme picker and the backup sheet | always, unless hidden | no |
 | **Supporter thank-you** | Profile card | active subscription | no |
@@ -120,6 +121,12 @@ plus the platform's `isAvailable()`, no side effects) and `requestReview()`
 which the banner needs.
 
 ## Main-page banner
+
+**Yields to the Insights card.** While Home shows a card for a new recap or connection
+(`watchHomeNews`), the banner isn't built, so there is only one card at a time. Its
+dismiss schedule isn't touched: it comes back as soon as the card is gone. The card
+without Plus follows `asksHidden` and `mainBannerAllowed` like the banner and has its
+own end (dismissed, opened or 14 days).
 
 `SupportProvider.bannerVisible` is true when: not `asksHidden`, budget not
 claimed today, at least 7 calendar days since `support_first_seen_ms` (existing

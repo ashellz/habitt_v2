@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/preferences_provider.dart';
 import 'package:habitt/widgets/default/dual_option_selector.dart';
+import 'package:habitt/widgets/insights/insights_home_card.dart';
 import 'package:habitt/widgets/main_page/categories/new_categories_list.dart';
 import 'package:habitt/widgets/main_page/habits/demo_habits_section.dart';
 import 'package:habitt/widgets/main_page/habits/new_habits.dart';
@@ -28,9 +29,14 @@ class HomeHabitsView extends StatelessWidget {
     final cp = context.watch<ColorProvider>();
     final prefs = context.watch<PreferencesProvider>();
     final showPlan = prefs.showPlanView;
+    // one card at a time: the support banner waits while this one shows
+    final hasInsightsCard = watchHomeNews(context) != null;
 
     return Column(
       children: [
+        // ─── New recap or connection ──────────────────────
+        const InsightsHomeCard(),
+
         // ─── Date label & view toggle ─────────────────────
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, top: 16),
@@ -114,7 +120,7 @@ class HomeHabitsView extends StatelessWidget {
                               child: NewHabits(),
                             ),
                             // ─── Support banner ───────────────────────
-                            const SupportBanner(),
+                            if (!hasInsightsCard) const SupportBanner(),
                           ],
                         ),
               ),
