@@ -1711,5 +1711,6 @@
   "plusEndsOn": "Ističe {date}",
   "plusThanksDesc": "Tvoja podrška sada uključuje Habitt Plus: sinhronizaciju u stvarnom vremenu, naprednu statistiku, sve teme i sve zvukove podsjetnika.",
   "plusOnPhone": "Pretplati se u Habittu na svom iPhoneu ili Android telefonu s istim nalogom i sinhronizacija se nastavlja ovdje.",
-  "plusNeeded": "Potreban je Habitt Plus"
+  "plusNeeded": "Potreban je Habitt Plus",
+  "plusSyncEndedDescDate": "Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, ali se sinhronizovani podaci brišu s naših servera {date}"
 }

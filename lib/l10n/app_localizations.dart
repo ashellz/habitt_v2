@@ -8598,6 +8598,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs Habitt Plus'**
   String get plusNeeded;
+
+  /// Like plusSyncEndedDesc, once the day the synced data is deleted is known
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.'**
+  String plusSyncEndedDescDate(String date);
 }
 
 class _AppLocalizationsDelegate

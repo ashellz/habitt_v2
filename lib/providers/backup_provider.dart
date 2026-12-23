@@ -528,6 +528,18 @@ class BackupProvider extends ChangeNotifier {
   /// Habitt Sync is on but paused, because it needs Habitt Plus.
   bool get habittSyncEnded => _habittSyncEnded;
   bool _habittSyncEnded = false;
+
+  /// With [habittSyncEnded]: when the synced data is deleted from the server.
+  /// Null when it isn't known, also offline.
+  Future<DateTime?> habittSyncDeletionDate() async {
+    try {
+      final date = await _engine?.store.readDeleteAt();
+      return date != null && date.isAfter(DateTime.now()) ? date : null;
+    } catch (e) {
+      debugPrint('[HABITT_SYNC] reading notices failed: ${e.runtimeType}');
+      return null;
+    }
+  }
   bool get pendingRestoreDecision => _pendingRestoreDecision;
 
   // ─── Health restore notice ─────────────────────────────

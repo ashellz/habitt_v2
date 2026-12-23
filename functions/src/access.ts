@@ -29,7 +29,16 @@ export interface SubscriberResponse {
   request_date_ms: number;
   subscriber: {
     entitlements?: Record<string, Expiring>;
-    subscriptions?: Record<string, { period_type?: string }>;
+    subscriptions?: Record<
+      string,
+      {
+        period_type?: string;
+        expires_date?: string | null;
+        unsubscribe_detected_at?: string | null;
+        billing_issues_detected_at?: string | null;
+        refunded_at?: string | null;
+      }
+    >;
     non_subscriptions?: Record<string, unknown[]>;
   };
 }
@@ -40,6 +49,10 @@ export interface PlusAccess {
   expiresAt: Date | null;
   /** More than a free trial. Decides how long unused data is kept. */
   everPaid: boolean;
+  /** When the store charges next. Null after cancelling, and for lifetime. */
+  renewsAt: Date | null;
+  /** In a free trial until `renewsAt`. */
+  trial: boolean;
 }
 
 export type ReadSubscriber = (uid: string) => Promise<SubscriberResponse>;
@@ -54,15 +67,31 @@ export function accessOf(response: SubscriberResponse): PlusAccess {
     Object.values(subscriptions).some((s) => s.period_type === "normal" || s.period_type === "intro") ||
     Object.values(oneTime).some((purchases) => purchases.length > 0);
 
+  const renewing = Object.values(subscriptions)
+    .filter(
+      (s) =>
+        s.expires_date &&
+        Date.parse(s.expires_date) > response.request_date_ms &&
+        !s.unsubscribe_detected_at &&
+        !s.billing_issues_detected_at &&
+        !s.refunded_at,
+    )
+    .sort((a, b) => Date.parse(a.expires_date!) - Date.parse(b.expires_date!))[0];
+  const always = {
+    everPaid,
+    renewsAt: renewing ? new Date(renewing.expires_date!) : null,
+    trial: renewing?.period_type === "trial",
+  };
+
   let latest: number | null = null;
   for (const { expires_date: expires, grace_period_expires_date: grace } of Object.values(entitlements)) {
-    if (!expires) return { active: true, expiresAt: null, everPaid };
+    if (!expires) return { active: true, expiresAt: null, ...always };
     latest = Math.max(latest ?? 0, Date.parse(expires), grace ? Date.parse(grace) : 0);
   }
   return {
     active: latest !== null && latest > response.request_date_ms,
     expiresAt: latest === null ? null : new Date(latest),
-    everPaid,
+    ...always,
   };
 }
 
@@ -80,16 +109,16 @@ export function revenueCatReader(apiKey: string): ReadSubscriber {
 /** Reads the subscription and stores it. */
 export async function syncAccess(uid: string, read: ReadSubscriber): Promise<PlusAccess> {
   const response = await read(uid);
-  const access = accessOf(response);
+  let access = accessOf(response);
   const ref = db.doc(`users/${uid}/meta/access`);
   await db.runTransaction(async (tx) => {
     const old = await tx.get(ref);
     // two reads at once: the newer answer stays
+    access = { ...access, everPaid: access.everPaid || old.get("everPaid") === true };
     const checkedAt = old.get("checkedAt") as Timestamp | undefined;
     if (checkedAt && checkedAt.toMillis() > response.request_date_ms) return;
     tx.set(ref, {
       ...access,
-      everPaid: access.everPaid || old.get("everPaid") === true,
       checkedAt: Timestamp.fromMillis(response.request_date_ms),
     });
   });

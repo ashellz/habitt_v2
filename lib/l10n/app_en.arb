@@ -3163,5 +3163,14 @@
   "plusNeeded": "Needs Habitt Plus",
   "@plusNeeded": {
     "description": "Read aloud for a locked theme or sound"
+  },
+  "plusSyncEndedDescDate": "Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.",
+  "@plusSyncEndedDescDate": {
+    "description": "Like plusSyncEndedDesc, once the day the synced data is deleted is known",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

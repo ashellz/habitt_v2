@@ -63,7 +63,7 @@ When access ends (sync without Plus, or subscription expired or refunded), sync 
 - **THEN** the same deletion happens
 
 ### Requirement: Notice emails
-A scheduled function SHALL email each affected user, once per notice, only if they have data on the server, have not subscribed, turned sync off or deleted their account, and have an email address. For the end of the free period: about 14 days before `freeUntil`, at day 0 and at day 23. For a lapsed subscription: at day 0, day 60 and day 83. Emails SHALL state the deletion date and how to keep the data. Cancelling SHALL NOT send an email.
+A scheduled function SHALL email each affected user, once per notice, only if they have data on the server, have not subscribed, turned sync off or deleted their account, and have an email address. For the end of the free period: about 14 days before `freeUntil`, at day 0 and at day 23. For a lapsed subscription: at day 0, day 60 and day 83. Emails SHALL state the deletion date and how to keep the data. Cancelling SHALL NOT send an email. Data SHALL NOT be deleted within 7 days after the last of these emails. A subscriber with a Habitt account SHALL also get one email 2 to 3 days before a trial or period renews, unless they cancelled.
 
 #### Scenario: Never-paid user on an old app version
 - **WHEN** `freeUntil` passes and the user does not open the app

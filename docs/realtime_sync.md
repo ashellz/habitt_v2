@@ -18,7 +18,7 @@ Decisions and phase notes live in `openspec/changes/add-habitt-sync/` (`design.m
 | Key bundle, Recovery Code wrap/unwrap, public keys | `lib/services/habitt_key_manager.dart`, `lib/services/habitt_sync/{habitt_crypto,habitt_key_bundle,recovery_code,key_storage,vault_store}.dart` |
 | Pairing (QR, short code + 6-digit check) | `lib/services/habitt_sync/{pairing,pairing_store}.dart` |
 | Engine: every rule of one sync | `lib/services/habitt_sync/habitt_sync_engine.dart` |
-| Firestore/Storage access (listeners, compare-and-set, `readFreeUntil`) | `lib/services/habitt_sync/habitt_sync_store.dart` |
+| Firestore/Storage access (listeners, compare-and-set, `readFreeUntil`, `readDeleteAt`) | `lib/services/habitt_sync/habitt_sync_store.dart` |
 | What this device remembers (cursor, reset id...) | `lib/services/habitt_sync/habitt_sync_state.dart` |
 | Comparing local vs synced data | `lib/services/habitt_sync/synced_data.dart` |
 | Which step the device is at (signed out, no vault, needs key, ready, error) | `lib/providers/habitt_sync_provider.dart` |
@@ -42,7 +42,7 @@ Decisions and phase notes live in `openspec/changes/add-habitt-sync/` (`design.m
 - `meta/access`: Habitt Plus status `{active, expiresAt, everPaid, checkedAt}`, written by the server only (`functions/src/access.ts`).
 - `config/sync.freeUntil` (timestamp, set in the console): see Access.
 - TTL: `deltas.expiresAt` (7 days) and `pairing.expiresAt`.
-- Functions: `revenueCatWebhook` and `refreshPlusAccess` (see [habitt_plus.md](habitt_plus.md)), `deleteUserAccount` (recent login required, revokes Sign in with Apple), `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (1st gen). Access hook `hasSyncAccess(uid)` in both rules files gates writes only (never deletes, keys or pairing). Document IDs for deltas/backups/pairing must match `[A-Za-z0-9_-]{1,64}`.
+- Functions: `revenueCatWebhook` and `refreshPlusAccess` and `dailyRetention` (see [habitt_plus.md](habitt_plus.md)), `deleteUserAccount` (recent login required, revokes Sign in with Apple), `onDeltaDeleted`, `onBackupDeleted`, `cleanupDeletedUser` (1st gen). Access hook `hasSyncAccess(uid)` in both rules files gates writes only (never deletes, keys or pairing). Document IDs for deltas/backups/pairing must match `[A-Za-z0-9_-]{1,64}`.
 
 ## One sync
 
@@ -70,9 +70,9 @@ Habitt Sync is part of [Habitt Plus](habitt_plus.md), for everyone.
 
 - **App:** starting with it (signed out or no vault, and switching from Drive/iCloud) opens the paywall first (`openHabittSync`, `switchToHabittSync`). A set-up account stays reachable without Plus, to turn it off or delete it. When the store surely reports no Plus (`SyncAccess.isLocked`), a run stops before touching the server: listeners off, state idle, `habitt_sync_ended` set. Offline or unknown never counts as "no Plus".
 - **Told once:** `habitt_sync_ended_dialog.dart`, then a line on the status card (`habitt_sync_hero.dart`). Both lead to the paywall. Computers have no store, so there the text says to subscribe on the phone. The pref clears when a write succeeds.
-- **Server:** `hasSyncAccess(uid)` in both rules files lets writes through while `users/{uid}/meta/access` is active (one hour of slack after `expiresAt`) **or** `config/sync.freeUntil` is missing or in the future. `freeUntil` now only matters for app versions from before Plus: they have no lock, and show "Update Habitt to continue using it" once writes are rejected after that date. **Setting it to a past date is what ends free sync for them.**
+- **Server:** `hasSyncAccess(uid)` in both rules files lets writes through while `users/{uid}/meta/access` is active (one hour of slack after `expiresAt`) **or** `config/sync.freeUntil` is missing or in the future. `freeUntil` now only matters for app versions from before Plus: they have no lock, and show "Update Habitt to continue using it" once writes are rejected after that date. **That date is what ends free sync for them, and what starts the time to deletion for everyone without Plus.**
 - **Just bought:** the app calls `refreshPlusAccess`, then syncs. A rejected write while the store says Plus is active does the same and retries with the usual backoff; the user only hears about it after three failures.
-- **Not built yet:** deleting data 30/90 days after access ended, and the notice emails (`design.md` D14, openspec 5.5 and 5.11).
+- **Afterwards:** the daily job `dailyRetention` deletes the synced data 30 days after access ended (90 for who ever paid) and emails about it first; see [habitt_plus.md](habitt_plus.md#deleting-synced-data-and-the-emails). The app reads the date from `users/{uid}/meta/notices` (`readDeleteAt`). A device that comes back later finds no vault and sets sync up again from its local data.
 
 ## Errors
 

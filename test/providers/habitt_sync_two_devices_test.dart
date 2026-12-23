@@ -394,6 +394,10 @@ void main() {
       await a.settle();
       expect(a.backup.habittSyncEnded, isTrue);
       expect(a.backup.syncState, SyncState.idle);
+      expect(await a.backup.habittSyncDeletionDate(), isNull);
+      final date = DateTime.now().add(const Duration(days: 30));
+      lab.server.deleteAt = date;
+      expect(await a.backup.habittSyncDeletionDate(), date);
       expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
       expect(a.store!.watchers, 0);
 

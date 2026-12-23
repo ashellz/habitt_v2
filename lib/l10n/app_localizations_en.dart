@@ -5219,4 +5219,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plusNeeded => 'Needs Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on $date.';
+  }
 }

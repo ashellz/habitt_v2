@@ -1719,5 +1719,6 @@
   "plusEndsOn": "Endet am {date}",
   "plusThanksDesc": "Deine Unterstützung enthält jetzt Habitt Plus: Echtzeit-Sync, erweiterte Statistiken, alle Farbthemen und alle Erinnerungstöne.",
   "plusOnPhone": "Abonniere in Habitt auf deinem iPhone oder Android-Handy mit demselben Konto, dann läuft der Sync hier weiter.",
-  "plusNeeded": "Benötigt Habitt Plus"
+  "plusNeeded": "Benötigt Habitt Plus",
+  "plusSyncEndedDescDate": "Echtzeit-Sync kostet uns laufend Geld und ist deshalb jetzt Teil von Habitt Plus. Deine Gewohnheiten bleiben auf diesem Gerät, aber deine synchronisierten Daten werden am {date} von unseren Servern gelöscht."
 }

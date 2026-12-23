@@ -4,6 +4,8 @@
  * - deleteUserAccount: in-app "Delete account" (callable).
  * - revenueCatWebhook / refreshPlusAccess: keep users/{uid}/meta/access in
  *   step with the Habitt Plus subscription (see access.ts).
+ * - dailyRetention: deletes synced data some time after access ended and sends
+ *   the emails about it and about renewals (see retention.ts).
  * - onDeltaDeleted / onBackupDeleted: remove the matching Storage file so
  *   Storage never keeps orphans (covers TTL expiry and compaction).
  * - cleanupDeletedUser: safety net when an Auth user is deleted elsewhere
@@ -14,6 +16,7 @@
  */
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentDeleted } from "firebase-functions/v2/firestore";
 import { defineJsonSecret } from "firebase-functions/params";
 import * as functionsV1 from "firebase-functions/v1";
@@ -22,6 +25,8 @@ import { logger } from "firebase-functions";
 import { auth } from "./admin";
 import { deleteOwnedObject, deleteUserData } from "./userData";
 import { AppleSignInConfig, revokeAppleSignIn } from "./apple";
+import { ResendConfig, resendSender } from "./emails";
+import { runRetention } from "./retention";
 import { handleWebhook, RevenueCatConfig, revenueCatReader, syncAccess } from "./access";
 
 const REGION = "europe-west1";
@@ -45,6 +50,9 @@ const APPLE_SIGN_IN = defineJsonSecret<AppleSignInConfig>("APPLE_SIGN_IN");
 
 /** RevenueCat credentials as JSON: {"apiKey" (sk_...),"webhookAuth"}. */
 const REVENUECAT = defineJsonSecret<RevenueCatConfig>("REVENUECAT");
+
+/** Resend credentials as JSON: {"apiKey" (re_...),"from"}. */
+const RESEND = defineJsonSecret<ResendConfig>("RESEND");
 
 /** How recent the sign-in must be to delete the account (seconds). */
 const RECENT_LOGIN_SECONDS = 5 * 60;
@@ -102,6 +110,26 @@ export const refreshPlusAccess = onCall(
       logger.error("Refreshing Plus access failed", { message: (err as Error).message });
       throw new HttpsError("unavailable", "try-again");
     }
+  },
+);
+
+export const dailyRetention = onSchedule(
+  {
+    schedule: "every day 09:00",
+    timeZone: "Europe/Rome",
+    secrets: [REVENUECAT, RESEND],
+    memory: "512MiB",
+    timeoutSeconds: 1800,
+    maxInstances: 1,
+    retryCount: 0,
+  },
+  async () => {
+    const { apiKey } = revenueCatConfig();
+    if (!apiKey) {
+      logger.error("The REVENUECAT secret is not set");
+      return;
+    }
+    await runRetention({ read: revenueCatReader(apiKey), send: resendSender(RESEND.value()) });
   },
 );
 

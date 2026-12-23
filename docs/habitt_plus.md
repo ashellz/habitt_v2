@@ -61,7 +61,7 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 ## On the server
 
 `functions/src/access.ts` keeps `users/{uid}/meta/access` in step with RevenueCat:
-`{active, expiresAt (null for lifetime), everPaid, checkedAt}`. Both rules files read it
+`{active, expiresAt (null for lifetime), everPaid, renewsAt, trial, checkedAt}`. Both rules files read it
 (see [realtime_sync.md](realtime_sync.md#access-habitt-plus)).
 
 - `revenueCatWebhook`: called by RevenueCat on every event. The event only says who
@@ -70,6 +70,33 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 - `refreshPlusAccess`: called by the app right after buying.
 - Both need the secret `REVENUECAT`: `{"apiKey": "sk_...", "webhookAuth": "..."}`.
 - Sandbox purchases count, so TestFlight and Play testers can use sync.
+
+## Deleting synced data, and the emails
+
+`dailyRetention` runs every day at 09:00 (Rome). The rules are in `nextStep`
+(`functions/src/retention.ts`), the texts in `functions/src/emails.ts` (English only).
+
+| Who | Emails | Synced data deleted |
+|---|---|---|
+| Syncs without Plus, free period ends soon | up to 14 days before `config/sync.freeUntil` | - |
+| Access ended, never paid | day 0, day 23 | day 30 |
+| Access ended, ever paid | day 0, day 60, day 83 | day 90 |
+| Trial or subscription about to renew | 2 to 3 days before, once per period | - |
+
+- **Nobody's time starts before `freeUntil` has passed**, also not when the app already
+  locked sync. It starts on the day the job first sees that access ended, so a `freeUntil`
+  far in the past still gives everyone the full 30 days.
+- Nothing is deleted until the last email went out at least 7 days before. If emails fail,
+  the deletion waits. People we don't write to (sync turned off, no confirmed address) are
+  deleted without one.
+- Before an email or a deletion the job asks RevenueCat again. If that fails, it does
+  nothing and tries the next day.
+- Getting Plus clears the countdown. The Firebase account and all local data always stay.
+- Cancelled, lifetime and billing-problem subscriptions get no renewal email.
+- State: `users/{uid}/meta/notices` `{endedAt, deleteAt, sent}`. The app shows `deleteAt`
+  in the "sync is paused" dialog.
+- Secret `RESEND`: `{"apiKey": "re_...", "from": "Habitt <hello@your-domain>"}`. Replies go
+  to the contact address in `privacy.md`.
 
 ## Setting it up
 
@@ -80,11 +107,15 @@ the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
    becomes Plus monthly; its subscribers keep their price.
 3. **RevenueCat:** entitlement `plus` with all of these products, and the three packages in
    the current offering. Take the old €49.99 support product out of the offering.
-4. **Firebase:** `firebase functions:secrets:set REVENUECAT`, then deploy functions and both
+4. **Resend:** verify a sending domain for Habitt (it gives you the DNS records) and create
+   an API key with sending access only.
+5. **Firebase:** `firebase functions:secrets:set REVENUECAT` and
+   `firebase functions:secrets:set RESEND`, then deploy functions and both
    rules files. Storage rules read Firestore, so the first deploy asks to allow that: say yes.
-5. **RevenueCat webhook:** URL of `revenueCatWebhook`, Authorization header = `webhookAuth`.
-6. Release the app. Once most people have updated, set `config/sync.freeUntil` to a past
-   date: until then the server still accepts versions from before Plus.
+6. **RevenueCat webhook:** URL of `revenueCatWebhook`, Authorization header = `webhookAuth`.
+7. Release the app and set `config/sync.freeUntil` to about 15 days later. Whoever syncs
+   without Plus gets an email about it the next morning, and versions from before Plus stop
+   syncing on that date.
 
 ## Testing
 

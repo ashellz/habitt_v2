@@ -58,6 +58,10 @@ abstract class HabittSyncStore {
   /// set.
   Future<DateTime?> readFreeUntil();
 
+  /// When the server deletes this account's synced data because Habitt Plus is
+  /// missing. Null when that isn't planned (yet).
+  Future<DateTime?> readDeleteAt();
+
   // ── Head ────────────────────────────────────────────────────────────────
 
   Future<RemoteHead?> readHead();
@@ -244,6 +248,15 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
       _db.doc('config/sync').get(_server),
     );
     return (doc.data()?['freeUntil'] as Timestamp?)?.toDate();
+  }
+
+  @override
+  Future<DateTime?> readDeleteAt() async {
+    final doc = await _call(
+      'read notices',
+      _doc('meta/notices').get(_server),
+    );
+    return (doc.data()?['deleteAt'] as Timestamp?)?.toDate();
   }
 
   // ── Head ────────────────────────────────────────────────────────────────

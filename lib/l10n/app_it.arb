@@ -1719,5 +1719,6 @@
   "plusEndsOn": "Termina il {date}",
   "plusThanksDesc": "Il tuo sostegno ora include Habitt Plus: sincronizzazione in tempo reale, statistiche avanzate, tutti i temi e tutti i suoni dei promemoria.",
   "plusOnPhone": "Abbonati in Habitt sul tuo iPhone o telefono Android con lo stesso account e la sincronizzazione continuerà qui.",
-  "plusNeeded": "Richiede Habitt Plus"
+  "plusNeeded": "Richiede Habitt Plus",
+  "plusSyncEndedDescDate": "La sincronizzazione in tempo reale ha un costo, quindi ora fa parte di Habitt Plus. Le tue abitudini restano su questo dispositivo, ma i dati sincronizzati verranno eliminati dai nostri server il {date}."
 }

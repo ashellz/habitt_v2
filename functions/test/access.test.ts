@@ -12,7 +12,7 @@ const answer = (subscriber: Subscriber, at = NOW): SubscriberResponse => ({ requ
 const monthly = (days: number, period = "normal") =>
   answer({
     entitlements: { plus: { expires_date: iso(days), grace_period_expires_date: null } },
-    subscriptions: { plus_monthly: { period_type: period } },
+    subscriptions: { plus_monthly: { period_type: period, expires_date: iso(days) } },
   });
 
 const stored = async (uid: string) => (await db.doc(`users/${uid}/meta/access`).get()).data();
@@ -20,11 +20,17 @@ const newUser = async () => (await auth.createUser({ uid: `u${randomUUID()}` }))
 
 describe("accessOf", () => {
   it("nothing bought", () => {
-    assert.deepEqual(accessOf(answer({})), { active: false, expiresAt: null, everPaid: false });
+    assert.deepEqual(accessOf(answer({})), { active: false, expiresAt: null, everPaid: false, renewsAt: null, trial: false });
   });
 
   it("subscription, trial and end", () => {
-    assert.deepEqual(accessOf(monthly(3)), { active: true, expiresAt: new Date(iso(3)), everPaid: true });
+    assert.deepEqual(accessOf(monthly(3)), {
+      active: true,
+      expiresAt: new Date(iso(3)),
+      everPaid: true,
+      renewsAt: new Date(iso(3)),
+      trial: false,
+    });
     assert.equal(accessOf(monthly(3, "trial")).everPaid, false);
     assert.equal(accessOf(monthly(-1)).active, false);
   });
@@ -43,7 +49,24 @@ describe("accessOf", () => {
         non_subscriptions: { plus_lifetime: [{}] },
       }),
     );
-    assert.deepEqual(access, { active: true, expiresAt: null, everPaid: true });
+    assert.deepEqual(access, { active: true, expiresAt: null, everPaid: true, renewsAt: null, trial: false });
+  });
+});
+
+describe("renewals", () => {
+  const renewal = (extra: object) => {
+    const { renewsAt, trial } = accessOf(
+      answer({ subscriptions: { plus_yearly: { period_type: "trial", expires_date: iso(2), ...extra } } }),
+    );
+    return [renewsAt, trial];
+  };
+
+  it("a trial that goes on is charged, a cancelled or failing one isn't", () => {
+    assert.deepEqual(renewal({}), [new Date(iso(2)), true]);
+    assert.deepEqual(renewal({ unsubscribe_detected_at: iso(-1) }), [null, false]);
+    assert.deepEqual(renewal({ billing_issues_detected_at: iso(-1) }), [null, false]);
+    assert.deepEqual(renewal({ refunded_at: iso(-1) }), [null, false]);
+    assert.deepEqual(renewal({ expires_date: iso(-1) }), [null, false]);
   });
 });
 

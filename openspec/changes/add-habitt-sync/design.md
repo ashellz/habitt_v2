@@ -78,7 +78,14 @@ The full technical design (data model, security rules text, Cloud Functions pseu
 **D15. Habitt Sync needs Plus for everyone from the Plus release (owner, 2026-12-23).** Replaces "free until `freeUntil`" in D4 for every version that has the paywall: those lock sync themselves, whatever the server date says. `freeUntil` stays for older versions only, and ends free sync for them once it is set to a past date after the rollout, so it may now be moved **earlier** too. This goes back on the published "free until April 30, 2027" and "we will give you notice in advance"; `tos.md`, `privacy.md`, the README and the website are changed on the same branch and go live with it.
 - **Themes and sounds (owner, 2026-12-23):** picking a theme other than Habitt green or a numbered sound needs Plus. One that is already in use keeps working, also after Plus ends. Replaces "the existing themes and extra sounds are locked for everyone too" in D13.
 - **Access document:** `users/{uid}/meta/access` `{active, expiresAt, everPaid, checkedAt}` (D14 and the tasks said `users/{uid}/access`). When access ended is `expiresAt`; the retention job also has to cover people who never had Plus.
-- **No deletion date in the app yet:** the paywall says syncing is paused and local data stays. The date comes with the deletion job (5.5).
+- **Rollout:** set `freeUntil` to about 15 days after the Plus release instead of a past date, so the 14-day email goes out and people syncing for free are told in advance.
+
+**D16. Deletion and emails as built (2026-12-23).** `dailyRetention` (`functions/src/retention.ts`), rules in `docs/habitt_plus.md`. Where it differs from D14:
+- The days count from when the job first saw that access ended (`users/{uid}/meta/notices` `endedAt`), and never before `freeUntil` has passed. A wrong or back-dated `freeUntil` can't delete anything at once.
+- The last email always goes out at least 7 days before the deletion; if emails fail, the deletion waits. Accounts we don't email (sync turned off, no confirmed address) are deleted on time without one.
+- Sent notices are on `meta/notices`, not on the access document.
+- **Renewal email** (owner's ClickUp task, 48 hours before a trial or period ends): 2 to 3 days before, as the job runs once a day; not for cancelled, lifetime or billing-problem subscriptions, nor for people who bought Plus without a Habitt account, whose address we don't have.
+- Emails are plain text and English only: the server doesn't know the language.
 
 ## Phases
 

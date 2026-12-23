@@ -5227,4 +5227,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusNeeded => 'Habitt Plus gerekir';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus\'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin $date tarihinde sunucularımızdan silinir.';
+  }
 }

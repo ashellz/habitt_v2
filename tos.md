@@ -38,7 +38,7 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 - **Your Account:** Keep your sign-in details and devices secure. You can delete your account at any time in the App.
 - **Recovery Code:** You are responsible for keeping your Recovery Code safe. We don't have your keys and cannot recover your synced data without it.
-- **When Access Ends:** If you don't have Habitt Plus, or your subscription ends, syncing stops. We keep your synced data on our servers for 30 days if you never paid, or 90 days if you have ever paid, and then delete it. Subscribing again within that time keeps it. Data on your devices is never deleted because access ended.
+- **When Access Ends:** If you don't have Habitt Plus, or your subscription ends, syncing stops. We keep your synced data on our servers for 30 days if you never paid, or 90 days if you have ever paid, and then delete it. We email your account address first, unless you turned Habitt Sync off on all your devices. Subscribing again within that time keeps it. Data on your devices is never deleted because access ended.
 - **Fair Use:** Use Habitt Sync only for your own Habitt data. Don't try to access other accounts, store other content, or overload the service with automated or excessive requests. We may limit or suspend accounts that do.
 
 **6. INTELLECTUAL PROPERTY**  

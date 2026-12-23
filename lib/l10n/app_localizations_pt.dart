@@ -5250,4 +5250,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plusNeeded => 'Requer o Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Manter a sincronização em tempo real custa dinheiro, por isso ela agora faz parte do Habitt Plus. Seus hábitos continuam neste dispositivo, mas seus dados sincronizados serão excluídos dos nossos servidores em $date.';
+  }
 }

@@ -405,4 +405,11 @@ describe("firestore.rules: Habitt Plus", () => {
     await assertFails(deleteDoc(own));
     await assertFails(getDoc(doc(dbAs(BOB), `users/${ALICE}/meta/access`)));
   });
+
+  it("the owner can read when their data is deleted, not change it", async () => {
+    const own = doc(dbAs(ALICE), `users/${ALICE}/meta/notices`);
+    await assertSucceeds(getDoc(own));
+    await assertFails(setDoc(own, { deleteAt: inDays(1000) }));
+    await assertFails(getDoc(doc(dbAs(BOB), `users/${ALICE}/meta/notices`)));
+  });
 });

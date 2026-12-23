@@ -137,6 +137,12 @@ service cloud.firestore {
         allow read: if isOwner(uid);
       }
 
+      // When synced data is deleted after access ended, and which emails were
+      // sent. Written by functions/src/retention.ts only.
+      match /meta/notices {
+        allow read: if isOwner(uid);
+      }
+
       // Encrypted sync metadata (replaces Drive's metadata.meta).
       match /sync/metadata {
         allow read, delete: if isOwner(uid);

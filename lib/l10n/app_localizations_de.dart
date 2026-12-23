@@ -5267,4 +5267,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusNeeded => 'Benötigt Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Echtzeit-Sync kostet uns laufend Geld und ist deshalb jetzt Teil von Habitt Plus. Deine Gewohnheiten bleiben auf diesem Gerät, aber deine synchronisierten Daten werden am $date von unseren Servern gelöscht.';
+  }
 }
