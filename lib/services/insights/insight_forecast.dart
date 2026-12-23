@@ -6,7 +6,7 @@ import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/util/date_key.dart';
 
-/// Likely completions this month, as a range out of the month's planned days.
+/// Likely completions this month, out of the month's planned days.
 class MonthForecast {
   const MonthForecast({
     required this.habitId,
@@ -14,6 +14,8 @@ class MonthForecast {
     required this.low,
     required this.high,
     required this.planned,
+    required this.done,
+    required this.likely,
   });
 
   final int habitId;
@@ -21,6 +23,12 @@ class MonthForecast {
   final int low;
   final int high;
   final int planned;
+
+  /// Already completed this month.
+  final int done;
+
+  /// The number to show, between [low] and [high].
+  final int likely;
 }
 
 class MilestoneForecast {
@@ -113,12 +121,16 @@ class ForecastAnalyzer {
     );
     final total = past + left;
     if (range.high - range.low > total / 2) return null;
+    final expected =
+        (left * ((done[id] ?? 0) + 1) / (planned[id]! + 2)).round();
     return MonthForecast(
       habitId: id,
       month: from,
       low: pastDone + range.low,
       high: pastDone + range.high,
       planned: total,
+      done: pastDone,
+      likely: pastDone + expected.clamp(range.low, range.high),
     );
   }
 

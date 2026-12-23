@@ -3,6 +3,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
+import 'package:habitt/services/insights/insight_forecast.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
@@ -434,4 +435,79 @@ class _MiniMonthPainter extends CustomPainter {
       old.rates != rates ||
       old.scale.last != scale.last ||
       old.empty != empty;
+}
+
+/// One dot for each planned day of the month: done, likely, and the rest.
+class MonthForecastDots extends StatelessWidget {
+  const MonthForecastDots({super.key, required this.forecast});
+
+  final MonthForecast forecast;
+
+  static const int _perRow = 16;
+  static const double _gap = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final f = forecast;
+    final more = f.likely - f.done;
+    final soft = cp.main.withValues(alpha: cp.isDark ? .34 : .28);
+
+    Widget dot(double size, Color? color) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border:
+            color == null ? Border.all(color: cp.disabled, width: 1.5) : null,
+      ),
+    );
+    Widget key(Color color, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [dot(10, color), Flexible(child: InsightCaption(label))],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        ExcludeSemantics(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // rounded down, or the last one of a row could wrap
+              final size =
+                  ((box.maxWidth - _gap * (_perRow - 1)) / _perRow)
+                      .floorToDouble();
+              return Wrap(
+                spacing: _gap,
+                runSpacing: _gap,
+                children: [
+                  for (var i = 0; i < f.planned; i++)
+                    dot(
+                      size,
+                      i < f.done
+                          ? cp.main
+                          : i < f.likely
+                          ? soft
+                          : null,
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+        Wrap(
+          spacing: 16,
+          runSpacing: 6,
+          children: [
+            if (f.done > 0) key(cp.main, loc.insightsDoneCount(f.done)),
+            if (more > 0) key(soft, loc.insightsAboutMore(more)),
+          ],
+        ),
+      ],
+    );
+  }
 }

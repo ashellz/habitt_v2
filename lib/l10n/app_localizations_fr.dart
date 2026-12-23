@@ -4606,12 +4606,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String insightsIsHabitOfMonth(String habit) {
-    return '$habit est ton habitude du mois';
+    return 'Habitude du mois : $habit';
   }
 
   @override
   String insightsIsHabitOfYear(String habit) {
-    return '$habit est ton habitude de l\'année';
+    return 'Habitude de l\'année : $habit';
   }
 
   @override
@@ -4716,9 +4716,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get insightsOthersSame => 'Tes autres habitudes sont restées stables';
-
-  @override
   String get insightsAllSame => 'Tes habitudes sont restées stables';
 
   @override
@@ -4728,7 +4725,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insightsConnections => 'Liens';
 
   @override
-  String get insightsConnectionNew => 'Nouveau lien trouvé';
+  String get insightsConnectionNew => 'Nouveau lien';
 
   @override
   String insightsMoreOften(String first, String second) {
@@ -4876,23 +4873,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insightsForecast => 'Prévisions';
 
   @override
-  String insightsForecastRange(int low, int high, int total, String period) {
-    return 'Probablement $low à $high jours sur $total en $period';
-  }
-
-  @override
-  String insightsForecastExact(int count, int total, String period) {
-    return 'Probablement $count jours sur $total en $period';
-  }
-
-  @override
   String get insightsForecastBasis =>
       'Si tu continues comme ces 8 dernières semaines';
-
-  @override
-  String insightsMilestone(String habit, int count, String date) {
-    return '$habit pourrait atteindre $count jours de suite le $date';
-  }
 
   @override
   String get insightsAfterMiss => 'Après un jour manqué';
@@ -4980,4 +4962,58 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insightsOfPlanned => 'du prévu';
+
+  @override
+  String insightsDoneCount(int count) {
+    return '$count faits';
+  }
+
+  @override
+  String insightsSince(String period) {
+    return 'vs $period';
+  }
+
+  @override
+  String get insightsSeeAll => 'Tout voir';
+
+  @override
+  String get insightsHideText => 'Tu peux la réafficher dans Analyses.';
+
+  @override
+  String insightsSoFar(String period) {
+    return '$period jusqu\'ici';
+  }
+
+  @override
+  String insightsHeadingFor(int count, int total) {
+    return 'En route pour environ $count jours sur $total';
+  }
+
+  @override
+  String insightsAboutMore(int count) {
+    return 'Environ $count de plus';
+  }
+
+  @override
+  String insightsStreakInSight(int count) {
+    return 'Série de $count jours en vue';
+  }
+
+  @override
+  String insightsStreakOn(String habit, String date) {
+    return '$habit peut y arriver le $date';
+  }
+
+  @override
+  String get insightsBestText => 'Celle que tu as le mieux tenue';
+
+  @override
+  String get insightsMostDoneText => 'Celle que tu as le plus souvent terminée';
+
+  @override
+  String get insightsStreakText =>
+      'Ta meilleure série, et l\'habitude associée';
+
+  @override
+  String get insightsChangedText => 'Habitudes en hausse ou en baisse';
 }

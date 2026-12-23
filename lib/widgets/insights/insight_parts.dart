@@ -4,6 +4,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
@@ -291,6 +292,7 @@ class InsightCircle extends StatelessWidget {
     this.iconColor,
     this.border = false,
     this.keepColors = false,
+    this.iconSize = 20,
   }) : emoji = null;
 
   const InsightCircle.emoji(
@@ -301,6 +303,7 @@ class InsightCircle extends StatelessWidget {
   }) : icon = null,
        iconColor = null,
        border = false,
+       iconSize = 20,
        keepColors = false;
 
   final String? icon;
@@ -309,6 +312,7 @@ class InsightCircle extends StatelessWidget {
   final Color? color;
   final Color? iconColor;
   final bool border;
+  final double iconSize;
 
   /// For icons that are drawn in their own colours.
   final bool keepColors;
@@ -332,8 +336,8 @@ class InsightCircle extends StatelessWidget {
                 ? TextIcon(emoji!, size: size * .56)
                 : SvgPicture.asset(
                   insightIcon(icon!),
-                  width: 20,
-                  height: 20,
+                  width: iconSize,
+                  height: iconSize,
                   colorFilter:
                       keepColors
                           ? null
@@ -354,12 +358,14 @@ class InsightRow extends StatelessWidget {
     required this.leading,
     required this.title,
     this.text,
+    this.textColor,
     this.trailing,
   });
 
   final Widget leading;
   final String title;
   final String? text;
+  final Color? textColor;
   final Widget? trailing;
 
   @override
@@ -388,7 +394,7 @@ class InsightRow extends StatelessWidget {
                 Text(
                   text!,
                   style: TextStyle(
-                    color: insightGrey(cp),
+                    color: textColor ?? insightGrey(cp),
                     fontSize: 14,
                     height: 1.35,
                   ),
@@ -406,14 +412,18 @@ class InsightRow extends StatelessWidget {
 class InsightNote extends StatelessWidget {
   const InsightNote({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     required this.text,
     this.progress,
     this.goal,
-  });
+  }) : assert(icon != null || leading != null);
 
-  final String icon;
+  final String? icon;
+
+  /// In place of [icon].
+  final Widget? leading;
   final String title;
   final String text;
   final int? progress;
@@ -428,7 +438,9 @@ class InsightNote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InsightRow(
-            leading: InsightCircle.icon(icon, color: cp.bg, border: true),
+            leading:
+                leading ??
+                InsightCircle.icon(icon!, color: cp.bg, border: true),
             title: title,
             text: text,
           ),
@@ -456,19 +468,40 @@ class ConnectionWaitNote extends StatelessWidget {
     required this.title,
     required this.text,
     required this.days,
+    this.habitId,
   });
 
   final String title;
   final String text;
   final int days;
 
+  /// Stays on the left when the note is about one habit.
+  final int? habitId;
+
   @override
   Widget build(BuildContext context) {
     const goal = ConnectionAnalyzer.minSharedDays;
     final enough = days >= goal;
+    final cp = context.watch<ColorProvider>();
     final insights = context.watch<InsightsProvider>();
+    final teaser =
+        habitId == null
+            ? insights.linkTeaser
+            : (
+              left: [InsightText(context, insights).emoji(habitId!)],
+              right: insights.partnerTeaser(habitId!),
+            );
     return InsightNote(
       icon: 'heatmap',
+      leading:
+          teaser == null || teaser.right.isEmpty
+              ? null
+              : LinkedHabits(
+                left: teaser.left,
+                right: teaser.right,
+                color: cp.bg,
+                ringColor: cp.habitBg,
+              ),
       title: title,
       text:
           enough

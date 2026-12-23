@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -8,6 +9,7 @@ import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:provider/provider.dart';
 
 /// A habit's connections on its details page, or why there are none. Takes no
@@ -27,7 +29,8 @@ class ConnectionsSection extends StatelessWidget {
 
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
-    final habit = InsightText(context, insights).habit(habitId);
+    final text = InsightText(context, insights);
+    final habit = text.habit(habitId);
     final report = insights.connections;
     final found =
         report
@@ -40,7 +43,7 @@ class ConnectionsSection extends StatelessWidget {
       padding: const EdgeInsets.only(top: 28),
       child: InsightSection(
         title: loc.insightsConnections,
-        trailing: locked ? const PlusTag() : const _InsightsLink(),
+        trailing: locked ? const PlusTag() : const _SeeAll(),
         children: switch (status) {
           ConnectionStatus.found when locked => [
             InsightBox(
@@ -48,10 +51,11 @@ class ConnectionsSection extends StatelessWidget {
                 spacing: 14,
                 children: [
                   InsightRow(
-                    leading: InsightCircle.icon(
-                      'heatmap',
-                      color: cp.mainTint,
-                      iconColor: cp.main,
+                    leading: LinkedHabits(
+                      left: [text.emoji(habitId)],
+                      right: insights.partnerTeaser(habitId),
+                      color: cp.bg,
+                      ringColor: cp.habitBg,
                     ),
                     title: loc.insightsFoundCount(found.length),
                     text: loc.insightsFoundHabitText(habit),
@@ -79,6 +83,7 @@ class ConnectionsSection extends StatelessWidget {
                 ConnectionAnalyzer.minSharedDays,
               ),
               days: insights.sharedDays(habitId),
+              habitId: habitId,
             ),
           ],
           ConnectionStatus.nothingFound => [
@@ -94,29 +99,54 @@ class ConnectionsSection extends StatelessWidget {
   }
 }
 
-class _InsightsLink extends StatelessWidget {
-  const _InsightsLink();
+/// Opens Insights, where the other habits' connections are.
+class _SeeAll extends StatelessWidget {
+  const _SeeAll();
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openInsights(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(
-            AppLocalizations.of(context)!.insightsTitle,
-            style: TextStyle(
-              color: insightGrey(context.watch<ColorProvider>()),
-              fontSize: 14,
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openInsights(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.fromLTRB(13, 4, 8, 4),
+            decoration: ShapeDecoration(
+              color: cp.field,
+              shape: const StadiumBorder(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.insightsSeeAll,
+                  style: TextStyle(
+                    color: cp.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                RotatedBox(
+                  quarterTurns: 2,
+                  child: SvgPicture.asset(
+                    insightIcon('back'),
+                    width: 14,
+                    height: 14,
+                    colorFilter: ColorFilter.mode(cp.text, BlendMode.srcIn),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

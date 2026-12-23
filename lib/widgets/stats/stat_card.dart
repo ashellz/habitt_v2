@@ -11,6 +11,7 @@ class StatCard extends StatelessWidget {
     required this.title,
     required this.value,
     this.iconPath,
+    this.iconColor,
     this.emoji,
     this.subtitle,
     this.fullWidth = false,
@@ -20,6 +21,9 @@ class StatCard extends StatelessWidget {
   final String title;
   final String value;
   final String? iconPath;
+
+  /// For an icon that isn't drawn in its own colours.
+  final Color? iconColor;
 
   /// A habit's emoji in place of [iconPath].
   final String? emoji;
@@ -57,7 +61,13 @@ class StatCard extends StatelessWidget {
             child:
                 emoji != null
                     ? TextIcon(emoji!, size: 20)
-                    : SvgPicture.asset(iconPath!),
+                    : SvgPicture.asset(
+                      iconPath!,
+                      colorFilter:
+                          iconColor == null
+                              ? null
+                              : ColorFilter.mode(iconColor!, BlendMode.srcIn),
+                    ),
           ),
           const SizedBox(width: 12),
           Expanded(

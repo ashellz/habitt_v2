@@ -12,8 +12,8 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
 1. **The habit is the hero.** Colour is spent on what the user did. Everything around
    it is black, white and grey.
 2. **Flat and quiet.** No shadows, no decoration. Depth comes from two backgrounds and
-   a 1px border. The only exceptions are the liquid glass nav bar and round settings
-   button.
+   a 1px border. The only exceptions are the liquid glass nav bar, the round settings
+   button and the raised card about something new on Home.
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
    at a time (streak card, recap card, Plus card, Habitt Sync card).
 4. **Say it in one line.** A number, a short label, and at most one sentence.
@@ -135,7 +135,22 @@ habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neigh
 one, and picks how dark they are by contrast, so white text is readable on every colour.
 Yellow and orange go from red orange to gold (dark yellow is brown), and a black, white
 or grey emoji gets the usual blue to green. The name is 32 / 500 (26 or 22 when long) and
-the emoji 96 (116 on the recap page), without its circle.
+the emoji 96 (116 on the recap page), without its circle. How the habit improved goes in a
+white chip ("21 → 26 days") with the period it is compared with after it. Without Plus the
+card is blue to green and several emojis take turns.
+
+The card about something new on Home (`InsightsHomeCard`) is the quiet version: the same
+colours as a light tint, no border, normal text colours. It is the only raised card, so
+people see that it can be pressed: it stands on a 5 high edge in a stronger shade of the
+same colours (no shadow) and goes down onto it while pressed. A 34 circle in the text
+colour with an arrow, bottom right, says that it opens; the X sits above it in the corner.
+
+### Two habits together
+
+`LinkedHabits` shows habits that go together: two overlapping circles with a link in the
+accent colour between them. Where the pair isn't known, or is part of Plus, the emojis
+shuffle (`ShufflingEmoji`, every 3 seconds, the sides in turn). With reduced motion the
+first one stays, so it must never be the answer.
 
 ## Charts
 
@@ -161,7 +176,8 @@ Every screen that shows data needs all of these designed:
 
 - Things that are free today stay free, and free things are never called premium.
 - Show what the feature is with the user's own real headline, then what Plus adds.
-  Never blur invented numbers, or hint at a result that doesn't exist.
+  Never blur invented numbers, or hint at a result that doesn't exist. Empty bars in place
+  of the results may be blurred, fading into the background.
 - One lock per section, not one per row. The paywall opens only on a tap.
 - An offer that comes to the user counts as an ask: see [`support_asks.md`](support_asks.md).
 

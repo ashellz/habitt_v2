@@ -16,7 +16,8 @@ void main() {
   group('Home card', () {
     const card = InsightsHomeCard();
     const recapTitle = 'Your November recap';
-    const linkTitle = 'New connection found';
+    const linkTitle = 'New connection';
+    const arrow = ValueKey('home card arrow');
 
     testWidgets('recap first, then the connection, then nothing', (
       tester,
@@ -50,6 +51,36 @@ void main() {
       await tester.tap(find.text(linkTitle));
       await tester.pumpAndSettle();
       expect(find.byType(ConnectionPage), findsOneWidget);
+    });
+
+    testWidgets('goes down while pressed, without moving what is below', (
+      tester,
+    ) async {
+      final app = await InsightsApp.create();
+      await app.pump(tester, _in(card));
+      final top = tester.getTopLeft(find.text(recapTitle)).dy;
+      final height = tester.getSize(find.byType(InsightsHomeCard)).height;
+
+      final press = await tester.startGesture(
+        tester.getCenter(find.byKey(arrow)),
+      );
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getTopLeft(find.text(recapTitle)).dy, top + 5);
+      expect(tester.getSize(find.byType(InsightsHomeCard)).height, height);
+
+      await press.cancel();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text(recapTitle)).dy, top);
+      expect(find.byType(RecapPage), findsNothing);
+    });
+
+    testWidgets('the arrow opens it', (tester) async {
+      final app = await InsightsApp.create();
+      await app.pump(tester, _in(card));
+      await tester.tap(find.byKey(arrow));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecapPage), findsOneWidget);
     });
 
     testWidgets('only while today is selected', (tester) async {
@@ -119,7 +150,7 @@ void main() {
       await app.pump(tester, _in(card));
       expect(find.text(recapTitle), findsOneWidget);
       expect(find.textContaining('habits completed'), findsOneWidget);
-      expect(find.textContaining('habit of the month'), findsNothing);
+      expect(find.textContaining('Habit of the month'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel('Dismiss'));
       await tester.pumpAndSettle();
@@ -199,7 +230,7 @@ void main() {
     testWidgets('found', (tester) async {
       await pump(tester, 2);
       expect(find.byType(ConnectionCard), findsOneWidget);
-      await tester.tap(find.text('Insights'));
+      await tester.tap(find.text('See all'));
       await tester.pumpAndSettle();
       expect(find.byType(InsightsPage), findsOneWidget);
     });

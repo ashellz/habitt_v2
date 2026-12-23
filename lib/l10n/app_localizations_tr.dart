@@ -4568,12 +4568,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String insightsIsHabitOfMonth(String habit) {
-    return '$habit ayın alışkanlığın';
+    return 'Ayın alışkanlığı: $habit';
   }
 
   @override
   String insightsIsHabitOfYear(String habit) {
-    return '$habit yılın alışkanlığın';
+    return 'Yılın alışkanlığı: $habit';
   }
 
   @override
@@ -4678,10 +4678,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get insightsOthersSame =>
-      'Diğer alışkanlıkların hemen hemen aynı kaldı';
-
-  @override
   String get insightsAllSame => 'Alışkanlıkların hemen hemen aynı kaldı';
 
   @override
@@ -4691,7 +4687,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get insightsConnections => 'Bağlantılar';
 
   @override
-  String get insightsConnectionNew => 'Yeni bağlantı bulundu';
+  String get insightsConnectionNew => 'Yeni bağlantı';
 
   @override
   String insightsMoreOften(String first, String second) {
@@ -4730,7 +4726,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Gizle';
+  String get insightsHide => 'Bağlantıyı gizle';
 
   @override
   String get insightsShowHidden => 'Gizlenenleri göster';
@@ -4839,22 +4835,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get insightsForecast => 'Tahmin';
 
   @override
-  String insightsForecastRange(int low, int high, int total, String period) {
-    return '$period içinde $total günden $low–$high gün olası';
-  }
-
-  @override
-  String insightsForecastExact(int count, int total, String period) {
-    return '$period içinde $total günden $count gün olası';
-  }
-
-  @override
   String get insightsForecastBasis => 'Son 8 haftadaki gibi devam edersen';
-
-  @override
-  String insightsMilestone(String habit, int count, String date) {
-    return '$habit, $date tarihinde üst üste $count güne ulaşabilir';
-  }
 
   @override
   String get insightsAfterMiss => 'Kaçırdıktan sonra';
@@ -4942,4 +4923,58 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get insightsOfPlanned => 'planlananın';
+
+  @override
+  String insightsDoneCount(int count) {
+    return '$count tamamlandı';
+  }
+
+  @override
+  String insightsSince(String period) {
+    return '$period dönemine göre';
+  }
+
+  @override
+  String get insightsSeeAll => 'Tümünü gör';
+
+  @override
+  String get insightsHideText =>
+      'Bunu İçgörüler bölümünden tekrar gösterebilirsin.';
+
+  @override
+  String insightsSoFar(String period) {
+    return 'Şimdiye kadar $period';
+  }
+
+  @override
+  String insightsHeadingFor(int count, int total) {
+    return '$total günün yaklaşık $count gününe doğru gidiyor';
+  }
+
+  @override
+  String insightsAboutMore(int count) {
+    return 'Yaklaşık $count daha';
+  }
+
+  @override
+  String insightsStreakInSight(int count) {
+    return '$count günlük seri görünüyor';
+  }
+
+  @override
+  String insightsStreakOn(String habit, String date) {
+    return '$habit, $date tarihinde buna ulaşabilir';
+  }
+
+  @override
+  String get insightsBestText => 'En iyi sürdürdüğün alışkanlık';
+
+  @override
+  String get insightsMostDoneText => 'En sık tamamladığın alışkanlık';
+
+  @override
+  String get insightsStreakText => 'En iyi serin ve arkasındaki alışkanlık';
+
+  @override
+  String get insightsChangedText => 'Artan veya azalan alışkanlıklar';
 }

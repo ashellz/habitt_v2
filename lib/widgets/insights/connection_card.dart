@@ -6,6 +6,7 @@ import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:provider/provider.dart';
 
 int percentOf(double rate) => (rate * 100).round();
@@ -21,7 +22,7 @@ String connectionSentence(
   return more ? loc.insightsMoreOften(a, b) : loc.insightsLessOften(a, b);
 }
 
-/// The two habits, joined by a line.
+/// The two habits, overlapping and joined by a link.
 class ConnectionPair extends StatelessWidget {
   const ConnectionPair({super.key, required this.connection, this.size = 38});
 
@@ -32,17 +33,10 @@ class ConnectionPair extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = InsightText(context, context.watch<InsightsProvider>());
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InsightCircle.emoji(text.emoji(connection.withId), size: size),
-        Container(
-          width: 12,
-          height: 2,
-          color: context.watch<ColorProvider>().main,
-        ),
-        InsightCircle.emoji(text.emoji(connection.habitId), size: size),
-      ],
+    return LinkedHabits(
+      left: [text.emoji(connection.withId)],
+      right: [text.emoji(connection.habitId)],
+      size: size,
     );
   }
 }

@@ -4593,12 +4593,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String insightsIsHabitOfMonth(String habit) {
-    return '$habit es tu hábito del mes';
+    return 'Hábito del mes: $habit';
   }
 
   @override
   String insightsIsHabitOfYear(String habit) {
-    return '$habit es tu hábito del año';
+    return 'Hábito del año: $habit';
   }
 
   @override
@@ -4703,9 +4703,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get insightsOthersSame => 'Tus otros hábitos siguieron casi igual';
-
-  @override
   String get insightsAllSame => 'Tus hábitos siguieron casi igual';
 
   @override
@@ -4715,7 +4712,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insightsConnections => 'Conexiones';
 
   @override
-  String get insightsConnectionNew => 'Nueva conexión encontrada';
+  String get insightsConnectionNew => 'Nueva conexión';
 
   @override
   String insightsMoreOften(String first, String second) {
@@ -4754,7 +4751,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Ocultar';
+  String get insightsHide => 'Ocultar conexión';
 
   @override
   String get insightsShowHidden => 'Ver ocultos';
@@ -4862,22 +4859,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insightsForecast => 'Pronóstico';
 
   @override
-  String insightsForecastRange(int low, int high, int total, String period) {
-    return 'Probablemente $low a $high de $total días en $period';
-  }
-
-  @override
-  String insightsForecastExact(int count, int total, String period) {
-    return 'Probablemente $count de $total días en $period';
-  }
-
-  @override
   String get insightsForecastBasis => 'Si sigues como en las últimas 8 semanas';
-
-  @override
-  String insightsMilestone(String habit, int count, String date) {
-    return '$habit podría llegar a $count días seguidos el $date';
-  }
 
   @override
   String get insightsAfterMiss => 'Tras un día perdido';
@@ -4964,4 +4946,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsOfPlanned => 'de lo planeado';
+
+  @override
+  String insightsDoneCount(int count) {
+    return '$count hechos';
+  }
+
+  @override
+  String insightsSince(String period) {
+    return 'vs. $period';
+  }
+
+  @override
+  String get insightsSeeAll => 'Ver todo';
+
+  @override
+  String get insightsHideText => 'Puedes volver a mostrarla en Estadísticas.';
+
+  @override
+  String insightsSoFar(String period) {
+    return '$period hasta ahora';
+  }
+
+  @override
+  String insightsHeadingFor(int count, int total) {
+    return 'Vas por unos $count de $total días';
+  }
+
+  @override
+  String insightsAboutMore(int count) {
+    return 'Unos $count más';
+  }
+
+  @override
+  String insightsStreakInSight(int count) {
+    return 'Racha de $count días a la vista';
+  }
+
+  @override
+  String insightsStreakOn(String habit, String date) {
+    return '$habit puede lograrlo el $date';
+  }
+
+  @override
+  String get insightsBestText => 'El que mejor mantuviste';
+
+  @override
+  String get insightsMostDoneText => 'El que más completaste';
+
+  @override
+  String get insightsStreakText => 'Tu mejor racha y el hábito detrás';
+
+  @override
+  String get insightsChangedText => 'Hábitos que subieron o bajaron';
 }

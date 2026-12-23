@@ -12,6 +12,7 @@ import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/services/insights/insights_store.dart';
 import 'package:habitt/util/date_key.dart';
+import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:hive_ce/hive.dart';
 
 /// Something new worth a card on Home. Exactly one of the two is set.
@@ -264,6 +265,66 @@ class InsightsProvider extends ChangeNotifier {
     final h = history;
     return (_bounceBack ??= (value: BounceBackAnalyzer.analyze(h))).value;
   }
+
+  // ─── Emojis that give nothing away ────────────────────────
+
+  List<String> _emojis({int? without}) =>
+      {
+        for (final e in history.habits.entries)
+          if (e.key != without) TextIcon.shown(e.value.iconPath),
+      }.toList();
+
+  /// Emojis to shuffle on a recap without Plus. Its habit of the month never
+  /// comes first, which is all that shows with reduced motion.
+  List<String> recapTeaser(Recap recap) {
+    final best = recap.habitOfPeriod?.habitId;
+    final all = _emojis();
+    if (best == null) return all.take(_maxShuffled).toList();
+    final others = _emojis(without: best);
+    return {
+      ...others.take(_maxShuffled - 1),
+      TextIcon.shown(history.habits[best]!.iconPath),
+    }.toList();
+  }
+
+  /// What may stand next to [habitId] in a connection that isn't told. Habits
+  /// it really goes with come last.
+  List<String> partnerTeaser(int habitId) {
+    final real = {
+      for (final c in connections.forHabit(habitId))
+        TextIcon.shown(
+          history.habits[c.habitId == habitId ? c.withId : c.habitId]!.iconPath,
+        ),
+    };
+    final all = _emojis(without: habitId);
+    return [
+      ...all.where((e) => !real.contains(e)),
+      ...all.where(real.contains),
+    ].take(_maxShuffled).toList();
+  }
+
+  /// Both sides of a connection that isn't told, null with a single habit. They
+  /// don't start on two habits that really go together.
+  ({List<String> left, List<String> right})? get linkTeaser {
+    final all = _emojis().take(_maxShuffled * 2).toList();
+    if (all.length < 2) return null;
+    final left = [for (var i = 0; i < all.length; i += 2) all[i]];
+    var right = [for (var i = 1; i < all.length; i += 2) all[i]];
+    String emoji(int id) => TextIcon.shown(history.habits[id]!.iconPath);
+    final found = {
+      for (final c in connections.connections) ...{
+        (emoji(c.withId), emoji(c.habitId)),
+        (emoji(c.habitId), emoji(c.withId)),
+      },
+    };
+    for (var i = 1; i < right.length; i++) {
+      if (!found.contains((left.first, right.first))) break;
+      right = [...right.skip(1), right.first];
+    }
+    return (left: left, right: right);
+  }
+
+  static const int _maxShuffled = 5;
 
   // ─── News ─────────────────────────────────────────────────
 

@@ -1,11 +1,10 @@
-import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
-import 'package:habitt/widgets/default/default_popup_menu.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
@@ -45,32 +44,6 @@ class _ConnectionPageState extends State<ConnectionPage> {
 
     return InsightPage(
       title: loc.insightsConnection,
-      action: DefaultPopupMenu(
-        buttonIcon: const CNSymbol('ellipsis', size: 14),
-        items: [
-          DefaultPopupMenuItem(
-            label: loc.insightsHide,
-            svgPath: insightIcon('eye-shut'),
-            cnIcon: const CNSymbol('eye.slash', size: 16),
-            onTap: () {
-              insights.hideConnection(c);
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-        child: Semantics(
-          button: true,
-          label: loc.more,
-          child: Center(
-            child: SvgPicture.asset(
-              insightIcon('more'),
-              width: 20,
-              height: 20,
-              colorFilter: ColorFilter.mode(cp.text, BlendMode.srcIn),
-            ),
-          ),
-        ),
-      ),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -130,6 +103,26 @@ class _ConnectionPageState extends State<ConnectionPage> {
             ),
           ),
           style: TextStyle(color: insightGrey(cp), fontSize: 14, height: 1.35),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            NewDefaultButton.secondary(
+              label: loc.insightsHide,
+              prefix: SvgPicture.asset(
+                insightIcon('eye-shut'),
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(cp.text, BlendMode.srcIn),
+              ),
+              onPressed: () {
+                insights.hideConnection(c);
+                Navigator.of(context).pop();
+              },
+            ),
+            InsightCaption(loc.insightsHideText, textAlign: TextAlign.center),
+          ],
         ),
       ],
     );

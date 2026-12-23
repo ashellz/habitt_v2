@@ -107,6 +107,10 @@ hidden when it spans more than half of the month. For the last habit of the mont
 the most completed one. The streak milestone (7, 14, 30, 60, 100, 200, 365, then yearly)
 is the soonest within 31 days.
 
+The section shows one number, `likely` (the expected value, kept inside the range), and one
+dot for each planned day: done, likely, the rest. "If you keep going like the last 8 weeks"
+appears once there are 56 days of history.
+
 ## After a miss
 
 Over 180 days, counted in **planned** days, so three fixed days a week isn't slow by
@@ -118,8 +122,8 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 
 | Place | Widget | What it does |
 |---|---|---|
-| Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. Opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen. Shows the latest recap's habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus |
+| Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A raised card with an arrow; pressing it opens it. The support banner waits meanwhile |
+| Calendar, under the title | `InsightsCalendarCard` | The way into Insights, "New" while something is unseen. Shows the latest recap's habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green and the user's habit emojis take turns |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
 | Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 
@@ -146,9 +150,23 @@ page unlocks when the paywall closes. **The entitlement and its products don't e
 
 Without Plus: the real recap headline (completed and percent), the number of connections if
 there are any, and what Plus adds. Never the other habit's name, and never a hint at a
-result that isn't there. The Home card then only announces recaps and follows the
+result that isn't there. On the recap page, blurred bars stand where the results would be,
+and the list under them names only what this recap has.
+
+Shuffling emojis (`recapTeaser`, `partnerTeaser`, `linkTeaser`) are the user's own habits.
+They must never start on the answer, because with reduced motion only the first one shows:
+the habit of the month and the habits that are really connected come last. With only two
+habits that can't be avoided.
+
+The Home card then only announces recaps and follows the
 support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have
 it, nothing shows.
+
+## Hiding a connection
+
+**Hide connection** at the bottom of its page takes the pair out of everything: Insights,
+habit details, recaps, the Home card and the counts. Habits and logged days don't change.
+**Show hidden** in the Connections section of Insights brings all of them back.
 
 ## Local state
 
@@ -160,4 +178,4 @@ SharedPreferences on this device only, not synced and not in backups:
 | `insights_connections_seen` | connections seen |
 | `insights_cards_closed` | Home cards dismissed or opened |
 | `insights_card_first_shown` | when each Home card first showed |
-| `insights_hidden_pairs` | connections hidden with Hide |
+| `insights_hidden_pairs` | connections hidden with Hide connection |

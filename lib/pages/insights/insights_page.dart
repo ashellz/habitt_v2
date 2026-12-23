@@ -11,6 +11,7 @@ import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
@@ -169,78 +170,46 @@ class _Forecast extends StatelessWidget {
         calendarDaysBetween(start, insights.history.today) >= 56;
 
     return InsightSection(
-      title: loc.insightsForecast,
-      caption: hasWeeks ? loc.insightsForecastBasis : null,
+      title: switch (month) {
+        final m? => capitalized(loc.insightsSoFar(text.month(m.month))),
+        null => loc.insightsForecast,
+      },
       children: [
-        InsightBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
-            children: [
-              if (month case final m?) ...[
+        if (month case final m?)
+          InsightBox(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
                 InsightRow(
                   leading: InsightCircle.emoji(
                     text.emoji(m.habitId),
                     color: cp.bg,
                   ),
                   title: text.habit(m.habitId),
-                  text:
-                      m.low == m.high
-                          ? loc.insightsForecastExact(
-                            m.low,
-                            m.planned,
-                            text.month(m.month),
-                          )
-                          : loc.insightsForecastRange(
-                            m.low,
-                            m.high,
-                            m.planned,
-                            text.month(m.month),
-                          ),
+                  text: loc.insightsHeadingFor(m.likely, m.planned),
                 ),
-                ExcludeSemantics(
-                  child: Column(
-                    spacing: 8,
-                    children: [
-                      InsightBar(
-                        // an exact number still needs something to see
-                        start:
-                            (m.low == m.high ? m.low - .5 : m.low) / m.planned,
-                        value: m.high / m.planned,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Flexible(child: InsightCaption(loc.insightsDays(0))),
-                          Flexible(
-                            child: InsightCaption(loc.insightsDays(m.planned)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                MonthForecastDots(forecast: m),
               ],
-              if (month != null && milestone != null) const InsightDivider(),
-              if (milestone case final m?)
-                Row(
-                  children: [
-                    SvgPicture.asset(insightIcon('streak'), width: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: NamedSentence(
-                        loc.insightsMilestone(
-                          NamedSentence.marked(text.habit(m.habitId)),
-                          m.days,
-                          text.day(m.date),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
+            ),
           ),
-        ),
+        if (milestone case final m?)
+          InsightBox(
+            child: InsightRow(
+              leading: InsightCircle.icon(
+                'streak',
+                color: cp.bg,
+                keepColors: true,
+              ),
+              title: loc.insightsStreakInSight(m.days),
+              text: loc.insightsStreakOn(
+                text.habit(m.habitId),
+                text.day(m.date),
+              ),
+            ),
+          ),
+        if (hasWeeks && month != null)
+          InsightCaption(loc.insightsForecastBasis),
       ],
     );
   }
@@ -503,11 +472,9 @@ class _WholePicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
     final found =
-        context
-            .watch<InsightsProvider>()
-            .connections
-            .connections
+        insights.connections.connections
             .take(InsightsProvider.maxShownConnections)
             .length;
 
@@ -515,7 +482,7 @@ class _WholePicture extends StatelessWidget {
       found > 0
           ? ('heatmap', loc.insightsFoundCount(found), loc.insightsFoundText)
           : ('heatmap', loc.insightsConnections, loc.insightsConnectionsText),
-      ('stats', loc.insightsFullRecaps, loc.insightsFullRecapsText),
+      ('sparkle-star', loc.insightsFullRecaps, loc.insightsFullRecapsText),
       ('calendar', loc.insightsForecast, loc.insightsForecastText),
     ];
 
@@ -524,24 +491,7 @@ class _WholePicture extends StatelessWidget {
       trailing: const PlusTag(),
       gap: 12,
       children: [
-        InsightCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: Column(
-            children: [
-              for (final (i, (icon, title, text)) in rows.indexed) ...[
-                if (i > 0) const InsightDivider(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: InsightRow(
-                    leading: InsightCircle.icon(icon),
-                    title: title,
-                    text: text,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+        PlusRows(rows: rows),
         const UnlockButton(),
         InsightCaption(loc.insightsStaysFree, textAlign: TextAlign.center),
       ],

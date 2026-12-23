@@ -7666,13 +7666,13 @@ abstract class AppLocalizations {
   /// No description provided for @insightsIsHabitOfMonth.
   ///
   /// In en, this message translates to:
-  /// **'{habit} is your habit of the month'**
+  /// **'Habit of the month: {habit}'**
   String insightsIsHabitOfMonth(String habit);
 
   /// No description provided for @insightsIsHabitOfYear.
   ///
   /// In en, this message translates to:
-  /// **'{habit} is your habit of the year'**
+  /// **'Habit of the year: {habit}'**
   String insightsIsHabitOfYear(String habit);
 
   /// How often habits were completed in a month
@@ -7777,12 +7777,6 @@ abstract class AppLocalizations {
   /// **'from {percent}%'**
   String insightsFromPercent(int percent);
 
-  /// No description provided for @insightsOthersSame.
-  ///
-  /// In en, this message translates to:
-  /// **'Your other habits stayed about the same'**
-  String get insightsOthersSame;
-
   /// No description provided for @insightsAllSame.
   ///
   /// In en, this message translates to:
@@ -7804,7 +7798,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsConnectionNew.
   ///
   /// In en, this message translates to:
-  /// **'New connection found'**
+  /// **'New connection'**
   String get insightsConnectionNew;
 
   /// first and second are habit names like Walk or Read. Don't say that one causes the other
@@ -7855,10 +7849,10 @@ abstract class AppLocalizations {
   /// **'This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).'**
   String insightsConnectionNote(int count, String period);
 
-  /// Button label, menu entry: stop showing this connection. One short verb
+  /// Button label on a wide button: stop showing this connection between two habits. Two words at most if possible
   ///
   /// In en, this message translates to:
-  /// **'Hide'**
+  /// **'Hide connection'**
   String get insightsHide;
 
   /// Button label: show the hidden connections again. Keep it short
@@ -7936,7 +7930,7 @@ abstract class AppLocalizations {
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
   ///
   /// In en, this message translates to:
-  /// **'It sums up {period}: your habit of the month, longest streak and perfect days.'**
+  /// **'It sums up {period}: your habit of the month, longest streak, perfect days and more.'**
   String insightsFirstRecapText(String period);
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
@@ -8017,29 +8011,11 @@ abstract class AppLocalizations {
   /// **'Forecast'**
   String get insightsForecast;
 
-  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
-  ///
-  /// In en, this message translates to:
-  /// **'Likely {low} to {high} of {total} days in {period}'**
-  String insightsForecastRange(int low, int high, int total, String period);
-
-  /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
-  ///
-  /// In en, this message translates to:
-  /// **'Likely {count} of {total} days in {period}'**
-  String insightsForecastExact(int count, int total, String period);
-
   /// No description provided for @insightsForecastBasis.
   ///
   /// In en, this message translates to:
   /// **'If you keep going like the last 8 weeks'**
   String get insightsForecastBasis;
-
-  /// count is at least 7
-  ///
-  /// In en, this message translates to:
-  /// **'{habit} could reach {count} days in a row on {date}'**
-  String insightsMilestone(String habit, int count, String date);
 
   /// Section title. A miss is a planned day on which the habit was not done, not a break or pause
   ///
@@ -8154,6 +8130,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of planned'**
   String get insightsOfPlanned;
+
+  /// How many habits or days were completed, very short. count is usually well above 1, so use the plural where the language has one
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String insightsDoneCount(int count);
+
+  /// Small text after a change such as '21 → 26 days': compared with that earlier period, as in 'vs. October' (not 'since October'). period is a month name like 'November' or a year like '2026', in its basic form; phrase it so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'from {period}'**
+  String insightsSince(String period);
+
+  /// Button label next to a title, keep it very short
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get insightsSeeAll;
+
+  /// Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)
+  ///
+  /// In en, this message translates to:
+  /// **'You can show it again in Insights.'**
+  String get insightsHideText;
+
+  /// Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case
+  ///
+  /// In en, this message translates to:
+  /// **'{period} so far'**
+  String insightsSoFar(String period);
+
+  /// Estimate for the end of this month, total is never 1
+  ///
+  /// In en, this message translates to:
+  /// **'Heading for about {count} of {total} days'**
+  String insightsHeadingFor(int count, int total);
+
+  /// Days that will probably still be done this month. Short label
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} more'**
+  String insightsAboutMore(int count);
+
+  /// count is at least 7
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day streak in sight'**
+  String insightsStreakInSight(int count);
+
+  /// Under the title: a streak of 14 days in sight. date is a day such as January 1
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} can get there on {date}'**
+  String insightsStreakOn(String habit, String date);
+
+  /// Under the title: Habit of the month
+  ///
+  /// In en, this message translates to:
+  /// **'The one you kept up best'**
+  String get insightsBestText;
+
+  /// Under the title: Most done, about a habit
+  ///
+  /// In en, this message translates to:
+  /// **'The one you completed most often'**
+  String get insightsMostDoneText;
+
+  /// Under the title: Longest streak
+  ///
+  /// In en, this message translates to:
+  /// **'Your best run, and the habit behind it'**
+  String get insightsStreakText;
+
+  /// Under the title: What changed
+  ///
+  /// In en, this message translates to:
+  /// **'Habits that went up or down'**
+  String get insightsChangedText;
 }
 
 class _AppLocalizationsDelegate

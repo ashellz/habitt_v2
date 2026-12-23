@@ -10,6 +10,8 @@ import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/insight_charts.dart';
+import 'package:habitt/widgets/insights/recap_card.dart';
 
 import '../../fixtures/insights_app.dart';
 import '../../fixtures/insights_factory.dart';
@@ -151,7 +153,7 @@ void main() {
       final tops = [
         'November recap',
         'Connections',
-        'Forecast',
+        'December so far',
         'After a miss',
         'Past recaps',
       ].map((t) => _top(tester, t));
@@ -258,6 +260,8 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       expect(find.text('Forecast'), findsNothing);
+      expect(find.textContaining('so far'), findsNothing);
+      expect(find.byType(MonthForecastDots), findsNothing);
     });
   });
 
@@ -299,6 +303,27 @@ void main() {
       );
     });
 
+    testWidgets('the button hides it and leaves the page', (tester) async {
+      final app = await InsightsApp.create();
+      final c = app.insights.connections.connections.first;
+      await app.pump(
+        tester,
+        Builder(
+          builder:
+              (context) => TextButton(
+                onPressed: () => openConnection(context, c),
+                child: const Text('open'),
+              ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hide connection'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ConnectionPage), findsNothing);
+      expect(app.insights.hasHiddenConnections, isTrue);
+    });
+
     testWidgets('hiding takes it out everywhere until shown again', (
       tester,
     ) async {
@@ -334,7 +359,7 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       final recap = app.insights.latestRecap!;
-      expect(find.text('${recap.completed} habits completed'), findsOneWidget);
+      expect(find.text('${recap.completed} done'), findsOneWidget);
       expect(
         find.text('${recap.percent}% of what you planned'),
         findsOneWidget,
@@ -359,6 +384,49 @@ void main() {
       expect(find.text('Most done'), findsOneWidget);
       expect(find.text('Connections'), findsNothing);
       expect(find.text('Habit of the month'), findsNothing);
+    });
+
+    testWidgets('the page behind the lock has no result on it', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(tester, const RecapPage(period: _november));
+
+      final card = tester.widget<HabitRecapCard>(find.byType(HabitRecapCard));
+      expect(card.placeholder, isTrue);
+      expect(card.locked, isTrue);
+      // the real completed count and rate are the only numbers
+      final recap = app.insights.latestRecap!;
+      final numbers =
+          tester
+              .widgetList<Text>(find.byType(Text))
+              .map((t) => t.data ?? '')
+              .where((t) => t.contains(RegExp(r'\d')))
+              .toSet();
+      expect(numbers, {
+        '${recap.completed}',
+        '${recap.percent}%',
+        'November 2026',
+      });
+    });
+
+    testWidgets('shuffled emojis never start on the answer', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      final i = app.insights;
+      final recap = i.latestRecap!;
+      String emoji(int id) => i.history.habits[id]!.iconPath;
+
+      expect(
+        i.recapTeaser(recap).first,
+        isNot(emoji(recap.habitOfPeriod!.habitId)),
+      );
+      final c = i.connections.connections.first;
+      final teaser = i.linkTeaser!;
+      expect({
+        teaser.left.first,
+        teaser.right.first,
+      }, isNot({emoji(c.withId), emoji(c.habitId)}));
+      final partners = i.partnerTeaser(c.habitId);
+      expect(partners, isNot(contains(emoji(c.habitId))));
+      expect(partners.first, isNot(emoji(c.withId)));
     });
 
     testWidgets('the recap page unlocks as soon as Plus starts', (

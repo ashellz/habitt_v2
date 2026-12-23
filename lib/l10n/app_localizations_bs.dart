@@ -4564,12 +4564,12 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String insightsIsHabitOfMonth(String habit) {
-    return '$habit je tvoja navika mjeseca';
+    return 'Navika mjeseca: $habit';
   }
 
   @override
   String insightsIsHabitOfYear(String habit) {
-    return '$habit je tvoja navika godine';
+    return 'Navika godine: $habit';
   }
 
   @override
@@ -4678,9 +4678,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsOthersSame => 'Ostale navike su ostale otprilike iste';
-
-  @override
   String get insightsAllSame => 'Tvoje navike su ostale otprilike iste';
 
   @override
@@ -4690,7 +4687,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsConnections => 'Veze';
 
   @override
-  String get insightsConnectionNew => 'Pronađena nova veza';
+  String get insightsConnectionNew => 'Nova veza';
 
   @override
   String insightsMoreOften(String first, String second) {
@@ -4729,7 +4726,7 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Sakrij';
+  String get insightsHide => 'Sakrij vezu';
 
   @override
   String get insightsShowHidden => 'Prikaži skrivene';
@@ -4781,7 +4778,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String insightsFirstRecapText(String period) {
-    return 'Pregled za $period: tvoja navika mjeseca, najduži streak i savršeni dani.';
+    return 'Pregled za $period: tvoja navika mjeseca, najduži streak, savršeni dani i više.';
   }
 
   @override
@@ -4838,23 +4835,8 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsForecast => 'Prognoza';
 
   @override
-  String insightsForecastRange(int low, int high, int total, String period) {
-    return 'Vjerovatno $low do $high od $total dana ($period)';
-  }
-
-  @override
-  String insightsForecastExact(int count, int total, String period) {
-    return 'Vjerovatno $count od $total dana ($period)';
-  }
-
-  @override
   String get insightsForecastBasis =>
       'Ako nastaviš kao u posljednjih 8 sedmica';
-
-  @override
-  String insightsMilestone(String habit, int count, String date) {
-    return '$habit bi mogla dostići $count dana zaredom $date';
-  }
 
   @override
   String get insightsAfterMiss => 'Nakon propusta';
@@ -4944,4 +4926,57 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get insightsOfPlanned => 'od planiranog';
+
+  @override
+  String insightsDoneCount(int count) {
+    return '$count urađeno';
+  }
+
+  @override
+  String insightsSince(String period) {
+    return 'vs. $period';
+  }
+
+  @override
+  String get insightsSeeAll => 'Vidi sve';
+
+  @override
+  String get insightsHideText => 'Možeš je ponovo prikazati u Uvidima.';
+
+  @override
+  String insightsSoFar(String period) {
+    return '$period do sada';
+  }
+
+  @override
+  String insightsHeadingFor(int count, int total) {
+    return 'Ideš ka oko $count od $total dana';
+  }
+
+  @override
+  String insightsAboutMore(int count) {
+    return 'Još oko $count';
+  }
+
+  @override
+  String insightsStreakInSight(int count) {
+    return 'Niz od $count dana na vidiku';
+  }
+
+  @override
+  String insightsStreakOn(String habit, String date) {
+    return '$habit može stići do toga $date';
+  }
+
+  @override
+  String get insightsBestText => 'Ona koju si najbolje održao';
+
+  @override
+  String get insightsMostDoneText => 'Ona koju si najčešće završio';
+
+  @override
+  String get insightsStreakText => 'Tvoj najbolji niz i navika iza njega';
+
+  @override
+  String get insightsChangedText => 'Navike koje su porasle ili pale';
 }

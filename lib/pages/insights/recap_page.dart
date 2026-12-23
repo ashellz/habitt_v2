@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
@@ -168,7 +170,11 @@ class _FullRecap extends StatelessWidget {
               _completedCard(loc, text, r),
               StatCard(
                 title: loc.insightsPerfectDays,
-                iconPath: insightIcon('calendar'),
+                iconPath: insightIcon('rate'),
+                iconColor:
+                    context.watch<ColorProvider>().isDark
+                        ? const Color(0xFFFFB82E)
+                        : const Color(0xFFE08A00),
                 value: '${r.perfectDays}',
                 subtitle: loc.insightsOfTotal(r.totalDays),
               ),
@@ -209,13 +215,9 @@ class _FullRecap extends StatelessWidget {
           title: loc.insightsWhatChanged,
           gap: 12,
           children: [
-            if (r.changes.isNotEmpty) _Changes(changes: r.changes),
-            if (r.changes.isEmpty)
-              InsightCaption(loc.insightsAllSame)
-            // with three shown, others may have changed as well
-            else if (r.changes.length < RecapAnalyzer.maxChanges &&
-                r.comparedHabits > r.changes.length)
-              InsightCaption(loc.insightsOthersSame),
+            r.changes.isEmpty
+                ? InsightCaption(loc.insightsAllSame)
+                : _Changes(changes: r.changes),
           ],
         ),
       for (final HabitConnection c in connections)
@@ -291,21 +293,40 @@ class _Hero extends StatelessWidget {
     final improved =
         old != null && old.done < best.done && old.percent < best.percent;
 
-    final String detail;
+    final RecapChange? change;
     if (!improved) {
-      detail = loc.insightsOfWhatPlanned(best.percent);
+      change = null;
     } else if (isYear) {
-      detail = '${best.percent}% · ${loc.insightsUpFrom(old.percent, before)}';
+      change = RecapChange(
+        values: '${old.percent}% → ${best.percent}%',
+        since: loc.insightsSince(before),
+        label: '${best.percent}%, ${loc.insightsUpFrom(old.percent, before)}',
+      );
     } else {
-      detail = loc.insightsUpFromCount(old.done, before);
+      final now =
+          best.anyDay
+              ? loc.insightsTimes(best.done)
+              : loc.insightsDays(best.done);
+      change = RecapChange(
+        values: '${old.done} → $now',
+        since: loc.insightsSince(before),
+        label: '$now, ${loc.insightsUpFromCount(old.done, before)}',
+      );
     }
 
     return HabitRecapCard(
-      emoji: text.emoji(best.habitId),
+      emojis: [text.emoji(best.habitId)],
       emojiSize: 116,
       title: isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
-      habit: text.habit(best.habitId),
-      text: '${_doneOf(loc, best)}\n$detail',
+      headline: text.habit(best.habitId),
+      // a number of days says little about a whole year
+      text:
+          change != null
+              ? null
+              : isYear
+              ? loc.insightsOfWhatPlanned(best.percent)
+              : _doneOf(loc, best),
+      change: change,
     );
   }
 }
@@ -488,7 +509,8 @@ class _QuietRecap extends StatelessWidget {
   }
 }
 
-/// Without Plus: the real headline, and what else this recap has.
+/// Without Plus: the real headline, then the page as Plus shows it, without any
+/// result and fading away, and what is on it.
 class _LockedRecap extends StatelessWidget {
   const _LockedRecap({required this.recap});
 
@@ -508,16 +530,20 @@ class _LockedRecap extends StatelessWidget {
         (
           'sparkle-star',
           isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
+          loc.insightsBestText,
         ),
-      if (r.mostDone != null) ('completed', loc.insightsMostDone),
-      if (r.longestStreak > 0) ('longest-streak', loc.longestStreak),
-      if (r.comparedHabits > 0) ('increase', loc.insightsWhatChanged),
+      if (r.mostDone != null)
+        ('completed', loc.insightsMostDone, loc.insightsMostDoneText),
+      if (r.longestStreak > 0)
+        ('longest-streak', loc.longestStreak, loc.insightsStreakText),
+      if (r.comparedHabits > 0)
+        ('increase', loc.insightsWhatChanged, loc.insightsChangedText),
       if (insights.connectionsAt(r.period.to).connections.isNotEmpty)
-        ('heatmap', loc.insightsConnections),
+        ('heatmap', loc.insightsConnections, loc.insightsFoundText),
     ];
 
     return Column(
-      spacing: 32,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         InsightGrid(
           children: [
@@ -526,45 +552,137 @@ class _LockedRecap extends StatelessWidget {
               StatCard(
                 title: loc.insightsCompletion,
                 iconPath: insightIcon('completion-rate'),
+                iconColor: context.watch<ColorProvider>().text,
                 value: '${r.percent}%',
                 subtitle: loc.insightsOfPlanned,
               ),
           ],
         ),
+        if (more.isEmpty)
+          const SizedBox(height: 32)
+        else ...[
+          const SizedBox(height: 16),
+          _RecapPlaceholder(recap: r),
+          const SizedBox(height: 4),
+        ],
         InsightSection(
           title: loc.insightsMoreFrom(text.period(r.period)),
           trailing: const PlusTag(),
           gap: 12,
           children: [
-            if (more.isNotEmpty)
-              InsightCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                child: Column(
-                  children: [
-                    for (final (i, (icon, label)) in more.indexed) ...[
-                      if (i > 0) const InsightDivider(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 11),
-                        child: InsightRow(
-                          leading: InsightCircle.icon(
-                            icon,
-                            keepColors:
-                                icon == 'longest-streak' || icon == 'completed',
-                          ),
-                          title: label,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            if (more.isNotEmpty) PlusRows(rows: more),
             const UnlockButton(),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Bars where the results would be, never a number: more blurred and closer to
+/// the background the further down.
+class _RecapPlaceholder extends StatelessWidget {
+  const _RecapPlaceholder({required this.recap});
+
+  final Recap recap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: ShapeDecoration(
+        color: cp.disabled,
+        shape: const StadiumBorder(),
+      ),
+    );
+    Widget blurred(double sigma, Widget child) => ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: sigma,
+        sigmaY: sigma,
+        tileMode: TileMode.decal,
+      ),
+      child: child,
+    );
+    Widget card(double width) => InsightCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        spacing: 12,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: cp.habitIconBg,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 7,
+              children: [
+                bar(width, 9),
+                bar(width - 10, 12),
+                bar(width - 24, 9),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget pair(double a, double b) => Row(
+      spacing: 10,
+      children: [Expanded(child: card(a)), Expanded(child: card(b))],
+    );
+
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: Stack(
+          children: [
+            Column(
+              spacing: 16,
+              children: [
+                if (recap.habitOfPeriod != null)
+                  blurred(
+                    1.2,
+                    HabitRecapCard(
+                      emojis: insights.recapTeaser(recap),
+                      title:
+                          recap.period.isYear
+                              ? loc.insightsHabitOfYear
+                              : loc.insightsHabitOfMonth,
+                      headline: '',
+                      locked: true,
+                      placeholder: true,
+                    ),
+                  ),
+                blurred(2.4, pair(62, 54)),
+                blurred(4, pair(48, 66)),
+              ],
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      for (final a in const [0.0, .3, .8, 1.0])
+                        cp.bg.withValues(alpha: a),
+                    ],
+                    stops: const [.3, .55, .82, 1],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
