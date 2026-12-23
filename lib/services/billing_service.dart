@@ -11,6 +11,15 @@ class BillingService {
 
   static bool hasPro = false;
 
+  /// RevenueCat entitlement of Habitt Plus (openspec add-habitt-sync D13).
+  /// Matched by name only: unlike [hasPro], an older support purchase never
+  /// unlocks it.
+  static const plusEntitlement = 'plus';
+  static bool hasPlus = false;
+
+  static void _readPlus(CustomerInfo info) =>
+      hasPlus = info.entitlements.active.containsKey(plusEntitlement);
+
   static Future<void> init() async {
     if (kIsWeb) {
       debugPrint('RevenueCat is not configured for web in this app.');
@@ -44,6 +53,7 @@ class BillingService {
       debugPrint(
         '[BillingService] active subscriptions: ${customerInfo.activeSubscriptions}',
       );
+      _readPlus(customerInfo);
       return _entitlementActive(customerInfo);
     } catch (e) {
       debugPrint('[BillingService] Error checking subscription status: $e');
@@ -93,6 +103,7 @@ class BillingService {
         '${result.customerInfo.entitlements.active.keys.toList()}',
       );
       hasPro = _entitlementActive(result.customerInfo);
+      _readPlus(result.customerInfo);
       return true;
     } catch (e) {
       debugPrint('[BillingService] Purchase error: $e');

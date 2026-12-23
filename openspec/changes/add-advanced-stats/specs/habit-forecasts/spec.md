@@ -39,8 +39,8 @@ In simulated histories with a steady completion rate, the actual result SHALL fa
 Insights SHALL name the habit that can reach its next streak milestone soonest, with the date, if that is within 31 days. The text SHALL say it could be reached.
 
 #### Scenario: Two weeks
-- **WHEN** Drink water has a streak of 1 on 30 November and is planned every day
-- **THEN** Insights can say it could reach 14 days in a row on 13 December
+- **WHEN** Drink water has a streak of 8 on 30 November and is planned every day
+- **THEN** Insights can say it could reach 14 days in a row on 6 December
 
 #### Scenario: Streak broken
 - **WHEN** no habit has a running streak

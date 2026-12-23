@@ -18,6 +18,7 @@ import 'package:habitt/pages/main_pages/settings_page.dart';
 import 'package:habitt/pages/onboarding/onboarding_pages.dart';
 import 'package:habitt/providers/calendar_provider.dart';
 import 'package:habitt/providers/category_provider.dart';
+import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/providers/language_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/providers/theme_provider.dart';
@@ -32,6 +33,7 @@ import 'package:habitt/providers/stats_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/providers/timer_provider.dart';
+import 'package:habitt/services/insights/insights_store.dart';
 import 'package:habitt/services/widget_launch_handler.dart';
 import 'package:habitt/services/widget_snapshot_service.dart';
 import 'package:habitt/services/watch_sync_service.dart';
@@ -237,6 +239,24 @@ Future<void> main() async {
           },
           lazy: false,
         ),
+
+        // InsightsProvider (advanced stats): reads from HabitProvider one-way
+        // and calculates only when a screen asks. See docs/advanced_stats.md.
+        if (kAdvancedStatsEnabled)
+          ChangeNotifierProxyProvider<HabitProvider, InsightsProvider>(
+            create:
+                (_) => InsightsProvider(
+                  store: InsightsStore(prefs),
+                  readHasPlus: () => kPreviewPlus || BillingService.hasPlus,
+                  canBuyPlus:
+                      !kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.iOS ||
+                          defaultTargetPlatform == TargetPlatform.android),
+                ),
+            update:
+                (_, habitProvider, previous) =>
+                    previous!..attachHabitProvider(habitProvider),
+          ),
 
         // 3. CategoryProvider: Depends on HabitProvider.
         ChangeNotifierProxyProvider<HabitProvider, CategoryProvider>(

@@ -59,6 +59,8 @@ For habits A and B over the 180 days that end on the last day of the last finish
 | weekly | 0.01 | 15 % | day 100 | day 72 |
 | **monthly** | **0.01** | **6 %** | **day 120** | **day 90** |
 
+The app's own test repeats the chosen row with 1,000 users and gets 8 %.
+
 Monthly also needs no stored state, gives the same answer on every device, and means the recap and Insights always agree. Cost: connections take months to appear, so the copy must not promise one after four weeks.
 
 **Known limit:** if someone has pronounced good and bad days overall, habits really do move together without one helping the other. The "stands out" check removes only part of this. The wording therefore never claims a cause.
@@ -74,6 +76,7 @@ A recap is a pure function of the history and a month or year. Editing a past da
 | Compared with the one before | both have ≥ 10 logged days | both have ≥ 60 logged days |
 | Planned times to be habit of the month / year | ≥ 8 | ≥ 30 |
 
+- In January the yearly recap comes first, December's is in the list.
 - **Months without any logged day are left out of a year's planned days** and shown as empty.
 - **Habit of the month** score = completion rate + half of the improvement on the previous period (0 when it fell or can't be compared). It needs a completion rate of at least 50 %. Ties: more completions, then habit order. On rate alone it would nearly always be the same as "most done". Optional habits can't win.
 - Eight planned times instead of the first idea of 14: a Monday, Wednesday, Friday habit has only 12 to 14 a month.

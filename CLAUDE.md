@@ -140,6 +140,12 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 **Maintenance rule:** Any change to the goal check-in rules, the lighter-day goal, their timing or their state keys must also update `docs/goal_check_in.md`.
 
+### Advanced Stats (Insights)
+
+Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus, behind `kAdvancedStatsEnabled` (off until Plus ships; `--dart-define=ADVANCED_STATS=true`, plus `PREVIEW_PLUS=true` to see the unlocked version). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
+
+**Maintenance rule:** Any change to the insights rules, thresholds, entry points, access or local state must also update `docs/advanced_stats.md`.
+
 ### Home Screen Widgets
 
 iOS/Android home screen widgets (Streak, Streak week, Today ring, Up next) draw a JSON "widget snapshot" the app precomputes (`WidgetSnapshotBuilder`, written by `WidgetSnapshotService` through `home_widget`); widget taps go through `WidgetLaunchHandler`. Up next's checks (iOS 17+, Android) complete / un-complete habits in place: they queue `WatchAction`s into the watch apps' pipeline and draw them through `WatchOverlay.applyForWidgets` until acked. Documented in full at [`docs/home_widgets.md`](docs/home_widgets.md). Read it before touching the snapshot, the widget services, `habit_progress.dart` or the native widget code.

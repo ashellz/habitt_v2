@@ -9,3 +9,15 @@ import 'package:flutter/foundation.dart';
 /// then nothing of it is shown, initialised or contacted.
 const bool kHabittSyncEnabled =
     !kIsWeb && bool.fromEnvironment('HABITT_SYNC', defaultValue: true);
+
+/// Advanced stats (Insights: recaps, connections, forecast, bounce-back), see
+/// docs/advanced_stats.md. Off until Habitt Plus ships. Turn it on for a build
+/// with `--dart-define=ADVANCED_STATS=true`. While it is off nothing is
+/// calculated, registered or shown.
+const bool kAdvancedStatsEnabled = bool.fromEnvironment('ADVANCED_STATS');
+
+/// Treats the user as having Habitt Plus, to look at the Plus screens before
+/// the subscription exists: `--dart-define=PREVIEW_PLUS=true`. Never in a
+/// release build.
+const bool kPreviewPlus =
+    !kReleaseMode && bool.fromEnvironment('PREVIEW_PLUS');

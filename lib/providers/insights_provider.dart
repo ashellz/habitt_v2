@@ -1,0 +1,333 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:habitt/models/day.dart';
+import 'package:habitt/models/habit.dart';
+import 'package:habitt/providers/habit_provider.dart';
+import 'package:habitt/services/insights/insight_bounce_back.dart';
+import 'package:habitt/services/insights/insight_connections.dart';
+import 'package:habitt/services/insights/insight_forecast.dart';
+import 'package:habitt/services/insights/insight_history.dart';
+import 'package:habitt/services/insights/insight_recap.dart';
+import 'package:habitt/services/insights/insights_store.dart';
+import 'package:habitt/util/date_key.dart';
+import 'package:hive_ce/hive.dart';
+
+/// Something new worth a card on Home. Exactly one of the two is set.
+class InsightNews {
+  const InsightNews.recap(Recap this.recap) : connection = null;
+  const InsightNews.connection(HabitConnection this.connection) : recap = null;
+
+  final Recap? recap;
+  final HabitConnection? connection;
+
+  String get id =>
+      recap != null
+          ? 'recap:${recap!.period.key}'
+          : 'connection:${connection!.pairKey}';
+}
+
+/// Advanced stats: calculates recaps, connections, forecast and bounce-back
+/// from the stored days when asked, and keeps the results until a past day or a
+/// habit changes. See docs/advanced_stats.md.
+class InsightsProvider extends ChangeNotifier {
+  InsightsProvider({
+    required this.store,
+    required bool Function() readHasPlus,
+    required this.canBuyPlus,
+    Box<Day>? daysBox,
+    DateTime Function()? clock,
+  }) : _readHasPlus = readHasPlus,
+       _clock = clock ?? DateTime.now,
+       _daysBox = daysBox ?? Hive.box<Day>('days') {
+    _hadPlus = hasPlus;
+    _daySubscription = _daysBox.watch().listen((event) {
+      // today never counts, and it is written on every tap
+      if (event.key != dateKey(_clock())) _changed();
+    });
+  }
+
+  final InsightsStore store;
+  final bool Function() _readHasPlus;
+
+  /// Whether this platform has a store to buy Plus in.
+  final bool canBuyPlus;
+  final DateTime Function() _clock;
+  final Box<Day> _daysBox;
+  late final StreamSubscription<BoxEvent> _daySubscription;
+
+  HabitProvider? _habitProvider;
+  int? _habitsStamp;
+  bool _disposed = false;
+  bool _changeScheduled = false;
+  bool _hadPlus = false;
+  bool _warm = false;
+
+  /// The number of times the history was built, for tests.
+  @visibleForTesting
+  int builds = 0;
+
+  bool get hasPlus => _readHasPlus();
+
+  /// Nothing of Insights shows to people who can't use or buy it.
+  bool get visible => hasPlus || canBuyPlus;
+
+  void attachHabitProvider(HabitProvider provider) {
+    if (identical(_habitProvider, provider)) return;
+    _habitProvider?.removeListener(_onHabitsChanged);
+    _habitProvider = provider..addListener(_onHabitsChanged);
+    _habitsStamp = _stampOf(provider.habits);
+    _clear();
+  }
+
+  // HabitProvider notifies on every tap. Only what the results depend on
+  // drops them; the days themselves are watched above.
+  void _onHabitsChanged() {
+    final stamp = _stampOf(_habitProvider!.habits);
+    if (stamp == _habitsStamp) return;
+    _habitsStamp = stamp;
+    _changed();
+  }
+
+  static int _stampOf(List<Habit> habits) => Object.hashAll([
+    for (final h in habits)
+      Object.hash(
+        h.id,
+        h.name,
+        h.iconPath,
+        h.isDeleted,
+        h.isPaused,
+        Object.hashAll(h.pausedRanges),
+        h.createdAt,
+        h.optional,
+        h.scheduleType,
+        h.weeklyTarget,
+        h.monthlyTarget,
+        Object.hashAll(h.selectedDaysAWeek),
+        Object.hashAll(h.selectedDaysAMonth),
+        h.customAppearance.length,
+        h.customAppearance.isEmpty ? null : h.customAppearance.first,
+      ),
+  ]);
+
+  // a merge writes many days at once, so they share one redraw
+  void _changed() {
+    _clear();
+    if (_changeScheduled) return;
+    _changeScheduled = true;
+    scheduleMicrotask(() {
+      _changeScheduled = false;
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  void _clear() {
+    _history = null;
+    _recaps = null;
+    _connections.clear();
+    _forecast = null;
+    _milestone = null;
+    _bounceBack = null;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _daySubscription.cancel();
+    _habitProvider?.removeListener(_onHabitsChanged);
+    super.dispose();
+  }
+
+  /// Call after the paywall closed or the app resumed.
+  void refreshAccess() {
+    if (hasPlus == _hadPlus) return;
+    _hadPlus = hasPlus;
+    notifyListeners();
+  }
+
+  // ─── Results ──────────────────────────────────────────────
+
+  InsightHistory? _history;
+  RecapAnalyzer? _recaps;
+  final Map<DateTime, ConnectionReport> _connections = {};
+  ({MonthForecast? value})? _forecast;
+  ({MilestoneForecast? value})? _milestone;
+  ({BounceBack? value})? _bounceBack;
+
+  InsightHistory get history {
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    if (_history != null && _history!.today != today) _clear();
+    if (_history == null) builds++;
+    return _history ??= InsightHistory.build(
+      days: _daysBox.values,
+      habits: _habitProvider?.habits ?? const [],
+      today: today,
+    );
+  }
+
+  RecapAnalyzer get recaps {
+    final h = history;
+    return _recaps ??= RecapAnalyzer(h);
+  }
+
+  Recap? get latestRecap {
+    final period = recaps.latest;
+    return period == null ? null : recaps.recap(period);
+  }
+
+  /// Connections as they stand this month.
+  ConnectionReport get connections => connectionsAt(history.today);
+
+  /// Connections as they stood when the month of [date] began, without the
+  /// hidden ones.
+  ConnectionReport connectionsAt(DateTime date) {
+    final h = history;
+    final end = monthStart(date);
+    final report = _connections.putIfAbsent(
+      end,
+      () => ConnectionAnalyzer.analyze(h, end),
+    );
+    final hidden = store.hiddenPairs;
+    if (hidden.isEmpty) return report;
+    return ConnectionReport(
+      from: report.from,
+      to: report.to,
+      connections:
+          report.connections.where((c) => !hidden.contains(c.pairKey)).toList(),
+      closestDays: report.closestDays,
+    );
+  }
+
+  /// Whether hiding a connection is why some of this month's don't show.
+  bool get hasHiddenConnections {
+    final shown = connections.connections.length;
+    return (_connections[monthStart(history.today)]?.connections.length ?? 0) >
+        shown;
+  }
+
+  /// Null for a habit that isn't there any more.
+  ConnectionStatus? statusFor(int habitId) {
+    final habit = history.habits[habitId];
+    if (habit == null) return null;
+    if (InsightHistory.scheduleOf(habit) != InsightSchedule.fixed) {
+      return ConnectionStatus.anyDay;
+    }
+    final report = connections;
+    if (report.forHabit(habitId).isNotEmpty) return ConnectionStatus.found;
+    final days = report.closestDays[habitId] ?? 0;
+    return days < ConnectionAnalyzer.minSharedDays
+        ? ConnectionStatus.tooFewDays
+        : ConnectionStatus.nothingFound;
+  }
+
+  MonthForecast? get forecast {
+    final h = history;
+    return (_forecast ??= (
+          value: ForecastAnalyzer.month(
+            h,
+            preferredId: _lastMonthRecap?.habitOfPeriod?.habitId,
+          ),
+        ))
+        .value;
+  }
+
+  Recap? get _lastMonthRecap => recaps.recap(
+    RecapPeriod.month(history.today.year, history.today.month).previous,
+  );
+
+  MilestoneForecast? get milestone {
+    final h = history;
+    return (_milestone ??= (value: ForecastAnalyzer.milestone(h))).value;
+  }
+
+  BounceBack? get bounceBack {
+    final h = history;
+    return (_bounceBack ??= (value: BounceBackAnalyzer.analyze(h))).value;
+  }
+
+  // ─── News ─────────────────────────────────────────────────
+
+  bool get _recapIsNew {
+    final period = recaps.latest;
+    return period != null && !store.recapSeen(period.key);
+  }
+
+  /// Unseen among the ones Insights shows.
+  Iterable<HabitConnection> get _newConnections => connections.connections
+      .take(maxShownConnections)
+      .where((c) => !store.connectionSeen(c.pairKey));
+
+  static const int maxShownConnections = 3;
+
+  /// The "New" tag on the Calendar card, for people with Plus.
+  bool get hasNews => hasPlus && (_recapIsNew || _newConnections.isNotEmpty);
+
+  /// Works out the news for Home after its first frame, so opening the app
+  /// never waits for it.
+  void warmUp() {
+    if (_warm || _habitProvider?.isInitialized != true) return;
+    _warm = true;
+    // touching it fills the cache
+    homeNews(freeCardAllowed: true);
+    notifyListeners();
+  }
+
+  /// The one thing to show on Home, or null. Without Plus only a recap, and
+  /// only while the support-ask rules allow it ([freeCardAllowed]).
+  InsightNews? homeNews({required bool freeCardAllowed}) {
+    if (!_warm || !visible) return null;
+    final plus = hasPlus;
+    if (!plus && !freeCardAllowed) return null;
+    if (_recapIsNew) {
+      final news = InsightNews.recap(latestRecap!);
+      if (store.cardAllowed(news.id)) return news;
+    }
+    if (!plus) return null;
+    for (final c in _newConnections) {
+      final news = InsightNews.connection(c);
+      if (store.cardAllowed(news.id)) return news;
+    }
+    return null;
+  }
+
+  void noteCardShown(InsightNews news) => store.noteCardShown(news.id);
+
+  void dismissCard(InsightNews news) {
+    store.closeCard(news.id);
+    notifyListeners();
+  }
+
+  /// Opening Insights: the current recap and connections are no longer new.
+  void markAllSeen() {
+    final hadNews = _recapIsNew || _newConnections.isNotEmpty;
+    final period = recaps.latest;
+    if (period != null) store.markRecapSeen(period.key);
+    store.markConnectionsSeen(
+      connections.connections.take(maxShownConnections).map((c) => c.pairKey),
+    );
+    if (hadNews) notifyListeners();
+  }
+
+  void markRecapSeen(RecapPeriod period) {
+    if (period != recaps.latest || store.recapSeen(period.key)) return;
+    store.markRecapSeen(period.key);
+    notifyListeners();
+  }
+
+  void markConnectionSeen(HabitConnection connection) {
+    if (store.connectionSeen(connection.pairKey)) return;
+    store.markConnectionsSeen([connection.pairKey]);
+    notifyListeners();
+  }
+
+  void hideConnection(HabitConnection connection) {
+    store.hidePair(connection.pairKey);
+    notifyListeners();
+  }
+
+  void showHiddenConnections() {
+    store.showAllPairs();
+    notifyListeners();
+  }
+}

@@ -1,0 +1,115 @@
+# Habitt v2 — Advanced Stats (Insights)
+
+Part of Habitt Plus: habit connections, monthly and yearly recaps, a forecast and
+how quickly the user is back after a miss. The stats that existed before stay free.
+Specs: [`openspec/changes/add-advanced-stats`](../openspec/changes/add-advanced-stats).
+
+Everything is **calculated on the device from the stored days, every time**. No result
+is saved, synced or backed up, so editing an old day simply gives new numbers.
+
+## Trying it
+
+| Build option | What it does |
+|---|---|
+| `--dart-define=ADVANCED_STATS=true` | Turns the feature on (`kAdvancedStatsEnabled`). Off by default until Plus ships |
+| `--dart-define=PREVIEW_PLUS=true` | Shows the Plus version without a subscription. Ignored in release builds |
+
+With the flag off nothing is registered, calculated or shown.
+
+## Where things are
+
+| File | Purpose |
+|---|---|
+| `lib/services/insights/insight_history.dart` | The past days in one form that everything below reads |
+| `lib/services/insights/insight_connections.dart` | Which habits go together |
+| `lib/services/insights/insight_recap.dart` | Month and year recaps, the past recaps list |
+| `lib/services/insights/insight_forecast.dart` | Month range and next streak milestone |
+| `lib/services/insights/insight_bounce_back.dart` | Coming back after a miss |
+| `lib/services/insights/insights_store.dart` | Seen, dismissed and hidden flags (SharedPreferences) |
+| `lib/providers/insights_provider.dart` | Lazy results, cache, what is new, access |
+| `lib/pages/insights/`, `lib/widgets/insights/` | Screens |
+
+The analyzers are pure Dart without a clock or storage, tested in
+`test/services/insights/`.
+
+## Reading the history
+
+- **Logged day:** at least one habit has progress. Days the app fills in by itself are
+  stored with nothing done, so "a stored day" never means "a used day".
+  `Day.isAutoCreated` can't be used: it is local and gets lost in a backup.
+- **Planned:** scheduled by that day's own copy, on or after the day the habit was
+  created, and not paused **on that day**. Pausing a habit today leaves its past alone.
+  The streak code treats a habit that is paused now as never planned, so a recap can
+  differ slightly from it.
+- A completion on a day that wasn't planned counts as completed, never as planned.
+- Deleted habits are left out (but a day they were used on is a logged day). Old
+  `skipped` days are neither planned nor completed. A reached lighter goal is completed.
+- **Today is never included.**
+- **Any-day habits** (N times a week or month, no fixed days) have no comparable days.
+  Recaps use their target, everything else leaves them out.
+
+`InsightsProvider` builds the history when a screen asks, and drops it when a past day
+is written (`daysBox.watch`), when a habit's schedule, pause, name or the like changes,
+and at midnight. Writes to today are ignored.
+
+## Connections
+
+For two fixed-day habits, over the 180 days before the 1st of this month, counting only
+logged days on which both were planned:
+
+| Check | Value |
+|---|---|
+| Shared planned days | ≥ 28 |
+| Days with and days without the first habit | ≥ 8 each |
+| Gap in how often the second is done | ≥ 20 points |
+| Both halves of the period | same direction |
+| Chance | Fisher exact, two-sided, p ≤ 0.01 / number of compared pairs |
+| Stands out | ≥ 20 points beyond the average gap the two have with the other habits |
+
+A pair shows once, in the direction with the larger gap. Insights shows the top 3.
+
+**Why so strict.** Simulated users with 8 unrelated habits, checked monthly for 18
+months: about 8 % ever see a connection that isn't there (1,000 users, the test fails
+above 10 %). A real 40-point link is found for 99 %, typically after 4 months. The first
+idea (28 days in 90, 20 points) would have shown a false one to 63 %.
+
+**Known limit.** If someone has strong good and bad days overall, their habits really do
+move together and some of it gets through. The text therefore says what happens on the
+same days and never that one habit causes the other. Keep it that way in every language.
+
+## Recaps
+
+Available from the first day after the period.
+
+| Rule | Month | Year |
+|---|---|---|
+| No recap | 0 logged days | under 30 |
+| Quiet: only most done, completed and the days | under 10 | – |
+| Compared with the period before | both ≥ 10 | both ≥ 60 |
+| Planned times to be habit of the month / year | ≥ 8 | ≥ 30 |
+
+- **Habit of the month:** completion rate plus half of the improvement on the month
+  before, at least 50 %, not optional. Ties: more completions, then habit order.
+- **What changed:** 10 points or more, up to three. Under 5 points overall is "about the
+  same".
+- **Any-day habits:** completions up to the target, out of the target. A week belongs to
+  the month it ends in, and only whole weeks the habit was active count.
+- **Months without a logged day** are left out of a year's planned days and shown empty.
+- **Longest streak** is the best of one habit inside the period, with the app's rule (two
+  misses in a row are forgiven).
+- In January the yearly recap comes first; December's is in the list.
+
+## Forecast
+
+Fixed-day habits with 28 planned days in the last 56. The range is what is done plus the
+middle 80 % of a beta-binomial for the days left, so it gets wider with less data. It is
+hidden when it spans more than half of the month. For the last habit of the month, else
+the most completed one. The streak milestone (7, 14, 30, 60, 100, 200, 365, then yearly)
+is the soonest within 31 days.
+
+## After a miss
+
+Over 180 days, counted in **planned** days, so three fixed days a week isn't slow by
+definition. A pause or an unused month ends a miss without counting it. A miss that is
+still running counts from the third planned day. Needs 10 misses; the slowest habit is
+named from 5 of its own, if it takes at least one planned day longer than average.
