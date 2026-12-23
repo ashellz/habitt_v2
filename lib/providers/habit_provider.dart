@@ -330,9 +330,7 @@ class HabitProvider extends ChangeNotifier {
   /// Taken before the merge, handed to [resyncRemindersAfterMerge] after it.
   Map<int, HabitReminderState> reminderStateSnapshot() {
     final today = _normalizeDate(DateTime.now());
-    return {
-      for (final habit in habits) habit.id: _reminderState(habit, today),
-    };
+    return {for (final habit in habits) habit.id: _reminderState(habit, today)};
   }
 
   HabitReminderState _reminderState(Habit habit, DateTime today) => (
@@ -1432,7 +1430,8 @@ class HabitProvider extends ChangeNotifier {
           if (habit.effectiveAmount <= 0) {
             return sum;
           }
-          return sum + (habit.amountCompleted / habit.effectiveAmount).clamp(0.0, 1.0);
+          return sum +
+              (habit.amountCompleted / habit.effectiveAmount).clamp(0.0, 1.0);
         }
 
         if (habit.tracksDuration) {
@@ -1440,7 +1439,10 @@ class HabitProvider extends ChangeNotifier {
             return sum;
           }
           return sum +
-              (habit.durationCompleted / habit.effectiveDuration).clamp(0.0, 1.0);
+              (habit.durationCompleted / habit.effectiveDuration).clamp(
+                0.0,
+                1.0,
+              );
         }
 
         return sum;
@@ -1628,6 +1630,22 @@ class HabitProvider extends ChangeNotifier {
     // Scheduels notifications for added habit
     syncSingleHabitNotifications(habit);
 
+    notifyListeners();
+  }
+
+  /// Takes back habits onboarding just created, when the user steps back from
+  /// the first completion. Unlike [removeHabit] nothing is left behind.
+  Future<void> discardOnboardingHabits(List<Habit> discarded) async {
+    for (final habit in discarded) {
+      habitStatsProvider?.removeHabit(habit.id);
+      onHabitDeactivated?.call(habit.id);
+      await habit.deleteHabit();
+      updateHabitInDB(habit);
+      await NotificationService.cancelHabitNotifications(habit);
+      habits.remove(habit);
+      if (habit.isInBox) await habit.delete();
+    }
+    refreshTodaysHabits(notify: false);
     notifyListeners();
   }
 
@@ -1961,13 +1979,7 @@ class HabitProvider extends ChangeNotifier {
     // Completed from the notification's button, not in-app — stay silent.
     // Pass the queued day: the main page may show another day, and a "Done"
     // tapped before midnight can be drained after it.
-    completeHabit(
-      id,
-      context,
-      stateProvider,
-      playSound: false,
-      day: daySimple,
-    );
+    completeHabit(id, context, stateProvider, playSound: false, day: daySimple);
   }
 
   /// Applies a change made on the watch (docs/watch_app.md) to the

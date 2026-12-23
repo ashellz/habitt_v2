@@ -1876,47 +1876,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get youreDoingGreat => 'Harika gidiyorsun!';
 
   @override
-  String get onboardingStep1Title => 'Gerçekten kalıcı olan alışkanlıklar kur';
-
-  @override
-  String get onboardingStep1Subtitle =>
-      'İlerlemeni takip et. Tutarlı kal. Zaman içindeki gelişimini gör.';
-
-  @override
-  String get onboardingStep2Title => 'Alışkanlıklarını kendi tarzında takip et';
-
-  @override
-  String get onboardingStep2Subtitle =>
-      'Tekrarları say, süreyi ölç ya da alışkanlığı basitçe tamamlandı olarak işaretle.';
-
-  @override
-  String get onboardingStep3Title => 'Gerçek tutarlılığını gör';
-
-  @override
-  String get onboardingStep3Subtitle =>
-      'Seriler, güç, haftalık oran ve ilerleme içgörüleri tek bir yerde.';
-
-  @override
-  String get onboardingStep4Title => 'Yolunda kal';
-
-  @override
-  String get onboardingStep4Subtitle =>
-      'Sabah, öğle ve gün sonu hatırlatıcıları tam kontrolle.';
-
-  @override
   String get getStarted => 'Başla';
-
-  @override
-  String get onboardingDemoHabitStudying => 'Ders çalışma';
-
-  @override
-  String get onboardingDemoHabitBrushTeeth => 'Diş fırçalama';
-
-  @override
-  String get onboardingDemoHabitReadBook => 'Kitap okuma';
-
-  @override
-  String get onboardingDemoHabitPushUps => 'Şınav';
 
   @override
   String get supportDeveloper =>
@@ -4534,4 +4494,245 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get supportAskTitle => 'Habitt\'i sevdin mi?';
+
+  @override
+  String get onboardingWelcomeTitle =>
+      'Hesap yok.\nReklam yok.\nAlışkanlıkların telefonunda kalır.';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Yedekleme isteğe bağlı ve şifrelidir.';
+
+  @override
+  String get onboardingPickTitle => 'Alışkanlıklarını seç';
+
+  @override
+  String get onboardingPickSubtitle =>
+      'İki veya üç taneyle başla. İstediğin zaman yenilerini ekleyebilirsin.';
+
+  @override
+  String get onboardingAddOwn => 'Kendin ekle';
+
+  @override
+  String get onboardingYourOwn => 'Senin eklediklerin';
+
+  @override
+  String get onboardingPopular => 'Popüler';
+
+  @override
+  String onboardingSelectedCount(int count) {
+    return '$count seçildi';
+  }
+
+  @override
+  String get onboardingJustExploring => 'Sadece göz at';
+
+  @override
+  String get onboardingSetupTitle => 'Onları ayarla';
+
+  @override
+  String get onboardingSetupSubtitle =>
+      'Bunları senin için doldurduk. Değiştirmek için dokun.';
+
+  @override
+  String get onboardingGoal => 'Hedef';
+
+  @override
+  String get onboardingTime => 'Saat';
+
+  @override
+  String get onboardingRepeat => 'Tekrar';
+
+  @override
+  String get onboardingEveryDay => 'Her gün';
+
+  @override
+  String onboardingDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingSyncWith(String source) {
+    return '$source ile senkronize et';
+  }
+
+  @override
+  String onboardingHealthCaption(String source) {
+    return 'Habitt\'i açtığında $source üzerinden doldurulur.';
+  }
+
+  @override
+  String get onboardingDailyGoal => 'Günlük hedef';
+
+  @override
+  String get onboardingSetTime => 'Saat ayarla';
+
+  @override
+  String get onboardingPartOfDay => 'Veya günün bir bölümü';
+
+  @override
+  String get onboardingRemindTitle => 'Hatırlatıcı ister misin?';
+
+  @override
+  String get onboardingRemindSubtitle =>
+      'Her alışkanlık için ayarladığın saatte bir kez.';
+
+  @override
+  String get onboardingRemindMe => 'Hatırlat';
+
+  @override
+  String get onboardingDeniedTitle => 'Bildirimler kapalı';
+
+  @override
+  String get onboardingDeniedSubtitle => 'Alışkanlıkların onlarsız da çalışır.';
+
+  @override
+  String get onboardingDeniedCardTitle => 'Fikrini mi değiştirdin?';
+
+  @override
+  String get onboardingDeniedCardDesc =>
+      'Telefonunun Ayarlar kısmından aç. Habitt ayarladığın saatleri korur.';
+
+  @override
+  String get onboardingBreakTitle => 'Serini genelde ne bozar?';
+
+  @override
+  String get onboardingBreakSubtitle =>
+      'Birini seç, Habitt kendini ona göre ayarlasın.';
+
+  @override
+  String get onboardingBreakForgetting => 'Unutmak';
+
+  @override
+  String get onboardingBreakForgettingDesc => 'Aklımdan çıkıp gidiyor';
+
+  @override
+  String get onboardingBreakNoPlan => 'Günlük plan olmaması';
+
+  @override
+  String get onboardingBreakNoPlanDesc => 'Ne zaman sığdıracağımı bilemiyorum';
+
+  @override
+  String get onboardingBreakLowEnergy => 'Düşük enerji veya yoğun bir gün';
+
+  @override
+  String get onboardingBreakLowEnergyDesc => 'Tam hedef gözüme çok geliyor';
+
+  @override
+  String get onboardingBreakMissed => 'Kaçan bir gün bir haftaya dönüşüyor';
+
+  @override
+  String get onboardingBreakMissedDesc => 'Yeniden başlamak zor geliyor';
+
+  @override
+  String get onboardingNoneOfThese => 'Hiçbiri';
+
+  @override
+  String get onboardingAlarmTitle => 'Sen harekete geçene kadar çalar';
+
+  @override
+  String get onboardingAlarmSubtitle =>
+      'Alarm sen kapatana kadar çalmaya devam eder. Kaçıramayacağın alışkanlıklar için en iyisi.';
+
+  @override
+  String get onboardingAlarmSubtitleShort =>
+      'Alarm, sen kapatana kadar çalmaya devam eder.';
+
+  @override
+  String get onboardingAlarmNeedsTitle => 'Alarmlar için bildirim gerekir';
+
+  @override
+  String get onboardingAlarmNeedsDesc =>
+      'İzin ver ve hangi alışkanlıkların çalacağını seç.';
+
+  @override
+  String get onboardingAllow => 'İzin ver';
+
+  @override
+  String get onboardingAlarm => 'Alarm';
+
+  @override
+  String get onboardingPlanTitle => 'Gününü plan olarak gör';
+
+  @override
+  String get onboardingPlanSubtitle =>
+      'Saati olan alışkanlıklar sabahtan akşama sıralanır.';
+
+  @override
+  String get onboardingUsePlan => 'Plan görünümünü kullan';
+
+  @override
+  String get onboardingKeepList => 'Listede kal';
+
+  @override
+  String get onboardingLighterTitle => 'Yoğun günler için daha hafif bir hedef';
+
+  @override
+  String get onboardingLighterSubtitle =>
+      'Bugünün hedefini düşür ve serini koru. Normal hedefin aynı kalır.';
+
+  @override
+  String get onboardingShorterStillCounts =>
+      'Daha kısa bir seans da tamamlanmış sayılır.';
+
+  @override
+  String get onboardingMissedTitle => 'Bir kez kaçır, iki kez değil';
+
+  @override
+  String get onboardingMissedSubtitle =>
+      'Akşamları Habitt, geride kaldığın bir alışkanlık için daha küçük bir hedef sunar.';
+
+  @override
+  String get onboardingMissedSubtitleInApp =>
+      'Akşamları Habitt\'i aç; geride kaldığın bir alışkanlık için daha küçük bir hedef sunar.';
+
+  @override
+  String onboardingOnePerDay(String time) {
+    return 'Günde en fazla bir kez, $time saatinde.';
+  }
+
+  @override
+  String get onboardingFirstTitle => 'İlkini şimdi yap';
+
+  @override
+  String get onboardingFirstSubtitle =>
+      'Bir bardak su, bir sayfa; bugün zaten yaptığın her şey sayılır.';
+
+  @override
+  String get onboardingFirstHint =>
+      'Kaydetmek için daireye dokun. Tek seferde tamamlamak için basılı tut.';
+
+  @override
+  String get onboardingNotYet => 'Henüz değil';
+
+  @override
+  String get onboardingDoneTitle => 'İlki tamam!';
+
+  @override
+  String onboardingDoneDesc(int streak, String habit) {
+    return '$habit serinin $streak. günü.';
+  }
+
+  @override
+  String get onboardingStart => 'Başla';
+
+  @override
+  String get log => 'Kaydet';
+
+  @override
+  String get logHowMuchToday => 'Bugün şimdiye kadar ne kadar?';
+
+  @override
+  String get logHowMuchThatDay => 'O gün ne kadar?';
+
+  @override
+  String logOfTarget(String target) {
+    return '/ $target';
+  }
 }

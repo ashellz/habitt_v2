@@ -1884,47 +1884,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get youreDoingGreat => 'Você está indo muito bem!';
 
   @override
-  String get onboardingStep1Title => 'Crie hábitos que realmente se mantêm';
-
-  @override
-  String get onboardingStep1Subtitle =>
-      'Acompanhe seu progresso. Mantenha a consistência. Veja seu crescimento ao longo do tempo.';
-
-  @override
-  String get onboardingStep2Title => 'Acompanhe hábitos do seu jeito';
-
-  @override
-  String get onboardingStep2Subtitle =>
-      'Conte repetições, meça a duração ou simplesmente marque o hábito como concluído.';
-
-  @override
-  String get onboardingStep3Title => 'Veja sua consistência real';
-
-  @override
-  String get onboardingStep3Subtitle =>
-      'Sequências, força, proporção semanal e insights de progresso em um só lugar.';
-
-  @override
-  String get onboardingStep4Title => 'Mantenha-se no caminho';
-
-  @override
-  String get onboardingStep4Subtitle =>
-      'Lembretes de manhã, no meio do dia e no fim do dia, com controle total.';
-
-  @override
   String get getStarted => 'Começar';
-
-  @override
-  String get onboardingDemoHabitStudying => 'Estudar';
-
-  @override
-  String get onboardingDemoHabitBrushTeeth => 'Escovar os dentes';
-
-  @override
-  String get onboardingDemoHabitReadBook => 'Ler um livro';
-
-  @override
-  String get onboardingDemoHabitPushUps => 'Flexões';
 
   @override
   String get supportDeveloper =>
@@ -4558,4 +4518,245 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get supportAskTitle => 'Gostando do Habitt?';
+
+  @override
+  String get onboardingWelcomeTitle =>
+      'Sem conta.\nSem anúncios.\nSeus hábitos ficam no seu celular.';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'O backup é opcional e criptografado.';
+
+  @override
+  String get onboardingPickTitle => 'Escolha seus hábitos';
+
+  @override
+  String get onboardingPickSubtitle =>
+      'Comece com dois ou três. Você pode adicionar mais quando quiser.';
+
+  @override
+  String get onboardingAddOwn => 'Criar o seu';
+
+  @override
+  String get onboardingYourOwn => 'Seus hábitos';
+
+  @override
+  String get onboardingPopular => 'Populares';
+
+  @override
+  String onboardingSelectedCount(int count) {
+    return '$count selecionados';
+  }
+
+  @override
+  String get onboardingJustExploring => 'Só explorando';
+
+  @override
+  String get onboardingSetupTitle => 'Configure-os';
+
+  @override
+  String get onboardingSetupSubtitle =>
+      'Já preenchemos isso. Toque em qualquer item para mudar.';
+
+  @override
+  String get onboardingGoal => 'Meta';
+
+  @override
+  String get onboardingTime => 'Horário';
+
+  @override
+  String get onboardingRepeat => 'Repetir';
+
+  @override
+  String get onboardingEveryDay => 'Todo dia';
+
+  @override
+  String onboardingDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingSyncWith(String source) {
+    return 'Sincronizar com $source';
+  }
+
+  @override
+  String onboardingHealthCaption(String source) {
+    return 'Preenche a partir do $source quando você abre o Habitt.';
+  }
+
+  @override
+  String get onboardingDailyGoal => 'Meta diária';
+
+  @override
+  String get onboardingSetTime => 'Definir horário';
+
+  @override
+  String get onboardingPartOfDay => 'Ou uma parte do dia';
+
+  @override
+  String get onboardingRemindTitle => 'Quer um lembrete?';
+
+  @override
+  String get onboardingRemindSubtitle =>
+      'Um por hábito, no horário que você definir.';
+
+  @override
+  String get onboardingRemindMe => 'Lembrar';
+
+  @override
+  String get onboardingDeniedTitle => 'As notificações estão desativadas';
+
+  @override
+  String get onboardingDeniedSubtitle => 'Seus hábitos funcionam sem elas.';
+
+  @override
+  String get onboardingDeniedCardTitle => 'Mudou de ideia?';
+
+  @override
+  String get onboardingDeniedCardDesc =>
+      'Ative nas Configurações do celular. O Habitt mantém os horários que você definiu.';
+
+  @override
+  String get onboardingBreakTitle => 'O que costuma quebrar sua sequência?';
+
+  @override
+  String get onboardingBreakSubtitle =>
+      'Escolha uma opção e o Habitt se adapta a ela.';
+
+  @override
+  String get onboardingBreakForgetting => 'Esquecer';
+
+  @override
+  String get onboardingBreakForgettingDesc => 'Acabo esquecendo';
+
+  @override
+  String get onboardingBreakNoPlan => 'Sem plano para o dia';
+
+  @override
+  String get onboardingBreakNoPlanDesc => 'Não sei quando encaixar';
+
+  @override
+  String get onboardingBreakLowEnergy => 'Pouca energia ou dia corrido';
+
+  @override
+  String get onboardingBreakLowEnergyDesc => 'A meta completa parece demais';
+
+  @override
+  String get onboardingBreakMissed => 'Um dia perdido vira uma semana';
+
+  @override
+  String get onboardingBreakMissedDesc => 'Difícil recomeçar';
+
+  @override
+  String get onboardingNoneOfThese => 'Nenhuma dessas';
+
+  @override
+  String get onboardingAlarmTitle => 'Tocar até você agir';
+
+  @override
+  String get onboardingAlarmSubtitle =>
+      'O alarme continua tocando até você dispensar. Ideal para hábitos que não pode perder.';
+
+  @override
+  String get onboardingAlarmSubtitleShort =>
+      'Um alarme continua tocando até você dispensar.';
+
+  @override
+  String get onboardingAlarmNeedsTitle => 'Alarmes precisam de notificações';
+
+  @override
+  String get onboardingAlarmNeedsDesc =>
+      'Permita e escolha quais hábitos devem tocar.';
+
+  @override
+  String get onboardingAllow => 'Permitir';
+
+  @override
+  String get onboardingAlarm => 'Alarme';
+
+  @override
+  String get onboardingPlanTitle => 'Veja seu dia como um plano';
+
+  @override
+  String get onboardingPlanSubtitle =>
+      'Hábitos com horário se alinham da manhã à noite.';
+
+  @override
+  String get onboardingUsePlan => 'Usar plano';
+
+  @override
+  String get onboardingKeepList => 'Manter lista';
+
+  @override
+  String get onboardingLighterTitle => 'Uma meta mais leve para dias corridos';
+
+  @override
+  String get onboardingLighterSubtitle =>
+      'Baixe a meta de hoje e mantenha sua sequência. Sua meta normal continua.';
+
+  @override
+  String get onboardingShorterStillCounts =>
+      'Uma sessão mais curta também conta como concluída.';
+
+  @override
+  String get onboardingMissedTitle => 'Falhe uma vez, não duas';
+
+  @override
+  String get onboardingMissedSubtitle =>
+      'À noite, o Habitt oferece uma meta menor para um hábito atrasado.';
+
+  @override
+  String get onboardingMissedSubtitleInApp =>
+      'À noite, abra o Habitt para ver uma meta menor para um hábito atrasado.';
+
+  @override
+  String onboardingOnePerDay(String time) {
+    return 'No máximo um por dia, às $time.';
+  }
+
+  @override
+  String get onboardingFirstTitle => 'Faça o primeiro agora';
+
+  @override
+  String get onboardingFirstSubtitle =>
+      'Um copo d\'água, uma página, tudo o que você já fez hoje conta.';
+
+  @override
+  String get onboardingFirstHint =>
+      'Toque no círculo para registrar. Segure para concluir de vez.';
+
+  @override
+  String get onboardingNotYet => 'Ainda não';
+
+  @override
+  String get onboardingDoneTitle => 'Primeiro concluído!';
+
+  @override
+  String onboardingDoneDesc(int streak, String habit) {
+    return 'Dia $streak da sua sequência de $habit.';
+  }
+
+  @override
+  String get onboardingStart => 'Começar';
+
+  @override
+  String get log => 'Registrar';
+
+  @override
+  String get logHowMuchToday => 'Quanto até agora hoje?';
+
+  @override
+  String get logHowMuchThatDay => 'Quanto naquele dia?';
+
+  @override
+  String logOfTarget(String target) {
+    return 'de $target';
+  }
 }
