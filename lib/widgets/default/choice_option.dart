@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/widgets/default/animated_checkbox.dart';
 import 'package:habitt/widgets/default/animated_radio.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +11,8 @@ class ChoiceOption<T> extends StatelessWidget {
     super.key,
     required this.icon,
     this.tinted = true,
+    this.iconColor,
+    this.checkbox = false,
     required this.title,
     required this.desc,
     required this.value,
@@ -22,6 +25,12 @@ class ChoiceOption<T> extends StatelessWidget {
 
   /// In the text colour; logos (Habitt Sync, Drive, iCloud) keep their own.
   final bool tinted;
+
+  /// Tint other than the text colour.
+  final Color? iconColor;
+
+  /// A checkbox instead of the radio, where several can be picked.
+  final bool checkbox;
   final String title;
   final String desc;
   final T value;
@@ -67,7 +76,10 @@ class ChoiceOption<T> extends StatelessWidget {
                   height: iconSize,
                   colorFilter:
                       tinted
-                          ? ColorFilter.mode(cp.text, BlendMode.srcIn)
+                          ? ColorFilter.mode(
+                            iconColor ?? cp.text,
+                            BlendMode.srcIn,
+                          )
                           : null,
                 ),
               ),
@@ -91,11 +103,17 @@ class ChoiceOption<T> extends StatelessWidget {
                   ],
                 ),
               ),
-              AnimatedRadio<T>(
-                value: value,
-                groupValue: groupValue,
-                onChanged: onSelect,
-              ),
+              checkbox
+                  ? AnimatedCheckbox(
+                    size: 24,
+                    value: isSelected,
+                    onChanged: (_) => onSelect(value),
+                  )
+                  : AnimatedRadio<T>(
+                    value: value,
+                    groupValue: groupValue,
+                    onChanged: onSelect,
+                  ),
             ],
           ),
         ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/default/choice_option.dart';
 import 'package:habitt/widgets/onboarding/onboarding_scaffold.dart';
+import 'package:provider/provider.dart';
 
 /// What usually breaks a streak, each with its own answer screen.
 enum StreakBreaker { forgetting, noPlan, lowEnergy, missedDay }
@@ -10,43 +12,49 @@ class QuestionStep extends StatelessWidget {
   const QuestionStep({
     super.key,
     required this.selected,
-    required this.onSelect,
+    required this.onToggle,
     required this.onBack,
     required this.onNext,
     required this.onNone,
   });
 
-  final StreakBreaker? selected;
-  final ValueChanged<StreakBreaker> onSelect;
+  final Set<StreakBreaker> selected;
+  final ValueChanged<StreakBreaker> onToggle;
   final VoidCallback onBack;
   final VoidCallback onNext;
   final VoidCallback onNone;
 
   @override
   Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
+    // the streak icon brings its own colours
     final options = [
       (
         StreakBreaker.forgetting,
         'notifications',
+        cp.orange,
         loc.onboardingBreakForgetting,
         loc.onboardingBreakForgettingDesc,
       ),
       (
         StreakBreaker.noPlan,
         'calendar',
+        const Color(0xFF3B8CF0),
         loc.onboardingBreakNoPlan,
         loc.onboardingBreakNoPlanDesc,
       ),
       (
         StreakBreaker.lowEnergy,
         'decrease',
+        const Color(0xFF8B6CF0),
         loc.onboardingBreakLowEnergy,
         loc.onboardingBreakLowEnergyDesc,
       ),
       (
         StreakBreaker.missedDay,
         'streak',
+        null,
         loc.onboardingBreakMissed,
         loc.onboardingBreakMissedDesc,
       ),
@@ -57,23 +65,24 @@ class QuestionStep extends StatelessWidget {
       onBack: onBack,
       title: loc.onboardingBreakTitle,
       subtitle: loc.onboardingBreakSubtitle,
-      primaryLabel: loc.next,
-      onPrimary: selected == null ? null : onNext,
+      primaryLabel: selected.isEmpty ? null : loc.next,
+      onPrimary: onNext,
       secondaryLabel: loc.onboardingNoneOfThese,
       onSecondary: onNone,
       children: [
-        for (final (value, icon, title, desc) in options)
+        for (final (value, icon, color, title, desc) in options)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: ChoiceOption<StreakBreaker?>(
+            child: ChoiceOption<bool>(
               icon: icon,
+              tinted: color != null,
+              iconColor: color,
+              checkbox: true,
               title: title,
               desc: desc,
-              value: value,
-              groupValue: selected,
-              onSelect: (v) {
-                if (v != null) onSelect(v);
-              },
+              value: true,
+              groupValue: selected.contains(value),
+              onSelect: (_) => onToggle(value),
             ),
           ),
       ],

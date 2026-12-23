@@ -51,6 +51,44 @@ void main() {
     await text(tester, 'Remind me');
   }
 
+  testWidgets('the steps slide while the progress bar stays put', (
+    tester,
+  ) async {
+    await start(tester);
+    await toPick(tester);
+    await text(tester, 'Drink water');
+    final title = tester.getTopLeft(find.text('Pick your habits'));
+    final bar = tester.getRect(find.byType(LinearProgressIndicator));
+
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    final moving = tester.getTopLeft(find.text('Pick your habits'));
+    expect(moving.dx, lessThan(title.dx));
+    expect(moving.dy, title.dy);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(tester.getRect(find.byType(LinearProgressIndicator)), bar);
+    final value =
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value!;
+    expect(value, inExclusiveRange(0.2, 0.4));
+    await harness.settle(tester);
+  });
+
+  testWidgets('the system back goes one step back', (tester) async {
+    await start(tester);
+    await toPick(tester);
+
+    await tester.binding.handlePopRoute();
+    await harness.settle(tester);
+    expect(find.text('Pick your habits'), findsNothing);
+    expect(find.text('Get started'), findsOneWidget);
+  });
+
   testWidgets('"Just exploring" finishes with no habits', (tester) async {
     await start(tester);
     await toPick(tester);
@@ -75,7 +113,7 @@ void main() {
     // prefilled, and editable in place
     expect(find.text('10 dl'), findsOneWidget);
     expect(find.text('5 pages'), findsOneWidget);
-    expect(find.text('Every day'), findsNWidgets(2));
+    expect(find.text('Daily'), findsNWidgets(2));
     await tap(tester, find.byKey(const Key('goal-drinkWater')));
     await tap(tester, find.byKey(const Key('stepperPlus')));
     await text(tester, 'Done');
@@ -159,6 +197,25 @@ void main() {
     expect(find.text('Alarms need notifications'), findsOneWidget);
     await text(tester, 'Not now');
     expect(harness.liveHabits.every((h) => !h.notificationsEnabled), isTrue);
+  });
+
+  testWidgets('every picked reason gets its answer, in order', (tester) async {
+    await start(tester);
+    await toQuestion(tester);
+    expect(find.text('Next'), findsNothing);
+    await text(tester, 'One missed day becomes a week');
+    await text(tester, 'Forgetting');
+    await text(tester, 'Low energy or a busy day');
+    await text(tester, 'Low energy or a busy day');
+    await text(tester, 'Next');
+
+    expect(find.text('Ring until you act'), findsOneWidget);
+    await text(tester, 'Next');
+    expect(find.byKey(const Key('checkInSwitch')), findsOneWidget);
+    expect(harness.liveHabits, isEmpty);
+    await text(tester, 'Next');
+    expect(find.text('Do the first one now'), findsOneWidget);
+    expect(harness.liveHabits, hasLength(2));
   });
 
   testWidgets('the plan answer turns the plan view on', (tester) async {

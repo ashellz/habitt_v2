@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/util/format_minutes_of_day.dart';
 import 'package:habitt/util/health_source_name.dart';
 import 'package:habitt/util/onboarding_draft.dart';
+import 'package:habitt/widgets/default/health_connect_icon.dart';
 import 'package:habitt/widgets/default/new_default_switch.dart';
 import 'package:habitt/widgets/onboarding/onboarding_scaffold.dart';
 import 'package:habitt/widgets/onboarding/setup_dialogs.dart';
@@ -58,7 +61,7 @@ class _SetupStepState extends State<SetupStep> {
       ScheduleType.monthly => draft.monthDays.length,
       _ => 0,
     };
-    return days == 0 ? loc.onboardingEveryDay : loc.onboardingDaysCount(days);
+    return days == 0 ? loc.daily : loc.onboardingDaysCount(days);
   }
 
   Future<void> _edit(Future<void> Function() dialog) async {
@@ -152,7 +155,14 @@ class _SetupStepState extends State<SetupStep> {
                     Row(
                       spacing: 12,
                       children: [
-                        Icon(Icons.favorite_rounded, size: 20, color: cp.main),
+                        // the logo of the store this device syncs with
+                        defaultTargetPlatform == TargetPlatform.iOS
+                            ? SvgPicture.asset(
+                              'assets/images/widget-images/apple-health.svg',
+                              width: 24,
+                              height: 24,
+                            )
+                            : const HealthConnectIcon(size: 24),
                         Expanded(
                           child: Text(
                             loc.onboardingSyncWith(healthSourceName()),

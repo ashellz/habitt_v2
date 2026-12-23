@@ -8224,12 +8224,6 @@ abstract class AppLocalizations {
   /// Very short value in a narrow tile
   ///
   /// In en, this message translates to:
-  /// **'Every day'**
-  String get onboardingEveryDay;
-
-  /// Very short value in a narrow tile
-  ///
-  /// In en, this message translates to:
   /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String onboardingDaysCount(int count);
 
@@ -8314,7 +8308,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBreakSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pick one and Habitt sets itself up for it.'**
+  /// **'Pick all that apply and Habitt sets itself up for them.'**
   String get onboardingBreakSubtitle;
 
   /// No description provided for @onboardingBreakForgetting.

@@ -173,7 +173,7 @@ extension PremadeHabitTypeLocalizedName on PremadeHabitType {
       case PremadeHabitType.totalCalories:
         return l10n.premadeHabitTotalCalories;
       case PremadeHabitType.steps:
-        return capitalizeFirst(l10n.steps);
+        return l10n.healthMetricSteps;
     }
   }
 }

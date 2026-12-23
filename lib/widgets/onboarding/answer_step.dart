@@ -11,12 +11,11 @@ import 'package:habitt/widgets/onboarding/notification_preview.dart';
 import 'package:habitt/widgets/onboarding/onboarding_scaffold.dart';
 import 'package:provider/provider.dart';
 
-const double _answerProgress = 0.8;
-
 /// "It slips my mind": habits can ring like an alarm.
 class AlarmAnswerStep extends StatefulWidget {
   const AlarmAnswerStep({
     super.key,
+    required this.progress,
     required this.drafts,
     required this.notificationsOn,
     required this.onAlarmChanged,
@@ -25,6 +24,7 @@ class AlarmAnswerStep extends StatefulWidget {
     required this.onNext,
   });
 
+  final double progress;
   final List<OnboardingDraft> drafts;
   final bool notificationsOn;
   final Future<void> Function(OnboardingDraft draft, bool value) onAlarmChanged;
@@ -44,7 +44,7 @@ class _AlarmAnswerStepState extends State<AlarmAnswerStep> {
 
     if (!widget.notificationsOn) {
       return OnboardingScaffold(
-        progress: _answerProgress,
+        progress: widget.progress,
         onBack: widget.onBack,
         title: loc.onboardingAlarmTitle,
         subtitle: loc.onboardingAlarmSubtitleShort,
@@ -65,7 +65,7 @@ class _AlarmAnswerStepState extends State<AlarmAnswerStep> {
     final first = widget.drafts.first;
 
     return OnboardingScaffold(
-      progress: _answerProgress,
+      progress: widget.progress,
       onBack: widget.onBack,
       title: loc.onboardingAlarmTitle,
       subtitle: loc.onboardingAlarmSubtitle,
@@ -196,12 +196,14 @@ class _AlarmPreview extends StatelessWidget {
 class PlanAnswerStep extends StatelessWidget {
   const PlanAnswerStep({
     super.key,
+    required this.progress,
     required this.drafts,
     required this.onUsePlan,
     required this.onKeepList,
     required this.onBack,
   });
 
+  final double progress;
   final List<OnboardingDraft> drafts;
   final VoidCallback onUsePlan;
   final VoidCallback onKeepList;
@@ -215,7 +217,7 @@ class PlanAnswerStep extends StatelessWidget {
       ..sort((a, b) => a.reminderMinutes.compareTo(b.reminderMinutes));
 
     return OnboardingScaffold(
-      progress: _answerProgress,
+      progress: progress,
       onBack: onBack,
       title: loc.onboardingPlanTitle,
       subtitle: loc.onboardingPlanSubtitle,
@@ -329,8 +331,8 @@ class _LighterDayExampleState extends State<LighterDayExample> {
       ),
     );
 
+    // not filled: the goal pill inside is that grey already
     return OnboardingCard(
-      filled: true,
       padding: const EdgeInsets.all(16),
       child: Column(
         spacing: 12,
@@ -378,10 +380,12 @@ class _LighterDayExampleState extends State<LighterDayExample> {
 class LighterAnswerStep extends StatelessWidget {
   const LighterAnswerStep({
     super.key,
+    required this.progress,
     required this.onBack,
     required this.onNext,
   });
 
+  final double progress;
   final VoidCallback onBack;
   final VoidCallback onNext;
 
@@ -390,7 +394,7 @@ class LighterAnswerStep extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
 
     return OnboardingScaffold(
-      progress: _answerProgress,
+      progress: progress,
       onBack: onBack,
       title: loc.onboardingLighterTitle,
       subtitle: loc.onboardingLighterSubtitle,
@@ -405,6 +409,7 @@ class LighterAnswerStep extends StatelessWidget {
 class MissedAnswerStep extends StatelessWidget {
   const MissedAnswerStep({
     super.key,
+    required this.progress,
     required this.notificationsOn,
     required this.checkInEnabled,
     required this.onCheckInChanged,
@@ -412,6 +417,7 @@ class MissedAnswerStep extends StatelessWidget {
     required this.onNext,
   });
 
+  final double progress;
   final bool notificationsOn;
   final bool checkInEnabled;
   final ValueChanged<bool> onCheckInChanged;
@@ -428,7 +434,7 @@ class MissedAnswerStep extends StatelessWidget {
     );
 
     return OnboardingScaffold(
-      progress: _answerProgress,
+      progress: progress,
       onBack: onBack,
       title: loc.onboardingMissedTitle,
       subtitle:

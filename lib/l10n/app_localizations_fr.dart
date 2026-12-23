@@ -5026,9 +5026,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingRepeat => 'Répéter';
 
   @override
-  String get onboardingEveryDay => 'Chaque jour';
-
-  @override
   String onboardingDaysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5085,7 +5082,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingBreakSubtitle =>
-      'Choisis une option et Habitt s\'adapte.';
+      'Choisis tout ce qui s\'applique et Habitt s\'adapte.';
 
   @override
   String get onboardingBreakForgetting => 'L\'oubli';

@@ -38,7 +38,6 @@ class OnboardingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
-    final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: cp.bg,
@@ -46,56 +45,11 @@ class OnboardingScaffold extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 44,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    // the arrow lines up with the text below, its tap area
-                    // reaches into the side padding
-                    Transform.translate(
-                      offset: const Offset(-12, 0),
-                      child: Semantics(
-                        button: true,
-                        label: loc.back,
-                        child: GestureDetector(
-                          key: const Key('onboardingBack'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onBack,
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 18,
-                              color: cp.text,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(100),
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: progress),
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          builder:
-                              (_, value, __) => LinearProgressIndicator(
-                                value: value,
-                                minHeight: 6,
-                                color: cp.main,
-                                backgroundColor: cp.border,
-                              ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 28),
-                  ],
-                ),
-              ),
+            // stays in place while the steps slide under it
+            Hero(
+              tag: 'onboardingHeader',
+              flightShuttleBuilder: _flyHeader,
+              child: _OnboardingHeader(progress: progress, onBack: onBack),
             ),
             Expanded(
               child: ListView(
@@ -157,6 +111,99 @@ class OnboardingScaffold extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Only the bar moves during a step change, from the old value to the new one.
+Widget _flyHeader(
+  BuildContext context,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext fromContext,
+  BuildContext toContext,
+) {
+  _OnboardingHeader header(BuildContext hero) =>
+      (hero.widget as Hero).child as _OnboardingHeader;
+
+  final from = header(fromContext);
+  final to = header(toContext);
+  // the animation runs from 1 to 0 on the way back
+  final push = direction == HeroFlightDirection.push;
+  final tween = Tween(
+    begin: push ? from.progress : to.progress,
+    end: push ? to.progress : from.progress,
+  ).chain(CurveTween(curve: Curves.easeInOut));
+
+  return Material(
+    type: MaterialType.transparency,
+    child: AnimatedBuilder(
+      animation: animation,
+      builder:
+          (_, __) => _OnboardingHeader(
+            progress: tween.evaluate(animation),
+            onBack: to.onBack,
+          ),
+    ),
+  );
+}
+
+/// The back button and the progress bar.
+class _OnboardingHeader extends StatelessWidget {
+  const _OnboardingHeader({required this.progress, required this.onBack});
+
+  final double progress;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+
+    return SizedBox(
+      height: 44,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            // the arrow lines up with the text below, its tap area
+            // reaches into the side padding
+            Transform.translate(
+              offset: const Offset(-12, 0),
+              child: Semantics(
+                button: true,
+                label: loc.back,
+                child: GestureDetector(
+                  key: const Key('onboardingBack'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onBack,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                      color: cp.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  color: cp.main,
+                  backgroundColor: cp.border,
+                ),
+              ),
+            ),
+            const SizedBox(width: 28),
           ],
         ),
       ),

@@ -102,7 +102,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get colorfulInterface => 'Šarolik interfejs';
 
   @override
-  String get complete => 'Kompletno';
+  String get complete => 'Završeno';
 
   @override
   String get completed => 'Završeno';
@@ -4989,9 +4989,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get onboardingRepeat => 'Ponavljanje';
 
   @override
-  String get onboardingEveryDay => 'Svaki dan';
-
-  @override
   String onboardingDaysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5050,7 +5047,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get onboardingBreakSubtitle =>
-      'Odaberi jedno i Habitt će se prilagoditi.';
+      'Odaberi sve što odgovara i Habitt će se sam podesiti za njih.';
 
   @override
   String get onboardingBreakForgetting => 'Zaboravljanje';
@@ -5143,7 +5140,7 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get onboardingFirstTitle => 'Uradi prvu sada';
+  String get onboardingFirstTitle => 'Uradi prvu naviku sada';
 
   @override
   String get onboardingFirstSubtitle =>
@@ -5151,7 +5148,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get onboardingFirstHint =>
-      'Dodirni krug za unos. Zadrži da odmah završiš.';
+      'Dodirni krug za unos. Drži krug da odmah završiš.';
 
   @override
   String get onboardingNotYet => 'Ne još';

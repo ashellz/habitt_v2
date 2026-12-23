@@ -16,6 +16,8 @@ import 'package:habitt/widgets/default/selectable_weekdays.dart';
 import 'package:habitt/widgets/default/value_stepper.dart';
 import 'package:habitt/widgets/habit_details/new/editable/dialogs/day_schedule_flow.dart';
 import 'package:habitt/widgets/habit_details/new/editable/dialogs/schedule_time_picker_dialog.dart';
+import 'package:habitt/widgets/habit_details/new/editable/schedule_time_column.dart';
+import 'package:habitt/widgets/habit_details/new/editable/schedule_time_field.dart';
 import 'package:provider/provider.dart';
 
 // which number the goal tile and dialog work on
@@ -207,36 +209,50 @@ class _TimeDialogState extends State<_TimeDialog> {
     Navigator.of(context).pop();
   }
 
-  Widget _timeRow(String label, int minutes, {required bool start}) {
+  // the fields as the habit sheet shows them: a specific time on one line, a
+  // range side by side. Faded while a part of the day is picked instead
+  Widget _times(AppLocalizations loc) {
     final cp = context.watch<ColorProvider>();
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(label, style: TextStyle(color: cp.text, fontSize: 16)),
-        ),
-        GestureDetector(
-          onTap: () => _pick(start: start),
-          child: Container(
-            width: 120,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: cp.field,
-              border: Border.all(color: cp.border),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Text(
-              formatMinutesOfDay(context, minutes),
-              style: TextStyle(
-                color: _part == null ? cp.text : cp.lightGreyText,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+
+    return Opacity(
+      opacity: _part == null ? 1 : 0.5,
+      child:
+          _isRange
+              ? Row(
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: ScheduleTimeColumn(
+                      label: loc.startsAt,
+                      minutes: _start,
+                      onTap: () => _pick(start: true),
+                    ),
+                  ),
+                  Expanded(
+                    child: ScheduleTimeColumn(
+                      label: loc.endsAt,
+                      minutes: _end,
+                      onTap: () => _pick(start: false),
+                    ),
+                  ),
+                ],
+              )
+              : Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    loc.startsAt,
+                    style: TextStyle(
+                      color: cp.isDark ? cp.greyText : cp.lightGreyText,
+                      fontSize: 13,
+                    ),
+                  ),
+                  ScheduleTimeField(
+                    minutes: _start,
+                    onTap: () => _pick(start: true),
+                  ),
+                ],
               ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -257,7 +273,9 @@ class _TimeDialogState extends State<_TimeDialog> {
         child: NewDefaultButton(
           height: 46,
           isGradient: false,
-          color: selected ? cp.main : cp.secondaryButton,
+          // a chip, not to be mistaken for the Back button
+          color: selected ? cp.main : cp.field,
+          borderColor: selected ? cp.main : cp.border,
           textStyle: TextStyle(
             color: selected ? cp.bg : cp.text,
             fontSize: 16,
@@ -272,6 +290,7 @@ class _TimeDialogState extends State<_TimeDialog> {
     return NewDefaultDialog(
       title: _isRange ? loc.setTimeRange : loc.onboardingSetTime,
       primaryButtonLabel: loc.done,
+      primaryButtonEnabled: _part != null || !_isRange || _start != _end,
       secondaryButtonLabel: loc.back,
       onPrimaryButtonPressed: _save,
       child: Column(
@@ -289,11 +308,12 @@ class _TimeDialogState extends State<_TimeDialog> {
                   _part = null;
                 }),
           ),
-          if (_isRange) ...[
-            _timeRow(loc.startTimeLabel, _start, start: true),
-            _timeRow(loc.endTimeLabel, _end, start: false),
-          ] else
-            _timeRow(loc.onboardingTime, _start, start: true),
+          _times(loc),
+          if (_part == null && _isRange && _start == _end)
+            Text(
+              loc.timeRangeSameTimes,
+              style: TextStyle(color: cp.error, fontSize: 13),
+            ),
           Text(
             loc.onboardingPartOfDay,
             style: TextStyle(color: cp.greyText, fontSize: 14),

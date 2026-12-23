@@ -2913,10 +2913,6 @@
   "@onboardingRepeat": {
     "description": "Tiny label and dialog title: how often a habit repeats"
   },
-  "onboardingEveryDay": "Every day",
-  "@onboardingEveryDay": {
-    "description": "Very short value in a narrow tile"
-  },
   "onboardingDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
   "@onboardingDaysCount": {
     "description": "Very short value in a narrow tile",
@@ -2964,7 +2960,7 @@
   "onboardingDeniedCardTitle": "Changed your mind?",
   "onboardingDeniedCardDesc": "Turn them on in your phone’s Settings. Habitt keeps the times you set.",
   "onboardingBreakTitle": "What usually breaks your streak?",
-  "onboardingBreakSubtitle": "Pick one and Habitt sets itself up for it.",
+  "onboardingBreakSubtitle": "Pick all that apply and Habitt sets itself up for them.",
   "onboardingBreakForgetting": "Forgetting",
   "onboardingBreakForgettingDesc": "It slips my mind",
   "onboardingBreakNoPlan": "No plan for the day",

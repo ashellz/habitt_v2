@@ -106,6 +106,7 @@ Reuse these before drawing something new.
 | Button | `NewDefaultButton`: 52 high, 36 small, 44 inside a banner |
 | Round button | `NewCircleButton`: 46, border |
 | Two to four options | `MultipleOptionSelector`: 46, or 32 `compact` beside a title |
+| Options with a description | `ChoiceOption` cards: a radio to pick one, a checkbox to pick several |
 | Small stat | `StatCard`: 34 icon circle (icon or habit emoji), label 13, value 16, optional grey line under it. In a pair use `InsightGrid`: one column on narrow screens or with large text |
 | Large stat | `CompletionRate`: 44 icon circle, value 22, label 16 |
 | Bars over time | `CompletionBarChart`: the current bar in full `main`, the others faded |

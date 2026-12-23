@@ -4987,9 +4987,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingRepeat => 'Tekrar';
 
   @override
-  String get onboardingEveryDay => 'Her gün';
-
-  @override
   String onboardingDaysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5047,7 +5044,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingBreakSubtitle =>
-      'Birini seç, Habitt kendini ona göre ayarlasın.';
+      'Sana uyanların hepsini seç, Habitt kendini bunlara göre ayarlasın.';
 
   @override
   String get onboardingBreakForgetting => 'Unutmak';

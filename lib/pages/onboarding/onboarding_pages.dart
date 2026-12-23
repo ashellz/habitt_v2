@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/premade_habit_template.dart';
@@ -13,6 +14,7 @@ import 'package:habitt/util/onboarding_draft.dart';
 import 'package:habitt/util/onboarding_services.dart';
 import 'package:habitt/widgets/onboarding/answer_step.dart';
 import 'package:habitt/widgets/onboarding/first_step.dart';
+import 'package:habitt/widgets/onboarding/onboarding_slide_page.dart';
 import 'package:habitt/widgets/onboarding/pick_step.dart';
 import 'package:habitt/widgets/onboarding/question_step.dart';
 import 'package:habitt/widgets/onboarding/remind_step.dart';
@@ -30,7 +32,11 @@ enum _Step {
   remind,
   denied,
   question,
-  answer,
+  // one per StreakBreaker, in its order
+  answerForgetting,
+  answerNoPlan,
+  answerLowEnergy,
+  answerMissedDay,
   // the paywall goes here once Plus ships
   first,
   done,
@@ -61,7 +67,8 @@ class _OnboardingPagesState extends State<OnboardingPages> {
 
   bool _remindersOn = false;
   bool _askedAlarmPermissions = false;
-  StreakBreaker? _breaker;
+  final Set<StreakBreaker> _breakers = {};
+  bool _chosePlan = false;
 
   // the habits as created for the first completion step
   List<Habit> _created = [];
@@ -69,6 +76,10 @@ class _OnboardingPagesState extends State<OnboardingPages> {
   Timer? _celebrate;
   HabitProvider? _habits;
   bool _busy = false;
+
+  // the steps have a navigator of their own, for real page transitions
+  final _navigator = GlobalKey<NavigatorState>();
+  final _heroes = MaterialApp.createMaterialHeroController();
 
   _Step get _step => _history.last;
 
@@ -85,6 +96,7 @@ class _OnboardingPagesState extends State<OnboardingPages> {
   void dispose() {
     _celebrate?.cancel();
     _habits?.removeListener(_checkCompletion);
+    _heroes.dispose();
     super.dispose();
   }
 
@@ -98,6 +110,33 @@ class _OnboardingPagesState extends State<OnboardingPages> {
     if (_step == _Step.first) await _discard();
     if (!mounted) return;
     setState(() => _history.removeLast());
+  }
+
+  void _toggleBreaker(StreakBreaker value) {
+    setState(() {
+      if (!_breakers.remove(value)) _breakers.add(value);
+    });
+  }
+
+  List<StreakBreaker> get _picked =>
+      StreakBreaker.values.where(_breakers.contains).toList();
+
+  /// The answer to the next picked reason after [current], then the habits.
+  void _nextAnswer([StreakBreaker? current]) {
+    // the plan answer was taken back together with its reason
+    if (current == null && _chosePlan && !_breakers.contains(StreakBreaker.noPlan)) {
+      _chosePlan = false;
+      context.read<PreferencesProvider>().setShowPlanView(false);
+    }
+    final next =
+        _picked
+            .where((b) => current == null || b.index > current.index)
+            .firstOrNull;
+    if (next == null) {
+      _createHabits();
+    } else {
+      _go(_Step.values[_Step.answerForgetting.index + next.index]);
+    }
   }
 
   void _toggle(PremadeHabitTemplate template) {
@@ -222,6 +261,7 @@ class _OnboardingPagesState extends State<OnboardingPages> {
   void _checkCompletion() {
     if (!mounted || _step != _Step.first || _celebrate != null) return;
     if (!_created.any((h) => h.completed)) return;
+    HapticFeedback.mediumImpact();
     // the card gets to finish its own animation first
     _celebrate = Timer(const Duration(milliseconds: 700), () {
       _celebrate = null;
@@ -250,44 +290,57 @@ class _OnboardingPagesState extends State<OnboardingPages> {
     ).pushReplacement(MaterialPageRoute(builder: (_) => const HomePage()));
   }
 
-  Widget _answer() {
-    switch (_breaker!) {
+  Widget _answer(StreakBreaker breaker) {
+    // the bar keeps moving through the answers, "first" fills it
+    final progress =
+        0.8 + 0.2 * (_picked.indexOf(breaker) + 1) / (_picked.length + 1);
+    void next() => _nextAnswer(breaker);
+
+    switch (breaker) {
       case StreakBreaker.forgetting:
         return AlarmAnswerStep(
+          progress: progress,
           drafts: _drafts,
           notificationsOn: _remindersOn,
           onAlarmChanged: _setAlarm,
           onAllow: _allowAlarms,
           onBack: _back,
-          onNext: _createHabits,
+          onNext: next,
         );
       case StreakBreaker.noPlan:
         void choose(bool plan) {
+          _chosePlan = plan;
           context.read<PreferencesProvider>().setShowPlanView(plan);
-          _createHabits();
+          next();
         }
         return PlanAnswerStep(
+          progress: progress,
           drafts: _drafts,
           onUsePlan: () => choose(true),
           onKeepList: () => choose(false),
           onBack: _back,
         );
       case StreakBreaker.lowEnergy:
-        return LighterAnswerStep(onBack: _back, onNext: _createHabits);
+        return LighterAnswerStep(
+          progress: progress,
+          onBack: _back,
+          onNext: next,
+        );
       case StreakBreaker.missedDay:
         final notifications = context.watch<NotificationsProvider>();
         return MissedAnswerStep(
+          progress: progress,
           notificationsOn: _remindersOn,
           checkInEnabled: notifications.goalCheckInSetting,
           onCheckInChanged: notifications.setGoalCheckInEnabled,
           onBack: _back,
-          onNext: _createHabits,
+          onNext: next,
         );
     }
   }
 
-  Widget _page() {
-    switch (_step) {
+  Widget _content(_Step step) {
+    switch (step) {
       case _Step.language:
         return ChooseAppLanguage(onNext: () => _go(_Step.welcome));
       case _Step.welcome:
@@ -331,18 +384,54 @@ class _OnboardingPagesState extends State<OnboardingPages> {
         );
       case _Step.question:
         return QuestionStep(
-          selected: _breaker,
-          onSelect: (value) => setState(() => _breaker = value),
+          selected: _breakers,
+          onToggle: _toggleBreaker,
           onBack: _back,
-          onNext: () => _go(_Step.answer),
-          onNone: _createHabits,
+          onNext: _nextAnswer,
+          onNone: () {
+            _breakers.clear();
+            _nextAnswer();
+          },
         );
-      case _Step.answer:
-        return _answer();
+      case _Step.answerForgetting:
+        return _answer(StreakBreaker.forgetting);
+      case _Step.answerNoPlan:
+        return _answer(StreakBreaker.noPlan);
+      case _Step.answerLowEnergy:
+        return _answer(StreakBreaker.lowEnergy);
+      case _Step.answerMissedDay:
+        return _answer(StreakBreaker.missedDay);
       case _Step.first:
         return FirstStep(habits: _created, onBack: _back, onNotYet: _finish);
       case _Step.done:
         return DoneStep(habit: _completed!, onStart: _finish);
+    }
+  }
+
+  Page<void> _page(_Step step) {
+    final key = ValueKey(step);
+    final child = _content(step);
+    return switch (step) {
+      _Step.language || _Step.welcome => MaterialPage(key: key, child: child),
+      // no swiping back from the celebration
+      _Step.done => MaterialPage(key: key, canPop: false, child: child),
+      _ => OnboardingSlidePage(key: key, child: child),
+    };
+  }
+
+  void _systemBack() {
+    // a sheet or page a step opened closes first
+    Route<dynamic>? top;
+    _navigator.currentState?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    if (top != null && top!.settings is! Page) {
+      _navigator.currentState!.maybePop();
+    } else if (_step == _Step.done) {
+      _finish();
+    } else {
+      _back();
     }
   }
 
@@ -352,16 +441,20 @@ class _OnboardingPagesState extends State<OnboardingPages> {
       // after the celebration there's nothing to go back to
       canPop: _history.length == 1,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (_step == _Step.done) {
-          _finish();
-        } else {
-          _back();
-        }
+        if (!didPop) _systemBack();
       },
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
-        child: KeyedSubtree(key: ValueKey(_step), child: _page()),
+      child: HeroControllerScope(
+        controller: _heroes,
+        child: Navigator(
+          key: _navigator,
+          pages: [for (final step in _history) _page(step)],
+          // the swipe back on iOS removes a page by itself
+          onDidRemovePage: (page) {
+            if (_history.length > 1 && page.key == ValueKey(_step)) {
+              setState(() => _history.removeLast());
+            }
+          },
+        ),
       ),
     );
   }
