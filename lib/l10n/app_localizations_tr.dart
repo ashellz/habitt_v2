@@ -1642,9 +1642,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu alışkanlıkta gerçekten tutarlı olmaya başladın. Kendini biraz daha zorlamak için isteğe bağlı olmaktan çıkarmayı düşün. Bu alışkanlığı şimdi güncellemek ister misin?';
 
   @override
-  String get getPremium => 'Projeyi destekle';
-
-  @override
   String get enjoyAllBenefits => 'Uygulamanın tüm avantajlarından yararlan';
 
   @override
@@ -1879,10 +1876,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get getStarted => 'Başla';
 
   @override
-  String get supportDeveloper =>
-      'Uygulamanın ücretsiz kalmasına ve büyümesine destek ol';
-
-  @override
   String get autoBackup => 'Otomatik senkronizasyon ve yedekleme';
 
   @override
@@ -2070,40 +2063,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Destekçi olarak veya tek seferlik bağış yaparak Habitt\'e destek ol';
-
-  @override
-  String get paywallCustomScheduling => 'Özel alışkanlık planlama';
-
-  @override
-  String get paywallPerHabitNotifications => 'Alışkanlık bazlı bildirimler';
-
-  @override
-  String get paywallImprovementSuggestions => 'Alışkanlık geliştirme önerileri';
-
-  @override
-  String get paywallCloudBackupSync => 'Bulut yedekleme ve senkronizasyon';
+      'Reklam yok, takip yok. Tek seferlik bir bağış Habitt\'in devam etmesine yardımcı olur.';
 
   @override
   String get paywallBestValue => 'En iyi değer';
 
   @override
-  String get paywallMostPopular => 'En popüler';
-
-  @override
-  String get paywallUpgradeNow => 'Şimdi destekle';
-
-  @override
-  String get paywallManageSubscription => 'Desteği yönet';
-
-  @override
-  String get paywallCancel => 'Desteklemeyi bırak';
-
-  @override
-  String get paywallDowngrade => 'Desteği azalt';
-
-  @override
-  String get paywallUpgrade => 'Desteği artır';
+  String get paywallManageSubscription => 'Yönet';
 
   @override
   String get currentPlan => 'Mevcut plan';
@@ -2114,37 +2080,19 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get paywallYearly => 'Yıllık Destekçi';
+  String get paywallYearly => 'Yıllık';
 
   @override
-  String get paywallMonthly => 'Aylık Destekçi';
+  String get paywallMonthly => 'Aylık';
 
   @override
-  String get paywallLifetime => 'Ömür Boyu Destekçi';
-
-  @override
-  String get paywallSixMonths => '6 Aylık Destekçi';
-
-  @override
-  String get paywallThreeMonths => '3 Aylık Destekçi';
-
-  @override
-  String get paywallWeekly => 'Haftalık Destekçi';
+  String get paywallLifetime => 'Ömür boyu';
 
   @override
   String get paywallPerYear => '/ yıl';
 
   @override
   String get paywallPerMonth => '/ ay';
-
-  @override
-  String get paywallPerSixMonths => '/ 6 ayda bir';
-
-  @override
-  String get paywallPerThreeMonths => '/ 3 ayda bir';
-
-  @override
-  String get paywallPerWeek => '/ hafta';
 
   @override
   String get paywallOneTimePurchase => 'Tek seferlik ödeme';
@@ -2644,12 +2592,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get optional => 'İsteğe bağlı';
-
-  @override
-  String get becomeASupporter => 'Destekçi ol';
-
-  @override
-  String get or => 'veya';
 
   @override
   String get buyMeACoffee => 'Bana kahve ısmarla';
@@ -3509,10 +3451,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Habitt\'i desteklediğin için teşekkürler';
 
   @override
-  String get supporterThankYouDesc =>
-      'Habitt\'in reklamsız şekilde devam etmesine yardımcı oluyorsun.';
-
-  @override
   String get supportMilestoneText =>
       'Serinin keyfini mi çıkarıyorsun? Desteğin Habitt\'i ayakta tutar.';
 
@@ -3542,7 +3480,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Temalar ve bulut yedekleme herkes için ücretsiz. Destekçiler Habitt\'in devam etmesine yardımcı olur.';
+      'Bulut yedekleme herkes için ücretsiz. Destekçiler Habitt\'in devam etmesine yardımcı olur.';
 
   @override
   String get supportNotNow => 'Şimdi değil';
@@ -3639,7 +3577,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get whatsNewThemesDesc =>
-      'Yeni vurgu renkleriyle Habitt\'i sana özel yap, herkes için ücretsiz.';
+      'Yeni vurgu renkleriyle Habitt\'i sana özel yap.';
 
   @override
   String get scheduleReminderTitle => 'Hatırlatıcını güncelleyelim mi?';
@@ -4487,10 +4425,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habittSyncEnded =>
-      'Habitt Sync artık Habitt Plus\'ın bir parçası. Kullanmaya devam etmek için Habitt\'i güncelleyin.';
-
-  @override
-  String get habittSyncUpdate => 'Güncelle';
+      'Duraklatıldı. Gerçek zamanlı senkronizasyon artık Habitt Plus\'ın bir parçası.';
 
   @override
   String get supportAskTitle => 'Habitt\'i sevdin mi?';
@@ -4505,7 +4440,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get insightsNew => 'Yeni';
 
   @override
-  String get insightsPlus => 'Destekçiler';
+  String get insightsPlus => 'Plus';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4868,7 +4803,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ayının nereye gittiği ve bir günü kaçırdıktan sonra ne kadar hızlı geri döndüğün.';
 
   @override
-  String get insightsUnlock => 'Destekle';
+  String get insightsUnlock => 'Kilidi aç';
 
   @override
   String get insightsStaysFree =>
@@ -5178,4 +5113,155 @@ class AppLocalizationsTr extends AppLocalizations {
   String logOfTarget(String target) {
     return '/ $target';
   }
+
+  @override
+  String get plusUpgradeTo => 'Yükselt:';
+
+  @override
+  String get plusTagline => 'Daha fazla kontrolle daha güçlü alışkanlıklar kur';
+
+  @override
+  String get plusOnboardingDesc =>
+      'Habitt ücretsiz. Plus sana daha fazlasını sunar:';
+
+  @override
+  String get plusSyncEndedDesc =>
+      'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus\'ın bir parçası. Alışkanlıkların bu cihazda kalır, senkronize edilen verilerin en az 30 gün saklanır.';
+
+  @override
+  String get plusBenefitSync => 'Gerçek zamanlı senkronizasyon';
+
+  @override
+  String get plusBenefitInsights => 'Gelişmiş istatistikler';
+
+  @override
+  String get plusBenefitThemes => 'Tüm temalar';
+
+  @override
+  String get plusBenefitSounds => 'Tüm hatırlatıcı sesleri';
+
+  @override
+  String plusSave(int percent) {
+    return '%$percent tasarruf';
+  }
+
+  @override
+  String plusTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün ücretsiz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plusTermsTrialYearly(String trial, String price) {
+    return '$trial, sonra yılda $price. İstediğin zaman iptal et.';
+  }
+
+  @override
+  String plusTermsTrialMonthly(String trial, String price) {
+    return '$trial, sonra ayda $price. İstediğin zaman iptal et.';
+  }
+
+  @override
+  String plusTermsYearly(String price) {
+    return 'Yılda $price. İstediğin zaman iptal et.';
+  }
+
+  @override
+  String plusTermsMonthly(String price) {
+    return 'Ayda $price. İstediğin zaman iptal et.';
+  }
+
+  @override
+  String get plusTermsLifetime => 'Bir kez öde, hep senin olsun.';
+
+  @override
+  String get plusTry => 'Ücretsiz dene';
+
+  @override
+  String get plusSubscribe => 'Abone ol';
+
+  @override
+  String get plusBuy => 'Satın al';
+
+  @override
+  String get plusLogIn => 'Zaten abone misin? Giriş yap';
+
+  @override
+  String get plusNotFound => 'Habitt Plus satın alımı bulunamadı.';
+
+  @override
+  String get plusFailed => 'Olmadı. Lütfen tekrar dene.';
+
+  @override
+  String get plusPending =>
+      'Ödemen hâlâ işleniyor. Tamamlanır tamamlanmaz Plus açılacak.';
+
+  @override
+  String get plusWelcome => 'Habitt Plus’a hoş geldin';
+
+  @override
+  String get plusGet => 'Habitt Plus’a geç';
+
+  @override
+  String get plusCardDesc => 'Uygulamanın tüm avantajlarından yararlan';
+
+  @override
+  String get plusActiveDesc => 'Her şey açık. Teşekkürler!';
+
+  @override
+  String plusEndsOn(String date) {
+    return '$date tarihinde sona erer';
+  }
+
+  @override
+  String get plusThanksDesc =>
+      'Desteğin artık Habitt Plus’ı da içeriyor: gerçek zamanlı senkronizasyon, gelişmiş istatistikler, tüm temalar ve tüm hatırlatıcı sesleri.';
+
+  @override
+  String get plusOnPhone =>
+      'iPhone veya Android telefonundaki Habitt’te aynı hesapla abone ol, senkronizasyon burada devam etsin.';
+
+  @override
+  String get plusNeeded => 'Habitt Plus gerekir';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus\'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin $date tarihinde sunucularımızdan silinir.';
+  }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden $date tarihinde Habitt Plus\'ın bir parçası olacak. O zamana kadar eskisi gibi çalışır. Alışkanlıkların her zaman bu cihazda kalır.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return '$date tarihine kadar ücretsiz';
+  }
+
+  @override
+  String get plusDevicesTitle => 'Plus tüm cihazlarında';
+
+  @override
+  String get plusDevicesDesc => 'Her birinde aynı hesapla giriş yap.';
+
+  @override
+  String plusDevicesSignedIn(String account) {
+    return '$account olarak giriş yapıldı';
+  }
+
+  @override
+  String get plusDevicesSignedInApple => 'Apple ile giriş yapıldı';
+
+  @override
+  String get plusDevicesSignedInDesc =>
+      'Plus’ı orada da kullanmak için diğer cihazlarında bu hesapla giriş yap.';
+
+  @override
+  String get plusNotFoundAccount =>
+      'Bu hesapta Habitt Plus yok. Satın aldığın telefonda bu hesapla giriş yap.';
 }

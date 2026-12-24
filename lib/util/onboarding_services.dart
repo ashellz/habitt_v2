@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/providers/health_provider.dart';
 import 'package:habitt/providers/notifications_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/notification_service.dart';
+import 'package:habitt/services/plus_store.dart';
 import 'package:habitt/util/onboarding_draft.dart';
 import 'package:habitt/util/premade_health_sync.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
@@ -12,7 +15,7 @@ import 'package:habitt/widgets/dialogs/premade_health_sync_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
-/// The OS permissions and Health access onboarding asks for, apart from the
+/// The OS permissions, Health access and store onboarding asks for, apart from the
 /// screens so the flow can be tested without the plugins.
 class OnboardingServices {
   const OnboardingServices();
@@ -65,6 +68,13 @@ class OnboardingServices {
     if (!context.mounted) return false;
     return requestHealthAccessOrRevert(context, onDenied: () {});
   }
+
+  PlusStore get plusStore => const PlusStore();
+
+  /// What the paywall at the end offers. Empty when there is nothing to sell:
+  /// Plus is active already, or the store can't be reached.
+  Future<List<PlusPlan>> plusPlans() async =>
+      BillingService.plusLocked ? plusStore.plans() : const [];
 
   /// Today's Health progress for the new habits.
   void syncHealth(BuildContext context, List<Habit> habits) {

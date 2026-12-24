@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/services/notification_sound_waveforms.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +16,7 @@ class SoundPad extends StatelessWidget {
     required this.playback,
     required this.onTap,
     this.isWide = false,
+    this.isLocked = false,
   });
 
   final String label;
@@ -29,6 +31,9 @@ class SoundPad extends StatelessWidget {
   final VoidCallback onTap;
   final bool isWide;
 
+  /// Needs Habitt Plus.
+  final bool isLocked;
+
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
@@ -36,6 +41,7 @@ class SoundPad extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
+      hint: isLocked ? AppLocalizations.of(context)!.plusNeeded : null,
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
@@ -66,16 +72,30 @@ class SoundPad extends StatelessWidget {
                   playback: isSelected ? playback : null,
                 ),
               ),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: cp.text,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 4,
+                children: [
+                  if (isLocked)
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 14,
+                      color: cp.lightGreyText,
+                    ),
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: cp.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

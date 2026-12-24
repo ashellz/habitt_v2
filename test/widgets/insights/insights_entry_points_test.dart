@@ -284,12 +284,12 @@ void main() {
     ) async {
       await pump(tester, 2, plus: false);
       expect(find.text('1 connection found'), findsOneWidget);
-      expect(find.text('Support'), findsOneWidget);
+      expect(find.text('Unlock'), findsOneWidget);
       expect(find.textContaining('Walk', findRichText: true), findsNothing);
 
       await pump(tester, 4, plus: false);
       expect(find.text('No clear connections'), findsOneWidget);
-      expect(find.text('Support'), findsNothing);
+      expect(find.text('Unlock'), findsNothing);
     });
   });
 

@@ -2617,12 +2617,6 @@ abstract class AppLocalizations {
   /// **'You\'re getting really consistent with this habit. Consider not making it optional to push yourself a bit more. Do you want to update this habit now?'**
   String get gettingConsistantMakeNonOptional;
 
-  /// No description provided for @getPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Support the project'**
-  String get getPremium;
-
   /// No description provided for @enjoyAllBenefits.
   ///
   /// In en, this message translates to:
@@ -3067,12 +3061,6 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get getStarted;
 
-  /// No description provided for @supportDeveloper.
-  ///
-  /// In en, this message translates to:
-  /// **'Help keep the app free and growing'**
-  String get supportDeveloper;
-
   /// No description provided for @autoBackup.
   ///
   /// In en, this message translates to:
@@ -3418,32 +3406,8 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSupportUs.
   ///
   /// In en, this message translates to:
-  /// **'Support Habitt by becoming a supporter or making a one-time donation'**
+  /// **'No ads and no tracking. A one-time donation helps keep Habitt going.'**
   String get paywallSupportUs;
-
-  /// No description provided for @paywallCustomScheduling.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom habit scheduling'**
-  String get paywallCustomScheduling;
-
-  /// No description provided for @paywallPerHabitNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Per habit notifications'**
-  String get paywallPerHabitNotifications;
-
-  /// No description provided for @paywallImprovementSuggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit improvement suggestions'**
-  String get paywallImprovementSuggestions;
-
-  /// No description provided for @paywallCloudBackupSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud backup and sync'**
-  String get paywallCloudBackupSync;
 
   /// No description provided for @paywallBestValue.
   ///
@@ -3451,41 +3415,11 @@ abstract class AppLocalizations {
   /// **'Best value'**
   String get paywallBestValue;
 
-  /// No description provided for @paywallMostPopular.
-  ///
-  /// In en, this message translates to:
-  /// **'Most popular'**
-  String get paywallMostPopular;
-
-  /// No description provided for @paywallUpgradeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Support Now'**
-  String get paywallUpgradeNow;
-
   /// No description provided for @paywallManageSubscription.
   ///
   /// In en, this message translates to:
-  /// **'Manage Support'**
+  /// **'Manage'**
   String get paywallManageSubscription;
-
-  /// No description provided for @paywallCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop Supporting'**
-  String get paywallCancel;
-
-  /// No description provided for @paywallDowngrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Support Less'**
-  String get paywallDowngrade;
-
-  /// No description provided for @paywallUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Increase Support'**
-  String get paywallUpgrade;
 
   /// No description provided for @currentPlan.
   ///
@@ -3502,38 +3436,20 @@ abstract class AppLocalizations {
   /// No description provided for @paywallYearly.
   ///
   /// In en, this message translates to:
-  /// **'Yearly Supporter'**
+  /// **'Yearly'**
   String get paywallYearly;
 
   /// No description provided for @paywallMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Monthly Supporter'**
+  /// **'Monthly'**
   String get paywallMonthly;
 
   /// No description provided for @paywallLifetime.
   ///
   /// In en, this message translates to:
-  /// **'Lifetime Supporter'**
+  /// **'Lifetime'**
   String get paywallLifetime;
-
-  /// No description provided for @paywallSixMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'6-Month Supporter'**
-  String get paywallSixMonths;
-
-  /// No description provided for @paywallThreeMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'3-Month Supporter'**
-  String get paywallThreeMonths;
-
-  /// No description provided for @paywallWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly Supporter'**
-  String get paywallWeekly;
 
   /// No description provided for @paywallPerYear.
   ///
@@ -3546,24 +3462,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'/ month'**
   String get paywallPerMonth;
-
-  /// No description provided for @paywallPerSixMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'/ 6 months'**
-  String get paywallPerSixMonths;
-
-  /// No description provided for @paywallPerThreeMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'/ 3 months'**
-  String get paywallPerThreeMonths;
-
-  /// No description provided for @paywallPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'/ week'**
-  String get paywallPerWeek;
 
   /// No description provided for @paywallOneTimePurchase.
   ///
@@ -4470,18 +4368,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional'**
   String get optional;
-
-  /// No description provided for @becomeASupporter.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a supporter'**
-  String get becomeASupporter;
-
-  /// No description provided for @or.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get or;
 
   /// No description provided for @buyMeACoffee.
   ///
@@ -5930,12 +5816,6 @@ abstract class AppLocalizations {
   /// **'Thank you for supporting Habitt'**
   String get supporterThankYouTitle;
 
-  /// No description provided for @supporterThankYouDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'You help keep Habitt going, without ads.'**
-  String get supporterThankYouDesc;
-
   /// No description provided for @supportMilestoneText.
   ///
   /// In en, this message translates to:
@@ -5993,7 +5873,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportSheetDesc.
   ///
   /// In en, this message translates to:
-  /// **'Themes and cloud backup are free for everyone. Supporters help keep Habitt going.'**
+  /// **'Cloud backup is free for everyone. Supporters help keep Habitt going.'**
   String get supportSheetDesc;
 
   /// No description provided for @supportNotNow.
@@ -6154,7 +6034,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatsNewThemesDesc.
   ///
   /// In en, this message translates to:
-  /// **'Make Habitt yours with new accent colors, free for everyone.'**
+  /// **'Make Habitt yours with new accent colors.'**
   String get whatsNewThemesDesc;
 
   /// No description provided for @scheduleReminderTitle.
@@ -7522,14 +7402,8 @@ abstract class AppLocalizations {
   /// No description provided for @habittSyncEnded.
   ///
   /// In en, this message translates to:
-  /// **'Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.'**
+  /// **'Paused. Real-time sync is now part of Habitt Plus.'**
   String get habittSyncEnded;
-
-  /// Button label (opens the store page), keep it to one short verb
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get habittSyncUpdate;
 
   /// No description provided for @supportAskTitle.
   ///
@@ -7555,10 +7429,10 @@ abstract class AppLocalizations {
   /// **'New'**
   String get insightsNew;
 
-  /// Small tag with a lock on Insights content that is for people who support the app. Keep it short
+  /// Small tag with a lock on content that is part of Habitt Plus. Keep the name Plus
   ///
   /// In en, this message translates to:
-  /// **'Supporters'**
+  /// **'Plus'**
   String get insightsPlus;
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
@@ -8035,10 +7909,10 @@ abstract class AppLocalizations {
   /// **'Where your month is heading, and how fast you\'re back after a miss.'**
   String get insightsForecastText;
 
-  /// Button label (opens the page for supporting the app), keep it to one short verb
+  /// Button label (opens the page for buying Habitt Plus), keep it to one short verb
   ///
   /// In en, this message translates to:
-  /// **'Support'**
+  /// **'Unlock'**
   String get insightsUnlock;
 
   /// No description provided for @insightsStaysFree.
@@ -8544,6 +8418,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of {target}'**
   String logOfTarget(String target);
+
+  /// Paywall title, followed by a badge with the word Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to'**
+  String get plusUpgradeTo;
+
+  /// No description provided for @plusTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Build stronger habits with more control'**
+  String get plusTagline;
+
+  /// Paywall subtitle at the end of onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt is free to use. Plus gives you more:'**
+  String get plusOnboardingDesc;
+
+  /// Why real-time sync stopped, on the paywall and in a dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, and your synced data is kept for at least 30 days.'**
+  String get plusSyncEndedDesc;
+
+  /// No description provided for @plusBenefitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync on all your devices'**
+  String get plusBenefitSync;
+
+  /// No description provided for @plusBenefitInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced stats and insights'**
+  String get plusBenefitInsights;
+
+  /// No description provided for @plusBenefitThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'All themes'**
+  String get plusBenefitThemes;
+
+  /// No description provided for @plusBenefitSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'All reminder sounds'**
+  String get plusBenefitSounds;
+
+  /// Small badge on the yearly plan, compared with paying monthly for a year
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String plusSave(int percent);
+
+  /// On a plan card: length of the free trial
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day free} other{{days} days free}}'**
+  String plusTrialDays(int days);
+
+  /// Under the plans. trial is "7 days free", price has its currency
+  ///
+  /// In en, this message translates to:
+  /// **'{trial}, then {price} per year. Cancel anytime.'**
+  String plusTermsTrialYearly(String trial, String price);
+
+  /// Under the plans. trial is "7 days free", price has its currency
+  ///
+  /// In en, this message translates to:
+  /// **'{trial}, then {price} per month. Cancel anytime.'**
+  String plusTermsTrialMonthly(String trial, String price);
+
+  /// No description provided for @plusTermsYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per year. Cancel anytime.'**
+  String plusTermsYearly(String price);
+
+  /// No description provided for @plusTermsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month. Cancel anytime.'**
+  String plusTermsMonthly(String price);
+
+  /// No description provided for @plusTermsLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once, keep it forever.'**
+  String get plusTermsLifetime;
+
+  /// Button label: start the free trial of the selected plan
+  ///
+  /// In en, this message translates to:
+  /// **'Try for free'**
+  String get plusTry;
+
+  /// Button label: buy the selected subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plusSubscribe;
+
+  /// Button label: buy the one-time plan
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get plusBuy;
+
+  /// Link on the paywall for people who subscribed on another device
+  ///
+  /// In en, this message translates to:
+  /// **'Already subscribed? Log in'**
+  String get plusLogIn;
+
+  /// After Restore purchases or logging in found nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No Habitt Plus purchase was found.'**
+  String get plusNotFound;
+
+  /// No description provided for @plusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t work. Please try again.'**
+  String get plusFailed;
+
+  /// No description provided for @plusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still being processed. Plus unlocks as soon as it goes through.'**
+  String get plusPending;
+
+  /// Toast after buying
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Habitt Plus'**
+  String get plusWelcome;
+
+  /// Title of the card that opens the paywall, and a button label
+  ///
+  /// In en, this message translates to:
+  /// **'Get Habitt Plus'**
+  String get plusGet;
+
+  /// No description provided for @plusCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy all the benefits of the app'**
+  String get plusCardDesc;
+
+  /// Under "Habitt Plus" on the profile when the user has it
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is unlocked. Thank you!'**
+  String get plusActiveDesc;
+
+  /// Subscription was cancelled and runs out on this date
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String plusEndsOn(String date);
+
+  /// Shown once to people who already supported Habitt with a subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.'**
+  String get plusThanksDesc;
+
+  /// On computers, where Habitt Plus cannot be bought
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.'**
+  String get plusOnPhone;
+
+  /// Read aloud for a locked theme or sound
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Habitt Plus'**
+  String get plusNeeded;
+
+  /// Like plusSyncEndedDesc, once the day the synced data is deleted is known
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.'**
+  String plusSyncEndedDescDate(String date);
+
+  /// Notice for people who sync without Habitt Plus, shown once
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it becomes part of Habitt Plus on {date}. Until then it keeps working as before. Your habits always stay on this device.'**
+  String plusSyncFreeUntilDesc(String date);
+
+  /// Short line on the Habitt Sync card, the last day of syncing without Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}'**
+  String habittSyncFreeUntil(String date);
+
+  /// Title: how to get Habitt Plus on the user's other devices. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Use Plus on all devices'**
+  String get plusDevicesTitle;
+
+  /// Under plusDevicesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with the same account on each one.'**
+  String get plusDevicesDesc;
+
+  /// On the plan card. {account} is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in as {account}'**
+  String plusDevicesSignedIn(String account);
+
+  /// On the plan card, when the account's email is hidden by Apple
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in with Apple'**
+  String get plusDevicesSignedInApple;
+
+  /// No description provided for @plusDevicesSignedInDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with this account on your other devices to get Plus there.'**
+  String get plusDevicesSignedInDesc;
+
+  /// After logging in on the paywall, when the account has no purchase
+  ///
+  /// In en, this message translates to:
+  /// **'No Habitt Plus on this account. Log in with this account on the phone you bought it on.'**
+  String get plusNotFoundAccount;
 }
 
 class _AppLocalizationsDelegate

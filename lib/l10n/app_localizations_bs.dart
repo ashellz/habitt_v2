@@ -1643,9 +1643,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Postaješ zaista dosljedan u ovoj navici. Razmisli o tome da ne činiš obavezno guranje sebe malo više. Želiš li sada ažurirati ovu naviku?';
 
   @override
-  String get getPremium => 'Podrži projekat';
-
-  @override
   String get enjoyAllBenefits => 'Uživajte u svim prednostima aplikacije';
 
   @override
@@ -1880,10 +1877,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get getStarted => 'Počni';
 
   @override
-  String get supportDeveloper =>
-      'Pomozi da aplikacija ostane besplatna i da raste';
-
-  @override
   String get autoBackup => 'Automatska sinkronizacija i backup';
 
   @override
@@ -2071,41 +2064,13 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Podrži Habitt tako što ćeš postati supporter ili dati jednokratnu donaciju';
-
-  @override
-  String get paywallCustomScheduling => 'Prilagođeno raspoređivanje navika';
-
-  @override
-  String get paywallPerHabitNotifications => 'Obavijesti po navici';
-
-  @override
-  String get paywallImprovementSuggestions =>
-      'Prijedlozi za poboljšanje navika';
-
-  @override
-  String get paywallCloudBackupSync => 'Sigurnosna kopija i sinkronizacija';
+      'Bez reklama i praćenja. Jednokratna donacija pomaže da Habitt nastavi dalje.';
 
   @override
   String get paywallBestValue => 'Najbolja vrijednost';
 
   @override
-  String get paywallMostPopular => 'Najpopularnije';
-
-  @override
-  String get paywallUpgradeNow => 'Podrži sada';
-
-  @override
-  String get paywallManageSubscription => 'Upravljaj podrškom';
-
-  @override
-  String get paywallCancel => 'Prestani podržavati';
-
-  @override
-  String get paywallDowngrade => 'Smanji podršku';
-
-  @override
-  String get paywallUpgrade => 'Povećaj podršku';
+  String get paywallManageSubscription => 'Upravljaj';
 
   @override
   String get currentPlan => 'Trenutni plan';
@@ -2116,37 +2081,19 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get paywallYearly => 'Godišnji Supporter';
+  String get paywallYearly => 'Godišnje';
 
   @override
-  String get paywallMonthly => 'Mjesečni Supporter';
+  String get paywallMonthly => 'Mjesečno';
 
   @override
-  String get paywallLifetime => 'Doživotni Supporter';
-
-  @override
-  String get paywallSixMonths => 'Polugodišnji Supporter';
-
-  @override
-  String get paywallThreeMonths => 'Tromjesečni Supporter';
-
-  @override
-  String get paywallWeekly => 'Sedmični Supporter';
+  String get paywallLifetime => 'Doživotno';
 
   @override
   String get paywallPerYear => '/ godišnje';
 
   @override
   String get paywallPerMonth => '/ mjesečno';
-
-  @override
-  String get paywallPerSixMonths => '/ svakih 6 mjeseci';
-
-  @override
-  String get paywallPerThreeMonths => '/ svaka 3 mjeseca';
-
-  @override
-  String get paywallPerWeek => '/ sedmično';
 
   @override
   String get paywallOneTimePurchase => 'Jednokratna kupnja';
@@ -2640,12 +2587,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get optional => 'Opcionalno';
-
-  @override
-  String get becomeASupporter => 'Postani supporter';
-
-  @override
-  String get or => 'ili';
 
   @override
   String get buyMeACoffee => 'Časti me kahvom';
@@ -3503,10 +3444,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get supporterThankYouTitle => 'Hvala ti što podržavaš Habitt';
 
   @override
-  String get supporterThankYouDesc =>
-      'Pomažeš da Habitt nastavi dalje, bez reklama.';
-
-  @override
   String get supportMilestoneText =>
       'Uživaš u svom nizu? Tvoja podrška pokreće Habitt.';
 
@@ -3536,7 +3473,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Boje i backup su besplatni za sve. Budi donator kako bi podržao razvoj Habitta.';
+      'Cloud backup je besplatan za sve. Podrška pomaže da Habitt nastavi dalje.';
 
   @override
   String get supportNotNow => 'Ne sada';
@@ -3633,7 +3570,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get whatsNewThemesDesc =>
-      'Učini Habitt svojim s novim bojama naglaska, besplatno za sve.';
+      'Učini Habitt svojim s novim bojama naglaska.';
 
   @override
   String get scheduleReminderTitle => 'Ažurirati podsjetnik?';
@@ -4483,10 +4420,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncEnded =>
-      'Habitt Sync je sada dio Habitt Plusa. Ažurirajte Habitt da biste ga nastavili koristiti.';
-
-  @override
-  String get habittSyncUpdate => 'Ažuriraj';
+      'Pauzirano. Sinhronizacija u stvarnom vremenu je sada dio Habitt Plusa.';
 
   @override
   String get supportAskTitle => 'Sviđa ti se Habitt?';
@@ -4501,7 +4435,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsNew => 'Novo';
 
   @override
-  String get insightsPlus => 'Podržavaoci';
+  String get insightsPlus => 'Plus';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4871,7 +4805,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'Kuda ide tvoj mjesec i koliko brzo se vraćaš nakon propusta.';
 
   @override
-  String get insightsUnlock => 'Podrži';
+  String get insightsUnlock => 'Otključaj';
 
   @override
   String get insightsStaysFree =>
@@ -5180,4 +5114,156 @@ class AppLocalizationsBs extends AppLocalizations {
   String logOfTarget(String target) {
     return 'od $target';
   }
+
+  @override
+  String get plusUpgradeTo => 'Pređi na';
+
+  @override
+  String get plusTagline => 'Gradi jače navike uz više kontrole';
+
+  @override
+  String get plusOnboardingDesc => 'Habitt je besplatan. Plus ti daje više:';
+
+  @override
+  String get plusSyncEndedDesc =>
+      'Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, a sinhronizovani podaci se čuvaju najmanje 30 dana.';
+
+  @override
+  String get plusBenefitSync => 'Sinhronizacija na svim uređajima';
+
+  @override
+  String get plusBenefitInsights => 'Napredna statistika i uvidi';
+
+  @override
+  String get plusBenefitThemes => 'Sve teme';
+
+  @override
+  String get plusBenefitSounds => 'Svi zvukovi podsjetnika';
+
+  @override
+  String plusSave(int percent) {
+    return 'Uštedi $percent%';
+  }
+
+  @override
+  String plusTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana besplatno',
+      few: '$days dana besplatno',
+      one: '$days dan besplatno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plusTermsTrialYearly(String trial, String price) {
+    return '$trial, zatim $price godišnje. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsTrialMonthly(String trial, String price) {
+    return '$trial, zatim $price mjesečno. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsYearly(String price) {
+    return '$price godišnje. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsMonthly(String price) {
+    return '$price mjesečno. Otkaži bilo kada.';
+  }
+
+  @override
+  String get plusTermsLifetime => 'Plati jednom, koristi zauvijek.';
+
+  @override
+  String get plusTry => 'Isprobaj besplatno';
+
+  @override
+  String get plusSubscribe => 'Pretplati se';
+
+  @override
+  String get plusBuy => 'Kupi';
+
+  @override
+  String get plusLogIn => 'Već imaš pretplatu? Prijavi se';
+
+  @override
+  String get plusNotFound => 'Nije pronađena kupovina Habitt Plusa.';
+
+  @override
+  String get plusFailed => 'Nije uspjelo. Pokušaj ponovo.';
+
+  @override
+  String get plusPending =>
+      'Tvoja uplata se još obrađuje. Plus se otključava čim prođe.';
+
+  @override
+  String get plusWelcome => 'Dobro došao u Habitt Plus';
+
+  @override
+  String get plusGet => 'Uzmi Habitt Plus';
+
+  @override
+  String get plusCardDesc => 'Uživaj u svim prednostima aplikacije';
+
+  @override
+  String get plusActiveDesc => 'Sve je otključano. Hvala ti!';
+
+  @override
+  String plusEndsOn(String date) {
+    return 'Ističe $date';
+  }
+
+  @override
+  String get plusThanksDesc =>
+      'Tvoja podrška sada uključuje Habitt Plus: sinhronizaciju u stvarnom vremenu, naprednu statistiku, sve teme i sve zvukove podsjetnika.';
+
+  @override
+  String get plusOnPhone =>
+      'Pretplati se u Habittu na svom iPhoneu ili Android telefonu s istim nalogom i sinhronizacija se nastavlja ovdje.';
+
+  @override
+  String get plusNeeded => 'Potreban je Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, ali se sinhronizovani podaci brišu s naših servera $date';
+  }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Sinhronizacija u stvarnom vremenu košta, pa postaje dio Habitt Plusa $date Do tada radi kao i dosad. Tvoje navike uvijek ostaju na ovom uređaju.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Besplatno do $date';
+  }
+
+  @override
+  String get plusDevicesTitle => 'Plus na svim uređajima';
+
+  @override
+  String get plusDevicesDesc => 'Prijavite se istim računom na svakom od njih.';
+
+  @override
+  String plusDevicesSignedIn(String account) {
+    return 'Prijavljeni ste kao $account';
+  }
+
+  @override
+  String get plusDevicesSignedInApple => 'Prijavljeni ste putem Applea';
+
+  @override
+  String get plusDevicesSignedInDesc =>
+      'Prijavite se ovim računom na drugim uređajima da i tamo imate Plus.';
+
+  @override
+  String get plusNotFoundAccount =>
+      'Na ovom računu nema Habitt Plusa. Prijavite se ovim računom na telefonu na kojem ste ga kupili.';
 }

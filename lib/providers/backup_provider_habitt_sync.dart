@@ -30,6 +30,9 @@ extension _HabittSync on BackupProvider {
   /// comes once.
   static const _endedPref = 'habitt_sync_ended';
 
+  /// The end of the free period the user was told about.
+  static const _freeNoticePref = 'habitt_sync_free_notice';
+
   // ── On and off ──────────────────────────────────────────────────────────
 
   /// Follows [HabittSyncProvider.stage]: on as soon as this device is linked,
@@ -62,6 +65,7 @@ extension _HabittSync on BackupProvider {
 
     final metadata = await BackupService.buildMetadata();
     final prefs = await SharedPreferences.getInstance();
+    await _syncAccess.identify(uid);
     // anything may have changed during the awaits
     if (sync.stage != HabittSyncStage.ready ||
         sync.auth.currentUser?.uid != uid ||
@@ -100,6 +104,8 @@ extension _HabittSync on BackupProvider {
     _engine = null;
     _engineKey = null;
     _habittSyncEnded = false;
+    _habittSyncFreeUntil = null;
+    _habittSyncFreeUntilReadAt = null;
     _dropRunningSync();
     notifyListeners();
   }
@@ -149,6 +155,17 @@ extension _HabittSync on BackupProvider {
     final full = mode != SyncMode.uploadOnly && mode != SyncMode.realtimeDelta;
     // nothing syncs until the user answered; an app start asks again
     if (engine.question != null && !full) return;
+    final paused = await _isPausedWithoutPlus(engine);
+    if (_inAbandonedRun || !identical(engine, _engine)) return;
+    if (paused) {
+      engine.unwatch();
+      _periodicSyncTimer?.cancel();
+      _hasLocalChanges = true;
+      _lastError = null;
+      syncState = SyncState.idle;
+      await _setHabittSyncEnded(true);
+      return;
+    }
 
     final upload = mode != SyncMode.realtimeDelta || _hasLocalChanges;
     if (upload) _hasLocalChanges = false;
@@ -197,7 +214,14 @@ extension _HabittSync on BackupProvider {
       _outsideRun(() => _habittSync!.refresh().ignore());
     }
 
-    final ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    var ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    // Just bought or renewed: the server may not have heard of it yet. The
+    // retry goes through once it has.
+    final serverBehind = ended && _syncAccess.hasPlus;
+    if (serverBehind) {
+      ended = false;
+      await _syncAccess.refreshServer();
+    }
     if (!identical(engine, _engine)) return;
 
     _consecutiveSyncFailures++;
@@ -211,7 +235,9 @@ extension _HabittSync on BackupProvider {
     }
     // Being offline is normal and goes by itself. Anything else, a rejected
     // write above all, is told once.
-    if (!_isConnectionError(e) && !_habittErrorShown) {
+    if (!_isConnectionError(e) &&
+        !_habittErrorShown &&
+        !(serverBehind && _consecutiveSyncFailures < 3)) {
       _habittErrorShown = true;
       _pendingNotification = BackupProvider.habittSyncFailedNotice;
     }
@@ -223,6 +249,36 @@ extension _HabittSync on BackupProvider {
       e is FirebaseException &&
       const {'permission-denied', 'unauthorized'}.contains(e.code);
 
+  /// Who synced before Habitt Plus came keeps syncing until
+  /// `config/sync.freeUntil`, as on the server, and is told once.
+  Future<bool> _isPausedWithoutPlus(HabittSyncEngine engine) async {
+    if (!_syncAccess.isLocked) return false;
+    final now = DateTime.now();
+    final readAt = _habittSyncFreeUntilReadAt;
+    // it can be moved while the app is open
+    if (readAt == null ||
+        now.difference(readAt).abs() > const Duration(hours: 1)) {
+      try {
+        _habittSyncFreeUntil = await engine.store.readFreeUntil();
+        _habittSyncFreeUntilReadAt = now;
+      } catch (e) {
+        debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
+        return _habittSyncEnded;
+      }
+    }
+    final until = _habittSyncFreeUntil;
+    if (until == null) return false;
+    if (!now.isBefore(until)) return true;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getInt(_freeNoticePref) != until.millisecondsSinceEpoch) {
+      await prefs.setInt(_freeNoticePref, until.millisecondsSinceEpoch);
+      _pendingNotification = BackupProvider.habittSyncFreeUntilNotice;
+      notifyListeners();
+    }
+    return false;
+  }
+
   /// False when it can't be read: the generic error is shown then.
   Future<bool> _freePeriodOver(HabittSyncEngine engine) async {
     try {
@@ -232,6 +288,13 @@ extension _HabittSync on BackupProvider {
       debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
       return false;
     }
+  }
+
+  /// Bought: goes on right away. Ended: the next run pauses it.
+  Future<void> _onPlusChanged() async {
+    if (_engine == null) return;
+    if (_syncAccess.hasPlus) await _syncAccess.refreshServer();
+    if (_engine != null) performSync().ignore();
   }
 
   /// A run can succeed without writing anything, so only a write that goes

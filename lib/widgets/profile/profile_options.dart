@@ -3,7 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
-import 'package:habitt/widgets/profile/get_premium_widget.dart';
+import 'package:habitt/widgets/profile/habitt_plus_card.dart';
 import 'package:habitt/widgets/profile/leave_feedback_sheet.dart';
 import 'package:habitt/widgets/sheets/backup_sheet.dart';
 
@@ -45,7 +45,7 @@ class _ProfileOptionsState extends State<ProfileOptions> {
       child: Column(
         spacing: 10,
         children: [
-          GetPremiumWidget(cp: widget.cp),
+          const HabittPlusCard(),
           Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,

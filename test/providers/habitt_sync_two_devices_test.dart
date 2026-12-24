@@ -358,8 +358,14 @@ void main() {
       expect(b.names, {'read', 'walk'});
     });
 
-    test('after the free period a rejected write asks to update', () async {
-      final (a, b) = await linkedPair();
+    test('without a store the server decides, told once', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      a.access = NoStoreSyncAccess();
+      await a.restart();
+      await a.link();
+      final b = await lab.device('b');
+      await b.link();
+      await lab.use(a);
       lab.server
         ..rejectWrites = true
         ..freeUntil = DateTime.now().subtract(const Duration(days: 1));
@@ -380,6 +386,88 @@ void main() {
       expect(a.backup.habittSyncEnded, isFalse);
       await lab.use(b);
       expect(b.names, {'read', 'walk'});
+    });
+
+    test('without Plus it goes on until the date, told once', () async {
+      final (a, b) = await linkedPair();
+      final until = DateTime.now().add(const Duration(days: 15));
+      lab.server.freeUntil = until;
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      a.access.plus.value = false;
+      await a.settle();
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.backup.habittSyncFreeUntil, until);
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+
+      // moved: told again
+      await lab.use(a);
+      lab.server.freeUntil = until.add(const Duration(days: 5));
+      await a.restart();
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.restart();
+      expect(a.takeNotice(), isNull);
+
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      await a.restart();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+    });
+
+    test('without Plus it pauses, and buying it catches up', () async {
+      final (a, b) = await linkedPair();
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      a.access.plus.value = false;
+      await a.settle();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.backup.syncState, SyncState.idle);
+      expect(await a.backup.habittSyncDeletionDate(), isNull);
+      final date = DateTime.now().add(const Duration(days: 30));
+      lab.server.deleteAt = date;
+      expect(await a.backup.habittSyncDeletionDate(), date);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+      expect(a.store!.watchers, 0);
+
+      final sent = lab.server.deltas.length;
+      await a.add(2, 'walk');
+      await a.upload();
+      await a.fullSync();
+      expect(lab.server.deltas, hasLength(sent));
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      expect(a.names, {'read', 'walk'});
+
+      await lab.use(b);
+      await b.add(3, 'stretch');
+      await b.upload();
+      await lab.use(a);
+      a.access.plus.value = true;
+      await a.settle();
+      expect(a.access.serverRefreshes, 1);
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.names, {'read', 'walk', 'stretch'});
+      expect(a.store!.watchers, 2);
+      await lab.use(b);
+      expect(b.names, {'read', 'walk', 'stretch'});
+    });
+
+    test('with Plus a server that is behind is told, not the user', () async {
+      final (a, _) = await linkedPair();
+      lab.server
+        ..rejectWrites = true
+        ..freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      a.access.onServerRefresh = () => lab.server.rejectWrites = false;
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.access.serverRefreshes, 1);
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.takeNotice(), isNull);
+      await a.upload();
+      expect(a.backup.syncState, SyncState.success);
     });
 
     test('before the end a rejected write is the usual error', () async {

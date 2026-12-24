@@ -17,6 +17,7 @@ import 'package:habitt/providers/timer_provider.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/services/main_tab_controller.dart';
 import 'package:habitt/providers/support_provider.dart';
+import 'package:habitt/util/plus_thanks_flow.dart';
 import 'package:habitt/util/streak_moment.dart';
 import 'package:habitt/util/whats_new_flow.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
@@ -109,6 +110,7 @@ class _HomePageState extends State<HomePage>
         if (mounted) {
           await maybeShowWhatsNew(context);
         }
+        if (mounted) await maybeShowPlusThanks(context);
       });
     }
   }
@@ -199,6 +201,7 @@ class _HomePageState extends State<HomePage>
       if (mounted) {
         await maybeShowWhatsNew(context);
       }
+      if (mounted) await maybeShowPlusThanks(context);
     });
   }
 
@@ -275,9 +278,15 @@ class _HomePageState extends State<HomePage>
     final pending = backupProvider.pendingNotification;
     if (pending == null) return;
     backupProvider.clearPendingNotification();
-    if (pending == BackupProvider.habittSyncEndedNotice) {
+    if (pending == BackupProvider.habittSyncEndedNotice ||
+        pending == BackupProvider.habittSyncFreeUntilNotice) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(showHabittSyncEndedDialog(context));
+        if (!mounted) return;
+        unawaited(
+          pending == BackupProvider.habittSyncEndedNotice
+              ? showHabittSyncEndedDialog(context)
+              : showHabittSyncFreeUntilDialog(context),
+        );
       });
       return;
     }

@@ -18,6 +18,7 @@ class FakeHabittSyncServer {
   /// Every write is refused, as by rules that don't match the app.
   bool rejectWrites = false;
   DateTime? freeUntil;
+  DateTime? deleteAt;
 
   /// The next head is written, but the device never hears that it was.
   bool loseHeadAnswer = false;
@@ -130,6 +131,12 @@ class FakeHabittSyncStore implements HabittSyncStore {
   Future<DateTime?> readFreeUntil() async {
     await _call('readFreeUntil');
     return server.freeUntil;
+  }
+
+  @override
+  Future<DateTime?> readDeleteAt() async {
+    await _call('readDeleteAt');
+    return server.deleteAt;
   }
 
   @override

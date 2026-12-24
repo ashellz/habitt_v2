@@ -4,6 +4,7 @@ import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
@@ -15,16 +16,25 @@ import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
-/// Opens Habitt Sync: the login page first when nobody is signed in.
+/// Opens Habitt Sync: Habitt Plus and the login page first where they are
+/// missing. Only starting with it needs Plus: a set up account stays reachable,
+/// to turn it off or delete it.
 Future<void> openHabittSync(BuildContext context) async {
-  final wasNeeded = HabittAccountPage.isNeeded(
-    context.read<HabittSyncProvider>(),
-  );
-  if (wasNeeded && !await HabittAccountPage.open(context)) return;
+  final sync = context.read<HabittSyncProvider>();
+  final wasSignedOut = sync.stage == HabittSyncStage.signedOut;
+  if ((wasSignedOut || sync.stage == HabittSyncStage.noVault) &&
+      !await openPaywall(context, PaywallReason.sync)) {
+    return;
+  }
+  if (!context.mounted) return;
+  // the paywall can log in as well
+  if (HabittAccountPage.isNeeded(sync) &&
+      !await HabittAccountPage.open(context)) {
+    return;
+  }
   if (!context.mounted) return;
   // a second iPhone gets the key from iCloud and is ready right away
-  final sync = context.read<HabittSyncProvider>();
-  if (wasNeeded && sync.stage == HabittSyncStage.ready) return;
+  if (wasSignedOut && sync.stage == HabittSyncStage.ready) return;
   await showHabittSyncSheet<void>(context, const HabittSyncSheet());
 }
 

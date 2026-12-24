@@ -6,8 +6,9 @@ Habitt has no ads and no tracking. The way
 it keeps going is people who like it chipping in, so the app asks for support
 in a few carefully limited places. The principles:
 
-- **Nudge only.** These asks lock nothing. Themes and cloud backup are free for
-  everyone today; Habitt Sync (real-time sync) is part of the paid Habitt Plus.
+- **Nudge only.** These asks lock nothing and lead to the support page, never
+  straight to a purchase. What is paid is Habitt Plus, with its own paywall that
+  opens only when it's asked for: see [habitt_plus.md](habitt_plus.md).
   The words "premium" and running-cost claims are never used.
 - **Never nag.** At most one unprompted ask per calendar day, a dismissable
   banner that backs off for longer each time, and nothing at all for people who
@@ -30,23 +31,21 @@ and the pure [`AskBudget`](../lib/services/ask_budget.dart). Surfaces live in
 | **Milestone support card** | inside the streak celebration dialog | the celebration shows and the streak crossed 7 or 30 | yes |
 | **Main-page banner** | end of the habit list (list view) | 7 days of use, 10 completions, dismiss schedule, budget free | no, it yields |
 | **Insights card without Plus** | above the habits on Home | a new recap, budget free, Insights on (see [advanced_stats.md](advanced_stats.md)) | no, it yields |
-| **Support sheet** | theme pick, opening cloud backup setup | at most every 30 days | no, user-initiated |
-| **"Support Habitt" row** | bottom of the theme picker and the backup sheet | always, unless hidden | no |
-| **Supporter thank-you** | Profile card | active subscription | no |
+| **Support sheet** | opening cloud backup setup | at most every 30 days | no, user-initiated |
+| **"Support Habitt" row** | bottom of the backup sheet (not the theme picker: themes are a Plus feature) | always, unless hidden | no |
 
-All support surfaces open the existing support page (`PaywallPage`) through
+All support surfaces open the support page (`SupportPage`: Habitt Plus first, then Ko-fi; only Ko-fi where Plus can't be bought or is active) through
 [`openSupportPage`](../lib/util/support_navigator.dart), which re-reads the
 subscription when the page closes.
 
 ## Who is never asked (`asksHidden`)
 
 `SupportProvider.asksHidden = donated || isSupporter || !platformSupportsAsks`.
-Supporters also get Habitt Plus (Insights) for now; `donated` alone does not
-unlock it (see [advanced_stats.md](advanced_stats.md#access)). It hides the banner, the milestone card, the sheet and the rows. It does **not**
+`isSupporter` means Habitt Plus is active; `donated` unlocks nothing. It hides the banner, the milestone card, the sheet and the rows. It does **not**
 suppress the review prompt: that is not a support ask, though it still takes
 part in the budget.
 
-- `isSupporter` reads `BillingService.hasPro`, refreshed on resume and after the
+- `isSupporter` reads `BillingService.hasPlus`, refreshed on resume and after the
   support page closes (`refreshSupporter`). Billing is injected into the provider
   so it never imports RevenueCat.
 - `platformSupportsAsks` is true on iOS and Android only, where billing is
@@ -151,14 +150,11 @@ opens the support page.
 
 ## Support sheet
 
-[`SupportSheet`](../lib/widgets/support/support_sheet.dart) says Themes and cloud
-backup are free for everyone and that supporters keep Habitt going. (Planned: themes
-move behind Habitt Plus, openspec `add-habitt-sync` D13; reword this sheet then.) One column:
+[`SupportSheet`](../lib/widgets/support/support_sheet.dart) says cloud
+backup is free for everyone and that supporters keep Habitt going. One column:
 "See ways to support", "Not now", then the "I already donated" link below both.
 
-[`maybeShowSupportSheet`](../lib/util/support_sheet_flow.dart) is called when the
-user picks a theme different from the current one (the theme is applied first,
-then a short pause) and when `BackupSheet` opens while signed out (no Drive, no
+[`maybeShowSupportSheet`](../lib/util/support_sheet_flow.dart) is called when `BackupSheet` opens while signed out (no Drive, no
 iCloud, and no linked Habitt Sync). It shows when
 `sheetDue`: not hidden, and never shown or last shown `sheetRepeatDays` (30)
 calendar days ago. It is stamped **before** it is presented, so any dismissal
@@ -193,9 +189,8 @@ All keys are `SharedPreferences`, local only.
 
 Never call a free feature "premium" and never claim running costs (Backup uses
 only the user's own Drive or iCloud). Never say the app has no paywalls or that
-it will stay free: Habitt Sync is paid. Strings follow the app's rules: new keys go
-at the bottom of every ARB file. The user-facing wording is "support", the
-internal key names (`getPremium`, `paywallUpgradeTo`) are historical.
+it will stay free: Habitt Plus is paid. Strings follow the app's rules: new keys go
+at the bottom of every ARB file. The user-facing wording is "support".
 
 ## Testing
 

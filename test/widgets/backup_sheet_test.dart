@@ -11,6 +11,7 @@ import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
@@ -133,7 +134,9 @@ void main() {
     await font.load();
   });
 
+  tearDown(() => BillingService.plus.value = false);
   setUp(() async {
+    BillingService.plus.value = true;
     vault = FakeVaultStore();
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();

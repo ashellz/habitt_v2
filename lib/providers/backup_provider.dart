@@ -26,6 +26,7 @@ import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_store.dart';
+import 'package:habitt/services/habitt_sync/sync_access.dart';
 import 'package:habitt/services/icloud_storage_adapter.dart';
 import 'package:habitt/util/day_merge.dart';
 import 'package:habitt/util/update_last_date.dart';
@@ -86,8 +87,13 @@ enum SyncMode {
 }
 
 class BackupProvider extends ChangeNotifier {
-  BackupProvider({SyncDevicesProvider? syncDevices})
-    : _syncDevices = syncDevices;
+  BackupProvider({
+    SyncDevicesProvider? syncDevices,
+    SyncAccess syncAccess = const SyncAccess(),
+  }) : _syncDevices = syncDevices,
+       _syncAccess = syncAccess;
+
+  final SyncAccess _syncAccess;
 
   // the devices syncing this account and the Health device pick; it travels
   // inside Drive and Habitt Sync backups only (iCloud devices share one Apple
@@ -123,6 +129,7 @@ class BackupProvider extends ChangeNotifier {
   static const habittSyncFailedNotice = 'habitt_sync_failed';
   static const habittSyncRemovedNotice = 'habitt_sync_removed';
   static const habittSyncEndedNotice = 'habitt_sync_ended';
+  static const habittSyncFreeUntilNotice = 'habitt_sync_free_until';
 
   @visibleForTesting
   static ({String name, String platform, String appVersion})? debugDevice;
@@ -145,6 +152,7 @@ class BackupProvider extends ChangeNotifier {
       debugPrint('[HABITT_SYNC] start failed: ${e.runtimeType}');
     });
     sync.addListener(follow);
+    _syncAccess.changes.addListener(_onPlusChanged);
     follow();
   }
 
@@ -518,10 +526,30 @@ class BackupProvider extends ChangeNotifier {
   bool get hasPendingBackupPassphrase => _failedBackupFileId != null;
   String? get pendingNotification => _pendingNotification;
 
-  /// The free period of Habitt Sync is over and this version can't buy Habitt
-  /// Plus: it has to be updated.
+  /// Habitt Sync is on but paused, because it needs Habitt Plus.
   bool get habittSyncEnded => _habittSyncEnded;
   bool _habittSyncEnded = false;
+
+  /// Until when this device syncs without Habitt Plus. Null with Plus, once it
+  /// ended and while it isn't known.
+  DateTime? get habittSyncFreeUntil =>
+      _engine != null && _syncAccess.isLocked && !_habittSyncEnded
+          ? _habittSyncFreeUntil
+          : null;
+  DateTime? _habittSyncFreeUntil;
+  DateTime? _habittSyncFreeUntilReadAt;
+
+  /// With [habittSyncEnded]: when the synced data is deleted from the server.
+  /// Null when it isn't known, also offline.
+  Future<DateTime?> habittSyncDeletionDate() async {
+    try {
+      final date = await _engine?.store.readDeleteAt();
+      return date != null && date.isAfter(DateTime.now()) ? date : null;
+    } catch (e) {
+      debugPrint('[HABITT_SYNC] reading notices failed: ${e.runtimeType}');
+      return null;
+    }
+  }
   bool get pendingRestoreDecision => _pendingRestoreDecision;
 
   // ─── Health restore notice ─────────────────────────────
