@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -179,6 +180,8 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   if (kHabittSyncEnabled) await HabittSyncBootstrap.init();
+  // also reports a reload, which is how an email address gets confirmed
+  BillingService.followAccount(FirebaseAuth.instance.userChanges());
 
   // init backup provider, not awaited so it doesn't freeze splash
   // homepage makes sure its initalized before performing sync

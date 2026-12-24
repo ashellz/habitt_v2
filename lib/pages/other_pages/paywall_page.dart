@@ -99,7 +99,11 @@ class _PaywallPageState extends State<PaywallPage> {
   void _closeWhenUnlocked() {
     if (_closed || !mounted || !_store.plus.value) return;
     skipPlusThanks().ignore();
-    showThanks(context, AppLocalizations.of(context)!.plusWelcome);
+    showThanks(
+      context,
+      AppLocalizations.of(context)!.plusWelcome,
+      image: 'assets/images/widget-images/gem.png',
+    );
     _close();
   }
 
@@ -152,7 +156,7 @@ class _PaywallPageState extends State<PaywallPage> {
     final uid = sync.auth.currentUser?.uid;
     if (uid == null) return null;
     await _store.identify(uid);
-    return _store.plus.value ? null : loc.plusNotFound;
+    return _store.plus.value ? null : loc.plusNotFoundAccount;
   });
 
   void _openUrl(String page) => launchUrl(

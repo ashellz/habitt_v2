@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:habitt/config/app_secrets.dart';
@@ -111,12 +112,37 @@ class BillingService {
 
   // ─── Account ──────────────────────────────────────────────
 
+  static StreamSubscription<User?>? _accounts;
+  static final Map<String, Future<void>> _identifying = {};
+
+  /// Ties purchases to whoever is signed in (Habitt Sync or Google Drive
+  /// backup), so Plus follows the account to every device.
+  static void followAccount(Stream<User?> users) {
+    if (!_configured) return;
+    _accounts?.cancel();
+    _accounts = users.listen((user) {
+      if (user != null && _isConfirmed(user)) identify(user.uid).ignore();
+    });
+  }
+
+  /// An unconfirmed email address may belong to someone else.
+  static bool _isConfirmed(User user) =>
+      user.emailVerified ||
+      user.providerData.any((p) => p.providerId != 'password');
+
   /// Ties purchases to the Habitt account, so Plus also works on the user's
   /// devices from the other store and the server knows who has it. There is
   /// no log-out: a purchase belongs to the store account of this phone and
   /// stays when Habitt Sync is turned off.
   static Future<void> identify(String uid) async {
     if (!_configured) return;
+    // sign-in and the start of Habitt Sync both ask for it
+    return _identifying[uid] ??= _identify(
+      uid,
+    ).whenComplete(() => _identifying.remove(uid));
+  }
+
+  static Future<void> _identify(String uid) async {
     try {
       if (await Purchases.appUserID == uid) return;
       final had = plus.value;
@@ -141,9 +167,10 @@ class BillingService {
   /// of waiting for the webhook. True when it says Plus is active.
   static Future<bool> refreshServerAccess() async {
     try {
-      final result = await FirebaseFunctions.instanceFor(
-        region: 'europe-west1',
-      ).httpsCallable('refreshPlusAccess').call<Map<Object?, Object?>>();
+      final result =
+          await FirebaseFunctions.instanceFor(
+            region: 'europe-west1',
+          ).httpsCallable('refreshPlusAccess').call<Map<Object?, Object?>>();
       return result.data['active'] == true;
     } catch (e) {
       debugPrint('[BILLING] refreshing access failed: ${e.runtimeType}');
@@ -162,17 +189,16 @@ class BillingService {
       final packages = offerings.current?.availablePackages ?? const [];
       final eligible = await _trialEligible(packages);
       return [
-          for (final package in packages)
-            if (PlusPlan.fromPackage(
-                  package,
-                  trialEligible: eligible.contains(
-                    package.storeProduct.identifier,
-                  ),
-                )
-                case final plan?)
-              plan,
-        ]
-        ..sort((a, b) => a.period.index.compareTo(b.period.index));
+        for (final package in packages)
+          if (PlusPlan.fromPackage(
+                package,
+                trialEligible: eligible.contains(
+                  package.storeProduct.identifier,
+                ),
+              )
+              case final plan?)
+            plan,
+      ]..sort((a, b) => a.period.index.compareTo(b.period.index));
     } catch (e) {
       debugPrint('[BILLING] loading plans failed: ${e.runtimeType}');
       return const [];

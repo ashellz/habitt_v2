@@ -3,11 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/app_theme.dart';
 import 'package:habitt/providers/color_provider.dart';
-import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/services/theme_catalog.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/util/paywall_navigator.dart';
-import 'package:habitt/widgets/support/support_row.dart';
 import 'package:provider/provider.dart';
 
 /// The accent themes as swatch chips, each drawn in the current light/dark mode
@@ -20,9 +18,6 @@ class ThemePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
-    final asksHidden = context.select<SupportProvider, bool>(
-      (s) => s.asksHidden,
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,11 +49,6 @@ class ThemePicker extends StatelessWidget {
                 ],
               ),
         ),
-        // ─── Support ──────────────────────────────────────
-        if (!asksHidden) ...[
-          Divider(color: cp.border, height: 0),
-          const SupportRow(),
-        ],
       ],
     );
   }

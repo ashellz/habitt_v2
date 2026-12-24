@@ -5234,4 +5234,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String habittSyncFreeUntil(String date) {
     return 'Free until $date';
   }
+
+  @override
+  String get plusDevicesTitle => 'Use Plus on all devices';
+
+  @override
+  String get plusDevicesDesc => 'Log in with the same account on each one.';
+
+  @override
+  String plusDevicesSignedIn(String account) {
+    return 'Logged in as $account';
+  }
+
+  @override
+  String get plusDevicesSignedInApple => 'Logged in with Apple';
+
+  @override
+  String get plusDevicesSignedInDesc =>
+      'Log in with this account on your other devices to get Plus there.';
+
+  @override
+  String get plusNotFoundAccount =>
+      'No Habitt Plus on this account. Log in with this account on the phone you bought it on.';
 }

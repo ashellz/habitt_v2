@@ -3190,5 +3190,31 @@
         "type": "String"
       }
     }
+  },
+  "plusDevicesTitle": "Use Plus on all devices",
+  "@plusDevicesTitle": {
+    "description": "Title: how to get Habitt Plus on the user's other devices. Short"
+  },
+  "plusDevicesDesc": "Log in with the same account on each one.",
+  "@plusDevicesDesc": {
+    "description": "Under plusDevicesTitle"
+  },
+  "plusDevicesSignedIn": "Logged in as {account}",
+  "@plusDevicesSignedIn": {
+    "description": "On the plan card. {account} is an email address",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "plusDevicesSignedInApple": "Logged in with Apple",
+  "@plusDevicesSignedInApple": {
+    "description": "On the plan card, when the account's email is hidden by Apple"
+  },
+  "plusDevicesSignedInDesc": "Log in with this account on your other devices to get Plus there.",
+  "plusNotFoundAccount": "No Habitt Plus on this account. Log in with this account on the phone you bought it on.",
+  "@plusNotFoundAccount": {
+    "description": "After logging in on the paywall, when the account has no purchase"
   }
 }

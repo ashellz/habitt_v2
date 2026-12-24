@@ -1722,5 +1722,11 @@
   "plusNeeded": "Requiere Habitt Plus",
   "plusSyncEndedDescDate": "Mantener la sincronización en tiempo real cuesta dinero, por eso ahora forma parte de Habitt Plus. Tus hábitos siguen en este dispositivo, pero tus datos sincronizados se eliminarán de nuestros servidores el {date}.",
   "plusSyncFreeUntilDesc": "Mantener la sincronización en tiempo real cuesta dinero, por eso formará parte de Habitt Plus a partir del {date}. Hasta entonces funcionará como siempre. Tus hábitos siempre se quedan en este dispositivo.",
-  "habittSyncFreeUntil": "Gratis hasta el {date}"
+  "habittSyncFreeUntil": "Gratis hasta el {date}",
+  "plusDevicesTitle": "Usa Plus en todos tus dispositivos",
+  "plusDevicesDesc": "Inicia sesión con la misma cuenta en cada uno.",
+  "plusDevicesSignedIn": "Sesión iniciada como {account}",
+  "plusDevicesSignedInApple": "Sesión iniciada con Apple",
+  "plusDevicesSignedInDesc": "Inicia sesión con esta cuenta en tus otros dispositivos para tener Plus allí.",
+  "plusNotFoundAccount": "Esta cuenta no tiene Habitt Plus. Inicia sesión con esta cuenta en el teléfono donde lo compraste."
 }

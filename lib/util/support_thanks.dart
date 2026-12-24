@@ -34,8 +34,13 @@ Future<void> Function() donationSound =
 void showDonationThanks(BuildContext context) =>
     showThanks(context, AppLocalizations.of(context)!.supporterThankYouTitle);
 
-/// The same with another [title], also used when Habitt Plus was bought.
-void showThanks(BuildContext context, String title) {
+/// The same with another [title] and [image], also used when Habitt Plus was
+/// bought.
+void showThanks(
+  BuildContext context,
+  String title, {
+  String image = 'assets/images/widget-images/love-bubble.png',
+}) {
   final cp = context.read<ColorProvider>();
 
   HapticFeedback.mediumImpact();
@@ -47,7 +52,7 @@ void showThanks(BuildContext context, String title) {
     cp: cp,
     title: title,
     isError: false,
-    iconWidget: Image.asset('assets/images/widget-images/love-bubble.png'),
+    iconWidget: Image.asset(image),
   );
 
   // from the middle of the toast: top padding + its 10 px offset + half its height

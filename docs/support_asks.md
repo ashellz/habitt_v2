@@ -32,7 +32,7 @@ and the pure [`AskBudget`](../lib/services/ask_budget.dart). Surfaces live in
 | **Main-page banner** | end of the habit list (list view) | 7 days of use, 10 completions, dismiss schedule, budget free | no, it yields |
 | **Insights card without Plus** | above the habits on Home | a new recap, budget free, Insights on (see [advanced_stats.md](advanced_stats.md)) | no, it yields |
 | **Support sheet** | opening cloud backup setup | at most every 30 days | no, user-initiated |
-| **"Support Habitt" row** | bottom of the theme picker and the backup sheet | always, unless hidden | no |
+| **"Support Habitt" row** | bottom of the backup sheet (not the theme picker: themes are a Plus feature) | always, unless hidden | no |
 
 All support surfaces open the support page (`SupportPage`: Habitt Plus first, then Ko-fi; only Ko-fi where Plus can't be bought or is active) through
 [`openSupportPage`](../lib/util/support_navigator.dart), which re-reads the

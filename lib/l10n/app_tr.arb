@@ -1385,5 +1385,11 @@
   "plusNeeded": "Habitt Plus gerekir",
   "plusSyncEndedDescDate": "Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden artık Habitt Plus'ın bir parçası. Alışkanlıkların bu cihazda kalır, ancak senkronize edilen verilerin {date} tarihinde sunucularımızdan silinir.",
   "plusSyncFreeUntilDesc": "Gerçek zamanlı senkronizasyonun bir maliyeti var, bu yüzden {date} tarihinde Habitt Plus'ın bir parçası olacak. O zamana kadar eskisi gibi çalışır. Alışkanlıkların her zaman bu cihazda kalır.",
-  "habittSyncFreeUntil": "{date} tarihine kadar ücretsiz"
+  "habittSyncFreeUntil": "{date} tarihine kadar ücretsiz",
+  "plusDevicesTitle": "Plus tüm cihazlarında",
+  "plusDevicesDesc": "Her birinde aynı hesapla giriş yap.",
+  "plusDevicesSignedIn": "{account} olarak giriş yapıldı",
+  "plusDevicesSignedInApple": "Apple ile giriş yapıldı",
+  "plusDevicesSignedInDesc": "Plus’ı orada da kullanmak için diğer cihazlarında bu hesapla giriş yap.",
+  "plusNotFoundAccount": "Bu hesapta Habitt Plus yok. Satın aldığın telefonda bu hesapla giriş yap."
 }

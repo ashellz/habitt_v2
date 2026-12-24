@@ -267,11 +267,12 @@ void main() {
   });
 
   group('theme picker', () {
-    testWidgets('picking a theme asks for nothing', (tester) async {
+    // the themes are a Plus feature, so there is no ask next to them
+    testWidgets('neither asks nor shows the support row', (tester) async {
       BillingService.plus.value = true;
       addTearDown(() => BillingService.plus.value = false);
       await _pump(tester, body: const ThemePicker());
-      expect(find.text('Support Habitt'), findsOneWidget);
+      expect(find.text('Support Habitt'), findsNothing);
 
       await tester.tap(find.text('Ocean'));
       await tester.pump(const Duration(milliseconds: 1100));
@@ -279,12 +280,6 @@ void main() {
       expect(_cp.theme, ThemeCatalog.ocean);
       expect(find.byType(SupportSheet), findsNothing);
       expect(_support.sheetDue, isTrue);
-    });
-
-    testWidgets('the row is gone for a donor', (tester) async {
-      await _pump(tester, body: const ThemePicker(), donated: true);
-      expect(find.byType(SupportSheet), findsNothing);
-      expect(find.text('Ocean'), findsOneWidget);
     });
   });
 }

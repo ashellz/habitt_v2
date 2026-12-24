@@ -60,6 +60,13 @@ promised when the store says this person can get it; the plan that has one shows
 **Accounts:** RevenueCat uses an anonymous ID until the user signs in to Habitt Sync, then
 the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
 
+**Sharing across devices:** Plus follows the account, so it has to be the same one on each
+device. `BillingService.followAccount` identifies every signed-in, confirmed user (Habitt
+account or Drive backup), not only Habitt Sync users. The user is told on the plan card
+(`PlusDevicesSection`: log in, or which account to use elsewhere) and, after buying without
+an account, by `showPlusDevicesSheet` (from `openPaywall`; never in onboarding, and not
+when Habitt Sync opens the login page next anyway).
+
 ## On the server
 
 `functions/src/access.ts` keeps `users/{uid}/meta/access` in step with RevenueCat:

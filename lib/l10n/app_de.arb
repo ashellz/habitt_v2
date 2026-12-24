@@ -1722,5 +1722,11 @@
   "plusNeeded": "Benötigt Habitt Plus",
   "plusSyncEndedDescDate": "Echtzeit-Sync kostet uns laufend Geld und ist deshalb jetzt Teil von Habitt Plus. Deine Gewohnheiten bleiben auf diesem Gerät, aber deine synchronisierten Daten werden am {date} von unseren Servern gelöscht.",
   "plusSyncFreeUntilDesc": "Echtzeit-Sync kostet uns laufend Geld und wird deshalb am {date} Teil von Habitt Plus. Bis dahin funktioniert er wie bisher. Deine Gewohnheiten bleiben immer auf diesem Gerät.",
-  "habittSyncFreeUntil": "Kostenlos bis {date}"
+  "habittSyncFreeUntil": "Kostenlos bis {date}",
+  "plusDevicesTitle": "Plus auf allen Geräten",
+  "plusDevicesDesc": "Melde dich überall mit demselben Konto an.",
+  "plusDevicesSignedIn": "Angemeldet als {account}",
+  "plusDevicesSignedInApple": "Mit Apple angemeldet",
+  "plusDevicesSignedInDesc": "Melde dich auf deinen anderen Geräten mit diesem Konto an, um Plus auch dort zu nutzen.",
+  "plusNotFoundAccount": "Dieses Konto hat kein Habitt Plus. Melde dich mit diesem Konto auf dem Handy an, auf dem du es gekauft hast."
 }

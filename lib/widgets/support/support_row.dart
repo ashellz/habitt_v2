@@ -5,9 +5,9 @@ import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/util/support_navigator.dart';
 import 'package:provider/provider.dart';
 
-/// The small permanent "Support Habitt" row on the theme picker and the backup
-/// sheet. It is quiet on purpose: it never pops anything up, it only opens the
-/// support page, and it disappears for donors and subscribers.
+/// The small permanent "Support Habitt" row on the backup sheet. It is quiet on
+/// purpose: it never pops anything up, it only opens the support page, and it
+/// disappears for donors and subscribers.
 class SupportRow extends StatelessWidget {
   const SupportRow({super.key});
 

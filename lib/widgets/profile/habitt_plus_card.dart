@@ -8,6 +8,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/util/expand_from_widget_route.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/paywall/plus_devices_section.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -251,9 +252,7 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
                 height: 44,
                 excludeFromSemantics: true,
               ),
-              Expanded(
-                child: _texts(cp, 'Habitt Plus', loc.plusActiveDesc),
-              ),
+              Expanded(child: _texts(cp, 'Habitt Plus', loc.plusActiveDesc)),
             ],
           ),
           if (plan != null && period != null) ...[
@@ -279,7 +278,9 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
                   ),
                   decoration: ShapeDecoration(
                     color: cp.mainTint,
-                    shape: StadiumBorder(side: BorderSide(color: cp.mainBorder)),
+                    shape: StadiumBorder(
+                      side: BorderSide(color: cp.mainBorder),
+                    ),
                   ),
                   child: Text(
                     period,
@@ -289,6 +290,7 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
               ],
             ),
           ],
+          const PlusDevicesSection(),
           // nothing to manage about a one-time purchase
           if (manage != null && plan?.period != PlusPeriod.lifetime)
             NewDefaultButton.secondary(

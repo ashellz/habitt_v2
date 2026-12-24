@@ -31,7 +31,7 @@ Decisions and phase notes live in `openspec/changes/add-habitt-sync/` (`design.m
 - **Keys:** a key bundle (data key + keypair) is generated on the first device, stored in the platform keystore (iPhone/iPad also in iCloud Keychain, used only if it matches `users/{uid}/public/keys`) and wrapped with a **Recovery Code** (`meta/keyRecovery`). No PIN (D9). An existing vault is never overwritten; only "Start over" replaces keys (`keyVersion` + 1).
 - **Payloads:** gzip, then AES-256-GCM (`compressed: true` in the envelope). Readable on the server: account ID, email, sign-in method, device IDs/platform/app version/last seen, size and time of each change, public keys.
 - **Pairing:** QR (`habitt://pair?v=1&sid&pub&s`, secret never touches the server) or an 8-character code with a commitment step and a 6-digit check that must be confirmed on both devices. Steps and fields are enforced by `firestore.rules`. Formats are pinned by `test/fixtures/habitt_sync_vectors.dart`; change one and the vectors break on purpose.
-- **Removed devices** are only removed from the list (D7); they still hold the keys.
+- **Removed devices:** every linked device can remove any other one from the list (there is no owner device). The removed one disconnects on its next sync. It is only removed from the list (D7) and still holds the keys.
 - **App Check** is in monitor mode; `ENFORCE_APP_CHECK` in `functions/src/index.ts` and the console enforcement are flipped at GA.
 
 ## Server layout (`users/{uid}/...`)
