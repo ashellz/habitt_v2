@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/pages/other_pages/paywall_page.dart';
@@ -118,34 +119,10 @@ class _OfferCardState extends State<_OfferCard>
   Widget _foreground(AppLocalizations loc) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     child: Row(
-      spacing: 16,
+      spacing: 14,
       children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Text(
-                loc.plusGet,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Text(
-                loc.plusCardDesc,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
         SizedBox.square(
-          dimension: 56,
+          dimension: 48,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -172,6 +149,38 @@ class _OfferCardState extends State<_OfferCard>
                 ),
               ),
             ],
+          ),
+        ),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                loc.plusGet,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                loc.plusCardDesc,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        // the app's usual "opens something" mark
+        RotatedBox(
+          quarterTurns: 2,
+          child: SvgPicture.asset(
+            'assets/images/new-svg/back.svg',
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
         ),
       ],
