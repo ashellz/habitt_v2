@@ -5,7 +5,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
-import 'package:habitt/widgets/insights/raised_card.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
@@ -127,22 +127,6 @@ class _IconTap extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-/// The X on a card, 44 to tap.
-class InsightDismiss extends StatelessWidget {
-  const InsightDismiss({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => _IconTap(
-    icon: 'close',
-    label: AppLocalizations.of(context)!.supportBannerDismiss,
-    color: insightGrey(context.watch<ColorProvider>()),
-    size: 14,
-    onTap: onTap,
   );
 }
 
@@ -359,6 +343,7 @@ class InsightRow extends StatelessWidget {
     required this.leading,
     required this.title,
     this.text,
+    this.titleColor,
     this.textColor,
     this.trailing,
   });
@@ -366,6 +351,7 @@ class InsightRow extends StatelessWidget {
   final Widget leading;
   final String title;
   final String? text;
+  final Color? titleColor;
   final Color? textColor;
   final Widget? trailing;
 
@@ -385,7 +371,7 @@ class InsightRow extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: cp.text,
+                  color: titleColor ?? cp.text,
                   fontSize: 16,
                   height: 1.35,
                   fontWeight: FontWeight.w500,
@@ -724,13 +710,7 @@ class LoudCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return RaisedCard(
-      edge: const LinearGradient(
-        colors: [Color(0xFF0D4FA3), Color(0xFF016391), Color(0xFF007F50)],
-      ),
-      onTap: onTap!,
-      child: card,
-    );
+    return TapCard(onTap: onTap!, child: card);
   }
 }
 

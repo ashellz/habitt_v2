@@ -79,18 +79,21 @@ class _MonthProgressCalendarState extends State<MonthProgressCalendar> {
     return candidate;
   }
 
-  /// data filled from provider to avoid recalculating progress for each day on every build
+  /// data filled from provider to avoid recalculating progress for each day on
+  /// every build, for [month] and both neighbours so a swipe finds them filled
   void _primeMonth(DateTime month) {
     final habitProvider = context.read<HabitProvider>();
     final today = _normalize(DateTime.now());
-    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    // day 0 of the month after the next one is the next one's last day
+    final last = DateTime(month.year, month.month + 2, 0);
 
     final days = <DateTime>[];
-    for (int i = 1; i <= daysInMonth; i++) {
-      final day = DateTime(month.year, month.month, i);
-      if (!day.isAfter(today)) {
-        days.add(day);
-      }
+    for (
+      var day = DateTime(month.year, month.month - 1, 1);
+      !day.isAfter(last) && !day.isAfter(today);
+      day = addCalendarDays(day, 1)
+    ) {
+      days.add(day);
     }
     habitProvider.primeDayProgress(days);
   }
@@ -148,21 +151,23 @@ class _MonthProgressCalendarState extends State<MonthProgressCalendar> {
           onDaySelected: (selectedDay, focusedDay) {
             widget.onDaySelected(_normalize(selectedDay));
           },
+          // a builder's month is its own page's, not the focused one, so the
+          // neighbouring month is already coloured while swiping
           calendarBuilders: CalendarBuilders(
             defaultBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   day: day,
                   joined: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedMonth),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: false,
                 ),
             todayBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   day: day,
                   joined: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedMonth),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: true,
                 ),
             outsideBuilder:
@@ -175,11 +180,11 @@ class _MonthProgressCalendarState extends State<MonthProgressCalendar> {
                   forceDisabled: true,
                 ),
             disabledBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   day: day,
                   joined: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedMonth),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: false,
                   forceDisabled: true,
                 ),

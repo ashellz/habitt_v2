@@ -127,7 +127,7 @@ which the banner needs.
 (`watchHomeNews`), the banner isn't built, so there is only one card at a time. Its
 dismiss schedule isn't touched: it comes back as soon as the card is gone. The card
 without Plus follows `asksHidden` and `mainBannerAllowed` like the banner and has its
-own end (dismissed, opened or 14 days).
+own end (opened or 14 days, it has no dismiss button).
 
 `SupportProvider.bannerVisible` is true when: not `asksHidden`, budget not
 claimed today, at least 7 calendar days since `support_first_seen_ms` (existing

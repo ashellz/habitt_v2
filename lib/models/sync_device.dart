@@ -41,7 +41,7 @@ class SyncDevice {
   // unknown device counts as able to read
   final bool? healthAvailable;
 
-  String get displayName => os.isEmpty ? model : '$model · $os';
+  String get displayName => os.isEmpty ? model : '$model, $os';
 
   bool get isIos => platform == 'ios';
 

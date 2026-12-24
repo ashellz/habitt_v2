@@ -7,7 +7,7 @@ import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
-import 'package:habitt/widgets/insights/raised_card.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:provider/provider.dart';
 
@@ -60,7 +60,7 @@ class InsightsCalendarCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const RaisedArrow(color: Colors.white, iconColor: kRecapInk),
+              const CardChevron(color: Colors.white),
             ],
           ),
         ),
@@ -85,8 +85,7 @@ class _InsightsRow extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
 
     return MergeSemantics(
-      child: RaisedCard(
-        edge: LinearGradient(colors: [cp.disabled, cp.disabled]),
+      child: TapCard(
         onTap: () => openInsights(context),
         child: Container(
           padding: const EdgeInsets.all(16),
@@ -103,7 +102,7 @@ class _InsightsRow extends StatelessWidget {
               spacing: 8,
               children: [
                 if (isNew) const NewTag(),
-                RaisedArrow(color: cp.text, iconColor: cp.bg),
+                CardChevron(color: cp.text),
               ],
             ),
           ),

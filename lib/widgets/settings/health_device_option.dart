@@ -66,13 +66,13 @@ class HealthDeviceOption extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              Icon(
-                device.isIos
-                    ? Icons.phone_iphone_rounded
-                    : Icons.phone_android_rounded,
-                size: 20,
-                color: cp.lightGreyText,
-              ),
+              device.isIos
+                  ? Icon(Icons.apple, size: 20, color: cp.lightGreyText)
+                  : SvgPicture.asset(
+                    'assets/images/widget-images/android.svg',
+                    width: 20,
+                    height: 20,
+                  ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

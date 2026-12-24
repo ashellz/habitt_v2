@@ -160,23 +160,25 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
           daysOfWeekHeight: 30,
           enabledDayPredicate:
               (day) => _isEnabledDay(day, selectableFirstDay, today),
+          // a builder's month is its own page's, not the focused one, so the
+          // neighbouring month is already coloured while swiping
           calendarBuilders: CalendarBuilders(
             defaultBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   context: context,
                   day: day,
                   createdAt: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: false,
                 ),
             todayBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   context: context,
                   day: day,
                   createdAt: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: true,
                 ),
             outsideBuilder:
@@ -190,12 +192,12 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
                   forceDisabled: true,
                 ),
             disabledBuilder:
-                (context, day, _) => _dayCell(
+                (context, day, month) => _dayCell(
                   context: context,
                   day: day,
                   createdAt: selectableFirstDay,
                   today: today,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  isOutside: _isOutsideMonth(day, month),
                   isToday: false,
                   forceDisabled: true,
                 ),
@@ -392,10 +394,12 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
       fillColor = outsideDisabledFill;
       textColor = outsideDisabledText;
     } else {
-      fillColor = ConsistencyCalendar.colorForProgress(
+      fillColor =
+          ConsistencyCalendar.colorForProgress(
             progress,
             ConsistencyCalendar.progressScale(cp),
-          ) ?? cp.habitBg;
+          ) ??
+          cp.habitBg;
       textColor = cp.text;
     }
 

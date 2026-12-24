@@ -12,8 +12,8 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
 1. **The habit is the hero.** Colour is spent on what the user did. Everything around
    it is black, white and grey.
 2. **Flat and quiet.** No shadows, no decoration. Depth comes from two backgrounds and
-   a 1px border. The only exceptions are the liquid glass nav bar, the round settings
-   button and raised cards (the news card on Home, the recap and Insights cards).
+   a 1px border. The only exceptions are the liquid glass nav bar and the round settings
+   button.
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
    at a time (streak card, recap card, Plus card, Habitt Sync card).
 4. **Say it in one line.** A number, a short label, and at most one sentence.
@@ -130,9 +130,9 @@ Plus or Habitt Sync (blue to green, white text, one large faint icon cut off at 
 edge). They look the same in light and dark. White text needs a dark enough part of
 the gradient behind it. New features don't get a gradient of their own.
 
-The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) is the one
-exception: it belongs to the habit of the month, so its gradient is made from that
-habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neighbouring
+The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) and the Home
+insight card are the exceptions: they belong to a habit, so their gradient is made from
+that habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neighbouring
 one, and picks how dark they are by contrast, so white text is readable on every colour.
 Yellow and orange go from red orange to gold (dark yellow is brown), and a black, white
 or grey emoji gets the usual blue to green. The name is 32 / 500 (26 or 22 when long) and
@@ -140,18 +140,18 @@ the emoji 96 (116 on the recap page), without its circle. How the habit improved
 white chip ("21 → 26 days") with the period it is compared with after it. Without Plus the
 card is blue to green and several emojis take turns.
 
-### Raised cards
+### Cards that open something
 
-A card that opens a recap or Insights is raised (`RaisedCard`), so people see that it can be
-pressed: it stands on a 5 high edge in a stronger or darker shade of its own colours (no
-shadow), goes down onto it while pressed, and carries a 34 circle with an arrow
-(`RaisedArrow`). On a gradient the circle is white, on a plain or tinted card it is the text
-colour.
+Flat, like everything else: no edge, no shadow, no press movement, and the app's usual
+chevron (`CardChevron`, in a `TapCard`), never an arrow. White on a gradient, the text
+colour on a plain card. It sits top right on the recap card, at the end of the plain
+**Insights** row on Calendar and centred on the right on Home.
 
-The card about something new on Home (`InsightsHomeCard`) is the quiet version: the same
-colours as a light tint, no border, normal text colours, the arrow bottom right and the X
-above it in the corner. On Calendar the recap card has the arrow top right, and the plain
-**Insights** row under it has it at the end.
+The card about something new on Home (`InsightsHomeCard`) takes the deep shades of the
+habit's emoji (`EmojiColors.start` and `middle`; one habit only, for a connection the one
+it is about, since two blended turn grey where they meet; blue without a colour), the same in light and dark, with white text and see-through white emoji
+circles. It may stand on Home together with the streak card, the one exception to one loud
+thing per screen. There is no X: opening it is what takes it away.
 
 ### Two habits together
 

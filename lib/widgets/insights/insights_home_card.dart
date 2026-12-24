@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
-import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
@@ -9,7 +8,7 @@ import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
-import 'package:habitt/widgets/insights/raised_card.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:provider/provider.dart';
 
@@ -29,8 +28,8 @@ InsightNews? watchHomeNews(BuildContext context) {
   );
 }
 
-/// Dismissible card above the habits for a new recap or connection. Gone for
-/// good once opened, dismissed or 14 days old (InsightsStore).
+/// Card above the habits for a new recap or connection. Gone for good once
+/// opened or 14 days old (InsightsStore).
 class InsightsHomeCard extends StatefulWidget {
   const InsightsHomeCard({super.key});
 
@@ -84,11 +83,11 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, insights);
 
-    final background = cp.isDark ? cp.habitIconBg : cp.bg;
+    // the card is a deep colour in both themes, so everything on it is white
+    final background = Colors.white.withValues(alpha: .18);
     final String title, line;
     final Widget picture;
     // whose colours the card takes, none for the usual blue to green
@@ -112,13 +111,14 @@ class _Card extends StatelessWidget {
     } else {
       final c = news.connection!;
       final first = text.habit(c.withId), second = text.habit(c.habitId);
-      emojis = [text.emoji(c.withId), text.emoji(c.habitId)];
+      // the habit it is about gives the colour, the other one if that is grey
+      emojis = [text.emoji(c.habitId), text.emoji(c.withId)];
       picture = LinkedHabits(
-        left: [emojis.first],
-        right: [emojis.last],
+        left: [emojis.last],
+        right: [emojis.first],
         size: 48,
         color: background,
-        ringColor: background,
+        ringColor: Colors.transparent,
       );
       title = loc.insightsConnectionNew;
       line =
@@ -132,20 +132,12 @@ class _Card extends StatelessWidget {
       child: EmojiColorsBuilder(
         emojis: emojis,
         builder: (context, found) {
-          final colors = found.nonNulls.toList();
-          final (left, right) = switch (colors) {
-            [] => (kRecapBrandColors[1], kRecapBrandColors[2]),
-            [final c] => (c.middle, c.end),
-            _ => (colors.first.end, colors.last.end),
-          };
-          Gradient tint(double strength) => LinearGradient(
-            colors: [
-              for (final c in [left, right])
-                Color.lerp(cp.bg, c, strength) ?? cp.bg,
-            ],
-          );
-          return RaisedCard(
-            edge: tint(cp.isDark ? .6 : .45),
+          // one habit's colours: two blended turn grey where they meet. Start
+          // and middle are the shades white text can stand on.
+          final c = found.nonNulls.firstOrNull;
+          final gradient =
+              c == null ? kRecapBrandColors.sublist(0, 2) : [c.start, c.middle];
+          return TapCard(
             onTap: () {
               if (news.recap case final recap?) {
                 openRecap(context, recap.period);
@@ -153,14 +145,17 @@ class _Card extends StatelessWidget {
                 openConnection(context, news.connection!);
               }
             },
-            corner: InsightDismiss(onTap: () => insights.dismissCard(news)),
             child: AnimatedContainer(
               duration:
                   MediaQuery.disableAnimationsOf(context)
                       ? Duration.zero
                       : const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                gradient: tint(cp.isDark ? .32 : .22),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: gradient,
+                ),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Stack(
@@ -168,22 +163,26 @@ class _Card extends StatelessWidget {
                   Container(
                     constraints: const BoxConstraints(minHeight: 94),
                     alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 56, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 48, 16),
                     child: InsightRow(
                       leading: picture,
                       title: title,
                       text: line,
-                      // grey is too light on a colour
-                      textColor: Color.lerp(insightGrey(cp), cp.text, .4),
+                      titleColor: Colors.white,
+                      textColor: Colors.white.withValues(alpha: .92),
                     ),
                   ),
                   Positioned(
-                    right: 14,
-                    bottom: 12,
-                    child: RaisedArrow(
-                      key: const ValueKey('home card arrow'),
-                      color: cp.text,
-                      iconColor: cp.bg,
+                    right: 16,
+                    top: 0,
+                    bottom: 0,
+                    child: const IgnorePointer(
+                      child: Center(
+                        child: CardChevron(
+                          key: ValueKey('home card chevron'),
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -195,4 +194,3 @@ class _Card extends StatelessWidget {
     );
   }
 }
-

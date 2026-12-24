@@ -17,7 +17,7 @@ void main() {
     const card = InsightsHomeCard();
     const recapTitle = 'Your November recap';
     const linkTitle = 'New connection';
-    const arrow = ValueKey('home card arrow');
+    const chevron = ValueKey('home card chevron');
 
     testWidgets('recap first, then the connection, then nothing', (
       tester,
@@ -27,12 +27,18 @@ void main() {
       expect(find.text(recapTitle), findsOneWidget);
       expect(find.text(linkTitle), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      // no dismiss button: opening is what takes a card away
+      expect(find.bySemanticsLabel('Dismiss'), findsNothing);
+      await tester.tap(find.text(recapTitle));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(recapTitle), findsNothing);
       expect(find.text(linkTitle), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(linkTitle));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(linkTitle), findsNothing);
     });
@@ -53,32 +59,29 @@ void main() {
       expect(find.byType(ConnectionPage), findsOneWidget);
     });
 
-    testWidgets('goes down while pressed, without moving what is below', (
-      tester,
-    ) async {
+    testWidgets('stays in place while pressed', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
       final top = tester.getTopLeft(find.text(recapTitle)).dy;
       final height = tester.getSize(find.byType(InsightsHomeCard)).height;
 
       final press = await tester.startGesture(
-        tester.getCenter(find.byKey(arrow)),
+        tester.getCenter(find.byKey(chevron)),
       );
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.getTopLeft(find.text(recapTitle)).dy, top + 5);
+      expect(tester.getTopLeft(find.text(recapTitle)).dy, top);
       expect(tester.getSize(find.byType(InsightsHomeCard)).height, height);
 
       await press.cancel();
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.text(recapTitle)).dy, top);
       expect(find.byType(RecapPage), findsNothing);
     });
 
-    testWidgets('the arrow opens it', (tester) async {
+    testWidgets('the chevron opens it', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
-      await tester.tap(find.byKey(arrow));
+      await tester.tap(find.byKey(chevron));
       await tester.pumpAndSettle();
       expect(find.byType(RecapPage), findsOneWidget);
     });
@@ -138,7 +141,7 @@ void main() {
       };
       final before = support();
       await app.pump(tester, _in(card));
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(recapTitle));
       await tester.pumpAndSettle();
       expect(support(), before);
     });
@@ -152,7 +155,9 @@ void main() {
       expect(find.textContaining('habits completed'), findsOneWidget);
       expect(find.textContaining('Habit of the month'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(recapTitle));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(linkTitle), findsNothing);
     });
@@ -215,9 +220,7 @@ void main() {
       expect(find.text('Your next recap comes on January 1'), findsOneWidget);
     });
 
-    testWidgets('has no tag without Plus, and opens the recap', (
-      tester,
-    ) async {
+    testWidgets('has no tag without Plus, and opens the recap', (tester) async {
       final app = await InsightsApp.create(plus: false);
       await app.pump(tester, _in(card));
       expect(find.text('Supporters'), findsNothing);

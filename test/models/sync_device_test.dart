@@ -145,7 +145,7 @@ void main() {
           .withHealthSource(HealthSourceChoice(deviceId: 'a', changedAt: _now));
       final parsed = SyncDeviceList.fromMap(list.toMap());
       expect(parsed.toMap(), list.toMap());
-      expect(parsed.devices['a']!.displayName, 'iPhone 17 · iOS 26.6');
+      expect(parsed.devices['a']!.displayName, 'iPhone 17, iOS 26.6');
     });
 
     test('skips malformed entries instead of failing', () {

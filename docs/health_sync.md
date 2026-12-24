@@ -325,8 +325,8 @@ share one Apple ID, so one Apple Health already.
   "Companion day-state fields").
 - **Settings → Sync → Health sync from** (`HealthDeviceSetting`,
   [`lib/widgets/settings/health_device_setting.dart`](../lib/widgets/settings/health_device_setting.dart)):
-  shown on every phone once two are listed. One row per phone ("iPhone 17 ·
-  iOS 26.6", then "This device" or the day it last synced), a check on the
+  shown on every phone once two are listed. One row per phone (the Apple logo or
+  `android.svg`, "iPhone 17, iOS 26.6", then "This device" or the day it last synced), a check on the
   reading one. Picking uploads on the next auto-sync; picking this phone also
   asks for Health access and syncs right away.
   - A phone that can't be the reader (`SyncDevice.canReadHealth`: its entry
@@ -343,7 +343,7 @@ share one Apple ID, so one Apple Health already.
     from the Android phone, and those habits keep their data but stop
     updating until an iPhone reads Health again.
 - **Details card:** on a phone that doesn't read, the header shows the reading
-  phone's store (logo and name), "From iPhone 17 · iOS 26.6" and a
+  phone's store (logo and name), "From iPhone 17, iOS 26.6" and a
   "Last synced: Today / 2 Nov" line from the reading phone's device entry
   (`lastSeen`, refreshed about once a day, so a day, not a time), and the iOS
   no-data access hint is hidden. The card only checks for iOS / Android, not
