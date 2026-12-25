@@ -1717,8 +1717,5 @@
   "habittSyncFreeUntil": "Besplatno do {date}",
   "plusDevicesTitle": "Plus na svim uređajima",
   "plusDevicesDesc": "Prijavite se istim računom na svakom od njih.",
-  "plusDevicesSignedIn": "Prijavljeni ste kao {account}",
-  "plusDevicesSignedInApple": "Prijavljeni ste putem Applea",
-  "plusDevicesSignedInDesc": "Prijavite se ovim računom na drugim uređajima da i tamo imate Plus.",
   "plusNotFoundAccount": "Na ovom računu nema Habitt Plusa. Prijavite se ovim računom na telefonu na kojem ste ga kupili."
 }

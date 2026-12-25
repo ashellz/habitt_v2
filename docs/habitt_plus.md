@@ -40,6 +40,7 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 | Opening the paywall | `openPaywall(context, reason)` in `lib/util/paywall_navigator.dart` |
 | Paywall | `lib/pages/other_pages/paywall_page.dart`, `lib/widgets/paywall/` |
 | Profile card | `lib/widgets/profile/habitt_plus_card.dart` |
+| Thank-you right after Plus becomes active | `lib/util/plus_welcome.dart` (debug builds can preview it under Preferences) |
 | One-time thank-you for earlier supporters | `lib/util/plus_thanks_flow.dart` |
 
 - To gate something: `if (!await openPaywall(context, PaywallReason.x)) return;`. It

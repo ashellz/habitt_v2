@@ -5273,18 +5273,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusDevicesDesc => 'Entre com a mesma conta em cada um.';
 
   @override
-  String plusDevicesSignedIn(String account) {
-    return 'Sessão iniciada como $account';
-  }
-
-  @override
-  String get plusDevicesSignedInApple => 'Sessão iniciada com a Apple';
-
-  @override
-  String get plusDevicesSignedInDesc =>
-      'Entre com esta conta nos outros dispositivos para ter o Plus neles.';
-
-  @override
   String get plusNotFoundAccount =>
       'Esta conta não tem o Habitt Plus. Entre com esta conta no telemóvel onde o comprou.';
 }

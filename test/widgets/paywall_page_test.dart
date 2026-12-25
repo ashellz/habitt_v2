@@ -13,6 +13,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../fixtures/fake_plus_store.dart';
 import '../fixtures/onboarding_harness.dart';
 
+Future<void> dismissWelcome(WidgetTester tester) async {
+  await tester.tap(find.text('Got it'));
+  // the confetti and the sheet both have to finish
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(loadAppFonts);
   setUp(() => donationSound = () async {});
@@ -118,10 +125,9 @@ void main() {
   testWidgets('buying closes it', (tester) async {
     await open(tester, FakePlusStore());
     await tester.tap(find.text('Try for free'));
-    await tester.pump();
-    expect(find.text('Welcome to Habitt Plus'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    expect(find.text('Welcome to Habitt Plus'), findsOneWidget);
+    await dismissWelcome(tester);
     expect(page(), findsNothing);
   });
 
@@ -132,8 +138,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('still being processed'), findsOneWidget);
     store.plus.value = true;
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    await dismissWelcome(tester);
     expect(page(), findsNothing);
   });
 
@@ -150,8 +156,8 @@ void main() {
     expect(find.text('That didn’t work. Please try again.'), findsOneWidget);
     store.restores = true;
     await tester.tap(restore);
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    await dismissWelcome(tester);
     expect(page(), findsNothing);
   });
 
@@ -168,7 +174,10 @@ void main() {
   testWidgets('the feature that was tapped comes first', (tester) async {
     await open(tester, FakePlusStore(), reason: PaywallReason.sounds);
     double y(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(y('All reminder sounds'), lessThan(y('Advanced stats and insights')));
+    expect(
+      y('All reminder sounds'),
+      lessThan(y('Advanced stats and insights')),
+    );
   });
 
   testWidgets('fits a small phone, large text and every language', (

@@ -1725,8 +1725,5 @@
   "habittSyncFreeUntil": "Kostenlos bis {date}",
   "plusDevicesTitle": "Plus auf allen Geräten",
   "plusDevicesDesc": "Melde dich überall mit demselben Konto an.",
-  "plusDevicesSignedIn": "Angemeldet als {account}",
-  "plusDevicesSignedInApple": "Mit Apple angemeldet",
-  "plusDevicesSignedInDesc": "Melde dich auf deinen anderen Geräten mit diesem Konto an, um Plus auch dort zu nutzen.",
   "plusNotFoundAccount": "Dieses Konto hat kein Habitt Plus. Melde dich mit diesem Konto auf dem Handy an, auf dem du es gekauft hast."
 }

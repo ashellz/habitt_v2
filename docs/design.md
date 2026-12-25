@@ -167,7 +167,8 @@ first one stays, so it must never be the answer.
 - Highlight one thing (today, this month), fade the rest.
 - Grid lines at 0, 50 and 100 at most. Bars have round tops.
 - Give the amount behind a percentage ("18 of 21 days") when it is small enough to matter.
-- A smaller number than before is neutral grey text, not red.
+- A smaller number than before is neutral grey text, not red. The one exception is the
+  falling arrow in the recap's **What changed** list, which is red.
 
 ## States
 

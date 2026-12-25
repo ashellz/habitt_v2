@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:habitt/util/plus_welcome.dart';
+import 'package:habitt/widgets/paywall/plus_devices_sheet.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/notification_settings_page.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -266,6 +269,17 @@ class Preferences extends StatelessWidget {
                           context.watch<PreferencesProvider>().showDemoHabits,
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                NewDefaultButton.secondary(
+                  height: 44,
+                  width: double.infinity,
+                  label: 'Preview Plus purchase',
+                  // what follows a purchase, without buying anything
+                  onPressed: () async {
+                    await showPlusWelcome(context);
+                    if (context.mounted) await showPlusDevicesSheet(context);
+                  },
                 ),
               ],
             ],

@@ -5252,18 +5252,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get plusDevicesDesc => 'Prijavite se istim računom na svakom od njih.';
 
   @override
-  String plusDevicesSignedIn(String account) {
-    return 'Prijavljeni ste kao $account';
-  }
-
-  @override
-  String get plusDevicesSignedInApple => 'Prijavljeni ste putem Applea';
-
-  @override
-  String get plusDevicesSignedInDesc =>
-      'Prijavite se ovim računom na drugim uređajima da i tamo imate Plus.';
-
-  @override
   String get plusNotFoundAccount =>
       'Na ovom računu nema Habitt Plusa. Prijavite se ovim računom na telefonu na kojem ste ga kupili.';
 }

@@ -1388,8 +1388,5 @@
   "habittSyncFreeUntil": "Gratuit jusqu’au {date}",
   "plusDevicesTitle": "Plus sur tous vos appareils",
   "plusDevicesDesc": "Connectez-vous avec le même compte sur chacun.",
-  "plusDevicesSignedIn": "Connecté en tant que {account}",
-  "plusDevicesSignedInApple": "Connecté avec Apple",
-  "plusDevicesSignedInDesc": "Connectez-vous avec ce compte sur vos autres appareils pour y profiter de Plus.",
   "plusNotFoundAccount": "Ce compte n’a pas Habitt Plus. Connectez-vous avec ce compte sur le téléphone où vous l’avez acheté."
 }

@@ -7,7 +7,6 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
-import 'package:habitt/widgets/paywall/plus_devices_section.dart';
 import 'package:habitt/widgets/paywall/plus_devices_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,17 +59,12 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: Column(
-              children: [
-                const PlusDevicesSection(),
-                Builder(
-                  builder:
-                      (context) => TextButton(
-                        onPressed: () => showPlusDevicesSheet(context),
-                        child: const Text('bought'),
-                      ),
-                ),
-              ],
+            body: Builder(
+              builder:
+                  (context) => TextButton(
+                    onPressed: () => showPlusDevicesSheet(context),
+                    child: const Text('bought'),
+                  ),
             ),
           ),
         ),
@@ -79,26 +73,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('signed out: the card and the sheet offer to log in', (
-    tester,
-  ) async {
+  testWidgets('signed out: the sheet offers to log in', (tester) async {
     await pump(tester, FakeFirebaseAuth());
+    await tester.tap(find.text('bought'));
+    await tester.pumpAndSettle();
     expect(find.text(_loc.plusDevicesTitle), findsOneWidget);
     expect(find.text(_loc.habittSyncLogIn), findsOneWidget);
-
-    await tester.tap(find.text('bought'));
-    await tester.pumpAndSettle();
-    expect(find.text(_loc.notNow), findsOneWidget);
   });
 
-  testWidgets('signed in: says which account, asks nothing', (tester) async {
+  testWidgets('signed in: asks nothing', (tester) async {
     await pump(tester, FakeFirebaseAuth(FakeUser('u', email: 'a@b.c')));
-    expect(find.text(_loc.plusDevicesSignedIn('a@b.c')), findsOneWidget);
-    expect(find.text(_loc.habittSyncLogIn), findsNothing);
-
     await tester.tap(find.text('bought'));
     await tester.pumpAndSettle();
-    expect(find.text(_loc.notNow), findsNothing);
+    expect(find.text(_loc.plusDevicesTitle), findsNothing);
   });
 
   for (final locale in AppLocalizations.supportedLocales) {
