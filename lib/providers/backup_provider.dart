@@ -14,8 +14,10 @@ import 'package:habitt/models/backup_metadata.dart';
 import 'package:habitt/models/drive_backup_file.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/user_profile.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
@@ -23,6 +25,7 @@ import 'package:habitt/services/cloud_stall.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
 import 'package:habitt/services/drive_storage_adapter.dart';
 import 'package:habitt/services/google_sign_in_setup.dart';
+import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_engine.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_state.dart';
 import 'package:habitt/services/habitt_sync/habitt_sync_store.dart';
@@ -89,9 +92,25 @@ enum SyncMode {
 class BackupProvider extends ChangeNotifier {
   BackupProvider({
     SyncDevicesProvider? syncDevices,
+    ProfileProvider? profile,
     SyncAccess syncAccess = const SyncAccess(),
+    FirebaseAuth? auth,
+    CloudStorageAdapter Function(GoogleIdentity account)? openDrive,
   }) : _syncDevices = syncDevices,
-       _syncAccess = syncAccess;
+       _syncAccess = syncAccess,
+       _authOverride = auth,
+       _openDrive =
+           openDrive ?? ((account) => DriveStorageAdapter(account: account)),
+       _profile = profile {
+    profile?.onEdited = scheduleAutoSync;
+  }
+
+  /// The user's name and photo, which travel with the habits.
+  final ProfileProvider? _profile;
+
+  final FirebaseAuth? _authOverride;
+  FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
+  final CloudStorageAdapter Function(GoogleIdentity account) _openDrive;
 
   final SyncAccess _syncAccess;
 
@@ -130,6 +149,7 @@ class BackupProvider extends ChangeNotifier {
   static const habittSyncRemovedNotice = 'habitt_sync_removed';
   static const habittSyncEndedNotice = 'habitt_sync_ended';
   static const habittSyncFreeUntilNotice = 'habitt_sync_free_until';
+  static const driveRevokedNotice = 'drive_revoked';
 
   @visibleForTesting
   static ({String name, String platform, String appVersion})? debugDevice;
@@ -160,6 +180,7 @@ class BackupProvider extends ChangeNotifier {
     await _waitUntilIdle();
     final engine = _engine;
     if (engine == null) return;
+    if (choice == KeepChoice.thisDevice) await _profile?.finishJoining();
     await engine.choose(choice);
     notifyListeners();
     await performSync();
@@ -319,9 +340,14 @@ class BackupProvider extends ChangeNotifier {
   /// rebuilt from local state (see [initialize]), otherwise the account from
   /// the sign-in flow.
   GoogleIdentity? _currentUser;
-  User? _firebaseUser;
-  late final GoogleSignIn _googleSignIn;
-  late final FlutterSecureStorage _secureStorage;
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      keyCipherAlgorithm:
+          KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
+      storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
+    ),
+  );
   HabitProvider? _habitProvider;
 
   BackupBackend _activeBackend = BackupBackend.googleDrive;
@@ -338,7 +364,13 @@ class BackupProvider extends ChangeNotifier {
   set _adapter(CloudStorageAdapter? adapter) => _adapterRef = adapter;
 
   @visibleForTesting
-  void debugUseAdapter(CloudStorageAdapter adapter) => _adapterRef = adapter;
+  void debugUseAdapter(
+    CloudStorageAdapter adapter, {
+    BackupBackend backend = BackupBackend.googleDrive,
+  }) {
+    _adapterRef = adapter;
+    _activeBackend = backend;
+  }
 
   SyncState _syncState = SyncState.idle;
   bool _isBackingUp = false;
@@ -505,12 +537,26 @@ class BackupProvider extends ChangeNotifier {
 
   // --- Getters -----------------------------------------------------------
 
-  GoogleIdentity? get currentUser => _currentUser;
-  User? get firebaseUser => _firebaseUser;
+  /// The Google account Drive uses. It can be another one than the account the
+  /// user is logged in with.
+  GoogleIdentity? get driveAccount => _currentUser;
 
-  /// Signed in to Google Drive, or connected to iCloud.
-  bool get isLoggedIn =>
-      (_currentUser != null && _firebaseUser != null) || isICloudConnected;
+  bool get isDriveConnected =>
+      _currentUser != null &&
+      _adapterRef != null &&
+      _activeBackend == BackupBackend.googleDrive;
+
+  /// Google Drive or iCloud is on. Says nothing about being logged in: that's
+  /// [HabittSyncProvider.account].
+  bool get isCloudConnected => isDriveConnected || isICloudConnected;
+
+  /// The account where Habitt accounts aren't offered on their own (no
+  /// [HabittSyncProvider], as on the web): connecting Drive created it.
+  User? get accountFromDrive {
+    final user = _auth.currentUser;
+    return user != null && HabittAuthService.isConfirmed(user) ? user : null;
+  }
+
   BackupMetadata? get localMetadata => _localMetadata;
   SyncState get syncState => _syncState;
   bool get isBackingUp => _isBackingUp;
@@ -550,6 +596,7 @@ class BackupProvider extends ChangeNotifier {
       return null;
     }
   }
+
   bool get pendingRestoreDecision => _pendingRestoreDecision;
 
   // ─── Health restore notice ─────────────────────────────
@@ -578,6 +625,7 @@ class BackupProvider extends ChangeNotifier {
   void _markRestoredIfSynced() {
     if (_syncState != SyncState.error) markRestored();
   }
+
   DateTime? get restoreDecisionBackupTime => _restoreDecisionBackupTime;
 
   Future<void> _setPendingRestoreDecision(bool pending) async {
@@ -608,7 +656,7 @@ class BackupProvider extends ChangeNotifier {
   int get syncOptimizingRemaining => _syncOptimizingRemaining;
   double get syncProgress => _syncProgress;
   bool get isICloudConnected =>
-      _activeBackend == BackupBackend.iCloud && _adapter != null;
+      _activeBackend == BackupBackend.iCloud && _adapterRef != null;
 
   bool get syncPillDismissed => _syncPillDismissed;
 
@@ -961,16 +1009,6 @@ class BackupProvider extends ChangeNotifier {
   // --- Initialization ----------------------------------------------------
 
   Future<void> initialize() async {
-    _googleSignIn = GoogleSignIn.instance;
-
-    _secureStorage = const FlutterSecureStorage(
-      aOptions: AndroidOptions(
-        keyCipherAlgorithm:
-            KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
-        storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
-      ),
-    );
-
     try {
       await ensureGoogleSignInInitialized();
 
@@ -1031,28 +1069,20 @@ class BackupProvider extends ChangeNotifier {
         }
       }
 
-      // ── Restore Google Drive sign-in ───────────────────────────────────────
+      // ── Restore Google Drive ───────────────────────────────────────────────
       // Restored from local state, never by authenticating again: on Android
       // that goes through Credential Manager, which shows a "sign in with
       // Google" sheet whenever it can't auto-select (and dismissing it left
-      // the app signed out). Drive tokens only need the account email, and
-      // Firebase keeps its own session. The account is published right away
-      // so the UI (sync settings etc.) doesn't wait on the network checks.
+      // Drive disconnected). Drive tokens only need the account email, and
+      // being logged in to a Habitt account has nothing to do with it. The
+      // account is published right away so the UI (sync settings etc.)
+      // doesn't wait on the network checks.
       if (savedEmail != null) {
-        final firebaseUser = await _persistedFirebaseUser();
-        // No Firebase session to restore: stay signed out for this launch but
-        // keep the saved account (tried again next launch, a new sign-in
-        // overwrites it).
-        if (firebaseUser == null) return;
-
-        _firebaseUser = firebaseUser;
         _currentUser = _SavedGoogleIdentity(
           id: prefs.getString(_kBackupUserIdKey) ?? '',
           email: savedEmail,
-          displayName: firebaseUser.displayName,
-          photoUrl: firebaseUser.photoURL,
         );
-        _adapter = DriveStorageAdapter(account: _currentUser!);
+        _adapter = _openDrive(_currentUser!);
         notifyListeners();
 
         // iOS / web hand out Drive tokens only for an authenticated session.
@@ -1063,7 +1093,7 @@ class BackupProvider extends ChangeNotifier {
             if (user != null && user.email == savedEmail) {
               _currentUser = user;
               await _adapter?.dispose();
-              _adapter = DriveStorageAdapter(account: user);
+              _adapter = _openDrive(user);
             }
           } catch (e) {
             debugPrint('Lightweight Google auth failed: $e');
@@ -1071,9 +1101,9 @@ class BackupProvider extends ChangeNotifier {
         }
 
         // If the user revoked Drive scope (e.g. from Google account settings),
-        // sign out so they're prompted to re-authorize on next sign-in. Only a
-        // definite "not granted" counts; errors (offline etc.) keep the account
-        // and sync just retries later.
+        // disconnect it so they can connect it again. Only a definite "not
+        // granted" counts; errors (offline etc.) keep it and sync just retries
+        // later. The user stays logged in either way.
         bool driveRevoked = false;
         try {
           driveRevoked = await driveAccessToken(_currentUser!) == null;
@@ -1082,28 +1112,10 @@ class BackupProvider extends ChangeNotifier {
         }
         if (driveRevoked) {
           await _googleSignIn.signOut();
-          await FirebaseAuth.instance.signOut();
-          _pendingNotification =
-              'Google Drive access was revoked. Please sign in again to re-enable backup.';
+          _pendingNotification = driveRevokedNotice;
           await _clearLocalAuthState(prefs);
           return;
         }
-
-        // Verify the Firebase account still exists — catches remote deletions
-        // (e.g. user deleted account on another device). Network errors don't
-        // count.
-        try {
-          await firebaseUser.reload();
-        } on FirebaseAuthException catch (e) {
-          if (e.code == 'user-not-found' || e.code == 'user-disabled') {
-            await _googleSignIn.signOut();
-            await FirebaseAuth.instance.signOut();
-            await _clearLocalAuthState(prefs);
-            return;
-          }
-          debugPrint('Firebase user reload failed: ${e.code}');
-        }
-        _firebaseUser = FirebaseAuth.instance.currentUser ?? firebaseUser;
 
         // Check for legacy passphrase (old system) to surface migration UI
         _legacyPassphrase = await _secureStorage.read(
@@ -1138,26 +1150,11 @@ class BackupProvider extends ChangeNotifier {
     }
   }
 
-  /// Firebase's persisted user. Waits for the first auth state, as the
-  /// session may still be loading this early in startup.
-  Future<User?> _persistedFirebaseUser() async {
-    final auth = FirebaseAuth.instance;
-    if (auth.currentUser != null) return auth.currentUser;
-    try {
-      return await auth.authStateChanges().first.timeout(
-        const Duration(seconds: 3),
-      );
-    } catch (_) {
-      return auth.currentUser;
-    }
-  }
-
-  // --- Sign-in / Sign-out ------------------------------------------------
+  // --- Connecting and disconnecting Drive --------------------------------
 
   Future<void> _clearLocalAuthState(SharedPreferences prefs) async {
     await _setPendingRestoreDecision(false);
     _currentUser = null;
-    _firebaseUser = null;
     _syncState = SyncState.idle;
     _needsMigration = false;
     _legacyPassphrase = null;
@@ -1198,13 +1195,17 @@ class BackupProvider extends ChangeNotifier {
     ]);
   }
 
-  Future<void> signIn(BuildContext context) async {
+  /// Turns on Google Drive backup. Logged out, the user is logged in with the
+  /// chosen Google account as well, and then this returns true. Logged in, the
+  /// account stays, whichever Google account is chosen here.
+  Future<bool> connectDrive() async {
+    var loggedIn = false;
     try {
       final GoogleSignInAccount user;
       try {
         user = await _googleSignIn.authenticate();
       } on GoogleSignInException catch (e) {
-        if (e.code == GoogleSignInExceptionCode.canceled) return;
+        if (e.code == GoogleSignInExceptionCode.canceled) return false;
         rethrow;
       }
 
@@ -1219,22 +1220,25 @@ class BackupProvider extends ChangeNotifier {
             'Google Drive access is required for backup. Please sign in again and allow Drive access when prompted.';
         _pendingNotification = 'Google Drive sync failed';
         notifyListeners();
-        return;
+        return false;
       }
 
-      // Only one option at a time. Before the Firebase session changes, which
-      // may be to another account.
-      await _habittSync?.switchAway(keepSession: true);
+      // Only one option at a time.
+      await _habittSync?.switchAway();
 
-      final credential = GoogleAuthProvider.credential(
-        accessToken: authorization.accessToken,
-        idToken: user.authentication.idToken,
-      );
-      await FirebaseAuth.instance.signInWithCredential(credential);
+      if (accountFromDrive == null) {
+        final credential = GoogleAuthProvider.credential(
+          accessToken: authorization.accessToken,
+          idToken: user.authentication.idToken,
+        );
+        await _auth.signInWithCredential(credential);
+        loggedIn = true;
+      }
 
+      await _profile?.startJoining();
       _currentUser = user;
-      _firebaseUser = FirebaseAuth.instance.currentUser;
-      _adapter = DriveStorageAdapter(account: user);
+      _activeBackend = BackupBackend.googleDrive;
+      _adapter = _openDrive(user);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kBackupUserEmailKey, user.email);
@@ -1270,93 +1274,70 @@ class BackupProvider extends ChangeNotifier {
       debugPrint(_lastError);
       notifyListeners();
     }
+    return loggedIn;
   }
 
-  Future<void> signOut() async {
+  /// Turns Google Drive backup off here. The files in the user's Drive stay,
+  /// and the user stays logged in. With iCloud on it only forgets the saved
+  /// Drive account, which turning iCloud off would fall back to.
+  Future<void> disconnectDrive() async {
     try {
       await _googleSignIn.signOut();
-      await FirebaseAuth.instance.signOut();
-
-      _currentUser = null;
-      _firebaseUser = null;
-      _syncState = SyncState.idle;
-      _needsMigration = false;
-      _legacyPassphrase = null;
-
-      await _adapter?.dispose();
-      _adapter = null;
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kBackupUserEmailKey);
-      await prefs.remove(_kBackupUserIdKey);
-      await prefs.remove(_kLastSyncTimeKey);
-      await prefs.remove(_kAppliedDeltaIdsKey);
-      _lastSyncTime = null;
-      await _setPendingRestoreDecision(false);
-      await _syncDevices?.clear();
-
-      _autoSyncTimer?.cancel();
-      _autoSyncTimer = null;
-      _periodicSyncTimer?.cancel();
-      _periodicSyncTimer = null;
-      _hasPendingSync = false;
-
-      notifyListeners();
     } catch (e) {
-      _lastError = 'Failed to sign out: $e';
-      debugPrint(_lastError);
-      notifyListeners();
+      debugPrint('Google sign-out failed: ${e.runtimeType}');
     }
+
+    final prefs = await SharedPreferences.getInstance();
+    final wasOn = isDriveConnected;
+    _currentUser = null;
+    await prefs.remove(_kBackupUserEmailKey);
+    await prefs.remove(_kBackupUserIdKey);
+    if (!wasOn) return notifyListeners();
+
+    _dropRunningSync();
+    _needsMigration = false;
+    _legacyPassphrase = null;
+    await _adapterRef?.dispose();
+    _adapter = null;
+    await prefs.remove(_kLastSyncTimeKey);
+    await prefs.remove(_kAppliedDeltaIdsKey);
+    _lastSyncTime = null;
+    await _setPendingRestoreDecision(false);
+    await _syncDevices?.clear();
+    notifyListeners();
   }
 
-  /// Permanently deletes the Firebase Auth account. Google Drive backup files
-  /// are left untouched. On other devices, the next app open will detect the
-  /// missing account and sign out automatically.
-  Future<bool> deleteAccount() async {
-    _autoSyncTimer?.cancel();
-    _autoSyncTimer = null;
-    _periodicSyncTimer?.cancel();
-    _periodicSyncTimer = null;
-
+  /// Deletes the account where there is no [HabittSyncProvider] (see
+  /// [accountFromDrive]); otherwise `deleteAccount` in account_actions.dart
+  /// does it. Only the Firebase account: nothing else is stored for it there.
+  /// False when it was cancelled or failed, with everything as it was.
+  Future<bool> deleteAccountFromDrive() async {
+    _lastError = null;
     try {
-      var firebaseUser = _firebaseUser ?? FirebaseAuth.instance.currentUser;
-      if (firebaseUser == null) return false;
-
+      final user = accountFromDrive;
+      if (user == null) return false;
       try {
-        await firebaseUser.delete();
+        await user.delete();
       } on FirebaseAuthException catch (e) {
-        if (e.code == 'requires-recent-login') {
-          // Token too old — reauthenticate with Google then retry.
-          final GoogleSignInAccount googleUser;
-          try {
-            googleUser = await _googleSignIn.authenticate();
-          } on GoogleSignInException catch (authError) {
-            if (authError.code == GoogleSignInExceptionCode.canceled) {
-              return false;
-            }
-            rethrow;
-          }
-          final authorization = await _ensureDriveAuthorization(googleUser);
-          final credential = GoogleAuthProvider.credential(
-            accessToken: authorization.accessToken,
-            idToken: googleUser.authentication.idToken,
-          );
-          await firebaseUser.reauthenticateWithCredential(credential);
-          await firebaseUser.delete();
-        } else {
+        if (e.code != 'requires-recent-login') rethrow;
+        final GoogleSignInAccount googleUser;
+        try {
+          googleUser = await _googleSignIn.authenticate();
+        } on GoogleSignInException catch (e) {
+          if (e.code == GoogleSignInExceptionCode.canceled) return false;
           rethrow;
         }
+        await user.reauthenticateWithCredential(
+          GoogleAuthProvider.credential(
+            idToken: googleUser.authentication.idToken,
+          ),
+        );
+        await user.delete();
       }
-
-      await _googleSignIn.signOut();
-      await FirebaseAuth.instance.signOut();
-      final prefs = await SharedPreferences.getInstance();
-      await _clearLocalAuthState(prefs);
       return true;
     } catch (e) {
       _lastError = 'Failed to delete account: $e';
       debugPrint(_lastError);
-      notifyListeners();
       return false;
     }
   }
@@ -1517,6 +1498,7 @@ class BackupProvider extends ChangeNotifier {
   /// uploaded as the new, only backup. Local data is left untouched.
   Future<void> confirmUploadMine() async {
     await _setPendingRestoreDecision(false);
+    await _profile?.finishJoining();
     notifyListeners();
 
     if (_isSyncBusy || _adapter == null) return;
@@ -1997,6 +1979,7 @@ class BackupProvider extends ChangeNotifier {
       _consecutiveSyncFailures = 0;
       _startPeriodicSync();
     }
+    await _profile?.finishJoining();
     await _reloadAfterMerges();
     await _recalculateAfterMerges();
     syncState = SyncState.success;
@@ -2410,6 +2393,7 @@ class BackupProvider extends ChangeNotifier {
       secretKey: key,
       habitProvider: _habitProvider!,
       devices: _sharesDevices ? await _syncDevices?.listForUpload() : null,
+      profile: _profile?.forUpload,
     );
     if (encryptedDatabase == null) {
       _lastError = 'Failed to export database.';
@@ -2699,6 +2683,7 @@ class BackupProvider extends ChangeNotifier {
       devices: devices,
       devicesChanged:
           devices != null && _syncDevices!.changedSince(_lastSyncTime!),
+      profile: _changedProfile(_lastSyncTime!),
     );
     if (bytes == null) {
       debugPrint(
@@ -2817,8 +2802,23 @@ class BackupProvider extends ChangeNotifier {
 
   // --- Merge -------------------------------------------------------------
 
-  Future<void> _mergeBackupData(BackupData backupData) async {
+  /// The name and photo for a delta: only when they changed.
+  UserProfile? _changedProfile(DateTime since) =>
+      _profile?.changedSince(since) == true ? _profile!.forUpload : null;
+
+  /// [withProfile] is false for an older backup the user picked: that brings
+  /// back habits, not an old name or photo.
+  Future<void> _mergeBackupData(
+    BackupData backupData, {
+    bool withProfile = true,
+  }) async {
     _ensureRunActive();
+    if (withProfile) {
+      await _profile?.mergeIncoming(
+        backupData.profile,
+        full: !backupData.isDelta,
+      );
+    }
     final habitsBox = Hive.box<Habit>('habits');
     final daysBox = Hive.box<Day>('days');
 
@@ -2921,7 +2921,8 @@ class BackupProvider extends ChangeNotifier {
       if (mergedDay == null) {
         // A full backup carries every day; keep the UI responsive while the
         // unchanged ones are compared.
-        if (++unchangedDays % 25 == 0) await Future<void>.delayed(Duration.zero);
+        if (++unchangedDays % 25 == 0)
+          await Future<void>.delayed(Duration.zero);
         continue;
       }
 
@@ -3066,7 +3067,7 @@ class BackupProvider extends ChangeNotifier {
       await _habitProvider?.init();
 
       progressMessage = 'Restoring...';
-      await _mergeBackupData(backupData);
+      await _mergeBackupData(backupData, withProfile: false);
 
       if (includeDeltasSince) {
         progressMessage = 'Applying updates...';
@@ -3074,6 +3075,8 @@ class BackupProvider extends ChangeNotifier {
       }
 
       await _onSyncSuccess();
+      // the restore moved the sync cursor past an edit not sent yet
+      await _profile?.sendAgain();
       markRestored();
     } catch (e) {
       await _reloadAfterMerges();
@@ -3125,10 +3128,12 @@ class BackupProvider extends ChangeNotifier {
       await _habitProvider?.init();
 
       progressMessage = 'Restoring...';
-      await _mergeBackupData(backupData);
+      await _mergeBackupData(backupData, withProfile: false);
       _failedBackupFileId = null;
       _failedBackupFileBytes = null;
       await _onSyncSuccess();
+      // the restore moved the sync cursor past an edit not sent yet
+      await _profile?.sendAgain();
       markRestored();
       return true;
     } catch (e) {
@@ -3224,7 +3229,7 @@ class BackupProvider extends ChangeNotifier {
 
   // --- iCloud activation -------------------------------------------------
 
-  /// Switch the active backend to iCloud. Signs out of Drive if needed.
+  /// Switch the active backend to iCloud.
   /// Only available on iOS and macOS.
   Future<void> activateICloud() async {
     if (kIsWeb || (!Platform.isIOS && !Platform.isMacOS)) return;
@@ -3238,6 +3243,7 @@ class BackupProvider extends ChangeNotifier {
     }
 
     await _habittSync?.switchAway();
+    await _profile?.startJoining();
     await _adapter?.dispose();
     _adapter = candidate;
     _activeBackend = BackupBackend.iCloud;
@@ -3270,10 +3276,7 @@ class BackupProvider extends ChangeNotifier {
   Future<void> _silentlyDeactivateICloud() async {
     await _setPendingRestoreDecision(false);
     await _adapter?.dispose();
-    _adapter =
-        _currentUser != null
-            ? DriveStorageAdapter(account: _currentUser!)
-            : null;
+    _adapter = _currentUser != null ? _openDrive(_currentUser!) : null;
     _activeBackend = BackupBackend.googleDrive;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kActiveBackendKey);
@@ -3292,10 +3295,7 @@ class BackupProvider extends ChangeNotifier {
     // the pending choice was about the iCloud backup
     await _setPendingRestoreDecision(false);
     await _adapter?.dispose();
-    _adapter =
-        _currentUser != null
-            ? DriveStorageAdapter(account: _currentUser!)
-            : null;
+    _adapter = _currentUser != null ? _openDrive(_currentUser!) : null;
     _activeBackend = BackupBackend.googleDrive;
 
     final prefs = await SharedPreferences.getInstance();
@@ -3312,22 +3312,16 @@ class BackupProvider extends ChangeNotifier {
 }
 
 /// A Google account rebuilt from saved state on app start (email and id from
-/// prefs, name and photo from the Firebase user), so Drive works without
-/// authenticating again. See [BackupProvider.initialize].
+/// prefs), so Drive works without authenticating again. See [BackupProvider.initialize].
 class _SavedGoogleIdentity implements GoogleIdentity {
-  const _SavedGoogleIdentity({
-    required this.id,
-    required this.email,
-    this.displayName,
-    this.photoUrl,
-  });
+  const _SavedGoogleIdentity({required this.id, required this.email});
 
   @override
   final String id;
   @override
   final String email;
   @override
-  final String? displayName;
+  String? get displayName => null;
   @override
-  final String? photoUrl;
+  String? get photoUrl => null;
 }

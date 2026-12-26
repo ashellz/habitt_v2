@@ -1871,9 +1871,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get email => 'Correo electrónico';
 
   @override
-  String get youDontHaveAnEmailYet => 'Aún no tienes correo electrónico';
-
-  @override
   String get yourUsername => 'Tu nombre de usuario';
 
   @override
@@ -2221,10 +2218,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Eliminar cuenta';
-
-  @override
-  String get logOutDesc =>
-      'Al cerrar sesión se desactivará la copia de seguridad y la sincronización, pero tus datos locales permanecerán en este dispositivo.';
 
   @override
   String get deleteAccountDesc =>
@@ -4350,7 +4343,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'La copia en Google Drive usa la misma cuenta y se desconectará. Los archivos de copia en tu Drive se quedan.';
+      'La copia de seguridad de Google Drive también se desconecta. Los archivos de copia de seguridad en tu Drive se conservan.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4457,10 +4450,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get habittSyncImportReplaces =>
       'Los hábitos en tus otros dispositivos con Habitt Sync también se reemplazarán. Si no quieres eso, cancela y desconecta Habitt Sync primero.';
-
-  @override
-  String get habittSyncDeletedToo =>
-      'Si usas Habitt Sync, todo lo sincronizado allí también se eliminará.';
 
   @override
   String get soundPickerMore => 'Más sonidos';
@@ -5298,4 +5287,66 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get plusNotFoundAccount =>
       'Esta cuenta no tiene Habitt Plus. Inicia sesión con esta cuenta en el teléfono donde lo compraste.';
+
+  @override
+  String get createAccount => 'Crear cuenta';
+
+  @override
+  String get logOutKeeps =>
+      'Tus hábitos, nombre y foto se quedan en este dispositivo.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync se detiene en este dispositivo. Para volver a activarlo aquí, necesitas otro dispositivo vinculado o tu código de recuperación.';
+
+  @override
+  String get logOutStopsDrive =>
+      'La copia de seguridad de Google Drive también se detiene. Las copias de seguridad en tu Drive se conservan.';
+
+  @override
+  String get iCloudStillOnTitle => 'La sincronización con iCloud sigue activa';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud no usa tu cuenta de Habitt, así que tus hábitos, nombre y foto siguen sincronizándose entre tus dispositivos Apple. ¿Desactivarla también en este dispositivo? Tus hábitos y las copias de seguridad en iCloud se conservan.';
+
+  @override
+  String get keepOn => 'Mantener';
+
+  @override
+  String get turnOff => 'Desactivar';
+
+  @override
+  String get nowLoggedInTitle => 'Ya iniciaste sesión';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive está conectado e iniciaste sesión en Habitt como $email. Para cerrar sesión, abre tu perfil.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Tu sesión sigue abierta.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'La copia de seguridad en Google Drive se detiene en este dispositivo. Tus hábitos aquí y las copias de seguridad en tu Drive se conservan.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'La sincronización con iCloud se detiene en este dispositivo. Tus hábitos aquí y las copias de seguridad en iCloud se conservan.';
+
+  @override
+  String get disconnect => 'Desconectar';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Conectado a $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt ya no puede acceder a tu Google Drive. Vuelve a conectarlo para hacer copias de seguridad.';
+
+  @override
+  String get photoUnreadable => 'No se puede usar esta foto. Prueba con otra.';
 }

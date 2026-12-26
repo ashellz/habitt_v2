@@ -56,7 +56,7 @@ class _BackupSheetState extends State<BackupSheet> {
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     final bp = context.read<BackupProvider>();
-    if (bp.isLoggedIn) return;
+    if (bp.isCloudConnected) return;
     if (widget.habittSync &&
         context.read<HabittSyncProvider>().stage == HabittSyncStage.ready) {
       return;
@@ -149,14 +149,14 @@ class _BackupSheetState extends State<BackupSheet> {
                       ),
                       const SizedBox(height: 20),
                     ],
-                    if (sync != null && bp.isLoggedIn)
+                    if (sync != null && bp.isCloudConnected)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: HabittSyncStatusCard(
                           onTap: () => switchToHabittSync(context),
                         ),
                       ),
-                    if (bp.isLoggedIn)
+                    if (bp.isCloudConnected)
                       if (bp.needsMigration)
                         const BackupMigrationSection()
                       else

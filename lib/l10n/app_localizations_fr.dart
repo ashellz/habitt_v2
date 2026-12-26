@@ -1674,7 +1674,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get privacyPolicy => 'Politique de confidentialité';
 
   @override
-  String get logOut => 'Se déconnecter';
+  String get logOut => 'Déconnexion';
 
   @override
   String get backupAndSync => 'Sauvegarde et synchronisation';
@@ -1876,9 +1876,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get email => 'E-mail';
-
-  @override
-  String get youDontHaveAnEmailYet => 'Tu n\'as pas encore d\'e-mail';
 
   @override
   String get yourUsername => 'Ton nom d\'utilisateur';
@@ -2230,10 +2227,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Supprimer le compte';
-
-  @override
-  String get logOutDesc =>
-      'Te déconnecter désactivera la sauvegarde et la synchronisation, mais tes données locales resteront sur cet appareil.';
 
   @override
   String get deleteAccountDesc =>
@@ -4362,7 +4355,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'La sauvegarde Google Drive utilise le même compte et sera déconnectée. Les fichiers de sauvegarde dans ton Drive restent.';
+      'La sauvegarde Google Drive est aussi déconnectée. Les fichiers de sauvegarde dans ton Drive restent conservés.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4470,10 +4463,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get habittSyncImportReplaces =>
       'Les habitudes sur tes autres appareils Habitt Sync sont aussi remplacées. Si tu ne veux pas cela, annule et déconnecte d\'abord Habitt Sync.';
-
-  @override
-  String get habittSyncDeletedToo =>
-      'Si tu utilises Habitt Sync, tout ce qui y est synchronisé est aussi supprimé.';
 
   @override
   String get soundPickerMore => 'Plus de sons';
@@ -5317,4 +5306,68 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get plusNotFoundAccount =>
       'Ce compte n’a pas Habitt Plus. Connectez-vous avec ce compte sur le téléphone où vous l’avez acheté.';
+
+  @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get logOutKeeps =>
+      'Tes habitudes, ton nom et ta photo restent sur cet appareil.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync s\'arrête sur cet appareil. Pour le réactiver ici, il te faudra un autre appareil associé ou ton code de récupération.';
+
+  @override
+  String get logOutStopsDrive =>
+      'La sauvegarde Google Drive s\'arrête aussi. Les sauvegardes dans ton Drive restent conservées.';
+
+  @override
+  String get iCloudStillOnTitle =>
+      'La synchronisation iCloud est toujours activée';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud n\'utilise pas ton compte Habitt, donc tes habitudes, ton nom et ta photo continuent de se synchroniser entre tes appareils Apple. La désactiver aussi sur cet appareil ? Tes habitudes et les sauvegardes iCloud restent conservées.';
+
+  @override
+  String get keepOn => 'Garder';
+
+  @override
+  String get turnOff => 'Désactiver';
+
+  @override
+  String get nowLoggedInTitle => 'Tu es maintenant connecté';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive est connecté et tu es connecté à Habitt en tant que $email. Pour te déconnecter, ouvre ton profil.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Tu restes connecté.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'La sauvegarde vers Google Drive s\'arrête sur cet appareil. Tes habitudes ici et les sauvegardes dans ton Drive restent conservées.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'La synchronisation iCloud s\'arrête sur cet appareil. Tes habitudes ici et les sauvegardes dans iCloud restent conservées.';
+
+  @override
+  String get disconnect => 'Déconnecter';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Connecté à $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt n\'a plus accès à ton Google Drive. Reconnecte-le pour sauvegarder.';
+
+  @override
+  String get photoUnreadable =>
+      'Cette photo ne peut pas être utilisée. Essaie une autre.';
 }

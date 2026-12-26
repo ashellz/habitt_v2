@@ -1868,9 +1868,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'Email';
 
   @override
-  String get youDontHaveAnEmailYet => 'You don\'t have an email yet';
-
-  @override
   String get yourUsername => 'Your username';
 
   @override
@@ -2216,10 +2213,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Delete account';
-
-  @override
-  String get logOutDesc =>
-      'Logging out will disable backup and sync, but your local data will remain on this device.';
 
   @override
   String get deleteAccountDesc =>
@@ -4323,7 +4316,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.';
+      'Google Drive backup gets disconnected too. The backup files in your Drive stay.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4429,10 +4422,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habittSyncImportReplaces =>
       'The habits on your other Habitt Sync devices get replaced too. If you don\'t want that, cancel and disconnect Habitt Sync first.';
-
-  @override
-  String get habittSyncDeletedToo =>
-      'If you use Habitt Sync, everything synced there is deleted too.';
 
   @override
   String get soundPickerMore => 'More sounds';
@@ -5267,4 +5256,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plusNotFoundAccount =>
       'No Habitt Plus on this account. Log in with this account on the phone you bought it on.';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get logOutKeeps => 'Your habits, name and photo stay on this device.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync stops on this device. To turn it on again here, you need another linked device or your Recovery Code.';
+
+  @override
+  String get logOutStopsDrive =>
+      'Google Drive backup stops too. The backups in your Drive stay.';
+
+  @override
+  String get iCloudStillOnTitle => 'iCloud sync is still on';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud doesn\'t use your Habitt account, so your habits, name and photo keep syncing between your Apple devices. Turn it off on this device too? Your habits and the backups in iCloud stay.';
+
+  @override
+  String get keepOn => 'Keep on';
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get nowLoggedInTitle => 'You\'re now logged in';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive is connected, and you\'re logged in to Habitt as $email. To log out, open your profile.';
+  }
+
+  @override
+  String get staysLoggedIn => 'You stay logged in.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'Backup to Google Drive stops on this device. Your habits here and the backups in your Drive stay.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'iCloud sync stops on this device. Your habits here and the backups in iCloud stay.';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Connected to $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt can\'t access your Google Drive any more. Connect it again to back up.';
+
+  @override
+  String get photoUnreadable => 'This photo can\'t be used. Try another one.';
 }

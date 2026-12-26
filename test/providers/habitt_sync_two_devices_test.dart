@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
@@ -14,6 +17,7 @@ import '../fixtures/sync_lab.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  final photo = Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]);
   late SyncLab lab;
 
   setUp(() async {
@@ -192,11 +196,9 @@ void main() {
       await b.backup.answerKeepQuestion(KeepChoice.thisDevice);
       await b.settle();
       expect(b.names, {'walk'});
-      expect(
-        (await b.autoBackups()).single,
-        {'read'},
-        reason: 'the data it replaced is saved on the device that did it',
-      );
+      expect((await b.autoBackups()).single, {
+        'read',
+      }, reason: 'the data it replaced is saved on the device that did it');
 
       await lab.use(a);
       expect(a.names, {'walk'});
@@ -702,6 +704,76 @@ void main() {
     });
   });
 
+  group('name and photo', () {
+    test('a new device gets them, and changes travel', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.profile.save(name: 'Ana', photo: photo);
+      await a.link();
+      final b = await lab.device('b');
+      await b.profile.save(name: 'Typed here');
+      await b.link();
+      expect(b.profile.name, 'Ana');
+      expect(b.profile.forUpload!.photo.value, photo);
+
+      await b.profile.save(name: 'Ana B.', removePhoto: true);
+      await b.upload();
+      await lab.use(a);
+      expect(a.profile.name, 'Ana B.');
+      expect(a.profile.hasPhoto, isFalse);
+    });
+
+    test('a different name alone asks nothing', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.profile.save(name: 'Ana');
+      await a.link();
+      final habits = SyncLab.habitBox.values.toList();
+      final b = await lab.device(
+        'b',
+        habits: [for (final h in habits) h.copy()],
+      );
+      await b.profile.save(name: 'Phone');
+      await b.link();
+      expect(b.backup.keepQuestion, isNull);
+      expect(b.profile.name, 'Ana');
+    });
+
+    for (final (choice, name) in [
+      (KeepChoice.synced, 'Ana'),
+      (KeepChoice.both, 'Ana'),
+      (KeepChoice.thisDevice, 'Phone'),
+    ]) {
+      test('${choice.name} ends with "$name" everywhere', () async {
+        final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+        await a.profile.save(name: 'Ana');
+        await a.link();
+        final b = await lab.device('b', habits: [testHabit(2, 'walk')]);
+        await b.profile.save(name: 'Phone');
+        await b.link();
+        expect(b.backup.keepQuestion, isNotNull);
+        await b.backup.answerKeepQuestion(choice);
+        await b.settle();
+        expect(b.profile.name, name);
+        await lab.use(a);
+        await a.fullSync();
+        expect(a.profile.name, name);
+      });
+    }
+
+    test('the local backups leave them out', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.link();
+      final b = await lab.device('b', habits: [testHabit(2, 'walk')]);
+      await b.profile.save(name: 'Phone');
+      await b.link();
+      await b.backup.answerKeepQuestion(KeepChoice.both);
+      await b.settle();
+      final saved = (await AutoBackupService.list()).single;
+      final json = await File(saved.path).readAsString();
+      expect(json, isNot(contains('profile')));
+      expect(json, contains('walk'));
+    });
+  });
+
   group('one option at a time', () {
     test('nothing starts while Drive is on', () async {
       final a = await lab.device('a', habits: [testHabit(1, 'read')]);
@@ -732,8 +804,7 @@ void main() {
       expect(lab.server.devices.keys, ['device-b']);
 
       // the same habits: straight back in, with the keys still on the phone
-      a.signInAgain();
-      await a.sync!.continueWithExistingAccount();
+      await a.sync!.turnOn();
       await a.settle();
       expect(a.backup.isHabittSyncActive, isTrue);
       expect(a.backup.keepQuestion, isNull);

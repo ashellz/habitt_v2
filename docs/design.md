@@ -121,6 +121,12 @@ Reuse these before drawing something new.
 - Icons are thin line SVGs from `assets/images/new-svg/`, 16, 20, 24 or 28, tinted from
   `cp`. Streak and stat icons are full colour.
 - **One primary button per view.** The rest are secondary or plain text.
+- **Log out and Delete account** are in the profile sheet and nowhere else, below the
+  fields. Every confirmation says what stops and what stays; turning off a sync option
+  says that you stay logged in.
+- The user's photo, or without one the first letter of their name, is `ProfileAvatar`.
+- Pages about the account open with the bloom from the button that was tapped
+  (`BloomRoute`).
 - Button labels are one short verb and must fit in German (see `CLAUDE.md`).
 
 ### Loud surfaces

@@ -53,7 +53,8 @@ class SwitchSyncOptionSheet extends StatelessWidget {
       children: [
         CloudOptions(
           onDone: () {
-            if (context.mounted && context.read<BackupProvider>().isLoggedIn) {
+            if (context.mounted &&
+                context.read<BackupProvider>().isCloudConnected) {
               Navigator.pop(context);
             }
           },

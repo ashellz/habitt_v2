@@ -16,8 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum HabittSyncStage {
   loading,
 
-  /// Not signed in to Habitt Sync on this device. There may still be a
-  /// Firebase account from Drive backup: [HabittSyncProvider.existingAccount].
+  /// Habitt Sync is off on this device. The user may still be logged in:
+  /// [HabittSyncProvider.account].
   signedOut,
 
   /// Signed in, but the account has no vault: set it up.
@@ -54,8 +54,8 @@ class HabittSyncProvider extends ChangeNotifier {
     refresh();
   }
 
-  /// The account that turned on Habitt Sync here. A Firebase session alone
-  /// doesn't mean that: Drive backup creates one too.
+  /// The account that turned on Habitt Sync here. Being logged in alone
+  /// doesn't mean that.
   static const uidPref = 'habitt_sync_uid';
 
   final SharedPreferences _prefs;
@@ -86,12 +86,11 @@ class HabittSyncProvider extends ChangeNotifier {
 
   String? get email => auth.currentUser?.email;
 
-  /// While [HabittSyncStage.signedOut]: the account Drive backup is signed in
-  /// with, which Habitt Sync would share.
-  User? get existingAccount =>
-      auth.needsEmailVerification ? null : auth.currentUser;
+  /// The account the user is logged in with, whether any sync is on or not.
+  /// Null means logged out, also while an email address isn't confirmed.
+  User? get account => auth.needsEmailVerification ? null : auth.currentUser;
 
-  /// Whether Drive backup uses this Firebase session as well.
+  /// Whether Google Drive is connected on this device.
   bool get driveConnected => _prefs.getString(kDriveAccountEmailPref) != null;
 
   String get _uid =>
@@ -165,67 +164,65 @@ class HabittSyncProvider extends ChangeNotifier {
 
   // --- Account -------------------------------------------------------------
 
-  /// Runs one of [auth]'s sign-in methods and turns Habitt Sync on for that
-  /// account. Throws [HabittAuthException].
-  Future<void> signIn(Future<void> Function(HabittAuthService) method) async {
+  /// Runs one of [auth]'s sign-in methods. Turns nothing on: that's [turnOn].
+  /// Throws [HabittAuthException].
+  Future<void> logIn(Future<void> Function(HabittAuthService) method) async {
     _signingIn = true;
     try {
       await method(auth);
-      await _prefs.setString(uidPref, _uid);
     } finally {
       _signingIn = false;
     }
     await refresh();
   }
 
-  /// Uses the account that's already signed in for Drive backup.
-  Future<void> continueWithExistingAccount() => signIn((_) async {});
+  /// Chooses Habitt Sync on this device, with the account that's logged in.
+  Future<void> turnOn() async {
+    final uid = _uid;
+    _show(HabittSyncStage.loading);
+    await _prefs.setString(uidPref, uid);
+    await refresh();
+  }
 
-  /// Turns Habitt Sync off on this device only. The account, its server data
-  /// and the other devices stay, and so does Drive backup's sign-in.
+  /// Turns Habitt Sync off on this device only and forgets its keys here. The
+  /// user stays logged in; the synced data and the other devices stay.
   Future<void> disconnect() async {
     _recoveryCode = null;
+    final uid = auth.currentUser?.uid;
     await onTurnOff?.call();
-    await keys.forgetOnThisDevice(_uid);
-    await _prefs.remove(uidPref);
     try {
-      await auth.signOut();
+      if (uid != null) await keys.forgetOnThisDevice(uid);
     } finally {
+      await _prefs.remove(uidPref);
       await refresh();
     }
   }
 
-  /// Another sync option takes over on this device. The keys stay on it, so
-  /// coming back only takes logging in. [keepSession] when the other option is
-  /// about to change the Firebase session itself.
-  Future<void> switchAway({bool keepSession = false}) async {
+  /// Another sync option takes over on this device. The user stays logged in
+  /// and the keys stay here, so coming back takes no unlocking.
+  Future<void> switchAway() async {
     if (_prefs.getString(uidPref) == null) return;
     _recoveryCode = null;
     await onTurnOff?.call();
     await _prefs.remove(uidPref);
-    try {
-      if (!keepSession && !driveConnected) await auth.signOut();
-    } catch (e) {
-      debugPrint('[HABITT_SYNC] sign-out failed: ${e.runtimeType}');
-    }
     await refresh();
   }
 
-  /// Deletes the account and everything synced. Drive backup shares the
-  /// account, so when it's connected [disconnectDrive] turns it off here too;
-  /// its files in the user's Drive stay. Throws [HabittAuthException].
-  Future<void> deleteAccount({
-    String? password,
-    required Future<void> Function() disconnectDrive,
-  }) async {
-    _recoveryCode = null;
+  /// Deletes the account and everything synced, which also logs out, and
+  /// forgets the keys. Throws [HabittAuthException] with nothing changed; once
+  /// the account is gone it doesn't throw any more. Use `deleteAccount` in
+  /// account_actions.dart, which disconnects Drive too.
+  Future<void> deleteAccount({String? password}) async {
     final uid = _uid;
-    final driveConnected = this.driveConnected;
     await auth.deleteAccount(password: password);
+    _recoveryCode = null;
     await onTurnOff?.call();
-    await keys.forgetEverywhere(uid);
+    try {
+      await keys.forgetEverywhere(uid);
+    } catch (e) {
+      debugPrint('[HABITT_SYNC] forgetting keys failed: ${e.runtimeType}');
+    }
     await _prefs.remove(uidPref);
-    if (driveConnected) await disconnectDrive();
     await refresh();
   }
 

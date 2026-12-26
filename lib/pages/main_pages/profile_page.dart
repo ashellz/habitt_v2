@@ -43,7 +43,7 @@ class _ProfilePageState extends State<ProfilePage>
           bottom: MediaQuery.of(context).padding.bottom + 95,
         ),
         children: [
-          ProfileTopPart(cp: cp),
+          ProfileTopPart(cp: cp, statusOverlay: _statusOverlay),
           ProfileOptions(cp: cp, statusOverlay: _statusOverlay),
         ],
       ),

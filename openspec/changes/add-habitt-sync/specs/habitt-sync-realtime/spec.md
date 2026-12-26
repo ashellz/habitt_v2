@@ -78,7 +78,7 @@ Habitt Sync SHALL support Sign in with Google (identity only, no Drive scope), S
 - **THEN** they can sign in with Apple and pair the device
 
 ### Requirement: Account deletion
-The app SHALL provide Delete account in Backup & Sync. It SHALL delete all Firestore documents and Storage files of the user, revoke the Sign in with Apple token, and delete the Firebase Auth user, keeping local Hive data. A public web page SHALL explain deletion and accept requests by email.
+The app SHALL provide Delete account in the profile sheet, not in Backup & Sync. It SHALL delete all Firestore documents and Storage files of the user, revoke the Sign in with Apple token, and delete the Firebase Auth user, keeping local Hive data. A public web page SHALL explain deletion and accept requests by email.
 
 #### Scenario: Delete from app
 - **WHEN** the user confirms Delete account (re-authenticating if needed)

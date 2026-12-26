@@ -1865,9 +1865,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get email => 'Email';
 
   @override
-  String get youDontHaveAnEmailYet => 'Još nemaš email';
-
-  @override
   String get yourUsername => 'Tvoje korisničko ime';
 
   @override
@@ -2213,10 +2210,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Obriši račun';
-
-  @override
-  String get logOutDesc =>
-      'Odjavom će biti onemogućena sigurnosna kopija i sinkronizacija, ali tvoji lokalni podaci ostaju na ovom uređaju.';
 
   @override
   String get deleteAccountDesc =>
@@ -4321,7 +4314,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'Google Drive backup koristi isti račun i bit će isključen. Backup fajlovi na tvom Driveu ostaju.';
+      'I sigurnosna kopija na Google Driveu se isključuje. Datoteke sigurnosnih kopija na Driveu ostaju.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4429,10 +4422,6 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get habittSyncImportReplaces =>
       'Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.';
-
-  @override
-  String get habittSyncDeletedToo =>
-      'Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.';
 
   @override
   String get soundPickerMore => 'Još zvukova';
@@ -5277,4 +5266,67 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get plusNotFoundAccount =>
       'Na ovom računu nema Habitt Plusa. Prijavite se ovim računom na telefonu na kojem ste ga kupili.';
+
+  @override
+  String get createAccount => 'Napravi račun';
+
+  @override
+  String get logOutKeeps =>
+      'Tvoje navike, ime i fotografija ostaju na ovom uređaju.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync prestaje na ovom uređaju. Da ga ponovo uključiš ovdje, trebaš drugi povezani uređaj ili kod za oporavak.';
+
+  @override
+  String get logOutStopsDrive =>
+      'I sigurnosna kopija na Google Driveu prestaje. Sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get iCloudStillOnTitle => 'iCloud sinhronizacija je još uključena';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud ne koristi tvoj Habitt račun, pa se tvoje navike, ime i fotografija i dalje sinhroniziraju između Apple uređaja. Isključiti je i na ovom uređaju? Tvoje navike i sigurnosne kopije na iCloudu ostaju.';
+
+  @override
+  String get keepOn => 'Ostavi';
+
+  @override
+  String get turnOff => 'Isključi';
+
+  @override
+  String get nowLoggedInTitle => 'Sada si prijavljen';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive je povezan, a na Habitt si prijavljen kao $email. Za odjavu otvori svoj profil.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Ostaješ prijavljen.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'Sigurnosno kopiranje na Google Drive prestaje na ovom uređaju. Tvoje navike ovdje i sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'iCloud sinhronizacija prestaje na ovom uređaju. Tvoje navike ovdje i sigurnosne kopije na iCloudu ostaju.';
+
+  @override
+  String get disconnect => 'Odspoji';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Povezano s $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt više ne može pristupiti tvom Google Driveu. Poveži ga ponovo za sigurnosno kopiranje.';
+
+  @override
+  String get photoUnreadable =>
+      'Ova fotografija se ne može koristiti. Pokušaj drugu.';
 }

@@ -3,6 +3,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
+import 'package:habitt/widgets/backup/disconnect_cloud.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_text_field.dart';
@@ -70,27 +71,9 @@ class _BackupMigrationSectionState extends State<BackupMigrationSection> {
     }
   }
 
-  Future<void> _confirmSignOut(
-    BackupProvider bp,
-    AppLocalizations loc,
-  ) async {
-    final cp = context.read<ColorProvider>();
-    final confirmed = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (ctx) => NewDefaultDialog(
-            title: loc.logOut,
-            desc: loc.logOutDesc,
-            primaryButtonLabel: loc.logOut,
-            primaryButtonColor: cp.error,
-            onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),
-            secondaryButtonLabel: loc.cancel,
-            onSecondaryButtonPressed: () => Navigator.of(ctx).pop(false),
-          ),
-    );
-    if (confirmed == true && mounted) {
-      await bp.signOut();
-      if (mounted) Navigator.of(context).pop();
+  Future<void> _confirmDisconnect(BackupProvider bp) async {
+    if (await confirmDisconnectCloud(context, bp) && mounted) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -167,7 +150,7 @@ class _BackupMigrationSectionState extends State<BackupMigrationSection> {
           const SizedBox(height: 8),
           Center(
             child: GestureDetector(
-              onTap: () => _confirmSignOut(bp, loc),
+              onTap: () => _confirmDisconnect(bp),
               child: Text(
                 loc.disconnectGoogle,
                 style: TextStyle(

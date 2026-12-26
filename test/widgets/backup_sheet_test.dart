@@ -10,6 +10,7 @@ import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
@@ -95,12 +96,19 @@ class _Backup extends BackupProvider {
   Future<void> removeLinkedDevice(String id) async => removed.add(id);
 
   @override
-  bool get isLoggedIn => connected;
+  bool get isCloudConnected => connected;
 
   @override
-  Future<void> signIn(BuildContext context) async {
+  Future<bool> connectDrive() async {
     signIns++;
     connected = true;
+    notifyListeners();
+    return false;
+  }
+
+  @override
+  Future<void> disconnectDrive() async {
+    connected = false;
     notifyListeners();
   }
 }
@@ -179,10 +187,16 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final profile = ProfileProvider(
+      prefs,
+      folder: () => throw StateError('no files here'),
+    );
+    await profile.load();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => ColorProvider(prefs)),
+          ChangeNotifierProvider.value(value: profile),
           ChangeNotifierProvider.value(value: sync),
           ChangeNotifierProvider<BackupProvider>.value(
             value: backup ?? _Backup(),
@@ -226,15 +240,11 @@ void main() {
     expect(find.text('iCloud'), findsNothing);
   });
 
-  testWidgets(
-    'both clouds on iPhone',
-    (tester) async {
-      await open(tester, device());
-      expect(find.text('Google Drive'), findsOneWidget);
-      expect(find.text('iCloud'), findsOneWidget);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+  testWidgets('both clouds on iPhone', (tester) async {
+    await open(tester, device());
+    expect(find.text('Google Drive'), findsOneWidget);
+    expect(find.text('iCloud'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('connecting Drive shows its own section', (tester) async {
     final backup = _Backup();
@@ -245,6 +255,20 @@ void main() {
     expect(find.text(_loc.syncNow), findsOneWidget);
     // and Habitt Sync stays within reach
     expect(find.byType(HabittSyncStatusCard), findsOneWidget);
+  });
+
+  testWidgets('disconnecting Drive offers no account actions', (tester) async {
+    final backup = _Backup(connected: true);
+    final sync = device(uid: 'u');
+    await open(tester, sync, backup: backup);
+    expect(find.text(_loc.deleteAccount), findsNothing);
+    await tap(tester, _loc.disconnectGoogleDrive);
+    expect(find.textContaining(_loc.disconnectDriveDesc), findsOneWidget);
+    expect(find.textContaining(_loc.staysLoggedIn), findsOneWidget);
+    await tap(tester, _loc.disconnect);
+    expect(backup.connected, isFalse);
+    expect(sync.account, isNotNull);
+    expect(find.byType(BackupSheet), findsNothing);
   });
 
   testWidgets('Get started opens the login page', (tester) async {
@@ -270,12 +294,14 @@ void main() {
     expect(find.text(_loc.habittSyncLinkAnother), findsOneWidget);
     expect(find.text(_loc.localBackups), findsOneWidget);
 
-    await tap(tester, _loc.habittSyncAccount);
-    expect(find.byType(HabittSyncAccountSheet), findsOneWidget);
+    // the account is the profile's business
+    expect(find.text(_loc.deleteAccount), findsNothing);
+    expect(find.text(_loc.logOut), findsNothing);
     await tap(tester, _loc.habittSyncDisconnect);
-    await tap(tester, _loc.confirm);
-    expect(find.byType(HabittSyncAccountSheet), findsNothing);
+    expect(find.textContaining(_loc.staysLoggedIn), findsOneWidget);
+    await tap(tester, _loc.disconnect);
     expect(sync.stage, HabittSyncStage.signedOut);
+    expect(sync.account, isNotNull);
     expect(find.text(_loc.getStarted), findsOneWidget);
   });
 
@@ -411,35 +437,33 @@ void main() {
   // Text in some languages is much longer; an overflow fails the test.
   for (final locale in AppLocalizations.supportedLocales) {
     for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-      testWidgets(
-        'fits a small screen in $locale on ${platform.name}',
-        (tester) async {
-          const small = Size(320, 568);
-          final loc = lookupAppLocalizations(locale);
-          await open(tester, device(), locale: locale, size: small);
-          expect(find.text(loc.habittSyncTagline), findsOneWidget);
+      testWidgets('fits a small screen in $locale on ${platform.name}', (
+        tester,
+      ) async {
+        const small = Size(320, 568);
+        final loc = lookupAppLocalizations(locale);
+        await open(tester, device(), locale: locale, size: small);
+        expect(find.text(loc.habittSyncTagline), findsOneWidget);
 
-          await tester.pumpWidget(const SizedBox());
-          final sync = device(uid: 'u');
-          await settle(tester);
-          await sync.createVault(sync.prepareVault());
-          await open(tester, sync, locale: locale, size: small);
-          expect(find.text(loc.habittSyncLinkAnother), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        final sync = device(uid: 'u');
+        await settle(tester);
+        await sync.createVault(sync.prepareVault());
+        await open(tester, sync, locale: locale, size: small);
+        expect(find.text(loc.habittSyncLinkAnother), findsOneWidget);
 
-          await tester.pumpWidget(const SizedBox());
-          const some = DataSummary(habitCount: 22);
-          final backup =
-              _Backup()
-                ..question = const KeepQuestion(synced: some, thisDevice: some);
-          await openLinked(tester, backup, locale: locale, size: small);
-          await tap(tester, loc.habittSyncSwitch);
-          await tester.binding.handlePopRoute();
-          await settle(tester);
-          await tap(tester, loc.habittSyncChooseData);
-          expect(find.text(loc.habittSyncKeepTitle), findsOneWidget);
-        },
-        variant: TargetPlatformVariant.only(platform),
-      );
+        await tester.pumpWidget(const SizedBox());
+        const some = DataSummary(habitCount: 22);
+        final backup =
+            _Backup()
+              ..question = const KeepQuestion(synced: some, thisDevice: some);
+        await openLinked(tester, backup, locale: locale, size: small);
+        await tap(tester, loc.habittSyncSwitch);
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        await tap(tester, loc.habittSyncChooseData);
+        expect(find.text(loc.habittSyncKeepTitle), findsOneWidget);
+      }, variant: TargetPlatformVariant.only(platform));
     }
   }
 }

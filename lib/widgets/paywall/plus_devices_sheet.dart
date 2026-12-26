@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 /// works on the other devices. Nothing when signed in already.
 Future<void> showPlusDevicesSheet(BuildContext context) async {
   final sync = context.read<HabittSyncProvider?>();
-  if (sync == null || sync.existingAccount != null) return;
+  if (sync == null || sync.account != null) return;
   final loc = AppLocalizations.of(context)!;
 
   final logIn = await showDialogSheet<bool>(
