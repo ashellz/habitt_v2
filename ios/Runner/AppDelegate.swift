@@ -1,4 +1,5 @@
 import Flutter
+import StoreKit
 import UIKit
 import UserNotifications
 #if canImport(AlarmKit)
@@ -61,6 +62,9 @@ import shared_preferences_foundation
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "HabittWatch") {
       WatchBridge.shared.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "HabittSubscriptions") {
+      SubscriptionsBridge.register(messenger: registrar.messenger())
     }
   }
 
@@ -156,6 +160,37 @@ extension UNUserNotificationCenter {
   ) {
     // Implementations are exchanged: this calls the original setter.
     habitt_setMergedNotificationCategories(NotificationCategoryMerger.merge(categories))
+  }
+}
+
+// MARK: - Manage subscription
+//
+// Apple's own sheet to change or cancel a subscription, over the app. It also
+// lists sandbox and TestFlight subscriptions, which the App Store's page
+// doesn't.
+
+enum SubscriptionsBridge {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "habitt/subscriptions", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "manage" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      Task { @MainActor in
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) else {
+          result(FlutterError(code: "no_scene", message: "No active window", details: nil))
+          return
+        }
+        do {
+          try await AppStore.showManageSubscriptions(in: scene)
+          result(nil)
+        } catch {
+          result(FlutterError(code: "failed", message: error.localizedDescription, details: nil))
+        }
+      }
+    }
   }
 }
 

@@ -7,12 +7,12 @@ import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/services/billing_service.dart';
+import 'package:habitt/services/manage_subscription.dart';
 import 'package:habitt/util/expand_from_widget_route.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/paywall/plus_devices_section.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Habitt Plus on the profile: the way to the paywall, or the plan the user
 /// has.
@@ -224,6 +224,12 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
     if (mounted && plan != null) setState(() => _plan = plan);
   }
 
+  // the iOS sheet doesn't count as leaving the app, so no resume follows it
+  Future<void> _manage(ActivePlus plan) async {
+    await ManageSubscription.open(plan);
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
@@ -239,7 +245,6 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
       final date? => DateFormat.yMMMd(loc.localeName).format(date),
       null => null,
     };
-    final manage = plan?.managementUrl;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -300,17 +305,11 @@ class _ActiveCardState extends State<_ActiveCard> with WidgetsBindingObserver {
             ),
           ],
           const PlusDevicesSection(),
-          // nothing to manage about a one-time purchase
-          if (manage != null && plan?.period != PlusPeriod.lifetime)
+          if (plan != null && ManageSubscription.isAvailable(plan))
             NewDefaultButton.secondary(
               height: 44,
               label: loc.paywallManageSubscription,
-              onPressed:
-                  () =>
-                      launchUrl(
-                        Uri.parse(manage),
-                        mode: LaunchMode.externalApplication,
-                      ).ignore(),
+              onPressed: () => _manage(plan),
             ),
         ],
       ),

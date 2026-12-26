@@ -137,9 +137,17 @@ class BillingService {
   static Future<void> identify(String uid) async {
     if (!_configured) return;
     // sign-in and the start of Habitt Sync both ask for it
-    return _identifying[uid] ??= _identify(
-      uid,
-    ).whenComplete(() => _identifying.remove(uid));
+    return shareRunning(uid, () => _identify(uid));
+  }
+
+  /// One [run] per [uid] at a time: a second caller gets the running one.
+  @visibleForTesting
+  static Future<void> shareRunning(String uid, Future<void> Function() run) {
+    // A block, not an arrow: remove() returns the future itself, and
+    // whenComplete would wait for it forever.
+    return _identifying[uid] ??= run().whenComplete(() {
+      _identifying.remove(uid);
+    });
   }
 
   static Future<void> _identify(String uid) async {

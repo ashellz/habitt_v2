@@ -81,6 +81,9 @@ class ActivePlus {
     required this.willRenew,
     this.expires,
     this.managementUrl,
+    this.store = Store.unknownStore,
+    this.isSandbox = false,
+    this.productId,
   });
 
   factory ActivePlus.from(EntitlementInfo info, {String? managementUrl}) =>
@@ -89,6 +92,9 @@ class ActivePlus {
         willRenew: info.willRenew,
         expires: DateTime.tryParse(info.expirationDate ?? '')?.toLocal(),
         managementUrl: managementUrl,
+        store: info.store,
+        isSandbox: info.isSandbox,
+        productId: info.productIdentifier,
       );
 
   /// Null when the product id doesn't say it.
@@ -98,6 +104,13 @@ class ActivePlus {
   /// Null for lifetime.
   final DateTime? expires;
   final String? managementUrl;
+
+  /// The store it was bought in.
+  final Store store;
+
+  /// A test purchase.
+  final bool isSandbox;
+  final String? productId;
 
   static PlusPeriod? _periodOf(EntitlementInfo info) {
     if (info.expirationDate == null) return PlusPeriod.lifetime;

@@ -40,6 +40,7 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 | Opening the paywall | `openPaywall(context, reason)` in `lib/util/paywall_navigator.dart` |
 | Paywall | `lib/pages/other_pages/paywall_page.dart`, `lib/widgets/paywall/` |
 | Profile card | `lib/widgets/profile/habitt_plus_card.dart` |
+| Manage subscription (profile card button) | `lib/services/manage_subscription.dart`, `SubscriptionsBridge` in `ios/Runner/AppDelegate.swift` |
 | One-time thank-you for earlier supporters | `lib/util/plus_thanks_flow.dart` |
 
 - To gate something: `if (!await openPaywall(context, PaywallReason.x)) return;`. It
@@ -140,3 +141,13 @@ test/widgets/sound_picker_plus_test.dart test/widgets/onboarding_flow_test.dart
 test/providers/habitt_sync_two_devices_test.dart`, and `cd functions && npm test` (needs
 the Java version the Firebase emulators ask for). Real purchases need a sandbox account
 on a phone.
+
+## Managing a subscription
+
+The button on the profile card opens the subscriptions of this device's store:
+Apple's own sheet on iOS (`AppStore.showManageSubscriptions`), Google Play's
+subscription screen on Android (Play has no in-app sheet for it). A real
+purchase from the other store opens RevenueCat's `managementURL` instead, since
+it can only be cancelled there. Test purchases (`isSandbox`) always open this
+device's store. Lifetime has no button.
+
