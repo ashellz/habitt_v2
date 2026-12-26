@@ -10,6 +10,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Version:** 2.3.0+84
 - **Dart SDK:** ^3.7.0
 
+## Release Checklist
+
+Before any new update is pushed out (TestFlight, Play, a store release), check everything that changed since the last release against this list, and include the updates in the same release.
+
+1. **Changelog (every release, no exceptions).** Write new What's New text in every locale:
+   - iOS: `ios/fastlane/metadata/<locale>/release_notes.txt`
+   - Android: `android/fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (new file for the new build number)
+2. **A new feature worth mentioning** also updates:
+   - the website (`website/`)
+   - `README.md`
+   - the store descriptions: `ios/fastlane/metadata/<locale>/description.txt` and `android/fastlane/metadata/android/<locale>/full_description.txt`
+3. **A change that affects privacy or terms** (data collected, stored or sent, permissions, third parties, accounts, payments) updates `privacy.md` and/or `tos.md`, including their "Last Updated" date.
+4. **Anything else that is no longer accurate** gets fixed too. None of the texts above may contradict what the app does, even if the change is not a new feature: also check the short description, subtitle, promotional text and keywords, `delete-account.md` and the Project Overview in this file.
+
+Keep every locale in step with the English text.
+
 ## Common Commands
 
 ```bash
