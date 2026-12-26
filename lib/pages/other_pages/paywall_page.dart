@@ -11,7 +11,7 @@ import 'package:habitt/services/color_service.dart';
 import 'package:habitt/services/plus_store.dart';
 import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/util/plus_thanks_flow.dart';
-import 'package:habitt/util/support_thanks.dart';
+import 'package:habitt/util/plus_welcome.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/paywall/plan_carousel.dart';
 import 'package:habitt/widgets/paywall/plus_header.dart';
@@ -96,14 +96,14 @@ class _PaywallPageState extends State<PaywallPage> {
     onDone != null ? onDone() : Navigator.of(context).pop();
   }
 
-  void _closeWhenUnlocked() {
-    if (_closed || !mounted || !_store.plus.value) return;
+  bool _welcomed = false;
+
+  Future<void> _closeWhenUnlocked() async {
+    if (_closed || _welcomed || !mounted || !_store.plus.value) return;
+    _welcomed = true;
     skipPlusThanks().ignore();
-    showThanks(
-      context,
-      AppLocalizations.of(context)!.plusWelcome,
-      image: 'assets/images/widget-images/gem.png',
-    );
+    // over the paywall, so what comes after it waits for the thank-you
+    await showPlusWelcome(context);
     _close();
   }
 
@@ -159,10 +159,11 @@ class _PaywallPageState extends State<PaywallPage> {
     return _store.plus.value ? null : loc.plusNotFoundAccount;
   });
 
-  void _openUrl(String page) => launchUrl(
-    Uri.parse('https://ashellz.github.io/habitt_v2/$page.html'),
-    mode: LaunchMode.externalApplication,
-  ).ignore();
+  void _openUrl(String page) =>
+      launchUrl(
+        Uri.parse('https://ashellz.github.io/habitt_v2/$page.html'),
+        mode: LaunchMode.externalApplication,
+      ).ignore();
 
   // ─── Layout ───────────────────────────────────────────────
 

@@ -5,9 +5,7 @@ import 'package:provider/provider.dart';
 
 /// Two phones joined by one account. The account gets a check once signed in.
 class PlusDevicesGraphic extends StatelessWidget {
-  const PlusDevicesGraphic({super.key, this.signedIn = false});
-
-  final bool signedIn;
+  const PlusDevicesGraphic({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +18,7 @@ class PlusDevicesGraphic extends StatelessWidget {
         children: [
           _circle(cp, 'phone', size: 44),
           _dots(cp),
-          _circle(cp, signedIn ? 'check' : 'profile', size: 56, accent: true),
+          _circle(cp, 'profile', size: 56, accent: true),
           _dots(cp),
           _circle(cp, 'phone', size: 44),
         ],

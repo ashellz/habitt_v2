@@ -8629,24 +8629,6 @@ abstract class AppLocalizations {
   /// **'Log in with the same account on each one.'**
   String get plusDevicesDesc;
 
-  /// On the plan card. {account} is an email address
-  ///
-  /// In en, this message translates to:
-  /// **'Logged in as {account}'**
-  String plusDevicesSignedIn(String account);
-
-  /// On the plan card, when the account's email is hidden by Apple
-  ///
-  /// In en, this message translates to:
-  /// **'Logged in with Apple'**
-  String get plusDevicesSignedInApple;
-
-  /// No description provided for @plusDevicesSignedInDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with this account on your other devices to get Plus there.'**
-  String get plusDevicesSignedInDesc;
-
   /// After logging in on the paywall, when the account has no purchase
   ///
   /// In en, this message translates to:

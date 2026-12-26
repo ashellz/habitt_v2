@@ -5250,18 +5250,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusDevicesDesc => 'Her birinde aynı hesapla giriş yap.';
 
   @override
-  String plusDevicesSignedIn(String account) {
-    return '$account olarak giriş yapıldı';
-  }
-
-  @override
-  String get plusDevicesSignedInApple => 'Apple ile giriş yapıldı';
-
-  @override
-  String get plusDevicesSignedInDesc =>
-      'Plus’ı orada da kullanmak için diğer cihazlarında bu hesapla giriş yap.';
-
-  @override
   String get plusNotFoundAccount =>
       'Bu hesapta Habitt Plus yok. Satın aldığın telefonda bu hesapla giriş yap.';
 }

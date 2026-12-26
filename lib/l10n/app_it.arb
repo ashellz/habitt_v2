@@ -1725,8 +1725,5 @@
   "habittSyncFreeUntil": "Gratis fino al {date}",
   "plusDevicesTitle": "Usa Plus su tutti i dispositivi",
   "plusDevicesDesc": "Accedi con lo stesso account su ognuno.",
-  "plusDevicesSignedIn": "Accesso effettuato come {account}",
-  "plusDevicesSignedInApple": "Accesso effettuato con Apple",
-  "plusDevicesSignedInDesc": "Accedi con questo account sugli altri dispositivi per avere Plus anche lì.",
   "plusNotFoundAccount": "Questo account non ha Habitt Plus. Accedi con questo account sul telefono con cui l’hai acquistato."
 }

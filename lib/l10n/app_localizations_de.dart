@@ -5290,18 +5290,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plusDevicesDesc => 'Melde dich überall mit demselben Konto an.';
 
   @override
-  String plusDevicesSignedIn(String account) {
-    return 'Angemeldet als $account';
-  }
-
-  @override
-  String get plusDevicesSignedInApple => 'Mit Apple angemeldet';
-
-  @override
-  String get plusDevicesSignedInDesc =>
-      'Melde dich auf deinen anderen Geräten mit diesem Konto an, um Plus auch dort zu nutzen.';
-
-  @override
   String get plusNotFoundAccount =>
       'Dieses Konto hat kein Habitt Plus. Melde dich mit diesem Konto auf dem Handy an, auf dem du es gekauft hast.';
 }

@@ -139,6 +139,9 @@ void main() {
     await text(tester, 'Just exploring');
     await text(tester, 'Try for free');
     expect(services.plusStore.bought, [yearlyPlan]);
+    // the thank-you first, then the app
+    expect(finished, 0);
+    await text(tester, 'Got it');
     expect(finished, 1);
     await tester.pump(const Duration(seconds: 5));
   });

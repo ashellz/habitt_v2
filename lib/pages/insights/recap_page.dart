@@ -444,7 +444,7 @@ class _Changes extends StatelessWidget {
                 width: 24,
                 height: 24,
                 colorFilter: ColorFilter.mode(
-                  up ? cp.main : insightGrey(cp),
+                  up ? cp.main : cp.error,
                   BlendMode.srcIn,
                 ),
               ),
