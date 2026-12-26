@@ -345,12 +345,16 @@ class InsightRow extends StatelessWidget {
     this.text,
     this.titleColor,
     this.textColor,
+    this.highlight,
     this.trailing,
   });
 
   final Widget leading;
   final String title;
   final String? text;
+
+  /// A part of [text] in the text colour, such as a habit's name.
+  final String? highlight;
   final Color? titleColor;
   final Color? textColor;
   final Widget? trailing;
@@ -378,8 +382,8 @@ class InsightRow extends StatelessWidget {
                 ),
               ),
               if (text != null)
-                Text(
-                  text!,
+                Text.rich(
+                  _highlighted(text!, cp.text),
                   style: TextStyle(
                     color: textColor ?? insightGrey(cp),
                     fontSize: 14,
@@ -390,6 +394,20 @@ class InsightRow extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+      ],
+    );
+  }
+
+  TextSpan _highlighted(String text, Color color) {
+    final part = highlight;
+    final start = part == null || part.isEmpty ? -1 : text.indexOf(part);
+    if (start < 0) return TextSpan(text: text);
+    final end = start + part!.length;
+    return TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, start)),
+        TextSpan(text: part, style: TextStyle(color: color)),
+        TextSpan(text: text.substring(end)),
       ],
     );
   }

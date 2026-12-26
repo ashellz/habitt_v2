@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/providers/language_provider.dart';
@@ -10,12 +11,14 @@ import 'package:provider/provider.dart';
 /// Names, dates and sentences shared by the Insights screens.
 class InsightText {
   InsightText(BuildContext context, this._insights)
-    : _locale = Localizations.localeOf(context).toString(),
+    : _loc = AppLocalizations.of(context)!,
+      _locale = Localizations.localeOf(context).toString(),
       _language =
           context.read<LanguageProvider?>()?.locale?.languageCode ??
           Localizations.localeOf(context).languageCode;
 
   final InsightsProvider _insights;
+  final AppLocalizations _loc;
   final String _locale;
   final String _language;
 
@@ -46,13 +49,15 @@ class InsightText {
   String longPeriod(RecapPeriod p) =>
       p.isYear ? '${p.year}' : DateFormat('LLLL yyyy', _locale).format(p.from);
 
-  /// "June – November" for the days from [from] up to [to].
+  /// "June to November" for the days from [from] up to [to].
   String range(DateTime from, DateTime to) {
     final last = addCalendarDays(to, -1);
     if (from.year == last.year && from.month == last.month) return month(from);
-    if (from.year == last.year) return '${month(from)} – ${month(last)}';
+    if (from.year == last.year) {
+      return _loc.insightsRange(month(from), month(last));
+    }
     final f = DateFormat('LLLL yyyy', _locale);
-    return '${f.format(from)} – ${f.format(last)}';
+    return _loc.insightsRange(f.format(from), f.format(last));
   }
 }
 

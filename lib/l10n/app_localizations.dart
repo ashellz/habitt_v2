@@ -3469,6 +3469,36 @@ abstract class AppLocalizations {
   /// **'One-time purchase'**
   String get paywallOneTimePurchase;
 
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt greets you with it on your home screen.'**
+  String get onboardingNameSubtitle;
+
+  /// No description provided for @onboardingNamePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name stays on your device. We never see it.'**
+  String get onboardingNamePrivacy;
+
+  /// A span of months, e.g. 'June to November'
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String insightsRange(String from, String to);
+
+  /// Short line under the price on the monthly plan card, next to the lifetime card's 'One-time purchase'
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel anytime'**
+  String get plusMonthlyDesc;
+
   /// No description provided for @paywallProductsUnavailable.
   ///
   /// In en, this message translates to:
@@ -5873,8 +5903,14 @@ abstract class AppLocalizations {
   /// No description provided for @supportSheetDesc.
   ///
   /// In en, this message translates to:
-  /// **'Cloud backup is free for everyone. Supporters help keep Habitt going.'**
+  /// **'Google Drive backup is free for everyone. Supporters help keep Habitt going.'**
   String get supportSheetDesc;
+
+  /// No description provided for @supportSheetDescApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive and iCloud backup are free for everyone. Supporters help keep Habitt going.'**
+  String get supportSheetDescApple;
 
   /// No description provided for @supportNotNow.
   ///

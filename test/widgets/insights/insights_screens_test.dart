@@ -158,7 +158,7 @@ void main() {
         'Past recaps',
       ].map((t) => _top(tester, t));
       expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.text('Based on June – November'), findsOneWidget);
+      expect(find.text('Based on June to November'), findsOneWidget);
       expect(app.insights.hasNews, isFalse);
     });
 

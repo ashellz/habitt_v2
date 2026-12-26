@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +15,7 @@ import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/util/plus_thanks_flow.dart';
 import 'package:habitt/util/plus_welcome.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/paywall/breathing_opacity.dart';
 import 'package:habitt/widgets/paywall/plan_carousel.dart';
 import 'package:habitt/widgets/paywall/plus_header.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +54,7 @@ class _PaywallPageState extends State<PaywallPage> {
   bool _loading = false;
   _Busy? _busy;
   String? _message;
+  Timer? _messageTimer;
   bool _closed = false;
 
   @override
@@ -68,6 +72,7 @@ class _PaywallPageState extends State<PaywallPage> {
   @override
   void dispose() {
     _store.plus.removeListener(_closeWhenUnlocked);
+    _messageTimer?.cancel();
     super.dispose();
   }
 
@@ -113,9 +118,12 @@ class _PaywallPageState extends State<PaywallPage> {
   Future<void> _run(_Busy busy, Future<String?> Function() action) async {
     if (_busy != null) return;
     HapticFeedback.selectionClick();
+    _messageTimer?.cancel();
     setState(() {
       _busy = busy;
-      _message = null;
+      // restoring keeps the last answer up: clearing it would flash the plan's
+      // terms for a moment before the same answer comes back
+      if (busy == _Busy.purchase) _message = null;
     });
     String? message;
     try {
@@ -129,6 +137,12 @@ class _PaywallPageState extends State<PaywallPage> {
       _busy = null;
       _message = message;
     });
+    // answers give the plan's terms their place back, a pending purchase stays
+    if (message != null && message != AppLocalizations.of(context)!.plusPending) {
+      _messageTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _message = null);
+      });
+    }
   }
 
   Future<void> _purchase(AppLocalizations loc, PlusPlan plan) =>
@@ -257,6 +271,7 @@ class _PaywallPageState extends State<PaywallPage> {
             selected: selected,
             onSelected:
                 (plan) => setState(() {
+                  _messageTimer?.cancel();
                   _selected = plan;
                   _message = null;
                 }),
@@ -372,9 +387,8 @@ class _PaywallPageState extends State<PaywallPage> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _busy == null ? onTap : null,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 150),
-            opacity: busy ? 0.5 : 1,
+          child: BreathingOpacity(
+            active: busy,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 13),
               child: Text(text, style: _textStyle(13)),

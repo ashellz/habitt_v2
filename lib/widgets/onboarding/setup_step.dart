@@ -52,7 +52,8 @@ class _SetupStepState extends State<SetupStep> {
     }
     final text = formatMinutesOfDay(context, start);
     if (!draft.isRange) return text;
-    return '$text–${formatMinutesOfDay(context, draft.endMinutes!)}';
+    // one line each: side by side they'd shrink to fit the narrow tile
+    return '$text –\n${formatMinutesOfDay(context, draft.endMinutes!)}';
   }
 
   String _repeatText(OnboardingDraft draft, AppLocalizations loc) {
@@ -118,37 +119,42 @@ class _SetupStepState extends State<SetupStep> {
                       ),
                     ],
                   ),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      _Tile(
-                        key: Key('goal-${draft.key}'),
-                        label: loc.onboardingGoal,
-                        value: onboardingGoalText(context, draft),
-                        onTap:
-                            () => _edit(
-                              () => showOnboardingGoalDialog(context, draft),
-                            ),
-                      ),
-                      _Tile(
-                        key: Key('time-${draft.key}'),
-                        label: loc.onboardingTime,
-                        value: _timeText(draft, loc),
-                        onTap:
-                            () => _edit(
-                              () => showOnboardingTimeDialog(context, draft),
-                            ),
-                      ),
-                      _Tile(
-                        key: Key('repeat-${draft.key}'),
-                        label: loc.onboardingRepeat,
-                        value: _repeatText(draft, loc),
-                        onTap:
-                            () => _edit(
-                              () => showOnboardingRepeatDialog(context, draft),
-                            ),
-                      ),
-                    ],
+                  // all as tall as the tallest, a time range takes two lines
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        _Tile(
+                          key: Key('goal-${draft.key}'),
+                          label: loc.onboardingGoal,
+                          value: onboardingGoalText(context, draft),
+                          onTap:
+                              () => _edit(
+                                () => showOnboardingGoalDialog(context, draft),
+                              ),
+                        ),
+                        _Tile(
+                          key: Key('time-${draft.key}'),
+                          label: loc.onboardingTime,
+                          value: _timeText(draft, loc),
+                          onTap:
+                              () => _edit(
+                                () => showOnboardingTimeDialog(context, draft),
+                              ),
+                        ),
+                        _Tile(
+                          key: Key('repeat-${draft.key}'),
+                          label: loc.onboardingRepeat,
+                          value: _repeatText(draft, loc),
+                          onTap:
+                              () => _edit(
+                                () =>
+                                    showOnboardingRepeatDialog(context, draft),
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
                   if (widget.canSync(draft)) ...[
                     Divider(height: 1, color: cp.border),

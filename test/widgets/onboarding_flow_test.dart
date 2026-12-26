@@ -100,6 +100,7 @@ void main() {
     await start(tester);
     await toPick(tester);
     await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
 
     expect(finished, 1);
     expect(harness.liveHabits, isEmpty);
@@ -113,6 +114,7 @@ void main() {
     await start(tester, plans: allPlans);
     await toPick(tester);
     await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
 
     expect(find.byType(PaywallPage), findsOneWidget);
     expect(finished, 0);
@@ -128,6 +130,7 @@ void main() {
     await start(tester, plans: allPlans);
     await toPick(tester);
     await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
     await tester.binding.handlePopRoute();
     await harness.settle(tester);
     expect(finished, 1);
@@ -137,6 +140,7 @@ void main() {
     await start(tester, plans: allPlans);
     await toPick(tester);
     await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
     await text(tester, 'Try for free');
     expect(services.plusStore.bought, [yearlyPlan]);
     // the thank-you first, then the app
@@ -207,6 +211,12 @@ void main() {
     expect(find.text('First one done!'), findsOneWidget);
     expect(find.text('Day 1 of your Drink water streak.'), findsOneWidget);
     await text(tester, 'Start');
+    expect(find.text('What should we call you?'), findsOneWidget);
+    expect(finished, 0);
+    await tester.enterText(find.byType(TextFormField), '  Amra ');
+    await harness.settle(tester);
+    await text(tester, 'Next');
+    expect(harness.prefs.getString('name'), 'Amra');
     expect(finished, 1);
   });
 
@@ -227,6 +237,8 @@ void main() {
     await text(tester, 'None of these');
     expect(harness.liveHabits, hasLength(2));
     await text(tester, 'Not yet');
+    await text(tester, 'Skip');
+    expect(harness.prefs.getString('name'), isNull);
     expect(finished, 1);
   });
 

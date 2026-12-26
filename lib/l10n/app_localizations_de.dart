@@ -2112,6 +2112,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paywallOneTimePurchase => 'Einmalige Zahlung';
 
   @override
+  String get onboardingNameTitle => 'Wie sollen wir dich nennen?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt begrüßt dich damit auf deiner Startseite.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Dein Name bleibt auf deinem Gerät. Wir sehen ihn nie.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'Jederzeit kündbar';
+
+  @override
   String get paywallProductsUnavailable =>
       'Pläne konnten nicht geladen werden. Bitte versuche es später erneut.';
 
@@ -3505,7 +3524,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Die Cloud-Sicherung ist für alle kostenlos. Unterstützer halten Habitt am Laufen.';
+      'Google Drive-Backup ist für alle kostenlos. Unterstützer halten Habitt am Laufen.';
+
+  @override
+  String get supportSheetDescApple =>
+      'Das Google Drive- und iCloud-Backup ist für alle kostenlos. Unterstützer helfen, Habitt am Laufen zu halten.';
 
   @override
   String get supportNotNow => 'Nicht jetzt';

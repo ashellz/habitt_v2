@@ -150,8 +150,9 @@ opens the support page.
 
 ## Support sheet
 
-[`SupportSheet`](../lib/widgets/support/support_sheet.dart) says cloud
-backup is free for everyone and that supporters keep Habitt going. One column:
+[`SupportSheet`](../lib/widgets/support/support_sheet.dart) says Google Drive
+backup (and iCloud, named on iOS only) is free for everyone and that supporters keep
+Habitt going. One column:
 "See ways to support", "Not now", then the "I already donated" link below both.
 
 [`maybeShowSupportSheet`](../lib/util/support_sheet_flow.dart) is called when `BackupSheet` opens while signed out (no Drive, no
