@@ -57,6 +57,8 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 asked for. The onboarding step is skipped when no plans could be loaded. It can always be
 closed and needs no account. The reason decides which benefit comes first. A trial is only
 promised when the store says this person can get it; the plan that has one shows it as a pill.
+While restoring, the link fades out and back; "not found" and failure answers give way to the
+selected plan's terms again after 4 seconds.
 
 **Accounts:** RevenueCat uses an anonymous ID until the user signs in to Habitt Sync, then
 the Firebase uid (`BillingService.identify`). There is no log-out on purpose.

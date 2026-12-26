@@ -2099,6 +2099,25 @@ class AppLocalizationsBs extends AppLocalizations {
   String get paywallOneTimePurchase => 'Jednokratna kupnja';
 
   @override
+  String get onboardingNameTitle => 'Kako da te zovemo?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt te njime pozdravlja na početnom ekranu.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Tvoje ime ostaje na tvom uređaju. Mi ga nikad ne vidimo.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from do $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'Otkaži bilo kada';
+
+  @override
   String get paywallProductsUnavailable =>
       'Ponude se nisu mogle učitati. Molimo pokušaj ponovo kasnije.';
 
@@ -3473,7 +3492,11 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Cloud backup je besplatan za sve. Podrška pomaže da Habitt nastavi dalje.';
+      'Google Drive backup je besplatan za sve. Podržavaoci pomažu da Habitt nastavi dalje.';
+
+  @override
+  String get supportSheetDescApple =>
+      'Google Drive i iCloud sigurnosna kopija su besplatne za sve. Podržavaoci pomažu da Habitt nastavi dalje.';
 
   @override
   String get supportNotNow => 'Ne sada';

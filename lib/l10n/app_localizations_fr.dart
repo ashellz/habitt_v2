@@ -2114,6 +2114,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallOneTimePurchase => 'Achat unique';
 
   @override
+  String get onboardingNameTitle => 'Comment doit-on t\'appeler ?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt l\'utilise pour te saluer sur l\'écran d\'accueil.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Ton prénom reste sur ton appareil. Nous ne le voyons jamais.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from à $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'Annule quand tu veux';
+
+  @override
   String get paywallProductsUnavailable =>
       'Impossible de charger les formules. Réessaie plus tard.';
 
@@ -3506,7 +3525,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'La sauvegarde cloud est gratuite pour tout le monde. Les donateurs aident Habitt à continuer.';
+      'La sauvegarde Google Drive est gratuite pour tous. Les soutiens font avancer Habitt.';
+
+  @override
+  String get supportSheetDescApple =>
+      'La sauvegarde Google Drive et iCloud est gratuite pour tous. Les contributeurs aident Habitt à continuer.';
 
   @override
   String get supportNotNow => 'Pas maintenant';

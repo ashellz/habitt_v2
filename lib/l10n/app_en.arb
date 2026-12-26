@@ -820,6 +820,21 @@
   "paywallPerYear": "/ year",
   "paywallPerMonth": "/ month",
   "paywallOneTimePurchase": "One-time purchase",
+  "onboardingNameTitle": "What should we call you?",
+  "onboardingNameSubtitle": "Habitt greets you with it on your home screen.",
+  "onboardingNamePrivacy": "Your name stays on your device. We never see it.",
+  "insightsRange": "{from} to {to}",
+  "@insightsRange": {
+    "description": "A span of months, e.g. 'June to November'",
+    "placeholders": {
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "plusMonthlyDesc": "Cancel anytime",
+  "@plusMonthlyDesc": {
+    "description": "Short line under the price on the monthly plan card, next to the lifetime card's 'One-time purchase'"
+  },
   "paywallProductsUnavailable": "Couldn't load plans. Please try again later.",
   "paywallRestorePurchases": "Restore purchases",
   "premadeSectionWellnessSelfCare": "Wellness / Self-care",
@@ -1286,7 +1301,8 @@
   "themeNameViolet": "Violet",
   "themeNameOrchid": "Orchid",
   "supportSheetTitle": "Support Habitt",
-  "supportSheetDesc": "Cloud backup is free for everyone. Supporters help keep Habitt going.",
+  "supportSheetDesc": "Google Drive backup is free for everyone. Supporters help keep Habitt going.",
+  "supportSheetDescApple": "Google Drive and iCloud backup are free for everyone. Supporters help keep Habitt going.",
   "supportNotNow": "Not now",
   "supportHabittRow": "Support Habitt",
   "notificationsOffInSystemTitle": "Notifications are turned off",

@@ -199,7 +199,9 @@ class _PlanCard extends StatelessWidget {
                       ),
                     ),
                   ] else if (plan.period == PlusPeriod.lifetime)
-                    Text(loc.paywallOneTimePurchase, style: _style(14)),
+                    Text(loc.paywallOneTimePurchase, style: _style(14))
+                  else if (plan.period == PlusPeriod.monthly)
+                    Text(loc.plusMonthlyDesc, style: _style(14)),
                 ],
               ),
             ),

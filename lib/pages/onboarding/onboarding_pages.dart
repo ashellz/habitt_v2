@@ -17,6 +17,7 @@ import 'package:habitt/util/onboarding_services.dart';
 import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/onboarding/answer_step.dart';
 import 'package:habitt/widgets/onboarding/first_step.dart';
+import 'package:habitt/widgets/onboarding/name_step.dart';
 import 'package:habitt/widgets/onboarding/onboarding_slide_page.dart';
 import 'package:habitt/widgets/onboarding/pick_step.dart';
 import 'package:habitt/widgets/onboarding/question_step.dart';
@@ -42,12 +43,13 @@ enum _Step {
   answerMissedDay,
   first,
   done,
+  name,
   paywall,
 }
 
 /// First launch: language, the promise, picking and setting up habits,
-/// reminders, logging the first one, and Habitt Plus once at the very end. No
-/// support or review asks here.
+/// reminders, logging the first one, the user's name, and Habitt Plus once at the
+/// very end. No support or review asks here.
 class OnboardingPages extends StatefulWidget {
   const OnboardingPages({
     super.key,
@@ -133,7 +135,9 @@ class _OnboardingPagesState extends State<OnboardingPages> {
   /// The answer to the next picked reason after [current], then the habits.
   void _nextAnswer([StreakBreaker? current]) {
     // the plan answer was taken back together with its reason
-    if (current == null && _chosePlan && !_breakers.contains(StreakBreaker.noPlan)) {
+    if (current == null &&
+        _chosePlan &&
+        !_breakers.contains(StreakBreaker.noPlan)) {
       _chosePlan = false;
       context.read<PreferencesProvider>().setShowPlanView(false);
     }
@@ -288,6 +292,18 @@ class _OnboardingPagesState extends State<OnboardingPages> {
     await _setDidOnboard(true);
     if (!mounted) return;
     widget.services.syncHealth(context, _created);
+    _busy = false;
+    _go(_Step.name);
+  }
+
+  Future<void> _leaveName(String? name) async {
+    if (_busy) return;
+    _busy = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (name != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('name', name);
+    }
 
     // Everything is saved from here on. Without plans to show (offline, already
     // subscribed, no store) the app just opens.
@@ -432,6 +448,8 @@ class _OnboardingPagesState extends State<OnboardingPages> {
         return FirstStep(habits: _created, onBack: _back, onNotYet: _finish);
       case _Step.done:
         return DoneStep(habit: _completed!, onStart: _finish);
+      case _Step.name:
+        return NameStep(onDone: _leaveName);
       case _Step.paywall:
         return PaywallPage(
           reason: PaywallReason.onboarding,
@@ -448,7 +466,9 @@ class _OnboardingPagesState extends State<OnboardingPages> {
     return switch (step) {
       _Step.language || _Step.welcome => MaterialPage(key: key, child: child),
       // no swiping back from the celebration and what follows it
-      _Step.done || _Step.paywall => MaterialPage(key: key, canPop: false, child: child),
+      _Step.done ||
+      _Step.name ||
+      _Step.paywall => MaterialPage(key: key, canPop: false, child: child),
       _ => OnboardingSlidePage(key: key, child: child),
     };
   }
@@ -464,6 +484,8 @@ class _OnboardingPagesState extends State<OnboardingPages> {
       _navigator.currentState!.maybePop();
     } else if (_step == _Step.done) {
       _finish();
+    } else if (_step == _Step.name) {
+      _leaveName(null);
     } else if (_step == _Step.paywall) {
       _leave();
     } else {

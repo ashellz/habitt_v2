@@ -23,7 +23,9 @@ class OnboardingScaffold extends StatelessWidget {
   });
 
   final double progress;
-  final VoidCallback onBack;
+
+  /// Null where there is nothing to go back to.
+  final VoidCallback? onBack;
   final String title;
   final String? subtitle;
   final List<Widget> children;
@@ -99,6 +101,7 @@ class OnboardingScaffold extends StatelessWidget {
                   if (primaryLabel != null)
                     NewDefaultButton.primary(
                       label: primaryLabel,
+                      enabled: onPrimary != null,
                       onPressed: onPrimary,
                     ),
                   if (secondaryLabel != null) ...[
@@ -156,7 +159,7 @@ class _OnboardingHeader extends StatelessWidget {
   const _OnboardingHeader({required this.progress, required this.onBack});
 
   final double progress;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -171,27 +174,30 @@ class _OnboardingHeader extends StatelessWidget {
           children: [
             // the arrow lines up with the text below, its tap area
             // reaches into the side padding
-            Transform.translate(
-              offset: const Offset(-12, 0),
-              child: Semantics(
-                button: true,
-                label: loc.back,
-                child: GestureDetector(
-                  key: const Key('onboardingBack'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onBack,
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
-                      color: cp.text,
+            if (onBack == null)
+              const SizedBox(width: 28)
+            else
+              Transform.translate(
+                offset: const Offset(-12, 0),
+                child: Semantics(
+                  button: true,
+                  label: loc.back,
+                  child: GestureDetector(
+                    key: const Key('onboardingBack'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onBack,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: cp.text,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(100),

@@ -2098,6 +2098,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paywallOneTimePurchase => 'Tek seferlik ödeme';
 
   @override
+  String get onboardingNameTitle => 'Sana nasıl hitap edelim?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt ana ekranında seni bununla karşılar.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Adın cihazında kalır. Biz asla görmeyiz.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'İstediğin zaman iptal et';
+
+  @override
   String get paywallProductsUnavailable =>
       'Planlar yüklenemedi. Lütfen daha sonra tekrar dene.';
 
@@ -3480,7 +3499,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Bulut yedekleme herkes için ücretsiz. Destekçiler Habitt\'in devam etmesine yardımcı olur.';
+      'Google Drive yedeklemesi herkes için ücretsizdir. Destekçiler Habitt\'i ayakta tutmaya yardımcı olur.';
+
+  @override
+  String get supportSheetDescApple =>
+      'Google Drive ve iCloud yedeklemesi herkes için ücretsizdir. Destekçiler Habitt\'in devam etmesine yardımcı olur.';
 
   @override
   String get supportNotNow => 'Şimdi değil';

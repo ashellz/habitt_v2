@@ -206,6 +206,7 @@ class _Forecast extends StatelessWidget {
                 text.habit(m.habitId),
                 text.day(m.date),
               ),
+              highlight: text.habit(m.habitId),
             ),
           ),
         if (hasWeeks && month != null)
