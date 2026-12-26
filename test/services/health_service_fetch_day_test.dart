@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/health_metric_type.dart';
@@ -7,10 +8,11 @@ import 'package:health/health.dart';
 /// Stands in for the `health` plugin: answers from [points] and counts how
 /// many times Health was asked.
 class _FakeHealth extends Health {
-  _FakeHealth(this.points, {this.steps});
+  _FakeHealth(this.points, {this.steps = 0, this.stepsError});
 
   final List<HealthDataPoint> points;
-  final int? steps;
+  final int steps;
+  final Object? stepsError;
   int pointReads = 0;
   int stepReads = 0;
 
@@ -24,18 +26,21 @@ class _FakeHealth extends Health {
     required DateTime startTime,
     required DateTime endTime,
     List<RecordingMethod> recordingMethodsToFilter = const [],
+    int? limit,
   }) async {
     pointReads++;
     return points;
   }
 
   @override
-  Future<int?> getTotalStepsInInterval(
+  Future<int> getTotalStepsInInterval(
     DateTime startTime,
     DateTime endTime, {
     bool includeManualEntry = true,
   }) async {
     stepReads++;
+    final error = stepsError;
+    if (error != null) throw error;
     return steps;
   }
 }
@@ -266,11 +271,31 @@ void main() {
       expect(reading.sessions, isEmpty);
     });
 
-    test('steps: a null total is no reading', () async {
+    test('steps: a day without steps reads as 0, not as a failure', () async {
+      final health = _FakeHealth(const [], steps: 0);
       final reading = await HealthService(
-        health: _FakeHealth(const [], steps: null),
+        health: health,
       ).fetchDay(HealthMetricType.steps, day);
 
+      expect(health.stepReads, 1);
+      expect(reading, isNotNull);
+      expect(reading!.value, 0);
+      expect(reading.sessions, isEmpty);
+    });
+
+    test('steps: a read that throws is no reading', () async {
+      final health = _FakeHealth(
+        const [],
+        stepsError: HealthPlatformException(
+          HealthDataType.STEPS,
+          PlatformException(code: 'STEPS_ERROR'),
+        ),
+      );
+      final reading = await HealthService(
+        health: health,
+      ).fetchDay(HealthMetricType.steps, day);
+
+      expect(health.stepReads, 1);
       expect(reading, isNull);
     });
   });

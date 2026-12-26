@@ -346,8 +346,11 @@ class HealthService {
       if (metric == HealthMetricType.steps) {
         final start = DateTime(day.year, day.month, day.day);
         final end = addCalendarDays(start, 1);
+        // 0 is a real reading, not a failed one: a day without steps must not
+        // hold the catch-up cursor back, and shouldDiscardHealthValue keeps it
+        // from overwriting progress. A failed read throws.
         final steps = await _health.getTotalStepsInInterval(start, end);
-        return steps == null ? null : HealthDayReading(steps, const []);
+        return HealthDayReading(steps, const []);
       }
 
       if (_sleepMetrics.contains(metric)) {
