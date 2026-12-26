@@ -66,9 +66,8 @@ the Firebase uid (`BillingService.identify`). There is no RevenueCat log-out on 
 **Sharing across devices:** Plus follows the account, so it has to be the same one on each
 device. `BillingService.followAccount` identifies every signed-in, confirmed user (Habitt
 account, also when it came from connecting Drive), not only Habitt Sync users. An account
-needs no Plus. The user is told on the plan card
-(`PlusDevicesSection`: log in, or which account to use elsewhere) and, after buying without
-an account, by `showPlusDevicesSheet` (from `openPaywall`; never in onboarding, and not
+needs no Plus. After buying without an account, the user is told
+by `showPlusDevicesSheet` (from `openPaywall`; never in onboarding, and not
 when Habitt Sync opens the login page next anyway).
 
 ## On the server
