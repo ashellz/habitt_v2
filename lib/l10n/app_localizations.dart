@@ -2653,7 +2653,7 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
-  /// No description provided for @logOut.
+  /// Button label, half width: one word, at most 12 characters
   ///
   /// In en, this message translates to:
   /// **'Log out'**
@@ -3036,12 +3036,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email'**
   String get email;
-
-  /// No description provided for @youDontHaveAnEmailYet.
-  ///
-  /// In en, this message translates to:
-  /// **'You don\'t have an email yet'**
-  String get youDontHaveAnEmailYet;
 
   /// No description provided for @yourUsername.
   ///
@@ -3654,12 +3648,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get deleteAccount;
-
-  /// No description provided for @logOutDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Logging out will disable backup and sync, but your local data will remain on this device.'**
-  String get logOutDesc;
 
   /// No description provided for @deleteAccountDesc.
   ///
@@ -7216,7 +7204,7 @@ abstract class AppLocalizations {
   /// Added to habittSyncDeleteDesc when Google Drive backup uses the same account
   ///
   /// In en, this message translates to:
-  /// **'Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.'**
+  /// **'Google Drive backup gets disconnected too. The backup files in your Drive stay.'**
   String get habittSyncDeleteDescDrive;
 
   /// Added to the delete-account dialog when the user confirms with Google or Apple
@@ -7380,12 +7368,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The habits on your other Habitt Sync devices get replaced too. If you don\'t want that, cancel and disconnect Habitt Sync first.'**
   String get habittSyncImportReplaces;
-
-  /// Warning before deleting the account used for Google Drive backup
-  ///
-  /// In en, this message translates to:
-  /// **'If you use Habitt Sync, everything synced there is deleted too.'**
-  String get habittSyncDeletedToo;
 
   /// No description provided for @soundPickerMore.
   ///
@@ -8652,6 +8634,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Habitt Plus on this account. Log in with this account on the phone you bought it on.'**
   String get plusNotFoundAccount;
+
+  /// Button label on the profile page while logged out. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// Last sentence before logging out
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits, name and photo stay on this device.'**
+  String get logOutKeeps;
+
+  /// Warning before logging out while Habitt Sync is on
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Sync stops on this device. To turn it on again here, you need another linked device or your Recovery Code.'**
+  String get logOutStopsHabittSync;
+
+  /// Warning before logging out while Google Drive backup is on
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup stops too. The backups in your Drive stay.'**
+  String get logOutStopsDrive;
+
+  /// Title of a question right after logging out or deleting the account
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud sync is still on'**
+  String get iCloudStillOnTitle;
+
+  /// Under iCloudStillOnTitle
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud doesn\'t use your Habitt account, so your habits, name and photo keep syncing between your Apple devices. Turn it off on this device too? Your habits and the backups in iCloud stay.'**
+  String get iCloudStillOnDesc;
+
+  /// Button label: leave iCloud sync on. A half-width button: one word where possible, at most 11 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on'**
+  String get keepOn;
+
+  /// Button label: turn iCloud sync off. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// Title of a dialog after connecting Google Drive, which also logged the user in
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now logged in'**
+  String get nowLoggedInTitle;
+
+  /// Under nowLoggedInTitle. {email} is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive is connected, and you\'re logged in to Habitt as {email}. To log out, open your profile.'**
+  String nowLoggedInDesc(String email);
+
+  /// Added when turning off Google Drive, iCloud or Habitt Sync
+  ///
+  /// In en, this message translates to:
+  /// **'You stay logged in.'**
+  String get staysLoggedIn;
+
+  /// Question before disconnecting Google Drive
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to Google Drive stops on this device. Your habits here and the backups in your Drive stay.'**
+  String get disconnectDriveDesc;
+
+  /// Question before disconnecting iCloud
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud sync stops on this device. Your habits here and the backups in iCloud stay.'**
+  String get disconnectICloudDesc;
+
+  /// Button label. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// Which Google account the Google Drive backup uses. {email} is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {email}'**
+  String driveConnectedAs(String email);
+
+  /// Short notice when the user removed Habitt's access in their Google account
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt can\'t access your Google Drive any more. Connect it again to back up.'**
+  String get driveAccessRevoked;
+
+  /// Error after choosing a profile photo
+  ///
+  /// In en, this message translates to:
+  /// **'This photo can\'t be used. Try another one.'**
+  String get photoUnreadable;
 }
 
 class _AppLocalizationsDelegate

@@ -43,7 +43,7 @@ extension _HabittSync on BackupProvider {
     await _habitProvider!.firstLoadDone;
     switch (_habittSync!.stage) {
       case HabittSyncStage.ready:
-        if (!isLoggedIn) await _startHabittSync();
+        if (!isCloudConnected) await _startHabittSync();
       case HabittSyncStage.loading || HabittSyncStage.error:
         break;
       case HabittSyncStage.signedOut ||
@@ -69,7 +69,7 @@ extension _HabittSync on BackupProvider {
     // anything may have changed during the awaits
     if (sync.stage != HabittSyncStage.ready ||
         sync.auth.currentUser?.uid != uid ||
-        isLoggedIn ||
+        isCloudConnected ||
         _engine?.state.vault == vault) {
       return;
     }
@@ -93,6 +93,13 @@ extension _HabittSync on BackupProvider {
     _engineKey = SecretKey(bundle.dk);
     _habittSyncEnded = prefs.getBool(_endedPref) ?? false;
     _hasLocalChanges = true;
+    final state = engine.state;
+    if (state.resetId == null &&
+        state.answer == null &&
+        state.publishingResetId == null) {
+      await _profile?.startJoining();
+      if (!identical(engine, _engine)) return;
+    }
     notifyListeners();
     await performSync();
   }
@@ -186,7 +193,9 @@ extension _HabittSync on BackupProvider {
       _habittErrorShown = false;
       _periodicSyncTimer?.cancel();
       _watchHabittSync(engine);
-      if (engine.question != null) _hasLocalChanges = true;
+      engine.question != null
+          ? _hasLocalChanges = true
+          : await _profile?.finishJoining();
       _resetSyncProgress();
       syncState = SyncState.success;
       if (_restoredHere) markRestored();
@@ -437,6 +446,7 @@ class _HabittSyncDevice implements HabittSyncLocal {
       BackupService.buildFullPayload(
         dateJoined: _dateJoined,
         devices: await _bp._syncDevices?.listForUpload(),
+        profile: _bp._profile?.forUpload,
       );
 
   @override
@@ -447,6 +457,7 @@ class _HabittSyncDevice implements HabittSyncLocal {
       dateJoined: _dateJoined,
       devices: devices,
       devicesChanged: devices != null && _bp._syncDevices!.changedSince(since),
+      profile: _bp._changedProfile(since),
     );
   }
 
@@ -470,7 +481,8 @@ class _HabittSyncDevice implements HabittSyncLocal {
 
   @override
   Future<void> saveLocalBackup(Map<String, dynamic> payload) =>
-      AutoBackupService.save(payload);
+  // a file only brings back habits
+  AutoBackupService.save({...payload}..remove('profile'));
 
   @override
   void onFullTransfer({required bool upload}) {

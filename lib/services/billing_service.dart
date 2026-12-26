@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:habitt/config/app_secrets.dart';
 import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/models/plus_plan.dart';
+import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 enum PurchaseOutcome {
@@ -121,14 +122,11 @@ class BillingService {
     if (!_configured) return;
     _accounts?.cancel();
     _accounts = users.listen((user) {
-      if (user != null && _isConfirmed(user)) identify(user.uid).ignore();
+      if (user != null && HabittAuthService.isConfirmed(user)) {
+        identify(user.uid).ignore();
+      }
     });
   }
-
-  /// An unconfirmed email address may belong to someone else.
-  static bool _isConfirmed(User user) =>
-      user.emailVerified ||
-      user.providerData.any((p) => p.providerId != 'password');
 
   /// Ties purchases to the Habitt account, so Plus also works on the user's
   /// devices from the other store and the server knows who has it. There is

@@ -1,26 +1,39 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/models/user_profile.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
+import 'package:habitt/services/account_actions.dart';
 import 'package:habitt/services/unsaved_changes_guard.dart';
-import 'package:habitt/util/profile_image_util.dart';
+import 'package:habitt/util/profile_photo.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
+import 'package:habitt/util/status_overlay_popup.dart';
+import 'package:habitt/util/user_identity.dart';
 import 'package:habitt/widgets/default/fixed_top_sheet_body.dart';
 import 'package:habitt/widgets/default/new_circle_button.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_text_field.dart';
+import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
+import 'package:habitt/widgets/profile/account_dialogs.dart';
+import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:habitt/providers/profile_image_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+/// Name, photo and, when logged in, the account: this is the only place to log
+/// out or delete it.
 class EditProfileSheet extends StatefulWidget {
-  const EditProfileSheet({super.key});
+  const EditProfileSheet({super.key, required this.statusOverlay});
+
+  /// Has to outlive the sheet.
+  final StatusOverlayPopupController statusOverlay;
 
   @override
   State<EditProfileSheet> createState() => _EditProfileSheetState();
@@ -31,17 +44,29 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   bool _allowPop = false;
   final closeResult = false;
   final scrollController = ScrollController();
-  late bool hasUnsavedChanges = false;
+
+  /// The name in the field is another one, or the photo was replaced or
+  /// removed.
+  bool get hasUnsavedChanges =>
+      _nameController.text.trim() != _originalName ||
+      _pickedPhoto != null ||
+      _photoRemoved;
+
+  bool get _canSave =>
+      hasUnsavedChanges &&
+      !_isSaving &&
+      cleanProfileName(_nameController.text) != null;
 
   bool _unsavedChangesCheck() => hasUnsavedChanges;
 
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
 
-  File? _selectedImage;
-  String? _originalImagePath;
+  Uint8List? _pickedPhoto;
+  bool _photoRemoved = false;
   String _originalName = '';
   bool _isPickingImage = false;
+  bool _isSaving = false;
+  String? _error;
 
   void _popSheet({required bool result}) {
     if (!mounted) {
@@ -89,90 +114,121 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   }
 
   Future<void> _pickImage() async {
+    final loc = AppLocalizations.of(context)!;
     setState(() {
       _isPickingImage = true;
+      _error = null;
     });
 
+    Uint8List? photo;
+    String? error;
     try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
+      final image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         imageQuality: 90,
       );
-
-      if (image != null) {
-        setState(() {
-          _selectedImage = File(image.path);
-          hasUnsavedChanges = true;
-        });
+      photo = await image?.readAsBytes();
+      if (photo != null && !await isReadableImage(photo)) {
+        photo = null;
+        error = loc.photoUnreadable;
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error picking image: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isPickingImage = false;
-        });
-      }
+      debugPrint('Picking a photo failed: ${e.runtimeType}');
+      error = loc.photoUnreadable;
     }
+    if (!mounted) return;
+    setState(() {
+      _isPickingImage = false;
+      _error = error;
+      if (photo != null) {
+        _pickedPhoto = photo;
+        _photoRemoved = false;
+      }
+    });
   }
 
-  Future<void> _removeImage() async {
-    // Clear both selected preview and original preview immediately
+  void _removeImage() {
     setState(() {
-      _selectedImage = null;
-      _originalImagePath = null;
-      hasUnsavedChanges = true;
+      _pickedPhoto = null;
+      _photoRemoved = context.read<ProfileProvider>().hasPhoto;
     });
+  }
+
+  Future<void> _save() async {
+    if (!_canSave) return;
+    final loc = AppLocalizations.of(context)!;
+    final sync = context.read<HabittSyncProvider?>();
+    final backup = context.read<BackupProvider>();
+    final name = cleanProfileName(_nameController.text)!;
+    final nameChanged = name != _originalName;
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+    try {
+      await context.read<ProfileProvider>().save(
+        name: nameChanged ? name : null,
+        photo: _pickedPhoto,
+        removePhoto: _photoRemoved,
+      );
+    } catch (e) {
+      debugPrint('Saving the profile failed: ${e.runtimeType}');
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _error =
+            e is ProfilePhotoException
+                ? loc.photoUnreadable
+                : loc.habittSyncErrorUnknown;
+      });
+      return;
+    }
+    if (nameChanged) nameAccount(name, sync: sync, backup: backup).ignore();
+    _popSheet(result: true);
+  }
+
+  Future<void> _logOut() async {
+    final root = Navigator.of(context, rootNavigator: true);
+    if (!await confirmLogOut(context)) return;
+    await _afterLogOut(root);
+  }
+
+  Future<void> _deleteAccount() async {
+    final root = Navigator.of(context, rootNavigator: true);
+    if (!await confirmDeleteAccount(context, widget.statusOverlay)) return;
+    await _afterLogOut(root);
+  }
+
+  Future<void> _afterLogOut(NavigatorState root) async {
+    // edits that aren't saved yet stay open
+    if (!hasUnsavedChanges) _popSheet(result: closeResult);
+    if (root.mounted) await askAboutICloud(root.context);
   }
 
   @override
   void initState() {
     super.initState();
     UnsavedChangesGuard.register(_unsavedChangesCheck);
-    _initControllers();
+    // the account's name is shown in the header too while there is no own one
+    final sync = context.read<HabittSyncProvider?>();
+    final account =
+        sync == null
+            ? context.read<BackupProvider>().accountFromDrive
+            : sync.account;
+    _originalName =
+        context.read<ProfileProvider>().name ??
+        cleanProfileName(account?.displayName) ??
+        '';
+    _nameController.text = _originalName;
+    _nameController.addListener(_onNameChanged);
   }
 
-  void _initControllers() async {
-    final prefs = await SharedPreferences.getInstance();
-    _nameController.text = prefs.getString('name') ?? '';
-    _emailController.text = prefs.getString('backup_user_email') ?? '';
-
-    // Load existing profile image path and original name
-    final imagePath = await getProfileImagePath();
-    setState(() {
-      _originalImagePath = imagePath;
-      _originalName = prefs.getString('name') ?? '';
-    });
-
-    // Listen for text changes to detect unsaved changes
-    _nameController.addListener(_updateUnsavedChanges);
-    _emailController.addListener(_updateUnsavedChanges);
-  }
-
-  void _updateUnsavedChanges() {
-    final nameChanged = _nameController.text.trim() != _originalName;
-    final imageAdded = _selectedImage != null;
-    final imageRemoved = _selectedImage == null && _originalImagePath != null;
-    setState(() {
-      hasUnsavedChanges = nameChanged || imageAdded || imageRemoved;
-    });
-  }
+  void _onNameChanged() => setState(() {});
 
   @override
   void dispose() {
     UnsavedChangesGuard.unregister(_unsavedChangesCheck);
-    _nameController.removeListener(_updateUnsavedChanges);
-    _emailController.removeListener(_updateUnsavedChanges);
     _nameController.dispose();
-    _emailController.dispose();
     scrollController.dispose();
     super.dispose();
   }
@@ -200,10 +256,14 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   }
 
   Widget? _buildImageContent(ColorProvider cp) {
-    if (_selectedImage != null || _originalImagePath != null) {
-      final displayFile =
-          _selectedImage != null ? _selectedImage! : File(_originalImagePath!);
-
+    final picked = _pickedPhoto;
+    final photo =
+        picked != null
+            ? MemoryImage(picked)
+            : _photoRemoved
+            ? null
+            : context.watch<ProfileProvider>().photo;
+    if (photo != null) {
       return SizedBox(
         width: 140,
         height: 140,
@@ -214,7 +274,11 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               height: 140,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.file(displayFile, fit: BoxFit.cover),
+                child: Image(
+                  image: photo,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                ),
               ),
             ),
             Align(
@@ -247,7 +311,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     final mediaQuery = MediaQuery.of(context);
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final maxSheetHeight = mediaQuery.size.height - 59 - 16;
-    final canSave = hasUnsavedChanges;
+    final account = watchAccount(context);
+    final email = account?.email ?? '';
     final loc = AppLocalizations.of(context)!;
 
     return PopScope(
@@ -270,7 +335,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             },
             child: FixedTopSheetBody(
               controller: scrollController,
-              topBar: topSection(context, cp, canSave),
+              topBar: topSection(context, cp),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +354,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                             Text(
                               loc.uploadPhoto,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: cp.text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -338,7 +403,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                             Text(
                               loc.profileDetails,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: cp.text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -348,16 +413,45 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                               title: loc.name,
                               hint: loc.yourUsername,
                               controller: _nameController,
+                              maxTextLength: kProfileNameLimit,
                             ),
-                            NewDefaultTextField(
-                              topPadding: 10,
-                              title: loc.email,
-                              enabled: false,
-                              hint: loc.youDontHaveAnEmailYet,
-                              controller: _emailController,
-                            ),
+                            if (email.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Text(
+                                loc.email,
+                                style: TextStyle(
+                                  color: cp.greyText,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                email,
+                                style: TextStyle(color: cp.text, fontSize: 16),
+                              ),
+                            ],
                           ],
                         ),
+                        HabittSyncError(_error),
+                        if (account != null)
+                          HabittSyncCard(
+                            rows: [
+                              ProfileOption(
+                                cp: cp,
+                                text: loc.logOut,
+                                svgPath: 'assets/images/new-svg/log-out.svg',
+                                onTap: _logOut,
+                              ),
+                              ProfileOption(
+                                cp: cp,
+                                text: loc.deleteAccount,
+                                svgPath: 'assets/images/new-svg/trash.svg',
+                                onTap: _deleteAccount,
+                                textColor: cp.fail,
+                                arrowColor: cp.fail,
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                   ),
@@ -370,7 +464,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     );
   }
 
-  Padding topSection(BuildContext context, ColorProvider cp, bool canSave) {
+  Padding topSection(BuildContext context, ColorProvider cp) {
     final loc = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4.0),
@@ -403,64 +497,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 padding: const EdgeInsets.only(right: 16.0),
                 child: NewDefaultButton.primarySmall(
                   width: null,
-                  enabled: canSave,
-                  onPressed: () async {
-                    if (!canSave) return;
-
-                    final prefs = await SharedPreferences.getInstance();
-                    final storedName = prefs.getString('name') ?? '';
-                    final storedImagePath = await getProfileImagePath();
-
-                    final nameChanged =
-                        _nameController.text.trim() != storedName;
-                    final imageAdded = _selectedImage != null;
-                    final imageRemoved =
-                        _selectedImage == null && storedImagePath != null;
-
-                    if (!nameChanged && !imageAdded && !imageRemoved) {
-                      // Nothing to save
-                      setState(() {
-                        hasUnsavedChanges = false;
-                      });
-                      if (mounted) _popSheet(result: true);
-                      return;
-                    }
-
-                    if (nameChanged) {
-                      await prefs.setString(
-                        'name',
-                        _nameController.text.trim(),
-                      );
-                    }
-
-                    if (!context.mounted) {
-                      debugPrint(
-                        'Context not mounted after saving name, aborting pop',
-                      );
-                      return;
-                    }
-
-                    final profileImageProvider =
-                        context.read<ProfileImageProvider>();
-
-                    if (imageAdded) {
-                      // Use provider to save and update cached image
-                      await profileImageProvider.save(_selectedImage!, context);
-                    } else if (imageRemoved) {
-                      await profileImageProvider.remove();
-                    }
-
-                    // Update originals
-                    _originalName =
-                        prefs.getString('name') ?? _nameController.text.trim();
-                    _originalImagePath = await getProfileImagePath();
-
-                    setState(() {
-                      hasUnsavedChanges = false;
-                    });
-
-                    if (mounted) _popSheet(result: true);
-                  },
+                  enabled: _canSave,
+                  onPressed: _save,
                   label: loc.save,
                 ),
               ),

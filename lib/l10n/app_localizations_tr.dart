@@ -1864,9 +1864,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get email => 'E-posta';
 
   @override
-  String get youDontHaveAnEmailYet => 'Henüz e-posta adresin yok';
-
-  @override
   String get yourUsername => 'Kullanıcı adın';
 
   @override
@@ -2194,10 +2191,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Hesabı sil';
-
-  @override
-  String get logOutDesc =>
-      'Çıkış yaparsan yedekleme ve senkronizasyon kapanır, ama yerel verilerin bu cihazda kalır.';
 
   @override
   String get deleteAccountDesc =>
@@ -4305,7 +4298,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'Google Drive yedeklemesi aynı hesabı kullanıyor ve bağlantısı kesilecek. Drive\'ındaki yedek dosyaları kalır.';
+      'Google Drive yedeklemesinin bağlantısı da kesilir. Drive\'ındaki yedek dosyaları kalır.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4411,10 +4404,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get habittSyncImportReplaces =>
       'Diğer Habitt Sync cihazlarındaki alışkanlıkların da değiştirilir. Bunu istemiyorsan önce iptal et ve Habitt Sync bağlantısını kes.';
-
-  @override
-  String get habittSyncDeletedToo =>
-      'Habitt Sync kullanıyorsan orada senkronize edilen her şey de silinir.';
 
   @override
   String get soundPickerMore => 'Diğer sesler';
@@ -5264,4 +5253,67 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get plusNotFoundAccount =>
       'Bu hesapta Habitt Plus yok. Satın aldığın telefonda bu hesapla giriş yap.';
+
+  @override
+  String get createAccount => 'Hesap oluştur';
+
+  @override
+  String get logOutKeeps =>
+      'Alışkanlıkların, adın ve fotoğrafın bu cihazda kalır.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync bu cihazda durur. Burada tekrar açmak için başka bir bağlı cihaza veya kurtarma koduna ihtiyacın var.';
+
+  @override
+  String get logOutStopsDrive =>
+      'Google Drive yedeklemesi de durur. Drive\'ındaki yedekler kalır.';
+
+  @override
+  String get iCloudStillOnTitle => 'iCloud senkronizasyonu hâlâ açık';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud, Habitt hesabını kullanmaz; bu yüzden alışkanlıkların, adın ve fotoğrafın Apple cihazların arasında senkronize edilmeye devam eder. Bu cihazda da kapatılsın mı? Alışkanlıkların ve iCloud\'daki yedekler kalır.';
+
+  @override
+  String get keepOn => 'Açık bırak';
+
+  @override
+  String get turnOff => 'Kapat';
+
+  @override
+  String get nowLoggedInTitle => 'Artık giriş yaptın';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive bağlandı ve Habitt\'e $email olarak giriş yaptın. Çıkış yapmak için profilini aç.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Oturumun açık kalır.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'Google Drive\'a yedekleme bu cihazda durur. Buradaki alışkanlıkların ve Drive\'ındaki yedekler kalır.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'iCloud senkronizasyonu bu cihazda durur. Buradaki alışkanlıkların ve iCloud\'daki yedekler kalır.';
+
+  @override
+  String get disconnect => 'Bağlantıyı kes';
+
+  @override
+  String driveConnectedAs(String email) {
+    return '$email hesabına bağlı';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt artık Google Drive\'ına erişemiyor. Yedeklemek için tekrar bağla.';
+
+  @override
+  String get photoUnreadable =>
+      'Bu fotoğraf kullanılamıyor. Başka bir tane dene.';
 }

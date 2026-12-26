@@ -298,7 +298,15 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 - **Merge:** `_mergeBackupData` calls `mergeIncoming` before the habits. Union by id; per device the entry with the later `lastSeen` gives name/OS/platform/`healthAvailable` and the earliest `firstSeen` is kept; when the later entry has no `healthAvailable` (an older app version), the known value from the other side is kept. The Health pick (`healthSource: {deviceId, changedAt}`) goes to the latest `changedAt`. A payload without `devices` (older app version) lists its sender from `metadata` instead, iOS / Android only.
 - **Pruning:** devices not seen for `kSyncDeviceActiveDays` (60) are dropped on every merge/refresh, except the picked Health device.
 - **Restore hook:** every successful restore (Drive / iCloud auto-restore into an empty app, Merge / Start fresh, restore or replace from a backup file incl. the passphrase retry, the first sync after an interrupted sign-in, and `BackupService.importLocalData`) calls `BackupProvider.markRestored()`. `HomePage` takes it once (`takeHealthRestoreNotice`) and compares the restored Health habits with this phone (`health_sync.md` § "After a restore"). It changes no backup data.
-- **Cleared** (`SyncDevicesProvider.clear()`) on sign-out, `_clearLocalAuthState` (account deletion, revoked scope) and `activateICloud`: off Drive the device is on its own again. iCloud never carries or merges the list — iCloud devices share one Apple ID, so one Apple Health.
+- **Cleared** (`SyncDevicesProvider.clear()`) on `disconnectDrive`, `_clearLocalAuthState` (account deletion, revoked scope) and `activateICloud`: off Drive the device is on its own again. iCloud never carries or merges the list — iCloud devices share one Apple ID, so one Apple Health.
+
+### Name and Photo
+Drive, iCloud and Habitt Sync payloads carry an optional `profile` (`UserProfile`, [`lib/models/user_profile.dart`](../lib/models/user_profile.dart)): the name and the photo (JPEG, 384 px, at most 100 KB, no location data), each with the time it was last changed. It is encrypted with the rest of the payload. `ProfileProvider` owns it on the device.
+
+- **Upload:** always in full backups; in deltas only when it changed after the cursor. A changed name alone uploads a delta. After the first sync with a full backup that has none (an older app version wrote it), this device sends it again.
+- **Merge:** name and photo separately, the later change wins, a removal counts as a change, a tie gives the same result on every device. A missing field changes nothing; a photo that is broken or too large is ignored.
+- **First sync:** the synced name and photo win over what is on this device (`startJoining`), whatever their times, for *Merge both* and *Use Google Drive / iCloud*. *Use this device* sends this device's own as the newest (`finishJoining`). They never cause the "which data" question on their own.
+- **Left alone** by restoring an older backup and by importing. Local files (export and the automatic backups) don't contain them.
 
 ---
 
@@ -341,13 +349,13 @@ Errors that end a sync instead of being skipped:
 - `DriveStorageAdapter.upload` throws when Drive or the backup folder can't be reached. It used to return quietly: the sync then counted the upload as done and moved its cursor past changes that never went up, so other devices only got them with the next full backup.
 
 ### 1. App Launch (`initialize()`)
-1. Restore the Google Drive account from local state, **never by authenticating again**: email + id from prefs (`backup_user_email` / `backup_user_id`), name + photo from Firebase's persisted user (`_SavedGoogleIdentity`). The account and Drive adapter are published (`notifyListeners`) before any network call, so `isLoggedIn` — and the settings page's sync section — is true almost immediately.
+1. Restore the Google Drive account from local state, **never by authenticating again**: email + id from prefs (`backup_user_email` / `backup_user_id`). The account and Drive adapter are published (`notifyListeners`) before any network call, so `isDriveConnected` — and the settings page's sync section — is true almost immediately.
    - Why: on Android `attemptLightweightAuthentication()` goes through Credential Manager, which falls back to a "sign in with Google" account sheet whenever it can't auto-select; dismissing it left the app signed out. Drive tokens don't need authentication — `driveAccessToken()` (`drive_storage_adapter.dart`) calls the platform interface's `clientAuthorizationTokensForScopes` with the saved email (Android's `AuthorizationClient` + `setAccount`), with no UI.
    - iOS / web still run `attemptLightweightAuthentication()` (silent there; their token APIs need an authenticated session) and swap in the real account when it matches.
-   - No persisted Firebase user → nothing is restored this launch, saved state is kept.
-2. Check if Drive scope was revoked (`driveAccessToken` returns null) → sign-out + notification. Errors (offline etc.) keep the account; sync retries later. The Firebase `reload()` check only signs out on `user-not-found` / `user-disabled`, not on network errors.
+   - It doesn't depend on being logged in (see § Drive and the Account).
+2. Check if Drive scope was revoked (`driveAccessToken` returns null) → Drive is disconnected and `driveRevokedNotice` tells the user once; the login stays. Errors (offline etc.) keep Drive; sync retries later.
 3. Call `_syncKeyWithDrive()` to ensure encryption key is consistent
-4. If signed in: `performSync(force: true)` → forced full sync
+4. If connected: `performSync(force: true)` → forced full sync
 5. Start periodic timer (30 s) and, on iCloud, the file watcher (below)
 
 ### 2. User Makes a Change (`scheduleAutoSync()`)
@@ -358,7 +366,7 @@ Errors that end a sync instead of being skipped:
 ### 3. Periodic Timer
 - Fires every 30 s when there are no failures
 - Backs off exponentially on consecutive `performSync` failures (doubles each time, max 30 min), resets to normal interval on next success
-- Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, not signed in
+- Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, nothing connected
 - Calls `performSync(false, SyncMode.full)`
 
 ### 4. App Resume (`didChangeAppLifecycleState(resumed)`)
@@ -417,22 +425,33 @@ Deleting the delta files after a full sync (`_clearAllDeltaFiles`) is what the p
 
 ## Initial Connection Behavior
 
-When the user connects an account for the first time (no prior sync history) or after signing out, `performSync(force: true)` is always called. `force=true` sets `useDelta = false` regardless of `_lastSyncTime`, so the full-backup path is guaranteed:
+When the user connects Drive or iCloud for the first time (no prior sync history) or again after disconnecting, `performSync(force: true)` is always called. `force=true` sets `useDelta = false` regardless of `_lastSyncTime`, so the full-backup path is guaranteed:
 
-- **Cloud empty + local data** — full backup uploaded immediately (else branch in `signIn()`).
-- **Cloud has data + local data** — `RestoreChoiceDialog` is shown (`pendingRestoreDecision`), for **both** Google Drive (`signIn()`) and iCloud (`activateICloud()`); with an empty local DB, or an empty cloud, the dialog is skipped and `performSync(true)` runs straight away. Three choices, shown as option cards (`ChoiceOption`, shared with the Habitt Sync "Which data do you want to keep?" dialog) with **Continue** below; **Merge both** is preselected. The two that overwrite something ask for confirmation first:
+- **Cloud empty + local data** — full backup uploaded immediately (else branch in `connectDrive()`).
+- **Cloud has data + local data** — `RestoreChoiceDialog` is shown (`pendingRestoreDecision`), for **both** Google Drive (`connectDrive()`) and iCloud (`activateICloud()`); with an empty local DB, or an empty cloud, the dialog is skipped and `performSync(true)` runs straight away. Three choices, shown as option cards (`ChoiceOption`, shared with the Habitt Sync "Which data do you want to keep?" dialog) with **Continue** below; **Merge both** is preselected. The two that overwrite something ask for confirmation first:
   - **Use this device** (`confirmUploadMine()`, behind `ReplaceCloudBackupDialog`, which warns the existing cloud backup is permanently deleted): the found backup is never downloaded or decrypted. `adapter.deleteAll()` removes everything in `habitt_backups/` (full backups, deltas, `metadata.meta`, Drive `key.key`), the applied-delta / last-applied-backup / last-sync cursors are cleared, `_ensureKeySync()` re-uploads the local key (Drive; iCloud's key already lives in the synced keychain), and this device's data is uploaded as a new full backup. Local data is untouched. If the upload fails after the delete, the cloud is simply empty and the next sync cycle uploads the local DB (cursor is null → full path).
   - **Use Google Drive / iCloud** (`confirmReplace()`, behind `OverwriteLocalDataDialog`): wipes local data and restores from the cloud (`_replaceFromCloud`). The confirmation names how recent that backup is: when the decision is raised, `_latestCloudChangeTime()` stores the newest modified time across `habitt-backup*` and `habitt-delta*` files in `restoreDecisionBackupTime` (falls back to the undated text if the listing fails).
   - **Merge both** (`confirmMerge()`): `performSync(true)` downloads, merges, and re-uploads the entire DB, then starts the periodic sync timer so future cross-device changes are polled.
   - Other devices that were syncing against the replaced backup pick up the new full backup via the normal compaction-recovery check (`_checkAndApplyNewerBackup`) and merge it by timestamp.
   - iCloud previously merged silently on connect; it now asks, same as Drive.
-  - **Dismissing the dialog** (it stays dismissible) leaves the choice pending: `_pendingRestoreDecision` is persisted under `backup_pending_restore_decision` (via `_setPendingRestoreDecision`), and while it is set **nothing syncs** — `performSync`, `scheduleAutoSync` and `_startPeriodicSync` all return early, and `initialize()` skips its first-sync auto-merge and the periodic timer. The dialog text says so. It is asked again on every app open (`HomePage`, after `initializationDone`, with a refreshed backup date) and whenever the user taps **Backup now** / **Sync now**. The flag is cleared by any of the three choices, by sign-out / account deletion / `_clearLocalAuthState`, and by switching off iCloud (`deactivateICloud`, `_silentlyDeactivateICloud`); `signIn()` / `activateICloud()` set or clear it for the new backend.
+  - **Dismissing the dialog** (it stays dismissible) leaves the choice pending: `_pendingRestoreDecision` is persisted under `backup_pending_restore_decision` (via `_setPendingRestoreDecision`), and while it is set **nothing syncs** — `performSync`, `scheduleAutoSync` and `_startPeriodicSync` all return early, and `initialize()` skips its first-sync auto-merge and the periodic timer. The dialog text says so. It is asked again on every app open (`HomePage`, after `initializationDone`, with a refreshed backup date) and whenever the user taps **Backup now** / **Sync now**. The flag is cleared by any of the three choices, by `disconnectDrive()` / `_clearLocalAuthState`, and by switching off iCloud (`deactivateICloud`, `_silentlyDeactivateICloud`); `connectDrive()` / `activateICloud()` set or clear it for the new backend.
 
-This guarantees Device B can always download a complete snapshot containing all changes made before and after the account was connected.
+This guarantees Device B can always download a complete snapshot containing all changes made before and after it was connected.
 
-`signOut()` and `deleteAccount()` clear `_lastSyncTime` from both memory and SharedPreferences so that re-connection always starts from a clean cursor. Both also cancel all pending timers and reset `_hasPendingSync`.
+`disconnectDrive()` clears `_lastSyncTime` from both memory and SharedPreferences so that re-connection always starts from a clean cursor. It also cancels all pending timers and resets `_hasPendingSync`. While iCloud is the active option it only forgets the saved Google account and leaves iCloud's sync alone.
 
-**In-flight sync safety:** if a periodic or auto-sync is already in progress when the user disconnects, `_adapter` is set to `null` by `signOut()`. `_onSyncSuccess()` checks for a null adapter at its entry point and aborts without persisting a sync timestamp or broadcasting `SyncState.success`, so no stale state is left behind. The sync overlay dismisses as soon as it observes `SyncState.idle` with no active backend.
+**In-flight sync safety:** if a periodic or auto-sync is already in progress when the user disconnects, `_adapter` is set to `null` by `disconnectDrive()`. `_onSyncSuccess()` checks for a null adapter at its entry point and aborts without persisting a sync timestamp or broadcasting `SyncState.success`, so no stale state is left behind. The sync overlay dismisses as soon as it observes `SyncState.idle` with no active backend.
+
+---
+
+## Drive and the Account
+
+Google Drive and the account (the Firebase session) are two things:
+
+- **Connecting** (`connectDrive()`) logs in with the Google account only when nobody is logged in; then it returns true and `showNowLoggedIn` says so, after the restore choice. Someone already logged in keeps their account, also when Drive uses another Google address (`driveAccount`, shown as "Connected as").
+- **Turning off** Drive, iCloud or Habitt Sync never logs out. The confirmation says so.
+- **Logging out** (`logOut` in `account_actions.dart`, the only one) turns off Habitt Sync, disconnects Drive and ends the session. Each step runs even if another fails or the phone is offline. iCloud needs no account and stays on, so the app asks afterwards whether to turn it off too.
+- **Deleting the account** goes through the server (`HabittSyncProvider.deleteAccount`), then disconnects Drive. Only without Habitt accounts (flag off) `deleteAccountFromDrive()` deletes the Firebase user itself. Backup files in Drive and iCloud stay. An account deleted on another device is logged out at the next start (`logOutIfDeletedElsewhere`).
 
 ---
 
@@ -503,6 +522,7 @@ List<Habit> habits
 List<Day> days
 DateTime? dateJoined
 SyncDeviceList? devices   // Drive only; null from older app versions
+UserProfile? profile      // name and photo; null from older app versions and in local files
 ```
 
 ### `BackupMetadata`
@@ -529,9 +549,9 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 - **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. The timing under "Timing" doesn't apply.
 - **Last seen:** every finished sync, live ones included, sets the device's `lastSeenAt` (`touchDevice`, at most once a minute, nothing waits for it). It only updates an existing entry, so a removed device stays removed. The name and app version are written on a full sync, at most once an hour.
 - **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
-- **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
+- **One option at a time:** `connectDrive()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
 - **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, that data then replaces the synced data on every device (`KeepChoice.thisDevice`, set only once `action` is through: one that throws leads to "Which data do you want to keep?"). `ConfirmRestoreBackupDialog` and `ImportFromAppChoiceDialog` warn about it. Without Habitt Sync `importingData` only runs the action.
-- **Drive's "Delete account"** deletes the Firebase account both share, so the server also deletes everything in Habitt Sync. With the flag on the dialog says so.
+- **Log out and Delete account** are only in the profile sheet (`lib/services/account_actions.dart`), see § Drive and the Account. Backup & Sync only turns options off.
 
 ---
 

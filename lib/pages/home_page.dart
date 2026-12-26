@@ -294,6 +294,7 @@ class _HomePageState extends State<HomePage>
     final message = switch (pending) {
       BackupProvider.habittSyncFailedNotice => loc.syncFailed,
       BackupProvider.habittSyncRemovedNotice => loc.habittSyncRemovedNotice,
+      BackupProvider.driveRevokedNotice => loc.driveAccessRevoked,
       _ => pending,
     };
     _statusPopup.show(

@@ -661,6 +661,9 @@
   "termsOfService": "Terms of Service",
   "privacyPolicy": "Privacy Policy",
   "logOut": "Log out",
+  "@logOut": {
+    "description": "Button label, half width: one word, at most 12 characters"
+  },
   "backupAndSync": "Backup & Sync",
   "lastSynced": "Last synced: {lastSynced}",
   "changeHabitTimesInPeriodWarning": "Changing the amount of times habit appears in a {period} will clear selected days",
@@ -724,7 +727,6 @@
   "uploadPhoto": "Upload photo",
   "profileDetails": "Profile details",
   "email": "Email",
-  "youDontHaveAnEmailYet": "You don't have an email yet",
   "yourUsername": "Your username",
   "youreDoingGreat": "You're doing really great!",
   "getStarted": "Get started",
@@ -851,7 +853,6 @@
   "overrideCurrentConfigKeepCurrent": "Keep current",
   "apply": "Apply",
   "deleteAccount": "Delete account",
-  "logOutDesc": "Logging out will disable backup and sync, but your local data will remain on this device.",
   "deleteAccountDesc": "Deletes your account from our servers. Encrypted backups in your Google Drive's habitt_backups folder will remain — delete them manually if needed.",
   "accountDeletedSuccessfully": "Account deleted successfully",
   "accountDeletionFailed": "Account deletion failed: {errorMessage}",
@@ -1850,7 +1851,7 @@
   "habittSyncDisconnect": "Disconnect Habitt Sync",
   "habittSyncDisconnectDesc": "Habits on this device stay. To turn it on again here, you need another linked device or your Recovery Code.",
   "habittSyncDeleteDesc": "Deletes your account and everything synced from our servers for good. Habits on this device stay.",
-  "habittSyncDeleteDescDrive": "Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.",
+  "habittSyncDeleteDescDrive": "Google Drive backup gets disconnected too. The backup files in your Drive stay.",
   "habittSyncSignInAgain": "You'll be asked to sign in once more to confirm.",
   "@habittSyncTitle": {
     "description": "Name of the sync feature, keep as is"
@@ -2208,12 +2209,8 @@
     "description": "Title of a list of backup files the app saved by itself"
   },
   "habittSyncImportReplaces": "The habits on your other Habitt Sync devices get replaced too. If you don't want that, cancel and disconnect Habitt Sync first.",
-  "habittSyncDeletedToo": "If you use Habitt Sync, everything synced there is deleted too.",
   "@habittSyncImportReplaces": {
     "description": "Warning before importing a backup file"
-  },
-  "@habittSyncDeletedToo": {
-    "description": "Warning before deleting the account used for Google Drive backup"
   },
   "soundPickerMore": "More sounds",
   "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay.",
@@ -3216,5 +3213,83 @@
   "plusNotFoundAccount": "No Habitt Plus on this account. Log in with this account on the phone you bought it on.",
   "@plusNotFoundAccount": {
     "description": "After logging in on the paywall, when the account has no purchase"
+  },
+  "createAccount": "Create account",
+  "@createAccount": {
+    "description": "Button label on the profile page while logged out. Short"
+  },
+  "logOutKeeps": "Your habits, name and photo stay on this device.",
+  "@logOutKeeps": {
+    "description": "Last sentence before logging out"
+  },
+  "logOutStopsHabittSync": "Habitt Sync stops on this device. To turn it on again here, you need another linked device or your Recovery Code.",
+  "@logOutStopsHabittSync": {
+    "description": "Warning before logging out while Habitt Sync is on"
+  },
+  "logOutStopsDrive": "Google Drive backup stops too. The backups in your Drive stay.",
+  "@logOutStopsDrive": {
+    "description": "Warning before logging out while Google Drive backup is on"
+  },
+  "iCloudStillOnTitle": "iCloud sync is still on",
+  "@iCloudStillOnTitle": {
+    "description": "Title of a question right after logging out or deleting the account"
+  },
+  "iCloudStillOnDesc": "iCloud doesn't use your Habitt account, so your habits, name and photo keep syncing between your Apple devices. Turn it off on this device too? Your habits and the backups in iCloud stay.",
+  "@iCloudStillOnDesc": {
+    "description": "Under iCloudStillOnTitle"
+  },
+  "keepOn": "Keep on",
+  "@keepOn": {
+    "description": "Button label: leave iCloud sync on. A half-width button: one word where possible, at most 11 characters"
+  },
+  "turnOff": "Turn off",
+  "@turnOff": {
+    "description": "Button label: turn iCloud sync off. Short, a half-width button"
+  },
+  "nowLoggedInTitle": "You're now logged in",
+  "@nowLoggedInTitle": {
+    "description": "Title of a dialog after connecting Google Drive, which also logged the user in"
+  },
+  "nowLoggedInDesc": "Google Drive is connected, and you're logged in to Habitt as {email}. To log out, open your profile.",
+  "@nowLoggedInDesc": {
+    "description": "Under nowLoggedInTitle. {email} is an email address",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "staysLoggedIn": "You stay logged in.",
+  "@staysLoggedIn": {
+    "description": "Added when turning off Google Drive, iCloud or Habitt Sync"
+  },
+  "disconnectDriveDesc": "Backup to Google Drive stops on this device. Your habits here and the backups in your Drive stay.",
+  "@disconnectDriveDesc": {
+    "description": "Question before disconnecting Google Drive"
+  },
+  "disconnectICloudDesc": "iCloud sync stops on this device. Your habits here and the backups in iCloud stay.",
+  "@disconnectICloudDesc": {
+    "description": "Question before disconnecting iCloud"
+  },
+  "disconnect": "Disconnect",
+  "@disconnect": {
+    "description": "Button label. Short, a half-width button"
+  },
+  "driveConnectedAs": "Connected to {email}",
+  "@driveConnectedAs": {
+    "description": "Which Google account the Google Drive backup uses. {email} is an email address",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "driveAccessRevoked": "Habitt can't access your Google Drive any more. Connect it again to back up.",
+  "@driveAccessRevoked": {
+    "description": "Short notice when the user removed Habitt's access in their Google account"
+  },
+  "photoUnreadable": "This photo can't be used. Try another one.",
+  "@photoUnreadable": {
+    "description": "Error after choosing a profile photo"
   }
 }

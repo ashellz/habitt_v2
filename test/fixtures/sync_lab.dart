@@ -11,6 +11,7 @@ import 'package:habitt/models/habit.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
@@ -24,6 +25,7 @@ import 'fake_firebase_auth.dart';
 import 'fake_habitt_sync_server.dart';
 import 'habit_factory.dart';
 import 'habitt_sync_fakes.dart';
+import 'memory_cloud.dart';
 
 /// Several devices of one account in one test. The app has one set of Hive
 /// boxes and preferences, so one device is in use at a time; [use] swaps what
@@ -176,14 +178,27 @@ class SyncDevice {
 
   /// Google Drive is the chosen option.
   bool driveOn = false;
-  late FakeFirebaseAuth _firebase;
+  final firebase = FakeFirebaseAuth();
+
+  /// The files behind this device's Google Drive.
+  MemoryCloud drive = MemoryCloud();
+  late ProfileProvider profile;
 
   void signInAgain() =>
-      _firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
+      firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
 
   Future<void> _open() async {
     habitProvider = HabitProvider();
     await habitProvider.firstLoadDone;
+    final folder = Directory('${lab._root.path}/files_$name');
+    await folder.create();
+    profile = ProfileProvider(
+      await SharedPreferences.getInstance(),
+      folder: () async => folder,
+      convert: (bytes) async => bytes,
+      isReadable: (_) async => true,
+    );
+    await profile.load();
     backup =
         _LabBackup(this)
           ..debugSkipInitialize()
@@ -206,14 +221,11 @@ class SyncDevice {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(HabittSyncProvider.uidPref, SyncLab.uid);
     final connection = store = lab.server.connect();
-    final user = FakeUser(SyncLab.uid, email: 'a@example.com');
+    signInAgain();
     final provider =
         sync = HabittSyncProvider(
           prefs: prefs,
-          auth: HabittAuthService(
-            auth: _firebase = FakeFirebaseAuth(user),
-            functions: FakeFunctions(),
-          ),
+          auth: HabittAuthService(auth: firebase, functions: FakeFunctions()),
           keys: HabittKeyManager(storage: keychain, vault: lab.vault),
           pairing: FakePairingStore(),
           openStore: (_) => connection,
@@ -226,6 +238,7 @@ class SyncDevice {
       await provider.keys.install(SyncLab.uid, bundle);
       await provider.refresh();
     }
+    await _firstSync();
     await settle();
   }
 
@@ -245,6 +258,17 @@ class SyncDevice {
         await idle();
         quiet = 0;
       }
+    }
+  }
+
+  /// Until the sync that linking starts is under way. On a busy computer that
+  /// takes longer than [settle] waits, and the next device would then swap the
+  /// data out from under it. A device that may not sync never starts one.
+  Future<void> _firstSync() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 1));
+    while ((backup as _LabBackup).syncs == 0 &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
     }
   }
 
@@ -346,12 +370,30 @@ class NoStoreSyncAccess extends FakeSyncAccess {
 }
 
 class _LabBackup extends BackupProvider {
-  _LabBackup(this._device) : super(syncAccess: _device.access);
+  _LabBackup(this._device)
+    : super(
+        syncAccess: _device.access,
+        profile: _device.profile,
+        auth: _device.firebase,
+        openDrive: (_) => _device.drive,
+      );
 
   final SyncDevice _device;
 
+  /// Syncs started since the app was opened.
+  int syncs = 0;
+
   @override
-  bool get isLoggedIn => _device.driveOn || super.isLoggedIn;
+  Future<void> performSync([
+    bool force = false,
+    SyncMode mode = SyncMode.full,
+  ]) {
+    syncs++;
+    return super.performSync(force, mode);
+  }
+
+  @override
+  bool get isCloudConnected => _device.driveOn || super.isCloudConnected;
 }
 
 Habit testHabit(int id, String name, {DateTime? at}) {

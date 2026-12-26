@@ -57,12 +57,13 @@ asked for. The onboarding step is skipped when no plans could be loaded. It can 
 closed and needs no account. The reason decides which benefit comes first. A trial is only
 promised when the store says this person can get it; the plan that has one shows it as a pill.
 
-**Accounts:** RevenueCat uses an anonymous ID until the user signs in to Habitt Sync, then
-the Firebase uid (`BillingService.identify`). There is no log-out on purpose.
+**Accounts:** RevenueCat uses an anonymous ID until the user logs in to an account, then
+the Firebase uid (`BillingService.identify`). There is no RevenueCat log-out on purpose, also not when the user logs out of the account (profile sheet).
 
 **Sharing across devices:** Plus follows the account, so it has to be the same one on each
 device. `BillingService.followAccount` identifies every signed-in, confirmed user (Habitt
-account or Drive backup), not only Habitt Sync users. The user is told on the plan card
+account, also when it came from connecting Drive), not only Habitt Sync users. An account
+needs no Plus. The user is told on the plan card
 (`PlusDevicesSection`: log in, or which account to use elsewhere) and, after buying without
 an account, by `showPlusDevicesSheet` (from `openPaywall`; never in onboarding, and not
 when Habitt Sync opens the login page next anyway).

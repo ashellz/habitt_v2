@@ -20,7 +20,7 @@ class PlusDevicesSection extends StatelessWidget {
     if (sync == null) return const SizedBox.shrink();
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
-    final user = sync.existingAccount;
+    final user = sync.account;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

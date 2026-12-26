@@ -129,7 +129,9 @@ class HabittSyncStatusCard extends StatelessWidget {
               ? () => showHabittSyncEndedDialog(context)
               : on && backup.keepQuestion != null
               ? () => askWhichDataToKeep(context)
-              : on && (backup.habittSyncEnded || backup.syncState == SyncState.error)
+              : on &&
+                  (backup.habittSyncEnded ||
+                      backup.syncState == SyncState.error)
               ? backup.performSync
               : onTap,
       child: Column(
@@ -202,7 +204,7 @@ class HabittSyncStatusCard extends StatelessWidget {
 
 String _syncStatus(AppLocalizations loc, BackupProvider backup) {
   // Drive or iCloud is the one that's on
-  if (backup.isLoggedIn) return loc.habittSyncTagline;
+  if (backup.isCloudConnected) return loc.habittSyncTagline;
   if (backup.habittSyncEnded) return loc.habittSyncEnded;
   if (backup.keepQuestion != null) return loc.habittSyncChooseData;
   final last = backup.isHabittSyncActive ? backup.lastSyncTime : null;

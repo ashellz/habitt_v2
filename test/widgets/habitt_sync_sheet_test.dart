@@ -8,6 +8,7 @@ import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
@@ -68,10 +69,16 @@ void main() {
       ..physicalSize = const Size(360, 780)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final profile = ProfileProvider(
+      prefs,
+      folder: () => throw StateError('no files here'),
+    );
+    await profile.load();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => ColorProvider(prefs)),
+          ChangeNotifierProvider.value(value: profile),
           ChangeNotifierProvider.value(value: sync),
           ChangeNotifierProvider(create: (_) => BackupProvider()),
         ],

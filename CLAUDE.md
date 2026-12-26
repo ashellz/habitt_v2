@@ -44,17 +44,17 @@ flutter build web                 # Web
 
 ### State Management — Provider
 
-All global state lives in 16 `ChangeNotifier`-based providers in `lib/providers/`. They are wired up in `main.dart` using `ChangeNotifierProvider` and `ChangeNotifierProxyProvider`.
+All global state lives in 19 `ChangeNotifier`-based providers in `lib/providers/`. They are wired up in `main.dart` using `ChangeNotifierProvider` and `ChangeNotifierProxyProvider`.
 
 **Dependency order (top = no dependencies):**
 ```
 StatsProvider
     └─> HabitProvider <──> HabitStatsProvider
             └─> CategoryProvider
-                    └─> BackupProvider
+                    └─> BackupProvider <── ProfileProvider (name and photo), HabittSyncProvider, SyncDevicesProvider
 ```
 
-Other providers (ThemeProvider, LanguageProvider, ColorProvider, CalendarProvider, PreferencesProvider, NotificationsProvider, ProfileImageProvider, StateProvider, SupportProvider) are independent.
+Other providers (ThemeProvider, LanguageProvider, ColorProvider, CalendarProvider, PreferencesProvider, NotificationsProvider, StateProvider, SupportProvider) are independent; TimerProvider, HealthProvider and InsightsProvider read from HabitProvider one-way.
 
 ### Data Layer — Hive
 
