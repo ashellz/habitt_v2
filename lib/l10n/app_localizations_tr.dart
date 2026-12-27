@@ -237,9 +237,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Alışkanlığın için hatırlatma al';
 
   @override
-  String get glassFeel => 'Cam efekti';
-
-  @override
   String get goodAfternoon => 'Tünaydın';
 
   @override
@@ -4403,6 +4400,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habittSyncRemovedNotice => 'Bu cihaz Habitt Sync\'ten kaldırıldı';
 
   @override
+  String get habittSyncOfferTitle => 'Habitt Sync açılsın mı?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Hesabında senkronize edilmiş alışkanlıklar var. Bunları bu cihaza almak için Habitt Sync\'i aç.';
+
+  @override
   String get habittSyncSwitch => 'Senkronizasyon seçeneğini değiştir';
 
   @override
@@ -4682,11 +4686,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String insightsNextRecap(String date) {
-    return 'Sonraki özetin $date tarihinde gelir';
-  }
-
-  @override
   String insightsFirstRecapText(String period) {
     return '$period dönemini özetler: ayın alışkanlığı, en uzun seri ve mükemmel günler.';
   }
@@ -4791,31 +4790,45 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText =>
-      'Hangi alışkanlıklarının birlikte gittiğini gör.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return '$habit ile birlikte nelerin gittiğini gör.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Karşılaştırmak için yeterli veri olduğunda, hangi alışkanlıkları aynı günlerde yapma eğiliminde olduğunu gösterir.';
-
-  @override
-  String get insightsFullRecaps => 'Tam özetler';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Her ay ve yıl için ayın alışkanlığı, en uzun seri ve nelerin değiştiği.';
-
-  @override
-  String get insightsForecastText =>
-      'Ayının nereye gittiği ve bir günü kaçırdıktan sonra ne kadar hızlı geri döndüğün.';
-
-  @override
   String get insightsUnlock => 'Kilidi aç';
+
+  @override
+  String get insightsUnlockPlus => 'Plus ile aç';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'Kendi alışkanlıklarından bu sayıların ardındakiler';
+
+  @override
+  String get insightsLockedForecast => 'Ayının gidişatı';
+
+  @override
+  String get insightsLockedBounce => 'Nasıl toparlandığın';
+
+  @override
+  String get insightsLockedRecaps => 'Aylık ve yıllık tam özetler';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'Sadece toplam değil, ayının ardındaki alışkanlıklar';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Sadece toplam değil, yılının ardındaki alışkanlıklar';
+
+  @override
+  String get insightsLockedChanges => 'Neler arttı veya azaldı';
+
+  @override
+  String get insightsLockedTogether => 'Birlikte giden alışkanlıklar';
+
+  @override
+  String get insightsLockedValue => 'Plus\'ı açana kadar gizli';
 
   @override
   String get insightsStaysFree =>
@@ -4875,18 +4888,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit, $date tarihinde buna ulaşabilir';
   }
-
-  @override
-  String get insightsBestText => 'En iyi sürdürdüğün alışkanlık';
-
-  @override
-  String get insightsMostDoneText => 'En sık tamamladığın alışkanlık';
-
-  @override
-  String get insightsStreakText => 'En iyi serin ve arkasındaki alışkanlık';
-
-  @override
-  String get insightsChangedText => 'Artan veya azalan alışkanlıklar';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5279,6 +5280,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'Google Drive yedeklemesi de durur. Drive\'ındaki yedekler kalır.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Bu cihazda Habitt Plus kapanır. Geri almak için tekrar giriş yap veya satın alımını geri yükle.';
 
   @override
   String get iCloudStillOnTitle => 'iCloud senkronizasyonu hâlâ açık';

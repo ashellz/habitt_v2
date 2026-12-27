@@ -33,7 +33,8 @@ class QuestionStep extends StatelessWidget {
       (
         StreakBreaker.forgetting,
         'notifications',
-        cp.orange,
+        // not cp.orange, which is see-through in dark mode
+        cp.orange300,
         loc.onboardingBreakForgetting,
         loc.onboardingBreakForgettingDesc,
       ),

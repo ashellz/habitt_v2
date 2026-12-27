@@ -237,9 +237,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Neka te podsjeti na tvoju naviku';
 
   @override
-  String get glassFeel => 'Stakleni interfejs';
-
-  @override
   String get goodAfternoon => 'Dobar dan';
 
   @override
@@ -4398,6 +4395,13 @@ class AppLocalizationsBs extends AppLocalizations {
       'Ovaj uređaj je uklonjen iz Habitt Synca';
 
   @override
+  String get habittSyncOfferTitle => 'Uključiti Habitt Sync?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Tvoj račun ima sinhronizirane navike. Uključi Habitt Sync da ih dobiješ na ovom uređaju.';
+
+  @override
   String get habittSyncSwitch => 'Promijeni opciju sinhronizacije';
 
   @override
@@ -4681,11 +4685,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String insightsNextRecap(String date) {
-    return 'Tvoj sljedeći pregled stiže $date';
-  }
-
-  @override
   String insightsFirstRecapText(String period) {
     return 'Pregled za $period: tvoja navika mjeseca, najduži streak, savršeni dani i više.';
   }
@@ -4794,30 +4793,45 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText => 'Pogledaj koje tvoje navike idu zajedno.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Pogledaj šta ide uz $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Prikazuje koje navike obično radiš istim danima, kad bude dovoljno za poređenje.';
-
-  @override
-  String get insightsFullRecaps => 'Puni pregledi';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Navika mjeseca, najduži streak i šta se promijenilo, svakog mjeseca i godine.';
-
-  @override
-  String get insightsForecastText =>
-      'Kuda ide tvoj mjesec i koliko brzo se vraćaš nakon propusta.';
-
-  @override
   String get insightsUnlock => 'Otključaj';
+
+  @override
+  String get insightsUnlockPlus => 'Otključaj uz Plus';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'Šta stoji iza ovih brojeva, iz tvojih navika';
+
+  @override
+  String get insightsLockedForecast => 'Kuda ide tvoj mjesec';
+
+  @override
+  String get insightsLockedBounce => 'Kako se vraćaš u ritam';
+
+  @override
+  String get insightsLockedRecaps => 'Potpuni pregledi, mjesec i godina';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'Navike iza tvog mjeseca, ne samo ukupan broj';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Navike iza tvoje godine, ne samo ukupan broj';
+
+  @override
+  String get insightsLockedChanges => 'Šta je poraslo ili palo';
+
+  @override
+  String get insightsLockedTogether => 'Navike koje idu zajedno';
+
+  @override
+  String get insightsLockedValue => 'Skriveno dok ne otključaš Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4876,18 +4890,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit može stići do toga $date';
   }
-
-  @override
-  String get insightsBestText => 'Ona koju si najbolje održao';
-
-  @override
-  String get insightsMostDoneText => 'Ona koju si najčešće završio';
-
-  @override
-  String get insightsStreakText => 'Tvoj najbolji niz i navika iza njega';
-
-  @override
-  String get insightsChangedText => 'Navike koje su porasle ili pale';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5281,6 +5283,10 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'I sigurnosna kopija na Google Driveu prestaje. Sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Habitt Plus se isključuje na ovom uređaju. Prijavi se ponovo ili vrati kupovinu da ga ponovo dobiješ.';
 
   @override
   String get iCloudStillOnTitle => 'iCloud sinhronizacija je još uključena';

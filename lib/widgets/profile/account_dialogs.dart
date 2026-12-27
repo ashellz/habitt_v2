@@ -4,6 +4,7 @@ import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/services/account_actions.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
@@ -24,6 +25,8 @@ Future<bool> confirmLogOut(BuildContext context) async {
           desc: [
             if (backup.isHabittSyncActive) loc.logOutStopsHabittSync,
             if (backup.isDriveConnected) loc.logOutStopsDrive,
+            if (BillingService.canBuyPlus && BillingService.hasPlus)
+              loc.logOutStopsPlus,
             loc.logOutKeeps,
           ].join('\n\n'),
           confirmLabel: loc.logOut,

@@ -1,7 +1,5 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:habitt/providers/preferences_provider.dart';
-import 'package:provider/provider.dart';
 
 class GlassBlurContainer extends StatelessWidget {
   final double height;
@@ -17,7 +15,6 @@ class GlassBlurContainer extends StatelessWidget {
   final Alignment alignment;
   final bool fakeBlur;
   final Border? border;
-  final bool forceBlur;
   final bool hasGradient;
 
   const GlassBlurContainer({
@@ -42,16 +39,11 @@ class GlassBlurContainer extends StatelessWidget {
     this.color,
     this.fakeBlur = false,
     this.border,
-    this.forceBlur = false,
     this.hasGradient = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final prefsProvider = context.watch<PreferencesProvider>();
-
-    final isGlassFeel = prefsProvider.glassFeel;
-
     return Padding(
       padding: margin ?? const EdgeInsets.all(0),
       child: ClipRRect(
@@ -73,7 +65,7 @@ class GlassBlurContainer extends StatelessWidget {
               ),
 
             // Blur effect
-            if (!fakeBlur && (isGlassFeel || forceBlur))
+            if (!fakeBlur)
               SizedBox(
                 height: height,
                 width: width,
@@ -90,7 +82,7 @@ class GlassBlurContainer extends StatelessWidget {
               width: width,
               padding: padding,
               decoration: BoxDecoration(
-                gradient: !isGlassFeel || !hasGradient ? null : gradient,
+                gradient: hasGradient ? gradient : null,
                 border: border ?? Border.all(color: borderColor),
                 borderRadius: BorderRadius.circular(borderRadius),
               ),

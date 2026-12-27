@@ -326,6 +326,43 @@ class InsightsProvider extends ChangeNotifier {
 
   static const int _maxShuffled = 5;
 
+  /// Stand in for habits the user doesn't have, on locked screens.
+  static const List<String> fallbackIcons = [
+    '🧘',
+    '📖',
+    '💧',
+    '🚶',
+    '🏋️',
+    '🤸',
+  ];
+
+  /// Three emojis to shuffle on a locked screen: the user's own habits, filled
+  /// up with [fallbackIcons]. The habits in [answers] are what the screen
+  /// hides, so they never come first, which is all that shows with reduced
+  /// motion. [slot] starts neighbours on different ones.
+  List<String> lockedIcons({Set<int> answers = const {}, int slot = 0}) {
+    final told = {
+      for (final id in answers)
+        if (history.habits[id] case final h?) TextIcon.shown(h.iconPath),
+    };
+    final mine = _emojis();
+    final chosen =
+        [
+          ...mine.where((e) => !told.contains(e)),
+          ...mine.where(told.contains),
+        ].take(3).toList();
+    final safe = [
+      ...chosen.where((e) => !told.contains(e)),
+      ...fallbackIcons.where((e) => !mine.contains(e)).take(3 - chosen.length),
+    ];
+    final turn = safe.isEmpty ? 0 : slot % safe.length;
+    return [
+      ...safe.skip(turn),
+      ...safe.take(turn),
+      ...chosen.where(told.contains),
+    ];
+  }
+
   // ─── News ─────────────────────────────────────────────────
 
   bool get _recapIsNew {
@@ -343,8 +380,8 @@ class InsightsProvider extends ChangeNotifier {
   /// How long changes have to stop before the results are dropped.
   static const Duration settleTime = Duration(milliseconds: 400);
 
-  /// The "New" tags on Calendar, for people with Plus: on the recap, and on
-  /// the way into Insights.
+  /// The "New" tags, for people with Plus: [hasNews] on the way into Insights
+  /// from Calendar, [hasNewRecap] on the recap inside it.
   bool get hasNewRecap => hasPlus && _recapIsNew;
   bool get hasNewConnections => hasPlus && _newConnections.isNotEmpty;
   bool get hasNews => hasNewRecap || hasNewConnections;
@@ -384,11 +421,10 @@ class InsightsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Opening Insights: the current recap and connections are no longer new.
-  void markAllSeen() {
-    final hadNews = _recapIsNew || _newConnections.isNotEmpty;
-    final period = recaps.latest;
-    if (period != null) store.markRecapSeen(period.key);
+  /// Opening Insights: its connections are no longer new. The recap stays new
+  /// until it is opened itself ([markRecapSeen]).
+  void markConnectionsSeen() {
+    final hadNews = _newConnections.isNotEmpty;
     store.markConnectionsSeen(
       connections.connections.take(maxShownConnections).map((c) => c.pairKey),
     );

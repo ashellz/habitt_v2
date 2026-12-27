@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
-import 'package:habitt/pages/other_pages/habitt_account_page.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
+import 'package:habitt/widgets/habitt_sync/offer_habitt_sync.dart';
 import 'package:habitt/widgets/paywall/plus_devices_graphic.dart';
 import 'package:provider/provider.dart';
 
@@ -29,5 +29,5 @@ Future<void> showPlusDevicesSheet(BuildContext context) async {
           ),
         ),
   );
-  if (logIn == true && context.mounted) await HabittAccountPage.open(context);
+  if (logIn == true && context.mounted) await logInAndOfferSync(context);
 }

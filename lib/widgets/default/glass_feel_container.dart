@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/providers/theme_provider.dart';
-import 'package:habitt/providers/preferences_provider.dart';
 import 'package:inner_glow/inner_glow.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +10,6 @@ class GlassFeelContainer extends StatefulWidget {
     this.margin = const EdgeInsets.all(0),
     this.padding = const EdgeInsets.all(12),
     this.height,
-    this.isHabit = false,
     this.width,
   });
 
@@ -20,7 +18,6 @@ class GlassFeelContainer extends StatefulWidget {
   final EdgeInsets padding;
   final double? height;
   final double? width;
-  final bool isHabit;
 
   @override
   State<GlassFeelContainer> createState() => _GlassFeelContainerState();
@@ -56,36 +53,6 @@ class _GlassFeelContainerState extends State<GlassFeelContainer> {
   @override
   Widget build(BuildContext context) {
     final tp = context.watch<ThemeProvider>();
-    final prefsProvider = context.watch<PreferencesProvider>();
-
-    if (!prefsProvider.glassFeel) {
-      if (widget.isHabit) {
-        return Container(
-          padding: widget.padding,
-          margin: widget.margin,
-
-          width: widget.width ?? double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: tp.borderColor, width: 2),
-            color: tp.elevatedSurfaceColor,
-          ),
-
-          child: widget.child,
-        );
-      }
-      return Container(
-        padding: widget.padding,
-        margin: widget.margin,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: tp.surfaceColor,
-          border: Border.all(color: tp.borderColor, width: 2),
-        ),
-        width: widget.width ?? double.infinity,
-        child: widget.child,
-      );
-    }
 
     return Stack(
       children: [

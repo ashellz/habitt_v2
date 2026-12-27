@@ -237,9 +237,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Receba lembretes sobre o seu hábito';
 
   @override
-  String get glassFeel => 'Efeito de vidro';
-
-  @override
   String get goodAfternoon => 'Boa tarde';
 
   @override
@@ -4426,6 +4423,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este dispositivo foi removido do Habitt Sync';
 
   @override
+  String get habittSyncOfferTitle => 'Ativar o Habitt Sync?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Sua conta tem hábitos sincronizados. Ative o Habitt Sync para recebê-los neste dispositivo.';
+
+  @override
   String get habittSyncSwitch => 'Trocar opção de sincronização';
 
   @override
@@ -4705,11 +4709,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String insightsNextRecap(String date) {
-    return 'Seu próximo resumo chega em $date';
-  }
-
-  @override
   String insightsFirstRecapText(String period) {
     return 'Ele resume $period: seu hábito do mês, maior sequência e dias perfeitos.';
   }
@@ -4815,30 +4814,45 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText => 'Veja quais dos seus hábitos combinam.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Veja o que combina com $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Mostra quais hábitos você costuma fazer nos mesmos dias, assim que houver dados suficientes para comparar.';
-
-  @override
-  String get insightsFullRecaps => 'Resumos completos';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Hábito do mês, maior sequência e o que mudou, todos os meses e anos.';
-
-  @override
-  String get insightsForecastText =>
-      'Para onde seu mês está indo e em quanto tempo você volta após uma falha.';
-
-  @override
   String get insightsUnlock => 'Desbloquear';
+
+  @override
+  String get insightsUnlockPlus => 'Desbloquear com Plus';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'O que está por trás desses números, a partir dos seus hábitos';
+
+  @override
+  String get insightsLockedForecast => 'Para onde seu mês está indo';
+
+  @override
+  String get insightsLockedBounce => 'Como você se recupera';
+
+  @override
+  String get insightsLockedRecaps => 'Resumos completos, mês e ano';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'Os hábitos por trás do seu mês, não só o total';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Os hábitos por trás do seu ano, não só o total';
+
+  @override
+  String get insightsLockedChanges => 'O que subiu ou desceu';
+
+  @override
+  String get insightsLockedTogether => 'Hábitos que combinam';
+
+  @override
+  String get insightsLockedValue => 'Oculto até você desbloquear o Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4897,19 +4911,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit pode chegar lá em $date';
   }
-
-  @override
-  String get insightsBestText => 'O que você manteve melhor';
-
-  @override
-  String get insightsMostDoneText => 'O que você concluiu mais vezes';
-
-  @override
-  String get insightsStreakText =>
-      'Sua melhor sequência e o hábito por trás dela';
-
-  @override
-  String get insightsChangedText => 'Hábitos que subiram ou desceram';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5302,6 +5303,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'O backup do Google Drive também para. Os backups no seu Drive permanecem.';
+
+  @override
+  String get logOutStopsPlus =>
+      'O Habitt Plus é desativado neste dispositivo. Entre novamente ou restaure sua compra para recuperá-lo.';
 
   @override
   String get iCloudStillOnTitle =>

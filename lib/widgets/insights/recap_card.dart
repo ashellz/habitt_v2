@@ -10,6 +10,7 @@ import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:provider/provider.dart';
 
@@ -59,11 +60,13 @@ class RecapCard extends StatelessWidget {
     final percent = recap.quiet ? null : recap.percent;
     if (!insights.hasPlus) {
       return HabitRecapCard(
-        emojis: insights.recapTeaser(recap),
+        emojis: insights.lockedIcons(
+          answers: {if (recap.habitOfPeriod case final best?) best.habitId},
+        ),
         title: title,
         headline: loc.insightsDoneCount(recap.completed),
         text: percent == null ? null : loc.insightsOfWhatPlanned(percent),
-        tag: tag,
+        tag: tag ?? loc.insightsPlus,
         locked: true,
         onTap: onTap,
       );
@@ -288,7 +291,10 @@ class HabitRecapCard extends StatelessWidget {
                     SizedBox(height: size * .42),
                     Padding(
                       padding: EdgeInsets.only(right: size + 14),
-                      child: placeholder ? _bars() : _texts(),
+                      child:
+                          placeholder
+                              ? const LockedValue(child: _Bars())
+                              : _texts(),
                     ),
                   ],
                 ),
@@ -324,8 +330,14 @@ class HabitRecapCard extends StatelessWidget {
       if (change != null) ...[const SizedBox(height: 10), _ChangeLine(change!)],
     ],
   );
+}
 
-  static Widget _bars() {
+/// In place of the habit's name and what it did.
+class _Bars extends StatelessWidget {
+  const _Bars();
+
+  @override
+  Widget build(BuildContext context) {
     Widget bar(double width, double height, double alpha) => Container(
       width: width,
       height: height,

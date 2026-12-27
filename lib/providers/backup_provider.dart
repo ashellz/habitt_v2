@@ -131,6 +131,7 @@ class BackupProvider extends ChangeNotifier {
   /// Set while Habitt Sync is the chosen option and this device is linked.
   HabittSyncEngine? _engine;
   SecretKey? _engineKey;
+  StreamSubscription<List<RemoteDevice>>? _linkedDevices;
 
   /// Habits changed here since the last upload. True after an app start,
   /// where nobody knows.

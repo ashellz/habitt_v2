@@ -527,12 +527,6 @@ abstract class AppLocalizations {
   /// **'Get reminded about your habit'**
   String get getRemindedAboutYourHabit;
 
-  /// No description provided for @glassFeel.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass Feel'**
-  String get glassFeel;
-
   /// No description provided for @goodAfternoon.
   ///
   /// In en, this message translates to:
@@ -7363,6 +7357,18 @@ abstract class AppLocalizations {
   /// **'This device was removed from Habitt Sync'**
   String get habittSyncRemovedNotice;
 
+  /// No description provided for @habittSyncOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Habitt Sync?'**
+  String get habittSyncOfferTitle;
+
+  /// No description provided for @habittSyncOfferDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has synced habits. Turn on Habitt Sync to get them on this device.'**
+  String get habittSyncOfferDesc;
+
   /// Button and title: choose between Habitt Sync, Google Drive and iCloud
   ///
   /// In en, this message translates to:
@@ -7747,12 +7753,6 @@ abstract class AppLocalizations {
   /// **'Your first recap comes on {date}'**
   String insightsFirstRecap(String date);
 
-  /// No description provided for @insightsNextRecap.
-  ///
-  /// In en, this message translates to:
-  /// **'Your next recap comes on {date}'**
-  String insightsNextRecap(String date);
-
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
   ///
   /// In en, this message translates to:
@@ -7891,47 +7891,77 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 connection found} other{{count} connections found}}'**
   String insightsFoundCount(int count);
 
-  /// No description provided for @insightsFoundText.
-  ///
-  /// In en, this message translates to:
-  /// **'See which of your habits go together.'**
-  String get insightsFoundText;
-
   /// No description provided for @insightsFoundHabitText.
   ///
   /// In en, this message translates to:
   /// **'See what goes with {habit}.'**
   String insightsFoundHabitText(String habit);
 
-  /// No description provided for @insightsConnectionsText.
-  ///
-  /// In en, this message translates to:
-  /// **'Shows which habits you tend to do on the same days, once there\'s enough to compare.'**
-  String get insightsConnectionsText;
-
-  /// No description provided for @insightsFullRecaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Full recaps'**
-  String get insightsFullRecaps;
-
-  /// No description provided for @insightsFullRecapsText.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit of the month, longest streak and what changed, every month and year.'**
-  String get insightsFullRecapsText;
-
-  /// A miss is a planned day on which the habit was not done, not a break or pause
-  ///
-  /// In en, this message translates to:
-  /// **'Where your month is heading, and how fast you\'re back after a miss.'**
-  String get insightsForecastText;
-
   /// Button label (opens the page for buying Habitt Plus), keep it to one short verb
   ///
   /// In en, this message translates to:
   /// **'Unlock'**
   String get insightsUnlock;
+
+  /// button label on the locked Insights sheet, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Plus'**
+  String get insightsUnlockPlus;
+
+  /// No description provided for @insightsLockedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s behind these numbers, from your own habits'**
+  String get insightsLockedSubtitle;
+
+  /// No description provided for @insightsLockedForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your month is heading'**
+  String get insightsLockedForecast;
+
+  /// No description provided for @insightsLockedBounce.
+  ///
+  /// In en, this message translates to:
+  /// **'How you bounce back'**
+  String get insightsLockedBounce;
+
+  /// No description provided for @insightsLockedRecaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Full recaps, month and year'**
+  String get insightsLockedRecaps;
+
+  /// No description provided for @insightsLockedMonthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The habits behind your month, not just the total'**
+  String get insightsLockedMonthSubtitle;
+
+  /// No description provided for @insightsLockedYearSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The habits behind your year, not just the total'**
+  String get insightsLockedYearSubtitle;
+
+  /// No description provided for @insightsLockedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What went up or down'**
+  String get insightsLockedChanges;
+
+  /// No description provided for @insightsLockedTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits that go together'**
+  String get insightsLockedTogether;
+
+  /// No description provided for @insightsLockedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until you unlock Plus'**
+  String get insightsLockedValue;
 
   /// No description provided for @insightsStaysFree.
   ///
@@ -8010,30 +8040,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{habit} can get there on {date}'**
   String insightsStreakOn(String habit, String date);
-
-  /// Under the title: Habit of the month
-  ///
-  /// In en, this message translates to:
-  /// **'The one you kept up best'**
-  String get insightsBestText;
-
-  /// Under the title: Most done, about a habit
-  ///
-  /// In en, this message translates to:
-  /// **'The one you completed most often'**
-  String get insightsMostDoneText;
-
-  /// Under the title: Longest streak
-  ///
-  /// In en, this message translates to:
-  /// **'Your best run, and the habit behind it'**
-  String get insightsStreakText;
-
-  /// Under the title: What changed
-  ///
-  /// In en, this message translates to:
-  /// **'Habits that went up or down'**
-  String get insightsChangedText;
 
   /// Welcome headline on first launch, three short lines separated by line breaks
   ///
@@ -8676,6 +8682,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google Drive backup stops too. The backups in your Drive stay.'**
   String get logOutStopsDrive;
+
+  /// No description provided for @logOutStopsPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Plus turns off on this device. Log in again or restore your purchase to get it back.'**
+  String get logOutStopsPlus;
 
   /// Title of a question right after logging out or deleting the account
   ///

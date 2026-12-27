@@ -238,9 +238,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lass dich an deine Gewohnheit erinnern';
 
   @override
-  String get glassFeel => 'Glas-Effekt';
-
-  @override
   String get goodAfternoon => 'Guten Tag';
 
   @override
@@ -4438,6 +4435,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Gerät wurde aus Habitt Sync entfernt';
 
   @override
+  String get habittSyncOfferTitle => 'Habitt Sync aktivieren?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'In deinem Konto gibt es synchronisierte Gewohnheiten. Aktiviere Habitt Sync, um sie auf dieses Gerät zu holen.';
+
+  @override
   String get habittSyncSwitch => 'Sync-Option wechseln';
 
   @override
@@ -4718,11 +4722,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String insightsNextRecap(String date) {
-    return 'Dein nächster Rückblick kommt am $date';
-  }
-
-  @override
   String insightsFirstRecapText(String period) {
     return 'Er fasst $period zusammen: deine Gewohnheit des Monats, längster Streak und perfekte Tage.';
   }
@@ -4828,31 +4827,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText =>
-      'Sieh, welche deiner Gewohnheiten zusammenhängen.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Sieh dir an, was mit $habit zusammenhängt.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Zeigt, welche Gewohnheiten du meist an denselben Tagen machst, sobald es genug zum Vergleichen gibt.';
-
-  @override
-  String get insightsFullRecaps => 'Vollständige Rückblicke';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Gewohnheit des Monats, längster Streak und was sich geändert hat – jeden Monat und jedes Jahr.';
-
-  @override
-  String get insightsForecastText =>
-      'Wohin dein Monat steuert und wie schnell du nach einem verpassten Tag zurück bist.';
-
-  @override
   String get insightsUnlock => 'Freischalten';
+
+  @override
+  String get insightsUnlockPlus => 'Mit Plus freischalten';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'Was hinter diesen Zahlen steckt, aus deinen Gewohnheiten';
+
+  @override
+  String get insightsLockedForecast => 'Wohin dein Monat steuert';
+
+  @override
+  String get insightsLockedBounce => 'Wie du zurückfindest';
+
+  @override
+  String get insightsLockedRecaps => 'Volle Rückblicke, Monat und Jahr';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'Die Gewohnheiten hinter deinem Monat, nicht nur die Summe';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Die Gewohnheiten hinter deinem Jahr, nicht nur die Summe';
+
+  @override
+  String get insightsLockedChanges => 'Was gestiegen oder gefallen ist';
+
+  @override
+  String get insightsLockedTogether => 'Gewohnheiten, die zusammenpassen';
+
+  @override
+  String get insightsLockedValue => 'Verborgen, bis du Plus freischaltest';
 
   @override
   String get insightsStaysFree =>
@@ -4911,20 +4924,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit schafft das am $date';
   }
-
-  @override
-  String get insightsBestText => 'Die du am besten durchgehalten hast';
-
-  @override
-  String get insightsMostDoneText => 'Die du am häufigsten erledigt hast';
-
-  @override
-  String get insightsStreakText =>
-      'Dein bester Lauf und die Gewohnheit dahinter';
-
-  @override
-  String get insightsChangedText =>
-      'Gewohnheiten, die gestiegen oder gefallen sind';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5319,6 +5318,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'Das Google Drive-Backup wird ebenfalls gestoppt. Die Backups in deinem Drive bleiben erhalten.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Habitt Plus wird auf diesem Gerät deaktiviert. Melde dich erneut an oder stelle deinen Kauf wieder her, um es zurückzubekommen.';
 
   @override
   String get iCloudStillOnTitle => 'iCloud-Sync ist noch aktiv';

@@ -278,10 +278,11 @@ class FakeHabittSyncStore implements HabittSyncStore {
   }
 
   @override
-  Stream<List<RemoteDevice>> watchDevices() => _watch(
-    () => server.devices.values.toList(),
-    (l) => l.map((d) => '${d.id}${d.lastSeenAt}').join(),
-  );
+  Stream<List<RemoteDevice>> watchDevices({bool confirmedOnly = false}) =>
+      _watch(
+        () => server.devices.values.toList(),
+        (l) => l.map((d) => '${d.id}${d.lastSeenAt}').join(),
+      );
 
   @override
   Future<bool> deviceExists(String id) async {

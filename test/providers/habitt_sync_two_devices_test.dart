@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitt/models/backup_metadata.dart';
+import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
@@ -583,6 +585,44 @@ void main() {
         b.backup.pendingNotification,
         BackupProvider.habittSyncRemovedNotice,
       );
+    });
+
+    test('a removed device is no longer offered for Health', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      final devices = a.devices = SyncDevicesProvider(selfId: 'device-a');
+      BackupMetadata from(String name) => BackupMetadata(
+        deviceId: 'device-$name',
+        model: name,
+        os: 'Android 16',
+        createdAt: DateTime.now().toUtc(),
+      );
+      await a.restart(); // the provider is handed over on opening
+      await a.link();
+      final b = await lab.device('b');
+      await b.link();
+      await lab.use(a);
+      // 'old' was removed, but data synced back then still names it
+      for (final name in ['a', 'b', 'old']) {
+        await devices.mergeIncoming(null, from(name));
+      }
+      List<String> listed() =>
+          [for (final d in devices.devices) d.model]..sort();
+      // the server's list arrives on a listener, later on a busy computer
+      Future<void> expectListed(List<String> names) async {
+        for (var i = 0; i < 500 && listed().join() != names.join(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 2));
+        }
+        expect(listed(), names);
+      }
+
+      await expectListed(['a', 'b']);
+
+      await a.backup.removeLinkedDevice('device-b');
+      await expectListed(['a']);
+      expect(devices.isMultiDevice, isFalse);
+
+      await devices.mergeIncoming(null, from('b'));
+      expect(listed(), ['a'], reason: 'old data must not bring it back');
     });
 
     test('every sync updates when a device was last seen', () async {

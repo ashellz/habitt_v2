@@ -9,12 +9,15 @@ import 'package:habitt/services/insights/insight_forecast.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/date_key.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
-import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/locked_sheet.dart';
+import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +26,8 @@ Future<void> openInsights(BuildContext context) => Navigator.of(
 ).push(MaterialPageRoute(builder: (_) => const InsightsPage()));
 
 /// The latest recap, connections, forecast, bounce-back and past recaps.
-/// Without Plus the recap's headline and what Plus adds.
+/// Without Plus the recap's headline, the shape of the rest and a sheet with
+/// what Plus adds.
 class InsightsPage extends StatefulWidget {
   const InsightsPage({super.key});
 
@@ -36,7 +40,7 @@ class _InsightsPageState extends State<InsightsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<InsightsProvider>().markAllSeen();
+      if (mounted) context.read<InsightsProvider>().markConnectionsSeen();
     });
   }
 
@@ -49,11 +53,26 @@ class _InsightsPageState extends State<InsightsPage> {
 
     return InsightPage(
       title: loc.insightsTitle,
+      sheet:
+          insights.hasPlus
+              ? null
+              : LockedSheet(
+                title: loc.insightsWholePicture,
+                subtitle: loc.insightsLockedSubtitle,
+                features: [
+                  (icon: 'increase', label: loc.insightsLockedForecast),
+                  (icon: 'restore', label: loc.insightsLockedBounce),
+                  (icon: 'sparkle-star', label: loc.insightsLockedRecaps),
+                ],
+                onUnlock: () => openPaywall(context, PaywallReason.insights),
+                onDismiss: () => Navigator.of(context).maybePop(),
+              ),
       children: [
         recap == null
             ? const _NoRecapNote()
             : RecapCard(
               recap: recap,
+              tag: insights.hasNewRecap ? loc.insightsNew : null,
               onTap: () => openRecap(context, recap.period),
             ),
         if (insights.hasPlus) ...[
@@ -62,8 +81,7 @@ class _InsightsPageState extends State<InsightsPage> {
             _Forecast(month: insights.forecast, milestone: insights.milestone),
           if (insights.bounceBack case final b?) _AfterMiss(bounceBack: b),
           if (past.isNotEmpty) _PastRecaps(past: past),
-        ] else
-          const _WholePicture(),
+        ] else ...const [_LockedForecast(), _LockedAfterMiss()],
       ],
     );
   }
@@ -466,35 +484,256 @@ class _PastRecapsState extends State<_PastRecaps> {
   }
 }
 
-/// What Plus adds. Says how many connections there are only if there are any.
-class _WholePicture extends StatelessWidget {
-  const _WholePicture();
+/// The month so far without Plus: the shape of the forecast, none of it.
+class _LockedForecast extends StatelessWidget {
+  const _LockedForecast();
+
+  // one split for everyone
+  static const int _done = 11;
+  static const int _likely = 15;
+  static const int _days = 31;
 
   @override
   Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
-    final found =
-        insights.connections.connections
-            .take(InsightsProvider.maxShownConnections)
-            .length;
+    final text = InsightText(context, insights);
+    final today = insights.history.today;
+    final soft = PlaceholderBar.color(cp);
 
-    final rows = [
-      found > 0
-          ? ('heatmap', loc.insightsFoundCount(found), loc.insightsFoundText)
-          : ('heatmap', loc.insightsConnections, loc.insightsConnectionsText),
-      ('sparkle-star', loc.insightsFullRecaps, loc.insightsFullRecapsText),
-      ('calendar', loc.insightsForecast, loc.insightsForecastText),
+    Widget dot(double size, Color? color) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border:
+            color == null ? Border.all(color: cp.disabled, width: 1.5) : null,
+      ),
+    );
+    Widget key(Color color, double width) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [dot(10, color), PlaceholderBar(width, height: 9)],
+    );
+
+    return InsightSection(
+      title: capitalized(
+        loc.insightsSoFar(text.month(DateTime(today.year, today.month))),
+      ),
+      children: [
+        InsightBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 18,
+            children: [
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: ShufflingCircle(
+                      insights.lockedIcons(
+                        answers: {
+                          if (insights.forecast case final f?) f.habitId,
+                        },
+                      ),
+                      color: cp.bg,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: LockedValue(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PlaceholderBar(.3, height: 12, strong: true),
+                          PlaceholderBar(.76),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              LockedValue(
+                name: loc.insightsForecast,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final size =
+                            ((box.maxWidth - 5 * 15) / 16).floorToDouble();
+                        return Wrap(
+                          spacing: 5,
+                          runSpacing: 5,
+                          children: [
+                            for (var i = 0; i < _days; i++)
+                              dot(
+                                size,
+                                i < _done
+                                    ? cp.disabled
+                                    : i < _done + _likely
+                                    ? soft
+                                    : null,
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 6,
+                      children: [key(cp.disabled, 44), key(soft, 78)],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        InsightBox(
+          child: Row(
+            children: [
+              InsightCircle.icon('streak', color: cp.bg, keepColors: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: LockedValue(
+                  name: loc.insightsForecast,
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PlaceholderBar(.58, height: 12, strong: true),
+                      PlaceholderBar(.82),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const LockedValue(child: PlaceholderBar(.62, height: 9)),
+      ],
+    );
+  }
+}
+
+/// "After a miss" without Plus, with one bar for everyone.
+class _LockedAfterMiss extends StatelessWidget {
+  const _LockedAfterMiss();
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+    final colors = [cp.text, cp.text.withValues(alpha: .45), cp.disabled];
+    final labels = [
+      loc.insightsMissNext,
+      loc.insightsMissTwo,
+      loc.insightsMissLater,
     ];
 
     return InsightSection(
-      title: loc.insightsWholePicture,
-      trailing: const PlusTag(),
-      gap: 12,
+      title: loc.insightsAfterMiss,
       children: [
-        PlusRows(rows: rows),
-        const UnlockButton(),
-        InsightCaption(loc.insightsStaysFree, textAlign: TextAlign.center),
+        InsightBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  InsightCircle.icon(
+                    'restore',
+                    size: 44,
+                    color: cp.bg,
+                    border: true,
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: LockedValue(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PlaceholderBar(.3, height: 16, strong: true),
+                          PlaceholderBar(.82),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      for (final (i, flex) in const [50, 30, 20].indexed)
+                        Expanded(
+                          flex: flex,
+                          child: Container(
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: colors[i],
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              for (final (i, label) in labels.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                  child: MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              color: insightGrey(cp),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const LockedValue(
+                          child: PlaceholderBar(36, strong: true),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 14),
+              const InsightDivider(),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: ShufflingCircle(
+                      insights.lockedIcons(
+                        answers: {
+                          if (insights.bounceBack?.slowestId case final id?) id,
+                        },
+                        slot: 1,
+                      ),
+                      size: 34,
+                      color: cp.bg,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: LockedValue(child: PlaceholderBar(.72)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

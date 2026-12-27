@@ -10,18 +10,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kDevicesKey = 'syncDevices';
 const String _kChangedAtKey = 'syncDevicesChangedAt';
+const String _kLinkedKey = 'syncDevicesLinked';
 
 // if device didnt upload anything for this long
 // it will upload its entry again to refresh despite no changes
 const Duration _kSelfRefreshInterval = Duration(hours: 20);
 
-// shows devices from gdrive and which one reads its health data
-// filled only by drive syncs and cleared on sign-out
+// the devices syncing this account and which one reads its health data
+// filled by drive and habitt sync, cleared on sign-out
 class SyncDevicesProvider extends ChangeNotifier {
   SyncDevicesProvider({@visibleForTesting String? selfId}) : _selfId = selfId;
 
   SyncDeviceList _list = SyncDeviceList.empty;
   String? _selfId;
+
+  // Habitt Sync's own device list, null without it. A removed device stays in
+  // [_list] (older synced data brings it back anyway), so it's left out here
+  Set<String>? _linked;
+
+  SyncDeviceList get _visible {
+    final linked = _linked;
+    if (linked == null) return _list;
+    final selfId = _selfId;
+    return _list.only({...linked, if (selfId != null) selfId});
+  }
 
   // when this device last changed the list itself (its own entry or the
   // Health pick): a delta is uploaded for it even with no habit changes
@@ -49,6 +61,7 @@ class SyncDevicesProvider extends ChangeNotifier {
       if (raw != null) _list = SyncDeviceList.fromMap(jsonDecode(raw));
       final ms = prefs.getInt(_kChangedAtKey);
       if (ms != null) _changedAt = DateTime.fromMillisecondsSinceEpoch(ms);
+      _linked = prefs.getStringList(_kLinkedKey)?.toSet();
     } catch (_) {
       // an unreadable list starts empty and refills on the next sync
     }
@@ -61,17 +74,17 @@ class SyncDevicesProvider extends ChangeNotifier {
       !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
   /// The Health device choice only exists with two or more devices.
-  bool get isMultiDevice => _list.isMultiDevice;
+  bool get isMultiDevice => _visible.isMultiDevice;
 
   /// Oldest install first.
-  List<SyncDevice> get devices => _list.sortedDevices;
+  List<SyncDevice> get devices => _visible.sortedDevices;
 
-  SyncDevice? get healthSource => _list.devices[_list.healthSourceId];
+  SyncDevice? get healthSource => _visible.devices[_visible.healthSourceId];
 
   /// Whether this device reads Health into its habits. Every other device
   /// only gets the values through sync, so two Health stores never fight.
   bool get readsHealthHere =>
-      !isMultiDevice || _selfId == null || _list.healthSourceId == _selfId;
+      !isMultiDevice || _selfId == null || _visible.healthSourceId == _selfId;
 
   /// The platform whose Health store the habits' values come from: this
   /// device's own, or the chosen device's when another device reads Health.
@@ -89,7 +102,7 @@ class SyncDevicesProvider extends ChangeNotifier {
   // ─── Health device pick ───────────────────────────────
 
   Future<void> setHealthSource(String deviceId) async {
-    if (_list.healthSourceId == deviceId) return;
+    if (_visible.healthSourceId == deviceId) return;
     final now = DateTime.now().toUtc();
     _list = _list.withHealthSource(
       HealthSourceChoice(deviceId: deviceId, changedAt: now),
@@ -172,10 +185,30 @@ class SyncDevicesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Drive sync stopped (sign-out, disconnect, iCloud instead): this device
-  /// is on its own again and reads Health itself.
+  // ─── Habitt Sync ──────────────────────────────────────
+
+  /// The ids Habitt Sync has linked right now, or null when it isn't the sync
+  /// in use. Devices removed from it are no longer offered or read from.
+  Future<void> setLinked(Set<String>? ids) async {
+    await ensureLoaded();
+    if (setEquals(ids, _linked)) return;
+    _linked = ids;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      ids == null
+          ? await prefs.remove(_kLinkedKey)
+          : await prefs.setStringList(_kLinkedKey, ids.toList());
+    } catch (_) {
+      // read again from the server on the next start
+    }
+    notifyListeners();
+  }
+
+  /// Sync stopped (sign-out, disconnect, iCloud instead): this device is on
+  /// its own again and reads Health itself.
   Future<void> clear() async {
     await ensureLoaded();
+    await setLinked(null);
     if (_list.devices.isEmpty && _changedAt == null) return;
     _list = SyncDeviceList.empty;
     _changedAt = null;

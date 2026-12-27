@@ -116,26 +116,35 @@ class BillingService {
   static StreamSubscription<User?>? _accounts;
   static final Map<String, Future<void>> _identifying = {};
 
+  /// Log-ins and log-outs run one after the other, so a quick switch of
+  /// accounts can't be undone by the one before it.
+  static Future<void> _accountChange = Future.value();
+
+  static Future<void> _inTurn(Future<void> Function() change) =>
+      _accountChange = _accountChange.then((_) => change());
+
   /// Ties purchases to whoever is signed in (Habitt Sync or Google Drive
-  /// backup), so Plus follows the account to every device.
+  /// backup), so Plus follows the account to every device, and leaves it
+  /// when they log out.
   static void followAccount(Stream<User?> users) {
     if (!_configured) return;
     _accounts?.cancel();
     _accounts = users.listen((user) {
-      if (user != null && HabittAuthService.isConfirmed(user)) {
+      if (user == null) {
+        forgetAccount().ignore();
+      } else if (HabittAuthService.isConfirmed(user)) {
         identify(user.uid).ignore();
       }
     });
   }
 
   /// Ties purchases to the Habitt account, so Plus also works on the user's
-  /// devices from the other store and the server knows who has it. There is
-  /// no log-out: a purchase belongs to the store account of this phone and
-  /// stays when Habitt Sync is turned off.
+  /// devices from the other store and the server knows who has it. Turning
+  /// Habitt Sync off keeps it, only logging out ends it ([forgetAccount]).
   static Future<void> identify(String uid) async {
     if (!_configured) return;
     // sign-in and the start of Habitt Sync both ask for it
-    return shareRunning(uid, () => _identify(uid));
+    return shareRunning(uid, () => _inTurn(() => _identify(uid)));
   }
 
   /// One [run] per [uid] at a time: a second caller gets the running one.
@@ -146,6 +155,25 @@ class BillingService {
     return _identifying[uid] ??= run().whenComplete(() {
       _identifying.remove(uid);
     });
+  }
+
+  /// Logged out: the account's Plus goes with the account, or one purchase
+  /// could be logged in and out of any number of phones. Whoever bought it
+  /// with this phone's store account gets it back with "Restore purchases".
+  static Future<void> forgetAccount() async {
+    if (!_configured) return;
+    return _inTurn(_forget);
+  }
+
+  static Future<void> _forget() async {
+    try {
+      if (await Purchases.isAnonymous) return;
+      // before the call: without a connection it can fail after the switch
+      plus.value = false;
+      _read(await Purchases.logOut().timeout(const Duration(seconds: 10)));
+    } catch (e) {
+      debugPrint('[BILLING] log out failed: ${e.runtimeType}');
+    }
   }
 
   static Future<void> _identify(String uid) async {

@@ -71,7 +71,6 @@ class DurationCompletionDialogSlider extends StatelessWidget {
 
                       GlassBlurContainer(
                         height: height,
-                        forceBlur: true,
                         color: Colors.transparent,
                         borderColor: Colors.transparent,
                         hasGradient: false,

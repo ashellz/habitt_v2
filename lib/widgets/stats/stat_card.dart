@@ -16,7 +16,9 @@ class StatCard extends StatelessWidget {
     this.subtitle,
     this.fullWidth = false,
     this.cloudProgress,
-  }) : assert(iconPath != null || emoji != null);
+    this.leading,
+    this.placeholder,
+  }) : assert(iconPath != null || emoji != null || leading != null);
 
   final String title;
   final String value;
@@ -32,6 +34,12 @@ class StatCard extends StatelessWidget {
   final String? subtitle;
   final bool fullWidth;
   final double? cloudProgress;
+
+  /// In place of the whole icon circle.
+  final Widget? leading;
+
+  /// In place of [value] and [subtitle], for a result that isn't shown.
+  final Widget? placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -50,25 +58,29 @@ class StatCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: ShapeDecoration(
-              color: cp.field,
-              shape: const OvalBorder(),
-            ),
-            padding: const EdgeInsets.all(7),
-            child:
-                emoji != null
-                    ? TextIcon(emoji!, size: 20)
-                    : SvgPicture.asset(
-                      iconPath!,
-                      colorFilter:
-                          iconColor == null
-                              ? null
-                              : ColorFilter.mode(iconColor!, BlendMode.srcIn),
-                    ),
-          ),
+          leading ??
+              Container(
+                width: 34,
+                height: 34,
+                decoration: ShapeDecoration(
+                  color: cp.field,
+                  shape: const OvalBorder(),
+                ),
+                padding: const EdgeInsets.all(7),
+                child:
+                    emoji != null
+                        ? TextIcon(emoji!, size: 20)
+                        : SvgPicture.asset(
+                          iconPath!,
+                          colorFilter:
+                              iconColor == null
+                                  ? null
+                                  : ColorFilter.mode(
+                                    iconColor!,
+                                    BlendMode.srcIn,
+                                  ),
+                        ),
+              ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -80,19 +92,22 @@ class StatCard extends StatelessWidget {
                   style: TextStyle(color: cp.lightGreyText, fontSize: 13),
                 ),
                 const SizedBox(height: 2),
-                ValueBlurCloud(
-                  progress: cloudProgress,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      color: cp.text,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                if (placeholder != null)
+                  placeholder!
+                else
+                  ValueBlurCloud(
+                    progress: cloudProgress,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Text(
+                      value,
+                      style: TextStyle(
+                        color: cp.text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                if (subtitle != null)
+                if (subtitle != null && placeholder == null)
                   Text(
                     subtitle!,
                     maxLines: 1,

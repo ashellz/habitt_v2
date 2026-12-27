@@ -123,9 +123,9 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 | Place | Widget | What it does |
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A flat card with a chevron; pressing it opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | Two flat cards with a chevron: the latest recap, which opens the recap itself, and an **Insights** row under it, which opens Insights. "New" on the recap while it is unseen, on the row while a connection is. The recap card shows its habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green, the user's habit emojis take turns and there is no tag. Without a recap yet, one card says when the first comes and opens Insights |
+| Calendar, under the title | `InsightsCalendarCard` | One flat **Insights** row with a chevron, which opens Insights. "New" while the latest recap is unopened or a shown connection unseen (Plus only). No recap card here |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
-| Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
+| Insights | `InsightsPage` | Latest recap ("New" until opened), connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 
 `InsightsProvider` is only registered with the flag on. The entry points read it as
 `InsightsProvider?` and take no room without it, so they need no flag check.
@@ -134,8 +134,8 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 counted up to yesterday (`sharedDays`). Connections themselves wait for the 1st of the
 month, so once there are 28 the note gives that date instead.
 
-**What is new.** The latest recap until it or Insights was opened, and each shown connection
-until it or Insights was opened. The Home card has no dismiss button: it also ends 14 calendar days
+**What is new.** The latest recap until it was opened itself (visiting Insights is not enough),
+and each shown connection until it or Insights was opened. The Home card has no dismiss button: it also ends 14 calendar days
 after it first showed. Recap and connections are worked out after Home's first frame
 (`warmUp`), never before it.
 
@@ -146,18 +146,25 @@ for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every 
 
 Insights are part of [Habitt Plus](habitt_plus.md). `InsightsProvider` listens to
 `BillingService.plus`, so an open page unlocks when the paywall closes. The "I already
-donated" switch does not unlock it. Locked screens carry a "Plus" tag and an "Unlock"
-button that opens the paywall.
+donated" switch does not unlock it.
 
-Without Plus: the real recap headline (completed and percent), the number of connections if
-there are any, and what Plus adds. Never the other habit's name, and never a hint at a
-result that isn't there. On the recap page, blurred bars stand where the results would be,
-and the list under them names only what this recap has.
+Without Plus, Insights and the recap page look like the unlocked ones, with a `LockedSheet`
+pinned to the bottom (`PinnedSheetLayout`): what Plus adds, "Unlock with Plus" (the paywall)
+and "Not now" (back). The page scrolls behind it.
 
-Shuffling emojis (`recapTeaser`, `partnerTeaser`, `linkTeaser`) are the user's own habits.
-They must never start on the answer, because with reduced motion only the first one shows:
-the habit of the month and the habits that are really connected come last. With only two
-habits that can't be avoided.
+- **Real:** the recap card on Insights and, on the recap page, how much was completed and the
+  completion rate.
+- **Placeholders:** everything else (`PlaceholderBar`, announced as locked through
+  `LockedValue`). Dots, bars, chart heights and calendar colours are fixed in code and the
+  same for everyone, never taken from the user's data.
+- Every section stands there, also before it has a result for this user: it will have one.
+  Past recaps and the recap arrows stay for Plus.
+
+Shuffling emojis (`lockedIcons`) are always three: the user's own habits, filled up with
+`fallbackIcons`. The habit a section hides never comes first, which is all that shows with
+reduced motion. The Home card and habit details keep their own `recapTeaser` and
+`partnerTeaser`, which follow the same rule. The glow and the shuffle stop when animations
+are off.
 
 The Home card then only announces recaps and follows the
 support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have

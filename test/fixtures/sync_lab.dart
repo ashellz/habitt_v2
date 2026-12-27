@@ -12,6 +12,7 @@ import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/providers/profile_provider.dart';
+import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
@@ -173,6 +174,9 @@ class SyncDevice {
   late BackupProvider backup;
   HabittSyncProvider? sync;
   FakeHabittSyncStore? store;
+
+  /// The Health device list, which other devices fill; set before [link].
+  SyncDevicesProvider? devices;
   FakeSyncAccess access = FakeSyncAccess();
   final keychain = FakeKeyStorage();
 
@@ -374,6 +378,7 @@ class _LabBackup extends BackupProvider {
     : super(
         syncAccess: _device.access,
         profile: _device.profile,
+        syncDevices: _device.devices,
         auth: _device.firebase,
         openDrive: (_) => _device.drive,
       );

@@ -62,7 +62,12 @@ While restoring, the link fades out and back; "not found" and failure answers gi
 selected plan's terms again after 4 seconds.
 
 **Accounts:** RevenueCat uses an anonymous ID until the user logs in to an account, then
-the Firebase uid (`BillingService.identify`). There is no RevenueCat log-out on purpose, also not when the user logs out of the account (profile sheet).
+the Firebase uid (`BillingService.identify`). Logging out of the account (or deleting it)
+also logs RevenueCat out (`BillingService.forgetAccount`, from the same auth stream), so
+Plus leaves the phone with the account: one purchase can't be carried to other phones by
+logging in and out. Who bought with this phone's store account gets it back by logging in
+again or with "Restore purchases"; the log-out dialog says so. Turning Habitt Sync or
+Drive backup off without logging out keeps Plus.
 
 **Sharing across devices:** Plus follows the account, so it has to be the same one on each
 device. `BillingService.followAccount` identifies every signed-in, confirmed user (Habitt
