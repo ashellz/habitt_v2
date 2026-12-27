@@ -5,10 +5,8 @@ import 'package:cupertino_native_better/style/button_style.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:habitt/providers/preferences_provider.dart';
 import 'package:habitt/providers/theme_provider.dart';
 import 'package:habitt/widgets/default/glass_blur_container.dart';
-import 'package:provider/provider.dart';
 
 class CircleButton extends StatefulWidget {
   const CircleButton({
@@ -56,9 +54,7 @@ class _CircleButtonState extends State<CircleButton> {
 
   @override
   Widget build(BuildContext context) {
-    final preferencesProvider = context.watch<PreferencesProvider>();
-    final glassFeel = preferencesProvider.glassFeel;
-    if (_supportsLiquidGlass && glassFeel) {
+    if (_supportsLiquidGlass) {
       return SizedBox(
         height: 50,
         width: 50,

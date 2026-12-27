@@ -146,18 +146,25 @@ for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every 
 
 Insights are part of [Habitt Plus](habitt_plus.md). `InsightsProvider` listens to
 `BillingService.plus`, so an open page unlocks when the paywall closes. The "I already
-donated" switch does not unlock it. Locked screens carry a "Plus" tag and an "Unlock"
-button that opens the paywall.
+donated" switch does not unlock it.
 
-Without Plus: the real recap headline (completed and percent), the number of connections if
-there are any, and what Plus adds. Never the other habit's name, and never a hint at a
-result that isn't there. On the recap page, blurred bars stand where the results would be,
-and the list under them names only what this recap has.
+Without Plus, Insights and the recap page look like the unlocked ones, with a `LockedSheet`
+pinned to the bottom (`PinnedSheetLayout`): what Plus adds, "Unlock with Plus" (the paywall)
+and "Not now" (back). The page scrolls behind it.
 
-Shuffling emojis (`recapTeaser`, `partnerTeaser`, `linkTeaser`) are the user's own habits.
-They must never start on the answer, because with reduced motion only the first one shows:
-the habit of the month and the habits that are really connected come last. With only two
-habits that can't be avoided.
+- **Real:** the recap card on Insights and, on the recap page, how much was completed and the
+  completion rate.
+- **Placeholders:** everything else (`PlaceholderBar`, announced as locked through
+  `LockedValue`). Dots, bars, chart heights and calendar colours are fixed in code and the
+  same for everyone, never taken from the user's data.
+- Every section stands there, also before it has a result for this user: it will have one.
+  Past recaps and the recap arrows stay for Plus.
+
+Shuffling emojis (`lockedIcons`) are always three: the user's own habits, filled up with
+`fallbackIcons`. The habit a section hides never comes first, which is all that shows with
+reduced motion. The Home card and habit details keep their own `recapTeaser` and
+`partnerTeaser`, which follow the same rule. The glow and the shuffle stop when animations
+are off.
 
 The Home card then only announces recaps and follows the
 support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have

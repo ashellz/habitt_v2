@@ -5,6 +5,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
@@ -20,11 +21,15 @@ class InsightPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.action,
+    this.sheet,
   });
 
   final String title;
   final List<Widget> children;
   final Widget? action;
+
+  /// Pinned to the bottom while the page scrolls behind it.
+  final Widget? sheet;
 
   @override
   Widget build(BuildContext context) {
@@ -65,26 +70,26 @@ class InsightPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  16,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 32,
-                ),
-                children: [
-                  for (final (i, child) in children.indexed) ...[
-                    if (i > 0) const SizedBox(height: 32),
-                    child,
-                  ],
-                ],
-              ),
+              child:
+                  sheet == null
+                      ? _list(MediaQuery.paddingOf(context).bottom + 32)
+                      : PinnedSheetLayout(sheet: sheet!, page: _list),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _list(double bottomPadding) => ListView(
+    padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(height: 32),
+        child,
+      ],
+    ],
+  );
 }
 
 class _IconTap extends StatelessWidget {

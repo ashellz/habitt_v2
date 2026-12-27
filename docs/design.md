@@ -190,9 +190,13 @@ Every screen that shows data needs all of these designed:
 ### Locked (Plus) features
 
 - Things that are free today stay free, and free things are never called premium.
-- Show what the feature is with the user's own real headline, then what Plus adds.
-  Never blur invented numbers, or hint at a result that doesn't exist. Empty bars in place
-  of the results may be blurred, fading into the background.
+- Show what the feature is with the user's own real headline, then what Plus adds. Never
+  blur invented numbers.
+- A locked screen (Insights, recap) is the unlocked layout with grey placeholder bars of
+  fixed shapes, and one `LockedSheet` pinned to the bottom: title, one line, three features,
+  unlock, "Not now". It is frosted glass with a slow blue and green glow and three habits
+  linked on its top edge, and the page blurs more the closer it gets. This is the one
+  exception to flat surfaces besides the nav bar and the round button.
 - One lock per section, not one per row. The paywall opens only on a tap (and once at the end
   of onboarding). In a picker each locked choice carries a small lock instead, and what is in
   use is never locked.

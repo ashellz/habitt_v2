@@ -236,9 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Get reminded about your habit';
 
   @override
-  String get glassFeel => 'Glass Feel';
-
-  @override
   String get goodAfternoon => 'Good afternoon';
 
   @override
@@ -4788,30 +4785,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText => 'See which of your habits go together.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'See what goes with $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Shows which habits you tend to do on the same days, once there\'s enough to compare.';
-
-  @override
-  String get insightsFullRecaps => 'Full recaps';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Habit of the month, longest streak and what changed, every month and year.';
-
-  @override
-  String get insightsForecastText =>
-      'Where your month is heading, and how fast you\'re back after a miss.';
-
-  @override
   String get insightsUnlock => 'Unlock';
+
+  @override
+  String get insightsUnlockPlus => 'Unlock with Plus';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'What’s behind these numbers, from your own habits';
+
+  @override
+  String get insightsLockedForecast => 'Where your month is heading';
+
+  @override
+  String get insightsLockedBounce => 'How you bounce back';
+
+  @override
+  String get insightsLockedRecaps => 'Full recaps, month and year';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'The habits behind your month, not just the total';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'The habits behind your year, not just the total';
+
+  @override
+  String get insightsLockedChanges => 'What went up or down';
+
+  @override
+  String get insightsLockedTogether => 'Habits that go together';
+
+  @override
+  String get insightsLockedValue => 'Hidden until you unlock Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4870,18 +4882,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit can get there on $date';
   }
-
-  @override
-  String get insightsBestText => 'The one you kept up best';
-
-  @override
-  String get insightsMostDoneText => 'The one you completed most often';
-
-  @override
-  String get insightsStreakText => 'Your best run, and the habit behind it';
-
-  @override
-  String get insightsChangedText => 'Habits that went up or down';
 
   @override
   String get onboardingWelcomeTitle =>

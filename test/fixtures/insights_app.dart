@@ -112,6 +112,8 @@ class InsightsApp {
     Size size = const Size(390, 6000),
     Locale locale = const Locale('en'),
     double textScale = 1,
+    // for locked screens, whose glow never settles
+    bool still = false,
     Brightness brightness = Brightness.light,
     void Function(ColorProvider)? colors,
     String? fontFamily,
@@ -155,9 +157,11 @@ class InsightsApp {
           supportedLocales: AppLocalizations.supportedLocales,
           builder:
               (context, app) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(textScale),
+                  // the glow on locked screens never settles
+                  disableAnimations: still,
+                ),
                 child: app!,
               ),
           home: child,

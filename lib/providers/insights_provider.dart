@@ -326,6 +326,43 @@ class InsightsProvider extends ChangeNotifier {
 
   static const int _maxShuffled = 5;
 
+  /// Stand in for habits the user doesn't have, on locked screens.
+  static const List<String> fallbackIcons = [
+    '🧘',
+    '📖',
+    '💧',
+    '🚶',
+    '🏋️',
+    '🤸',
+  ];
+
+  /// Three emojis to shuffle on a locked screen: the user's own habits, filled
+  /// up with [fallbackIcons]. The habits in [answers] are what the screen
+  /// hides, so they never come first, which is all that shows with reduced
+  /// motion. [slot] starts neighbours on different ones.
+  List<String> lockedIcons({Set<int> answers = const {}, int slot = 0}) {
+    final told = {
+      for (final id in answers)
+        if (history.habits[id] case final h?) TextIcon.shown(h.iconPath),
+    };
+    final mine = _emojis();
+    final chosen =
+        [
+          ...mine.where((e) => !told.contains(e)),
+          ...mine.where(told.contains),
+        ].take(3).toList();
+    final safe = [
+      ...chosen.where((e) => !told.contains(e)),
+      ...fallbackIcons.where((e) => !mine.contains(e)).take(3 - chosen.length),
+    ];
+    final turn = safe.isEmpty ? 0 : slot % safe.length;
+    return [
+      ...safe.skip(turn),
+      ...safe.take(turn),
+      ...chosen.where(told.contains),
+    ];
+  }
+
   // ─── News ─────────────────────────────────────────────────
 
   bool get _recapIsNew {

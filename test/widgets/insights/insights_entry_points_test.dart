@@ -156,7 +156,9 @@ void main() {
       expect(find.textContaining('Habit of the month'), findsNothing);
 
       await tester.tap(find.text(recapTitle));
-      await tester.pumpAndSettle();
+      // the locked recap's glow never settles
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(linkTitle), findsNothing);

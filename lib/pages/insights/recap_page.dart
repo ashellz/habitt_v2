@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
@@ -7,12 +5,15 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/blur_fade.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
-import 'package:habitt/widgets/insights/insight_locked.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/locked_sheet.dart';
+import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:habitt/widgets/stats/stat_card.dart';
 import 'package:provider/provider.dart';
@@ -86,6 +87,29 @@ class _RecapPageState extends State<RecapPage> {
     return InsightPage(
       title:
           _period.isYear ? loc.insightsYearlyRecap : loc.insightsMonthlyRecap,
+      sheet:
+          recap == null || insights.hasPlus
+              ? null
+              : LockedSheet(
+                title: loc.insightsMoreFrom(text.period(_period)),
+                subtitle:
+                    _period.isYear
+                        ? loc.insightsLockedYearSubtitle
+                        : loc.insightsLockedMonthSubtitle,
+                features: [
+                  (
+                    icon: 'sparkle-star',
+                    label:
+                        _period.isYear
+                            ? loc.insightsHabitOfYear
+                            : loc.insightsHabitOfMonth,
+                  ),
+                  (icon: 'increase', label: loc.insightsLockedChanges),
+                  (icon: 'heatmap', label: loc.insightsLockedTogether),
+                ],
+                onUnlock: () => openPaywall(context, PaywallReason.insights),
+                onDismiss: () => Navigator.of(context).maybePop(),
+              ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -509,180 +533,387 @@ class _QuietRecap extends StatelessWidget {
   }
 }
 
-/// Without Plus: the real headline, then the page as Plus shows it, without any
-/// result and fading away, and what is on it.
+/// Without Plus: the page as Plus shows it. How much was completed stays, every
+/// other result is a placeholder of a fixed shape.
 class _LockedRecap extends StatelessWidget {
   const _LockedRecap({required this.recap});
 
   final Recap recap;
 
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    final insights = context.watch<InsightsProvider>();
-    final text = InsightText(context, insights);
-    final r = recap;
-    final isYear = r.period.isYear;
-
-    // only what this recap really has
-    final more = [
-      if (r.habitOfPeriod != null)
-        (
-          'sparkle-star',
-          isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
-          loc.insightsBestText,
-        ),
-      if (r.mostDone != null)
-        ('completed', loc.insightsMostDone, loc.insightsMostDoneText),
-      if (r.longestStreak > 0)
-        ('longest-streak', loc.longestStreak, loc.insightsStreakText),
-      if (r.comparedHabits > 0)
-        ('increase', loc.insightsWhatChanged, loc.insightsChangedText),
-      if (insights.connectionsAt(r.period.to).connections.isNotEmpty)
-        ('heatmap', loc.insightsConnections, loc.insightsFoundText),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InsightGrid(
-          children: [
-            _completedCard(loc, text, r),
-            if (!r.quiet && r.percent != null)
-              StatCard(
-                title: loc.insightsCompletion,
-                iconPath: insightIcon('completion-rate'),
-                iconColor: context.watch<ColorProvider>().text,
-                value: '${r.percent}%',
-                subtitle: loc.insightsOfPlanned,
-              ),
-          ],
-        ),
-        if (more.isEmpty)
-          const SizedBox(height: 32)
-        else ...[
-          const SizedBox(height: 16),
-          _RecapPlaceholder(recap: r),
-          const SizedBox(height: 4),
-        ],
-        InsightSection(
-          title: loc.insightsMoreFrom(text.period(r.period)),
-          trailing: const PlusTag(),
-          gap: 12,
-          children: [
-            if (more.isNotEmpty) PlusRows(rows: more),
-            const UnlockButton(),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Bars where the results would be, never a number: more blurred and closer to
-/// the background the further down.
-class _RecapPlaceholder extends StatelessWidget {
-  const _RecapPlaceholder({required this.recap});
-
-  final Recap recap;
+  // shapes, the same for everyone
+  static const List<double> _bars = [74, 92, 58, 84, 70, 102];
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
+    final text = InsightText(context, insights);
+    final r = recap;
+    final isYear = r.period.isYear;
+    final percent = r.quiet ? null : r.percent;
 
-    Widget bar(double width, double height) => Container(
-      width: width,
-      height: height,
-      decoration: ShapeDecoration(
-        color: cp.disabled,
-        shape: const StadiumBorder(),
-      ),
-    );
-    Widget blurred(double sigma, Widget child) => ImageFiltered(
-      imageFilter: ImageFilter.blur(
-        sigmaX: sigma,
-        sigmaY: sigma,
-        tileMode: TileMode.decal,
-      ),
-      child: child,
-    );
-    Widget card(double width) => InsightCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        spacing: 12,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: cp.habitIconBg,
-              shape: BoxShape.circle,
+    Widget habit(Set<int> answers, int slot, {double size = 42}) =>
+        ExcludeSemantics(
+          child: ShufflingCircle(
+            insights.lockedIcons(answers: answers, slot: slot),
+            size: size,
+          ),
+        );
+
+    Widget tile(String title, String icon, {Widget? leading, Color? color}) =>
+        MergeSemantics(
+          child: StatCard(
+            title: title,
+            value: '',
+            iconPath: insightIcon(icon),
+            iconColor: color,
+            leading: leading,
+            placeholder: const LockedValue(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PlaceholderBar(.62, height: 12, strong: true),
+                  PlaceholderBar(.44, height: 9),
+                ],
+              ),
             ),
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 7,
-              children: [
-                bar(width, 9),
-                bar(width - 10, 12),
-                bar(width - 24, 9),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    Widget pair(double a, double b) => Row(
-      spacing: 10,
-      children: [Expanded(child: card(a)), Expanded(child: card(b))],
-    );
+        );
 
-    return ExcludeSemantics(
-      child: IgnorePointer(
-        child: Stack(
+    final most = {if (r.mostDone case final m?) m.habitId};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 32,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
           children: [
-            Column(
-              spacing: 16,
+            HabitRecapCard(
+              emojis: insights.lockedIcons(
+                answers: {if (r.habitOfPeriod case final b?) b.habitId},
+              ),
+              emojiSize: 116,
+              title:
+                  isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
+              headline: '',
+              locked: true,
+              placeholder: true,
+            ),
+            InsightGrid(
               children: [
-                if (recap.habitOfPeriod != null)
-                  blurred(
-                    1.2,
-                    HabitRecapCard(
-                      emojis: insights.recapTeaser(recap),
-                      title:
-                          recap.period.isYear
-                              ? loc.insightsHabitOfYear
-                              : loc.insightsHabitOfMonth,
-                      headline: '',
-                      locked: true,
-                      placeholder: true,
-                    ),
-                  ),
-                blurred(2.4, pair(62, 54)),
-                blurred(4, pair(48, 66)),
+                tile(
+                  loc.insightsMostDone,
+                  'completed',
+                  leading: habit(most, 2, size: 34),
+                ),
+                tile(loc.longestStreak, 'longest-streak'),
+                _completedCard(loc, text, r),
+                tile(
+                  loc.insightsPerfectDays,
+                  'rate',
+                  color:
+                      cp.isDark
+                          ? const Color(0xFFFFB82E)
+                          : const Color(0xFFE08A00),
+                ),
               ],
             ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      for (final a in const [0.0, .3, .8, 1.0])
-                        cp.bg.withValues(alpha: a),
-                    ],
-                    stops: const [.3, .55, .82, 1],
+          ],
+        ),
+        InsightSection(
+          title: loc.insightsCompletion,
+          children: [
+            InsightBox(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 20,
+                children: [
+                  if (percent != null)
+                    _BigValue(
+                      icon: 'completion-rate',
+                      value: '$percent%',
+                      caption: loc.insightsOfPlanned,
+                    )
+                  else
+                    Row(
+                      children: [
+                        InsightCircle.icon(
+                          'completion-rate',
+                          size: 44,
+                          border: true,
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: LockedValue(
+                            child: PlaceholderBar(64, height: 16, strong: true),
+                          ),
+                        ),
+                      ],
+                    ),
+                  LockedValue(
+                    name: loc.insightsCompletion,
+                    child: _chart(context),
                   ),
-                ),
+                ],
               ),
             ),
           ],
         ),
-      ),
+        InsightSection(
+          title: loc.insightsWhatChanged,
+          gap: 12,
+          children: [
+            InsightCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+              child: Column(
+                children: [
+                  for (final (i, width) in const [58.0, 82.0].indexed) ...[
+                    if (i > 0) const InsightDivider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(
+                        children: [
+                          habit({
+                            if (i < r.changes.length)
+                              r.changes[i].after.habitId,
+                          }, i),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: LockedValue(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        PlaceholderBar(
+                                          width,
+                                          height: 13,
+                                          strong: true,
+                                        ),
+                                        const PlaceholderBar(84, height: 9),
+                                      ],
+                                    ),
+                                  ),
+                                  const Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      PlaceholderBar(
+                                        38,
+                                        height: 13,
+                                        strong: true,
+                                      ),
+                                      PlaceholderBar(54, height: 9),
+                                    ],
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      color: PlaceholderBar.color(cp),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        _connection(context, habit),
+        if (isYear)
+          InsightSection(
+            title: loc.insightsYourYear,
+            children: [
+              LockedValue(
+                name: loc.insightsYourYear,
+                child: RecapYearDays(year: r.period.year, rates: const {}),
+              ),
+            ],
+          )
+        else
+          InsightSection(
+            title: loc.insightsYourDays,
+            children: [
+              LockedValue(
+                name: loc.insightsYourDays,
+                // every day alike
+                child: RecapMonthDays(
+                  month: r.period.from,
+                  rates: {
+                    for (var d = 1; d <= r.totalDays; d++)
+                      DateTime(r.period.from.year, r.period.from.month, d): 0,
+                  },
+                ),
+              ),
+              const LockedValue(
+                child: Center(child: PlaceholderBar(220, height: 9)),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// The months before and the one recapped under bars of fixed heights.
+  Widget _chart(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final text = InsightText(context, context.watch<InsightsProvider>());
+    final from = recap.period.from;
+    final isYear = recap.period.isYear;
+    final count = isYear ? 12 : 6;
+    final months = [
+      for (var i = 0; i < count; i++)
+        DateTime(from.year, isYear ? i + 1 : from.month - (count - 1 - i)),
+    ];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(
+          width: 40,
+          child: Column(
+            spacing: 34,
+            children: [
+              PlaceholderBar(28, height: 8),
+              PlaceholderBar(22, height: 8),
+              PlaceholderBar(16, height: 8),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Column(
+            spacing: 8,
+            children: [
+              SizedBox(
+                height: 132,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < count; i++)
+                      Expanded(
+                        child: Center(
+                          heightFactor: 1,
+                          child: Container(
+                            width: isYear ? 14 : 30,
+                            height: _bars[i % _bars.length],
+                            decoration: BoxDecoration(
+                              color: PlaceholderBar.color(
+                                cp,
+                                strong: i == count - 1,
+                              ),
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(isYear ? 4 : 8),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  for (final m in months)
+                    Expanded(
+                      child: Text(
+                        isYear
+                            ? text.shortMonth(m).characters.first
+                            : text.shortMonth(m),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(color: insightGrey(cp), fontSize: 13),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _connection(
+    BuildContext context,
+    Widget Function(Set<int>, int, {double size}) habit,
+  ) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+    final found = insights.connectionsAt(recap.period.to).connections;
+    final pair = {
+      if (found.isNotEmpty) ...[found.first.habitId, found.first.withId],
+    };
+
+    Widget bar(double label, double share, {bool strong = false}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            PlaceholderBar(label, height: 9),
+            const PlaceholderBar(34, height: 13, strong: true),
+          ],
+        ),
+        InsightBar(
+          value: share,
+          color: PlaceholderBar.color(cp, strong: strong),
+        ),
+      ],
+    );
+
+    return InsightSection(
+      title: loc.insightsConnection,
+      children: [
+        InsightCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              Row(
+                children: [
+                  habit(pair, 1, size: 38),
+                  const SizedBox(width: 4),
+                  habit(pair, 2, size: 38),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: LockedValue(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PlaceholderBar(.9, height: 11, strong: true),
+                          PlaceholderBar(.62, height: 11),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              LockedValue(
+                child: Column(
+                  spacing: 12,
+                  children: [bar(62, .7, strong: true), bar(80, .5)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -74,7 +74,6 @@
   "fri": "Fri",
   "from": "From",
   "getRemindedAboutYourHabit": "Get reminded about your habit",
-  "glassFeel": "Glass Feel",
   "goodAfternoon": "Good afternoon",
   "goodEvening": "Good evening",
   "goodMorning": "Good morning",
@@ -2310,13 +2309,21 @@
   "insightsSlowest": "{count, plural, =1{After missing {habit}, you take longest to come back: about 1 planned day} other{After missing {habit}, you take longest to come back: about {count} planned days}}",
   "insightsWholePicture": "See the whole picture",
   "insightsFoundCount": "{count, plural, =1{1 connection found} other{{count} connections found}}",
-  "insightsFoundText": "See which of your habits go together.",
   "insightsFoundHabitText": "See what goes with {habit}.",
-  "insightsConnectionsText": "Shows which habits you tend to do on the same days, once there's enough to compare.",
-  "insightsFullRecaps": "Full recaps",
-  "insightsFullRecapsText": "Habit of the month, longest streak and what changed, every month and year.",
-  "insightsForecastText": "Where your month is heading, and how fast you're back after a miss.",
   "insightsUnlock": "Unlock",
+  "insightsUnlockPlus": "Unlock with Plus",
+  "insightsLockedSubtitle": "What’s behind these numbers, from your own habits",
+  "insightsLockedForecast": "Where your month is heading",
+  "insightsLockedBounce": "How you bounce back",
+  "insightsLockedRecaps": "Full recaps, month and year",
+  "insightsLockedMonthSubtitle": "The habits behind your month, not just the total",
+  "insightsLockedYearSubtitle": "The habits behind your year, not just the total",
+  "insightsLockedChanges": "What went up or down",
+  "insightsLockedTogether": "Habits that go together",
+  "insightsLockedValue": "Hidden until you unlock Plus",
+  "@insightsUnlockPlus": {
+    "description": "button label on the locked Insights sheet, keep it short"
+  },
   "insightsStaysFree": "Your calendar, streaks and charts stay free.",
   "insightsMoreFrom": "More from {period}",
   "insightsOfWhatPlanned": "{percent}% of what you planned",
@@ -2330,10 +2337,6 @@
   "insightsAboutMore": "About {count} more",
   "insightsStreakInSight": "{count}-day streak in sight",
   "insightsStreakOn": "{habit} can get there on {date}",
-  "insightsBestText": "The one you kept up best",
-  "insightsMostDoneText": "The one you completed most often",
-  "insightsStreakText": "Your best run, and the habit behind it",
-  "insightsChangedText": "Habits that went up or down",
   "@insightsTitle": {
     "description": "Page title: statistics that explain a user's habits. Keep it to one word"
   },
@@ -2748,9 +2751,6 @@
       }
     }
   },
-  "@insightsForecastText": {
-    "description": "A miss is a planned day on which the habit was not done, not a break or pause"
-  },
   "@insightsUnlock": {
     "description": "Button label (opens the page for buying Habitt Plus), keep it to one short verb"
   },
@@ -2839,18 +2839,6 @@
         "type": "String"
       }
     }
-  },
-  "@insightsBestText": {
-    "description": "Under the title: Habit of the month"
-  },
-  "@insightsMostDoneText": {
-    "description": "Under the title: Most done, about a habit"
-  },
-  "@insightsStreakText": {
-    "description": "Under the title: Longest streak"
-  },
-  "@insightsChangedText": {
-    "description": "Under the title: What changed"
   },
   "onboardingWelcomeTitle": "No account.\nNo ads.\nYour habits stay on your phone.",
   "@onboardingWelcomeTitle": {

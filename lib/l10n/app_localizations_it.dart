@@ -238,9 +238,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ricevi promemoria per la tua abitudine';
 
   @override
-  String get glassFeel => 'Effetto vetro';
-
-  @override
   String get goodAfternoon => 'Buon pomeriggio';
 
   @override
@@ -4824,31 +4821,45 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText =>
-      'Scopri quali delle tue abitudini vanno insieme.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Scopri cosa va con $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Mostra quali abitudini tendi a fare negli stessi giorni, quando ci sono abbastanza dati.';
-
-  @override
-  String get insightsFullRecaps => 'Riepiloghi completi';
-
-  @override
-  String get insightsFullRecapsText =>
-      'Abitudine del mese, serie più lunga e cosa è cambiato, ogni mese e anno.';
-
-  @override
-  String get insightsForecastText =>
-      'Come sta andando il tuo mese e quanto velocemente riprendi dopo un giorno perso.';
-
-  @override
   String get insightsUnlock => 'Sblocca';
+
+  @override
+  String get insightsUnlockPlus => 'Sblocca con Plus';
+
+  @override
+  String get insightsLockedSubtitle =>
+      'Cosa c\'è dietro questi numeri, dalle tue abitudini';
+
+  @override
+  String get insightsLockedForecast => 'Come sta andando il tuo mese';
+
+  @override
+  String get insightsLockedBounce => 'Come ti riprendi';
+
+  @override
+  String get insightsLockedRecaps => 'Riepiloghi completi, mese e anno';
+
+  @override
+  String get insightsLockedMonthSubtitle =>
+      'Le abitudini dietro il tuo mese, non solo il totale';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Le abitudini dietro il tuo anno, non solo il totale';
+
+  @override
+  String get insightsLockedChanges => 'Cosa è salito o sceso';
+
+  @override
+  String get insightsLockedTogether => 'Abitudini che vanno insieme';
+
+  @override
+  String get insightsLockedValue => 'Nascosto finché non sblocchi Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4907,19 +4918,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit può arrivarci il $date';
   }
-
-  @override
-  String get insightsBestText => 'Quella che hai mantenuto meglio';
-
-  @override
-  String get insightsMostDoneText => 'Quella che hai completato più spesso';
-
-  @override
-  String get insightsStreakText =>
-      'La tua serie migliore e l\'abitudine dietro di essa';
-
-  @override
-  String get insightsChangedText => 'Abitudini in aumento o in calo';
 
   @override
   String get onboardingWelcomeTitle =>
