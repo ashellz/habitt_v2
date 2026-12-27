@@ -36,7 +36,7 @@ class _InsightsPageState extends State<InsightsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<InsightsProvider>().markAllSeen();
+      if (mounted) context.read<InsightsProvider>().markConnectionsSeen();
     });
   }
 
@@ -54,6 +54,7 @@ class _InsightsPageState extends State<InsightsPage> {
             ? const _NoRecapNote()
             : RecapCard(
               recap: recap,
+              tag: insights.hasNewRecap ? loc.insightsNew : null,
               onTap: () => openRecap(context, recap.period),
             ),
         if (insights.hasPlus) ...[

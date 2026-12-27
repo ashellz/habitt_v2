@@ -1,7 +1,7 @@
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
-import 'package:habitt/pages/other_pages/habitt_account_page.dart';
+import 'package:habitt/widgets/habitt_sync/offer_habitt_sync.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
@@ -72,7 +72,7 @@ class ProfileTopPart extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               label: loc.createAccount,
               onPressed:
-                  () => HabittAccountPage.open(context, signUp: true).ignore(),
+                  () => logInAndOfferSync(context, signUp: true).ignore(),
             ),
             const SizedBox(height: 4),
             _logIn(context, loc),
@@ -96,7 +96,7 @@ class ProfileTopPart extends StatelessWidget {
         Semantics(
           button: true,
           child: GestureDetector(
-            onTap: () => HabittAccountPage.open(context).ignore(),
+            onTap: () => logInAndOfferSync(context).ignore(),
             child: Container(
               color: Colors.transparent,
               padding: const EdgeInsets.symmetric(vertical: 14),

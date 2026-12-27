@@ -4403,6 +4403,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habittSyncRemovedNotice => 'Bu cihaz Habitt Sync\'ten kaldırıldı';
 
   @override
+  String get habittSyncOfferTitle => 'Habitt Sync açılsın mı?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Hesabında senkronize edilmiş alışkanlıklar var. Bunları bu cihaza almak için Habitt Sync\'i aç.';
+
+  @override
   String get habittSyncSwitch => 'Senkronizasyon seçeneğini değiştir';
 
   @override
@@ -4679,11 +4686,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String insightsFirstRecap(String date) {
     return 'İlk özetin $date tarihinde gelir';
-  }
-
-  @override
-  String insightsNextRecap(String date) {
-    return 'Sonraki özetin $date tarihinde gelir';
   }
 
   @override
@@ -5279,6 +5281,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'Google Drive yedeklemesi de durur. Drive\'ındaki yedekler kalır.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Bu cihazda Habitt Plus kapanır. Geri almak için tekrar giriş yap veya satın alımını geri yükle.';
 
   @override
   String get iCloudStillOnTitle => 'iCloud senkronizasyonu hâlâ açık';

@@ -173,64 +173,41 @@ void main() {
   group('Calendar card', () {
     const card = InsightsCalendarCard();
 
-    testWidgets('has the New tag until Insights was opened', (tester) async {
+    testWidgets('has the New tag until both were seen', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
-      // on the recap, and on Insights for the connection
-      expect(find.text('New'), findsNWidgets(2));
+      // one tag for both, and never the recap itself
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('November recap'), findsNothing);
 
-      // the habit is the headline, not a sentence about it
-      expect(find.text('Habit of the month'), findsOneWidget);
-      expect(find.text('Drink water'), findsOneWidget);
-
-      // the recap opens itself, not Insights first
-      await tester.tap(find.text('November recap'));
+      await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
-      expect(find.byType(RecapPage), findsOneWidget);
-      expect(find.byType(InsightsPage), findsNothing);
+      // the recap says it is new there until it is opened
+      expect(find.byType(InsightsPage), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      // the connection is still unseen
       expect(find.text('New'), findsOneWidget);
 
       await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
-      expect(find.byType(InsightsPage), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('New'), findsNothing);
-      expect(find.text('November recap'), findsOneWidget);
-    });
-
-    testWidgets('says when the first recap comes', (tester) async {
-      final app = await InsightsApp.create(
-        from: DateTime(2026, 12),
-        today: DateTime(2026, 12, 13),
-      );
-      await app.pump(tester, _in(card));
-      expect(find.text('Your first recap comes on January 1'), findsOneWidget);
-      expect(find.text('New'), findsNothing);
-    });
-
-    testWidgets('says when the next one comes after a month away', (
-      tester,
-    ) async {
-      final app = await InsightsApp.create(away: (d) => d.month == 11);
-      await app.pump(tester, _in(card));
-      expect(find.text('Your next recap comes on January 1'), findsOneWidget);
-    });
-
-    testWidgets('has no tag without Plus, and opens the recap', (tester) async {
-      final app = await InsightsApp.create(plus: false);
-      await app.pump(tester, _in(card));
-      expect(find.text('Supporters'), findsNothing);
-      expect(find.text('New'), findsNothing);
-      expect(find.text('Habit of the month'), findsNothing);
-      expect(find.text('Drink water'), findsNothing);
-
       await tester.tap(find.text('November recap'));
       await tester.pumpAndSettle();
       expect(find.byType(RecapPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+    });
+
+    testWidgets('has no tag without Plus', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(tester, _in(card));
+      expect(find.text('Insights'), findsOneWidget);
+      expect(find.text('New'), findsNothing);
+      expect(find.text('Drink water'), findsNothing);
     });
   });
 

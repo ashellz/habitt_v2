@@ -123,9 +123,9 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 | Place | Widget | What it does |
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A flat card with a chevron; pressing it opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | Two flat cards with a chevron: the latest recap, which opens the recap itself, and an **Insights** row under it, which opens Insights. "New" on the recap while it is unseen, on the row while a connection is. The recap card shows its habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green, the user's habit emojis take turns and there is no tag. Without a recap yet, one card says when the first comes and opens Insights |
+| Calendar, under the title | `InsightsCalendarCard` | One flat **Insights** row with a chevron, which opens Insights. "New" while the latest recap is unopened or a shown connection unseen (Plus only). No recap card here |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
-| Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
+| Insights | `InsightsPage` | Latest recap ("New" until opened), connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 
 `InsightsProvider` is only registered with the flag on. The entry points read it as
 `InsightsProvider?` and take no room without it, so they need no flag check.
@@ -134,8 +134,8 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 counted up to yesterday (`sharedDays`). Connections themselves wait for the 1st of the
 month, so once there are 28 the note gives that date instead.
 
-**What is new.** The latest recap until it or Insights was opened, and each shown connection
-until it or Insights was opened. The Home card has no dismiss button: it also ends 14 calendar days
+**What is new.** The latest recap until it was opened itself (visiting Insights is not enough),
+and each shown connection until it or Insights was opened. The Home card has no dismiss button: it also ends 14 calendar days
 after it first showed. Recap and connections are worked out after Home's first frame
 (`warmUp`), never before it.
 

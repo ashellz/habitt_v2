@@ -4398,6 +4398,13 @@ class AppLocalizationsBs extends AppLocalizations {
       'Ovaj uređaj je uklonjen iz Habitt Synca';
 
   @override
+  String get habittSyncOfferTitle => 'Uključiti Habitt Sync?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Tvoj račun ima sinhronizirane navike. Uključi Habitt Sync da ih dobiješ na ovom uređaju.';
+
+  @override
   String get habittSyncSwitch => 'Promijeni opciju sinhronizacije';
 
   @override
@@ -4678,11 +4685,6 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String insightsFirstRecap(String date) {
     return 'Tvoj prvi pregled stiže $date';
-  }
-
-  @override
-  String insightsNextRecap(String date) {
-    return 'Tvoj sljedeći pregled stiže $date';
   }
 
   @override
@@ -5281,6 +5283,10 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'I sigurnosna kopija na Google Driveu prestaje. Sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Habitt Plus se isključuje na ovom uređaju. Prijavi se ponovo ili vrati kupovinu da ga ponovo dobiješ.';
 
   @override
   String get iCloudStillOnTitle => 'iCloud sinhronizacija je još uključena';

@@ -343,8 +343,8 @@ class InsightsProvider extends ChangeNotifier {
   /// How long changes have to stop before the results are dropped.
   static const Duration settleTime = Duration(milliseconds: 400);
 
-  /// The "New" tags on Calendar, for people with Plus: on the recap, and on
-  /// the way into Insights.
+  /// The "New" tags, for people with Plus: [hasNews] on the way into Insights
+  /// from Calendar, [hasNewRecap] on the recap inside it.
   bool get hasNewRecap => hasPlus && _recapIsNew;
   bool get hasNewConnections => hasPlus && _newConnections.isNotEmpty;
   bool get hasNews => hasNewRecap || hasNewConnections;
@@ -384,11 +384,10 @@ class InsightsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Opening Insights: the current recap and connections are no longer new.
-  void markAllSeen() {
-    final hadNews = _recapIsNew || _newConnections.isNotEmpty;
-    final period = recaps.latest;
-    if (period != null) store.markRecapSeen(period.key);
+  /// Opening Insights: its connections are no longer new. The recap stays new
+  /// until it is opened itself ([markRecapSeen]).
+  void markConnectionsSeen() {
+    final hadNews = _newConnections.isNotEmpty;
     store.markConnectionsSeen(
       connections.connections.take(maxShownConnections).map((c) => c.pairKey),
     );

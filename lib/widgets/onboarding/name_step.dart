@@ -5,11 +5,11 @@ import 'package:habitt/widgets/default/new_default_text_field.dart';
 import 'package:habitt/widgets/onboarding/onboarding_scaffold.dart';
 import 'package:provider/provider.dart';
 
-/// What to greet the user with. Only kept on the device.
+/// What to greet the user with. Without one the app says "Guest".
 class NameStep extends StatefulWidget {
   const NameStep({super.key, required this.onDone});
 
-  /// Null when skipped.
+  /// Null when skipped or left empty.
   final ValueChanged<String?> onDone;
 
   @override
@@ -27,7 +27,7 @@ class _NameStepState extends State<NameStep> {
 
   void _submit() {
     final name = _name.text.trim();
-    if (name.isNotEmpty) widget.onDone(name);
+    widget.onDone(name.isEmpty ? null : name);
   }
 
   @override
@@ -41,7 +41,7 @@ class _NameStepState extends State<NameStep> {
       title: loc.onboardingNameTitle,
       subtitle: loc.onboardingNameSubtitle,
       primaryLabel: loc.next,
-      onPrimary: _name.text.trim().isEmpty ? null : _submit,
+      onPrimary: _submit,
       secondaryLabel: loc.skip,
       onSecondary: () => widget.onDone(null),
       children: [
@@ -58,7 +58,6 @@ class _NameStepState extends State<NameStep> {
           textCapitalization: TextCapitalization.words,
           autofillHints: const [AutofillHints.givenName],
           textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: 12),

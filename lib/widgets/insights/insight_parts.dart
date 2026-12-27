@@ -591,12 +591,15 @@ class NewTag extends StatelessWidget {
   const NewTag({super.key});
 
   @override
-  Widget build(BuildContext context) => _Tag(
-    color: context.watch<ColorProvider>().main,
-    textColor: Colors.white,
-    text: AppLocalizations.of(context)!.insightsNew,
-    locked: false,
-  );
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    return _Tag(
+      color: cp.main,
+      textColor: cp.isDark ? Colors.black : Colors.white,
+      text: AppLocalizations.of(context)!.insightsNew,
+      locked: false,
+    );
+  }
 }
 
 /// White tag on a [LoudCard].

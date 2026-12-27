@@ -2138,6 +2138,8 @@
   "habittSyncRemoveTitle": "Remove {device}?",
   "habittSyncRemoveDesc": "It stops syncing. The habits on it stay.",
   "habittSyncRemovedNotice": "This device was removed from Habitt Sync",
+  "habittSyncOfferTitle": "Turn on Habitt Sync?",
+  "habittSyncOfferDesc": "Your account has synced habits. Turn on Habitt Sync to get them on this device.",
   "habittSyncSwitch": "Switch sync option",
   "habittSyncSwitchDesc": "Only one can be on. Habitt Sync turns off on this device when you connect another one.",
   "habittSyncSwitchTitle": "Switch to Habitt Sync?",
@@ -2285,7 +2287,6 @@
   "insightsPastRecaps": "Past recaps",
   "insightsNothingLogged": "Nothing logged",
   "insightsFirstRecap": "Your first recap comes on {date}",
-  "insightsNextRecap": "Your next recap comes on {date}",
   "insightsFirstRecapText": "It sums up {period}: your habit of the month, longest streak, perfect days and more.",
   "insightsNoRecap": "No recap for {period}",
   "insightsNoRecapText": "Nothing was logged, so there's nothing to sum up. The next one comes on {date}.",
@@ -2636,13 +2637,6 @@
     "description": "Under the name of a month in which the app wasn't used"
   },
   "@insightsFirstRecap": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@insightsNextRecap": {
     "placeholders": {
       "date": {
         "type": "String"
@@ -3229,6 +3223,7 @@
     "description": "Warning before logging out while Habitt Sync is on"
   },
   "logOutStopsDrive": "Google Drive backup stops too. The backups in your Drive stay.",
+  "logOutStopsPlus": "Habitt Plus turns off on this device. Log in again or restore your purchase to get it back.",
   "@logOutStopsDrive": {
     "description": "Warning before logging out while Google Drive backup is on"
   },

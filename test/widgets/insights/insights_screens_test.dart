@@ -159,7 +159,8 @@ void main() {
       ].map((t) => _top(tester, t));
       expect(tops, orderedEquals([...tops]..sort()));
       expect(find.text('Based on June to November'), findsOneWidget);
-      expect(app.insights.hasNews, isFalse);
+      expect(app.insights.hasNewConnections, isFalse);
+      expect(app.insights.hasNewRecap, isTrue);
     });
 
     testWidgets('an unused month does not open, a used one does', (

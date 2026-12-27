@@ -8,11 +8,19 @@ import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_widget.dart';
 import 'package:provider/provider.dart';
 
-/// Demo cards on the accent background over a white sheet with the promise.
-class WelcomeStep extends StatelessWidget {
+/// Demo cards to try on the accent background, over a white sheet with the
+/// promise. Nothing done to them is saved.
+class WelcomeStep extends StatefulWidget {
   const WelcomeStep({super.key, required this.onStart});
 
   final VoidCallback onStart;
+
+  @override
+  State<WelcomeStep> createState() => _WelcomeStepState();
+}
+
+class _WelcomeStepState extends State<WelcomeStep> {
+  List<Habit>? _habits;
 
   List<Habit> _demoHabits(AppLocalizations loc) => [
     Habit(
@@ -46,6 +54,7 @@ class WelcomeStep extends StatelessWidget {
       categoryId: 1,
       duration: 30 * 60,
       trackingType: HabitTrackingType.duration,
+      streak: 2,
     ),
   ];
 
@@ -53,12 +62,13 @@ class WelcomeStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
+    final habits = _habits ??= _demoHabits(loc);
 
     return Scaffold(
       backgroundColor: cp.main,
       body: Column(
         children: [
-          // the cards are decoration, they shrink on short screens
+          // they shrink on short screens
           Expanded(
             child: SafeArea(
               bottom: false,
@@ -67,32 +77,29 @@ class WelcomeStep extends StatelessWidget {
                   horizontal: 16,
                   vertical: 16,
                 ),
-                child: IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: SizedBox(
-                        width: MediaQuery.sizeOf(context).width - 32,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 12,
-                          children: [
-                            for (final habit in _demoHabits(loc))
-                              // the completed tint is see-through, on the
-                              // accent it needs the app background behind it
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: cp.bg,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: NewHabitWidget(
-                                  habit: habit,
-                                  isDemo: true,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: MediaQuery.sizeOf(context).width - 32,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 12,
+                      children: [
+                        for (final habit in habits)
+                          // the completed tint is see-through, on the
+                          // accent it needs the app background behind it
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: cp.bg,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: NewHabitWidget(
+                              habit: habit,
+                              isDemo: true,
+                              onDemoChanged: () => setState(() {}),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -135,7 +142,7 @@ class WelcomeStep extends StatelessWidget {
                 NewDefaultButton.primary(
                   width: double.infinity,
                   label: loc.getStarted,
-                  onPressed: onStart,
+                  onPressed: widget.onStart,
                 ),
               ],
             ),

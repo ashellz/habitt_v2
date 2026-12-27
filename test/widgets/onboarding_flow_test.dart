@@ -58,6 +58,34 @@ void main() {
     await text(tester, 'Remind me');
   }
 
+  testWidgets('the welcome cards can be tried, and nothing is saved', (
+    tester,
+  ) async {
+    await start(tester);
+    await text(tester, 'Next');
+    final controls = find.byType(NewHabitProgress);
+    Habit demo(int i) => tester.widget<NewHabitProgress>(controls.at(i)).habit;
+
+    // complete and take back
+    await tester.longPress(controls.at(2));
+    await harness.settle(tester);
+    expect(demo(2).completed, isTrue);
+    expect(find.text('3'), findsOneWidget, reason: 'the streak counts today');
+    await tester.longPress(controls.at(2));
+    await harness.settle(tester);
+    expect(demo(2).completed, isFalse);
+    expect(find.text('2'), findsOneWidget);
+
+    // log progress
+    await tap(tester, controls.at(1));
+    await tap(tester, find.byKey(const Key('stepperValue')));
+    await tester.enterText(find.byType(EditableText), '10');
+    await text(tester, 'Log');
+    expect(demo(1).amountCompleted, 10);
+    expect(demo(1).completed, isTrue);
+    expect(harness.habitBox.values, isEmpty);
+  });
+
   testWidgets('the steps slide while the progress bar stays put', (
     tester,
   ) async {
@@ -237,7 +265,8 @@ void main() {
     await text(tester, 'None of these');
     expect(harness.liveHabits, hasLength(2));
     await text(tester, 'Not yet');
-    await text(tester, 'Skip');
+    // left empty, the app calls the user "Guest"
+    await text(tester, 'Next');
     expect(harness.prefs.getString('name'), isNull);
     expect(finished, 1);
   });

@@ -91,6 +91,7 @@ extension _HabittSync on BackupProvider {
     engine.register = () => _registerDevice(engine, bundle.dk);
     _engine = engine;
     _engineKey = SecretKey(bundle.dk);
+    _followLinkedDevices(engine);
     _habittSyncEnded = prefs.getBool(_endedPref) ?? false;
     _hasLocalChanges = true;
     final state = engine.state;
@@ -104,9 +105,30 @@ extension _HabittSync on BackupProvider {
     await performSync();
   }
 
+  /// Keeps the Health device list to the devices still linked.
+  void _followLinkedDevices(HabittSyncEngine engine) {
+    final devices = _syncDevices;
+    if (devices == null) return;
+    _linkedDevices?.cancel();
+    _linkedDevices = engine.store.watchDevices(confirmedOnly: true).listen(
+      (remote) {
+        // without this device in it, it isn't the whole list yet
+        if (!remote.any((d) => d.id == engine.deviceId)) return;
+        devices.setLinked({for (final d in remote) d.id}).ignore();
+      },
+      onError:
+          (Object e) => debugPrint(
+            '[HABITT_SYNC] watching devices failed: ${e.runtimeType}',
+          ),
+    );
+  }
+
   void _stopHabittSync() {
     final engine = _engine;
     if (engine == null) return;
+    _linkedDevices?.cancel();
+    _linkedDevices = null;
+    _syncDevices?.setLinked(null).ignore();
     engine.unwatch();
     _engine = null;
     _engineKey = null;

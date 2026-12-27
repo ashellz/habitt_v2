@@ -165,8 +165,12 @@ void main() {
       expect(connection.connection, isNotNull);
       // dismissing is not reading: the Calendar still calls it new
       expect(p.hasNews, isTrue);
-      p.markAllSeen();
+      p.markConnectionsSeen();
       expect(p.homeNews(freeCardAllowed: true), isNull);
+      // visiting Insights doesn't open the recap
+      expect(p.hasNewRecap, isTrue);
+      expect(p.hasNewConnections, isFalse);
+      p.markRecapSeen(recap.recap!.period);
       expect(p.hasNews, isFalse);
     });
 

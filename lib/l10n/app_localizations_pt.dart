@@ -4426,6 +4426,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este dispositivo foi removido do Habitt Sync';
 
   @override
+  String get habittSyncOfferTitle => 'Ativar o Habitt Sync?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Sua conta tem hábitos sincronizados. Ative o Habitt Sync para recebê-los neste dispositivo.';
+
+  @override
   String get habittSyncSwitch => 'Trocar opção de sincronização';
 
   @override
@@ -4702,11 +4709,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String insightsFirstRecap(String date) {
     return 'Seu primeiro resumo chega em $date';
-  }
-
-  @override
-  String insightsNextRecap(String date) {
-    return 'Seu próximo resumo chega em $date';
   }
 
   @override
@@ -5302,6 +5304,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get logOutStopsDrive =>
       'O backup do Google Drive também para. Os backups no seu Drive permanecem.';
+
+  @override
+  String get logOutStopsPlus =>
+      'O Habitt Plus é desativado neste dispositivo. Entre novamente ou restaure sua compra para recuperá-lo.';
 
   @override
   String get iCloudStillOnTitle =>

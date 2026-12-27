@@ -7363,6 +7363,18 @@ abstract class AppLocalizations {
   /// **'This device was removed from Habitt Sync'**
   String get habittSyncRemovedNotice;
 
+  /// No description provided for @habittSyncOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Habitt Sync?'**
+  String get habittSyncOfferTitle;
+
+  /// No description provided for @habittSyncOfferDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has synced habits. Turn on Habitt Sync to get them on this device.'**
+  String get habittSyncOfferDesc;
+
   /// Button and title: choose between Habitt Sync, Google Drive and iCloud
   ///
   /// In en, this message translates to:
@@ -7746,12 +7758,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your first recap comes on {date}'**
   String insightsFirstRecap(String date);
-
-  /// No description provided for @insightsNextRecap.
-  ///
-  /// In en, this message translates to:
-  /// **'Your next recap comes on {date}'**
-  String insightsNextRecap(String date);
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
   ///
@@ -8676,6 +8682,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google Drive backup stops too. The backups in your Drive stay.'**
   String get logOutStopsDrive;
+
+  /// No description provided for @logOutStopsPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Plus turns off on this device. Log in again or restore your purchase to get it back.'**
+  String get logOutStopsPlus;
 
   /// Title of a question right after logging out or deleting the account
   ///

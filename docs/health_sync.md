@@ -305,6 +305,10 @@ share one Apple ID, so one Apple Health already.
   holds every phone syncing the account and the pick; it travels inside Drive
   backups and deltas (`backup_system.md` § "Device List" has the format, merge
   and cost). Only iOS / Android list themselves.
+  With Habitt Sync, only devices still linked to the account count
+  (`SyncDevicesProvider.setLinked`, from Habitt Sync's own device list), so a
+  removed or logged-out phone leaves the picker and stops being the reader, even
+  though older synced data still names it.
 - **Who reads:** the picked device while it's listed; with no pick, the device
   that has had the app longest (earliest install time, then id), skipping
   devices whose entry says Health isn't available there (`healthAvailable ==

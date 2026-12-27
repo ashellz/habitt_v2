@@ -2,7 +2,7 @@
 
 Habitt Sync keeps a user's devices in sync within a few seconds while the app is open. Habits stay end-to-end encrypted: Habitt and Google can't read them. It needs a Habitt account (Google, Apple, or email + password) and is the third option next to Google Drive and iCloud backup, which work as before (see [`backup_system.md`](backup_system.md)).
 
-The account is separate from the sync: logging in turns nothing on (`HabittSyncProvider.logIn`), `turnOn` starts Habitt Sync for the account, and disconnecting or switching to Drive or iCloud keeps the login (`account`). Log out and Delete account are only in the profile sheet (`lib/services/account_actions.dart`); see [`backup_system.md`](backup_system.md) § "Drive and the Account".
+The account is separate from the sync: logging in turns nothing on (`HabittSyncProvider.logIn`), `turnOn` starts Habitt Sync for the account, and disconnecting or switching to Drive or iCloud keeps the login (`account`). After logging in from the profile, the sheet after buying Plus or the paywall, an account that has a vault and Plus is asked once whether to turn it on here (`offerHabittSync`); with Drive or iCloud on, that is the switch question. Log out and Delete account are only in the profile sheet (`lib/services/account_actions.dart`); see [`backup_system.md`](backup_system.md) § "Drive and the Account".
 
 Decisions and phase notes live in `openspec/changes/add-habitt-sync/` (`design.md` wins over `realtime_sync_plan.md`, the original plan). Owner tasks (consoles, stores, legal) are in ClickUp, list "Habitt".
 
@@ -87,3 +87,7 @@ Undecryptable changes are skipped and never deleted. Offline is an error with "L
 ## Testing
 
 `flutter test test/providers/habitt_sync_two_devices_test.dart` (two simulated devices), `test/services/` for crypto/pairing, and `cd functions && npm test` for rules and functions (Firebase emulator). The manual two-phone checklist is in `design.md` ("Trying the sync on two phones").
+
+## Linked devices and Health
+
+While Habitt Sync runs, `BackupProvider._followLinkedDevices` watches `users/{uid}/devices` (server-confirmed lists only) and hands the ids to `SyncDevicesProvider.setLinked`, which leaves every other device out of "Health sync from". The ids are kept on the device for offline starts and dropped when sync stops. See [`health_sync.md`](health_sync.md).
