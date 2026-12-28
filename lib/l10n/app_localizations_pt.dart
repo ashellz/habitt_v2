@@ -4663,12 +4663,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Ocultar conexão';
-
-  @override
-  String get insightsShowHidden => 'Mostrar ocultos';
-
-  @override
   String get insightsYourDays => 'Seus dias';
 
   @override
@@ -4883,9 +4877,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insightsSeeAll => 'Ver tudo';
-
-  @override
-  String get insightsHideText => 'Você pode exibi-la novamente em Insights.';
 
   @override
   String insightsSoFar(String period) {

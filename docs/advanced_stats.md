@@ -25,7 +25,7 @@ With the flag off nothing is registered, calculated or shown.
 | `lib/services/insights/insight_recap.dart` | Month and year recaps, the past recaps list |
 | `lib/services/insights/insight_forecast.dart` | Month range and next streak milestone |
 | `lib/services/insights/insight_bounce_back.dart` | Coming back after a miss |
-| `lib/services/insights/insights_store.dart` | Seen, dismissed and hidden flags (SharedPreferences) |
+| `lib/services/insights/insights_store.dart` | Seen and dismissed flags (SharedPreferences) |
 | `lib/providers/insights_provider.dart` | Lazy results, cache, what is new, access |
 | `lib/pages/insights/`, `lib/widgets/insights/` | Screens |
 
@@ -124,7 +124,7 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A flat card with a chevron; pressing it opens it. The support banner waits meanwhile |
 | Calendar, under the title | `InsightsCalendarCard` | One flat **Insights** row with a chevron, which opens Insights. "New" while the latest recap is unopened or a shown connection unseen (Plus only). No recap card here |
-| Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
+| Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none. **See all** opens Insights, also without Plus; the unlock button goes to the paywall |
 | Insights | `InsightsPage` | Latest recap ("New" until opened), connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
 
 `InsightsProvider` is only registered with the flag on. The entry points read it as
@@ -149,18 +149,23 @@ Insights are part of [Habitt Plus](habitt_plus.md). `InsightsProvider` listens t
 donated" switch does not unlock it.
 
 Without Plus, Insights and the recap page look like the unlocked ones, with a `LockedSheet`
-pinned to the bottom (`PinnedSheetLayout`): what Plus adds, "Unlock with Plus" (the paywall)
-and "Not now" (back). The page scrolls behind it.
+pinned to the bottom (`PinnedSheetLayout`): what Plus adds and "Unlock with Plus" (the paywall).
+The page scrolls behind it; the back button leaves.
 
 - **Real:** the recap card on Insights and, on the recap page, how much was completed and the
   completion rate.
 - **Placeholders:** everything else (`PlaceholderBar`, announced as locked through
   `LockedValue`). Dots, bars, chart heights and calendar colours are fixed in code and the
-  same for everyone, never taken from the user's data.
+  same for everyone, never taken from the user's data. Locked calendars use shades of grey,
+  so they read as data without the accent.
+- Insights shows two placeholder connections. They open nothing, so they have no chevron,
+  unlike a real `ConnectionCard`.
 - Every section stands there, also before it has a result for this user: it will have one.
   Past recaps and the recap arrows stay for Plus.
 
-Shuffling emojis (`lockedIcons`) are always three: the user's own habits, filled up with
+Where several shuffle side by side (the sheet's three habits, the placeholder
+connections) they draw from `lockedPool` (eight different emojis) so no two show the same
+one at once. Elsewhere shuffling emojis (`lockedIcons`) are always three: the user's own habits, filled up with
 `fallbackIcons`. The habit a section hides never comes first, which is all that shows with
 reduced motion. The Home card and habit details keep their own `recapTeaser` and
 `partnerTeaser`, which follow the same rule. The glow and the shuffle stop when animations
@@ -169,12 +174,6 @@ are off.
 The Home card then only announces recaps and follows the
 support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have
 it, nothing shows.
-
-## Hiding a connection
-
-**Hide connection** at the bottom of its page takes the pair out of everything: Insights,
-habit details, recaps, the Home card and the counts. Habits and logged days don't change.
-**Show hidden** in the Connections section of Insights brings all of them back.
 
 ## Local state
 
@@ -186,4 +185,3 @@ SharedPreferences on this device only, not synced and not in backups:
 | `insights_connections_seen` | connections seen |
 | `insights_cards_closed` | Home cards opened (or dismissed, while the card had an X) |
 | `insights_card_first_shown` | when each Home card first showed |
-| `insights_hidden_pairs` | connections hidden with Hide connection |

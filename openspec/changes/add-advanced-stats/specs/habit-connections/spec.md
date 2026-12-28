@@ -51,7 +51,7 @@ A connection SHALL also pass a chance test at 1 % divided by the number of compa
 - **THEN** none of them is shown as a connection
 
 ### Requirement: Checked once a month
-Connections SHALL change only when a new month starts, when past days are edited, or when a habit is changed, deleted or hidden.
+Connections SHALL change only when a new month starts, when past days are edited, or when a habit is changed or deleted.
 
 #### Scenario: Within a month
 - **WHEN** the user logs habits on 10 November
@@ -81,14 +81,3 @@ Tapping a connection SHALL open a page with both rates and the days behind them,
 #### Scenario: Too few days in a month
 - **WHEN** a month has no shared day without Walk
 - **THEN** that bar is left out instead of showing 0 %
-
-### Requirement: Hide a connection
-The user SHALL be able to hide a connection from its page, and to bring hidden ones back from Insights.
-
-#### Scenario: Hidden
-- **WHEN** the user hides Walk and Read
-- **THEN** the pair disappears from Insights, habit details and new recaps on this device, and the next largest connection takes its place
-
-#### Scenario: Restored
-- **WHEN** the user chooses to show hidden connections
-- **THEN** the pair can show again

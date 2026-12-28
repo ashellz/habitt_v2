@@ -43,7 +43,7 @@ class ConnectionsSection extends StatelessWidget {
       padding: const EdgeInsets.only(top: 28),
       child: InsightSection(
         title: loc.insightsConnections,
-        trailing: locked ? const PlusTag() : const _SeeAll(),
+        trailing: const _SeeAll(),
         children: switch (status) {
           ConnectionStatus.found when locked => [
             InsightBox(

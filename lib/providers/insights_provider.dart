@@ -189,23 +189,13 @@ class InsightsProvider extends ChangeNotifier {
   /// Connections as they stand this month.
   ConnectionReport get connections => connectionsAt(history.today);
 
-  /// Connections as they stood when the month of [date] began, without the
-  /// hidden ones.
+  /// Connections as they stood when the month of [date] began.
   ConnectionReport connectionsAt(DateTime date) {
     final h = history;
     final end = monthStart(date);
-    final report = _connections.putIfAbsent(
+    return _connections.putIfAbsent(
       end,
       () => ConnectionAnalyzer.analyze(h, end),
-    );
-    final hidden = store.hiddenPairs;
-    if (hidden.isEmpty) return report;
-    return ConnectionReport(
-      from: report.from,
-      to: report.to,
-      connections:
-          report.connections.where((c) => !hidden.contains(c.pairKey)).toList(),
-      closestDays: report.closestDays,
     );
   }
 
@@ -217,13 +207,6 @@ class InsightsProvider extends ChangeNotifier {
     final shared = _sharedDays ??= ConnectionAnalyzer.sharedDays(h, h.today);
     if (habitId != null) return shared[habitId] ?? 0;
     return shared.values.fold(0, math.max);
-  }
-
-  /// Whether hiding a connection is why some of this month's don't show.
-  bool get hasHiddenConnections {
-    final shown = connections.connections.length;
-    return (_connections[monthStart(history.today)]?.connections.length ?? 0) >
-        shown;
   }
 
   /// Null for a habit that isn't there any more.
@@ -334,6 +317,8 @@ class InsightsProvider extends ChangeNotifier {
     '🚶',
     '🏋️',
     '🤸',
+    '🥗',
+    '😴',
   ];
 
   /// Three emojis to shuffle on a locked screen: the user's own habits, filled
@@ -362,6 +347,30 @@ class InsightsProvider extends ChangeNotifier {
       ...chosen.where(told.contains),
     ];
   }
+
+  /// Eight different emojis for locked screens that show several at once:
+  /// the user's own habits, filled up with [fallbackIcons]. The habits in
+  /// [answers] go last.
+  List<String> lockedPool({Set<int> answers = const {}}) {
+    final told = {
+      for (final id in answers)
+        if (history.habits[id] case final h?) TextIcon.shown(h.iconPath),
+    };
+    final mine = _emojis();
+    final own = [
+      ...mine.where((e) => !told.contains(e)),
+      ...mine.where(told.contains),
+    ].take(_poolSize);
+    return {
+      ...own.where((e) => !told.contains(e)),
+      ...fallbackIcons
+          .where((e) => !mine.contains(e))
+          .take(math.max(0, _poolSize - own.length)),
+      ...own.where(told.contains),
+    }.toList();
+  }
+
+  static const int _poolSize = 8;
 
   // ─── News ─────────────────────────────────────────────────
 
@@ -440,16 +449,6 @@ class InsightsProvider extends ChangeNotifier {
   void markConnectionSeen(HabitConnection connection) {
     if (store.connectionSeen(connection.pairKey)) return;
     store.markConnectionsSeen([connection.pairKey]);
-    notifyListeners();
-  }
-
-  void hideConnection(HabitConnection connection) {
-    store.hidePair(connection.pairKey);
-    notifyListeners();
-  }
-
-  void showHiddenConnections() {
-    store.showAllPairs();
     notifyListeners();
   }
 }

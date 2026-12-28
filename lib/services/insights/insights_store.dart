@@ -11,7 +11,6 @@ class InsightsStore {
   static const String _kConnectionsSeen = 'insights_connections_seen';
   static const String _kCardsClosed = 'insights_cards_closed';
   static const String _kCardFirstShown = 'insights_card_first_shown';
-  static const String _kHiddenPairs = 'insights_hidden_pairs';
 
   /// A Home card nobody reacts to goes away after this many days.
   static const int cardDays = 14;
@@ -88,10 +87,4 @@ class InsightsStore {
   }
 
   // ─── Hidden connections ───────────────────────────────────
-
-  Set<String> get hiddenPairs => _set(_kHiddenPairs);
-
-  void hidePair(String pairKey) => _add(_kHiddenPairs, [pairKey]);
-
-  void showAllPairs() => _prefs.remove(_kHiddenPairs);
 }

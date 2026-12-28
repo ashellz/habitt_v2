@@ -7,6 +7,7 @@ import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:provider/provider.dart';
 
 int percentOf(double rate) => (rate * 100).round();
@@ -121,6 +122,7 @@ class ConnectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, context.watch<InsightsProvider>());
     final first = text.habit(connection.withId);
@@ -144,6 +146,8 @@ class ConnectionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 12),
+              CardChevron(color: cp.text),
             ],
           ),
           WithWithoutBars(habit: first, counts: connection.counts),

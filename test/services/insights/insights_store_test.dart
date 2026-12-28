@@ -52,11 +52,4 @@ void main() {
     now = DateTime(2026, 12, 20);
     expect(store.cardAllowed('recap:2026-11'), isFalse);
   });
-
-  test('pairs can be hidden and brought back', () {
-    store.hidePair('1-2');
-    expect(store.hiddenPairs, {'1-2'});
-    store.showAllPairs();
-    expect(store.hiddenPairs, isEmpty);
-  });
 }

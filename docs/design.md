@@ -194,9 +194,10 @@ Every screen that shows data needs all of these designed:
   blur invented numbers.
 - A locked screen (Insights, recap) is the unlocked layout with grey placeholder bars of
   fixed shapes, and one `LockedSheet` pinned to the bottom: title, one line, three features,
-  unlock, "Not now". It is frosted glass with a slow blue and green glow and three habits
+  unlock (open padlock). No "Not now": the back button leaves. It is frosted glass with a slow blue and green glow and three habits
   linked on its top edge, and the page blurs more the closer it gets. This is the one
   exception to flat surfaces besides the nav bar and the round button.
+- A card that opens something has a chevron; a locked placeholder opens nothing and has none.
 - One lock per section, not one per row. The paywall opens only on a tap (and once at the end
   of onboarding). In a picker each locked choice carries a small lock instead, and what is in
   use is never locked.

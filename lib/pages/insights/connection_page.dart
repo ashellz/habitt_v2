@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
-import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
@@ -103,26 +101,6 @@ class _ConnectionPageState extends State<ConnectionPage> {
             ),
           ),
           style: TextStyle(color: insightGrey(cp), fontSize: 14, height: 1.35),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            NewDefaultButton.secondary(
-              label: loc.insightsHide,
-              prefix: SvgPicture.asset(
-                insightIcon('eye-shut'),
-                width: 20,
-                height: 20,
-                colorFilter: ColorFilter.mode(cp.text, BlendMode.srcIn),
-              ),
-              onPressed: () {
-                insights.hideConnection(c);
-                Navigator.of(context).pop();
-              },
-            ),
-            InsightCaption(loc.insightsHideText, textAlign: TextAlign.center),
-          ],
         ),
       ],
     );

@@ -4676,12 +4676,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Verbindung ausblenden';
-
-  @override
-  String get insightsShowHidden => 'Ausgeblendete zeigen';
-
-  @override
   String get insightsYourDays => 'Deine Tage';
 
   @override
@@ -4896,9 +4890,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insightsSeeAll => 'Alle ansehen';
-
-  @override
-  String get insightsHideText => 'Du kannst sie in Einblicke wieder anzeigen.';
 
   @override
   String insightsSoFar(String period) {
