@@ -96,6 +96,8 @@ Stored as a JSON string under the key `habitt_snapshot`.
     "line": "Keep it up!",        // one encouragement pick per day; dormant → start-a-streak invite
     "week": [{ "label": "W", "s": "perfect", "p": 1.0 }]  // 7 entries ending this day;
                                   // s: perfect | partial | miss | none | today, p: day progress
+                                  // partial = a past day that isn't perfect but has progress (the
+                                  // streak may still count it as a miss); miss = none at all (dot)
   },
   "upNext": {                     // what Up next shows while that part of day is current
     "morning":   { "label": "Morning", "icon": "morning", "habits": [1, 5, 9] },

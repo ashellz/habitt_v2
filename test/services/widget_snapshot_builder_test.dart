@@ -47,6 +47,7 @@ Map<String, dynamic> _build({
   List<Habit>? today,
   List<Habit>? tomorrow,
   Map<DateTime, DayCompletionStatus>? statuses,
+  Map<DateTime, double> dayProgress = const {},
   int streak = 12,
   int tailMisses = 0,
   String locale = 'en',
@@ -66,7 +67,7 @@ Map<String, dynamic> _build({
               _today.subtract(Duration(days: i)): DayCompletionStatus.perfect,
             _today: classifyDayStatus(todayHabits),
           },
-      dayProgress: const {},
+      dayProgress: dayProgress,
       streak: streak,
       tailMisses: tailMisses,
       loc: lookupAppLocalizations(Locale(locale)),
@@ -277,6 +278,23 @@ void main() {
         'today',
       ]);
       expect(week.last['label'], 'T'); // Tuesday
+    });
+
+    test('a missed day with some progress shows it instead of a dot', () {
+      final some = _today.subtract(const Duration(days: 2));
+      final nothing = _today.subtract(const Duration(days: 1));
+      final snap = _build(
+        today: [_habit(1, 'A')],
+        statuses: {
+          some: DayCompletionStatus.miss,
+          nothing: DayCompletionStatus.miss,
+        },
+        dayProgress: {some: 0.5, nothing: 0},
+      );
+      final week = snap['today']['streak']['week'] as List;
+      expect(week[4]['s'], 'partial');
+      expect(week[4]['p'], 0.5);
+      expect(week[5]['s'], 'miss');
     });
   });
 
