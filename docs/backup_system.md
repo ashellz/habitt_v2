@@ -331,7 +331,7 @@ Changes upload 5 s after the last one, and other devices' changes are checked ev
 
 **Only one sync runs at a time.** `performSync` sets `_activeRun` (a `_SyncRun`) before its first `await` and clears it when the run ends. `syncState` only becomes `syncing` after `NewDayGate.readyForSync()`, `_ensureKeySync()` (a network call) and `_getKey()`, so on its own it left a gap: two syncs asked for together (launch / resume plus the periodic timer or a debounced upload) both got through and ran the whole cycle twice: double merges, each one's `_onSyncSuccess` flipping the state to `success` while the other still ran, one clearing the applied-delta tracking under the other, and both optimizing over the one shared counter (which went negative). A `performSync` called while another runs (`_isSyncBusy`: `_activeRun` set or `syncState == syncing`) is dropped; nothing is lost, since the running sync's cursor is its own start time, so the next sync still picks up anything changed after it started. A dropped `uploadOnly` sets `_uploadRequestedDuringSync`, and `scheduleAutoSync()` is called once the running sync ends, so a change made mid-sync goes up within the debounce delay rather than at the next periodic sync. The periodic timer and the user-started cloud replace paths (`replaceFromBackupFile`, `confirmReplace`, `confirmUploadMine`) check `_isSyncBusy` too. `confirmReplace` also takes `_activeRun` itself before its key sync: it only turns `syncing` after that network call, and a sync starting in between would have run alongside the replace (wiping local data while the sync merged into it or uploaded from it). The other two turn `syncing` right after the check.
 
-**Abandoning a sync.** `_abandonRun` (called by the new-day check, see Day Merge) marks the run abandoned, releases `_activeRun`, and fails the sync (`error`, `lastError` "Sync stopped: no progress", backoff, progress reset). The stuck call may still return later, so the sync body runs in a zone carrying its `_SyncRun` (`runZoned` in `performSync`), and `_ensureRunActive()` throws `_SyncAbandoned` from an abandoned run at its checkpoints: every `_adapter` access, the start of `_mergeBackupData` and `_onSyncSuccess`, after the key sync and key read in `_performSync`, and before `_clearAllDeltaFiles` clears the applied-delta tracking. `_performSync`'s catch returns quietly for it. So an abandoned sync can't merge, touch the cloud, move the cursor or change the sync state; `performSync` itself returns as soon as its run is abandoned (`_SyncRun.gaveUp`), so a caller awaiting it (the **Back up now** spinner, the resume handler) isn't left waiting on the stuck call, and its `finally` only releases the lock when it still holds it.
+**Abandoning a sync.** `_abandonRun` (called by the new-day check, see Day Merge) marks the run abandoned, releases `_activeRun`, and fails the sync (`error`, `lastError` "Sync stopped: no progress", backoff, progress reset). The stuck call may still return later, so the sync body runs in a zone carrying its `_SyncRun` (`runZoned` in `performSync`), and `_ensureRunActive()` throws `_SyncAbandoned` from an abandoned run at its checkpoints: every `_adapter` access, the start of `_mergeBackupData` and `_onSyncSuccess`, after the key sync and key read in `_performSync`, and before `_deleteMergedDeltas` updates the applied-delta tracking. `_performSync`'s catch returns quietly for it. So an abandoned sync can't merge, touch the cloud, move the cursor or change the sync state; `performSync` itself returns as soon as its run is abandoned (`_SyncRun.gaveUp`), so a caller awaiting it (the **Back up now** spinner, the resume handler) isn't left waiting on the stuck call, and its `finally` only releases the lock when it still holds it.
 
 Every `performSync` goes through `NewDayGate.readyForSync()` first (see Day Merge): it waits for, or runs, a due new-day check, and is skipped if the check is due and nothing has registered it yet.
 
@@ -392,17 +392,20 @@ performSync(force, mode)
 │
 ├─ force=true OR _lastSyncTime=null
 │   └─ _fullSyncPath()
-│       ├─ Download latest full backup from Drive
-│       ├─ Merge into local Hive DB
+│       ├─ List all delta files
+│       ├─ Not forced, last backup from this device, no deltas → stop
+│       ├─ Download latest full backup, merge into local Hive DB
+│       ├─ Download and merge every listed delta
 │       ├─ Re-upload entire DB as new full backup
-│       └─ Delete all delta files, reset applied-delta set
+│       └─ Delete the deltas merged above, nothing else
 │
 └─ Incremental path
     ├─ _ensureKeySync()
     ├─ Check if Drive has a newer full backup (compaction recovery)
     │   └─ If yes → _fullSyncPath()
     ├─ _downloadAndApplyPendingDeltas()
-    │   ├─ Drive query filtered by modifiedTime > _lastSyncTime − 2 min slack (server-side)
+    │   ├─ Drive query filtered by modifiedTime > _lastSyncTime − 2 min slack (server-side),
+    │   │   plus the deltas whose download failed before, however old
     │   ├─ If returned IDs == cached IDs → early return (nothing new)
     │   ├─ Skip already-applied (SharedPrefs set)
     │   ├─ Skip own device's deltas (SHORTID in filename)
@@ -413,13 +416,19 @@ performSync(force, mode)
     │   ├─ Skip if null (no changes)
     │   └─ _rotateDeltaFiles() — throttled to once per 24 h; Drive query
     │       pre-filtered by createdTime < 7-days-ago
-    └─ If delta count ≥ 20 → _compactDeltas()
-        ├─ Upload new full backup
-        ├─ Delete all delta files
-        └─ Reset applied-delta tracking
+    └─ If ≥ 20 deltas (unread ones not counted) → _fullSyncPath(force: true), as above
 ```
 
-Deleting the delta files after a full sync (`_clearAllDeltaFiles`) is what the pill shows as **Optimizing** with "N remaining": `_syncOptimizingRemaining` is set from that call's own file list and count of deleted files (clamped at 0), so it only ever counts down to 0.
+### Which deltas a full sync deletes
+`_fullSyncPath` only deletes deltas whose changes are in the full backup it just uploaded. It used to merge the latest full backup alone and then delete every delta, so another device's change this device hadn't applied yet disappeared from the cloud. The device that made it only sent it again when the change was newer than the start of its last sync, when that same habit or day changed again, or with its own next full backup; otherwise no other device ever got it, and it was gone if that device was lost first.
+
+- **Every listed delta is read again** (`_mergeDeltas`), including this device's own (a reinstalled app doesn't have them) and those applied before. Merging twice changes nothing, and it is the only proof a delta is in the new backup. The path runs rarely: first sync, "Back Up Now", joining, compaction.
+- **The deltas are listed before the full backup is downloaded.** If another device compacts in between, its new backup is the one downloaded, and it contains them.
+- **A delta that can't be downloaded or decrypted stays**, and its id is kept in `backup_unread_delta_ids`. A failed download is retried on every sync, also when the file is older than the cursor. One that can't be decrypted also counts as applied, so only the next full sync reads it again. Unread deltas don't count towards the 20 for compaction, which would otherwise start every cycle. They expire after 7 days like any delta.
+- **A delta uploaded meanwhile stays**, and the next sync applies it. `_deleteMergedDeltas` lists the folder again and deletes only files with the id *and* modified time that were merged: on iCloud a file's id is its path, names only go down to the minute, and a second upload within the minute replaces the first.
+- **Nothing is deleted when the upload fails** or the export returned nothing.
+
+Deleting the delta files after a full sync (`_deleteMergedDeltas`) is what the pill shows as **Optimizing** with "N remaining": `_syncOptimizingRemaining` is set from that call's own file list and count of deleted files (clamped at 0), so it only ever counts down to 0.
 
 ---
 
@@ -429,9 +438,9 @@ When the user connects Drive or iCloud for the first time (no prior sync history
 
 - **Cloud empty + local data** — full backup uploaded immediately (else branch in `connectDrive()`).
 - **Cloud has data + local data** — `RestoreChoiceDialog` is shown (`pendingRestoreDecision`), for **both** Google Drive (`connectDrive()`) and iCloud (`activateICloud()`); with an empty local DB, or an empty cloud, the dialog is skipped and `performSync(true)` runs straight away. Three choices, shown as option cards (`ChoiceOption`, shared with the Habitt Sync "Which data do you want to keep?" dialog) with **Continue** below; **Merge both** is preselected. The two that overwrite something ask for confirmation first:
-  - **Use this device** (`confirmUploadMine()`, behind `ReplaceCloudBackupDialog`, which warns the existing cloud backup is permanently deleted): the found backup is never downloaded or decrypted. `adapter.deleteAll()` removes everything in `habitt_backups/` (full backups, deltas, `metadata.meta`, Drive `key.key`), the applied-delta / last-applied-backup / last-sync cursors are cleared, `_ensureKeySync()` re-uploads the local key (Drive; iCloud's key already lives in the synced keychain), and this device's data is uploaded as a new full backup. Local data is untouched. If the upload fails after the delete, the cloud is simply empty and the next sync cycle uploads the local DB (cursor is null → full path).
+  - **Use this device** (`confirmUploadMine()`, behind `ReplaceCloudBackupDialog`, which warns the existing cloud backup is permanently deleted): the found backup is never downloaded or decrypted. `adapter.deleteAll()` removes everything in `habitt_backups/` (full backups, deltas, `metadata.meta`, Drive `key.key`), the applied-delta / unread-delta / last-applied-backup / last-sync cursors are cleared, `_ensureKeySync()` re-uploads the local key (Drive; iCloud's key already lives in the synced keychain), and this device's data is uploaded as a new full backup. Local data is untouched. If the upload fails after the delete, the cloud is simply empty and the next sync cycle uploads the local DB (cursor is null → full path).
   - **Use Google Drive / iCloud** (`confirmReplace()`, behind `OverwriteLocalDataDialog`): wipes local data and restores from the cloud (`_replaceFromCloud`). The confirmation names how recent that backup is: when the decision is raised, `_latestCloudChangeTime()` stores the newest modified time across `habitt-backup*` and `habitt-delta*` files in `restoreDecisionBackupTime` (falls back to the undated text if the listing fails).
-  - **Merge both** (`confirmMerge()`): `performSync(true)` downloads, merges, and re-uploads the entire DB, then starts the periodic sync timer so future cross-device changes are polled.
+  - **Merge both** (`confirmMerge()`): `performSync(true)` downloads and merges the full backup and every delta, re-uploads the entire DB, then starts the periodic sync timer so future cross-device changes are polled.
   - Other devices that were syncing against the replaced backup pick up the new full backup via the normal compaction-recovery check (`_checkAndApplyNewerBackup`) and merge it by timestamp.
   - iCloud previously merged silently on connect; it now asks, same as Drive.
   - **Dismissing the dialog** (it stays dismissible) leaves the choice pending: `_pendingRestoreDecision` is persisted under `backup_pending_restore_decision` (via `_setPendingRestoreDecision`), and while it is set **nothing syncs** — `performSync`, `scheduleAutoSync` and `_startPeriodicSync` all return early, and `initialize()` skips its first-sync auto-merge and the periodic timer. The dialog text says so. It is asked again on every app open (`HomePage`, after `initializationDone`, with a refreshed backup date) and whenever the user taps **Backup now** / **Sync now**. The flag is cleared by any of the three choices, by `disconnectDrive()` / `_clearLocalAuthState`, and by switching off iCloud (`deactivateICloud`, `_silentlyDeactivateICloud`); `connectDrive()` / `activateICloud()` set or clear it for the new backend.
@@ -471,8 +480,8 @@ Google Drive and the account (the Firebase session) are two things:
 
 | Failure | Behavior |
 |---|---|
-| Network error during download | Not marked applied → retried next cycle |
-| Decryption failure | Marked applied → skipped permanently (corrupted) |
+| Network error during download | Not marked applied, kept as unread → retried next cycle, never deleted by a full sync |
+| Decryption failure | Marked applied and unread → skipped by ordinary syncs, never deleted by a full sync |
 | Scope revoked | Silent sign-out + user notification |
 | Transient errors during upload | Silent failure → retried on next timer tick |
 | User disconnects mid-sync | `_onSyncSuccess` aborts (adapter null); no sync cursor persisted; overlay dismisses immediately |
@@ -560,5 +569,5 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 The system achieves low-bandwidth multi-device sync by:
 1. Uploading only changed fields (delta files) rather than the full DB on every change
 2. Resolving conflicts at the per-field level using modification timestamps
-3. Compacting automatically when deltas accumulate (≥20 files → new full backup + wipe)
+3. Compacting automatically when deltas accumulate (≥20 files → new full backup, then the deltas it contains are deleted)
 4. Skipping redundant uploads (null delta when nothing changed) and redundant downloads (skipping own device's deltas)
