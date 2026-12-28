@@ -135,7 +135,7 @@ void main() {
       final app = await InsightsApp.create();
       Map<String, Object?> support() => {
         for (final k in app.prefs.getKeys().where(
-          (k) => !k.startsWith('insights_'),
+          (k) => !k.startsWith('insights_') && !k.startsWith('user_decisions'),
         ))
           k: app.prefs.get(k),
       };

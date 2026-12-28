@@ -15,10 +15,13 @@ import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
+import 'package:habitt/services/decision_store.dart';
+import 'package:habitt/services/goal_check_in_store.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
 import 'package:habitt/services/habitt_sync/sync_access.dart';
+import 'package:habitt/services/insights/insights_store.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,8 +81,9 @@ class SyncLab {
   Future<SyncDevice> device(
     String name, {
     List<Habit> habits = const [],
+    bool knowsDecisions = true,
   }) async {
-    final device = SyncDevice._(this, name);
+    final device = SyncDevice._(this, name)..knowsDecisions = knowsDecisions;
     final today = DateTime.now().toIso8601String().split('T').first;
     device._prefs = {
       'lastNotificationSyncDate': today,
@@ -155,6 +159,11 @@ class SyncLab {
     AutoBackupService.debugDirectory = Directory(
       '${_root.path}/auto_${device.name}',
     );
+    // the devices share one SharedPreferences, so also its store
+    DecisionStore.of(prefs).onEdited =
+        device._insights == null || !device.knowsDecisions
+            ? null
+            : device.backup.scheduleAutoSync;
     device.store?.delivering = true;
     await device.settle();
   }
@@ -188,6 +197,15 @@ class SyncDevice {
   MemoryCloud drive = MemoryCloud();
   late ProfileProvider profile;
 
+  /// False: an app version that knows no decisions.
+  bool knowsDecisions = true;
+  DecisionStore? decisions;
+  InsightsStore? _insights;
+
+  /// What the user taps in Insights, and in the goal check-in with [goals].
+  InsightsStore get insights => _insights!;
+  GoalCheckInStore get goals => insights.goals;
+
   void signInAgain() =>
       firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
 
@@ -203,6 +221,9 @@ class SyncDevice {
       isReadable: (_) async => true,
     );
     await profile.load();
+    final prefs = await SharedPreferences.getInstance();
+    _insights = InsightsStore(prefs);
+    decisions = knowsDecisions ? DecisionStore.of(prefs) : null;
     backup =
         _LabBackup(this)
           ..debugSkipInitialize()
@@ -378,6 +399,7 @@ class _LabBackup extends BackupProvider {
     : super(
         syncAccess: _device.access,
         profile: _device.profile,
+        decisions: _device.decisions,
         syncDevices: _device.devices,
         auth: _device.firebase,
         openDrive: (_) => _device.drive,

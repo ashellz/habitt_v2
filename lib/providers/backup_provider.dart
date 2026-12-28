@@ -14,6 +14,7 @@ import 'package:habitt/models/backup_metadata.dart';
 import 'package:habitt/models/drive_backup_file.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/models/user_profile.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
@@ -23,6 +24,7 @@ import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
 import 'package:habitt/services/cloud_stall.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
+import 'package:habitt/services/decision_store.dart';
 import 'package:habitt/services/drive_storage_adapter.dart';
 import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
@@ -89,10 +91,24 @@ enum SyncMode {
   realtimeDelta,
 }
 
+/// The decisions of data that replaces the one here, collected until all of it
+/// was read.
+class _KeptDecisions {
+  UserDecisions? read;
+  bool hasBackup = false;
+
+  void add(BackupData data) {
+    hasBackup |= !data.isDelta;
+    final decisions = data.decisions;
+    if (decisions != null) read = read?.merge(decisions) ?? decisions;
+  }
+}
+
 class BackupProvider extends ChangeNotifier {
   BackupProvider({
     SyncDevicesProvider? syncDevices,
     ProfileProvider? profile,
+    DecisionStore? decisions,
     SyncAccess syncAccess = const SyncAccess(),
     FirebaseAuth? auth,
     CloudStorageAdapter Function(GoogleIdentity account)? openDrive,
@@ -101,12 +117,18 @@ class BackupProvider extends ChangeNotifier {
        _authOverride = auth,
        _openDrive =
            openDrive ?? ((account) => DriveStorageAdapter(account: account)),
-       _profile = profile {
+       _profile = profile,
+       _decisions = decisions {
     profile?.onEdited = scheduleAutoSync;
+    decisions?.onEdited = scheduleAutoSync;
   }
 
   /// The user's name and photo, which travel with the habits.
   final ProfileProvider? _profile;
+
+  /// What the user decided in Insights and the goal check-in, which travels
+  /// with the habits too.
+  final DecisionStore? _decisions;
 
   final FirebaseAuth? _authOverride;
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
@@ -218,7 +240,29 @@ class BackupProvider extends ChangeNotifier {
   }
 
   /// Back in the foreground. The sync that follows starts the listeners.
-  void resumeRealtime() => _inForeground = true;
+  void resumeRealtime() {
+    _inForeground = true;
+    _openedAt = DateTime.now();
+    _openingSyncDone = false;
+  }
+
+  /// When the app was last opened or came back.
+  DateTime get openedAt => _openedAt;
+  DateTime _openedAt = DateTime.now();
+  bool _openingSyncDone = false;
+
+  /// Other devices' changes haven't been looked for since the app was opened.
+  /// Always false with no sync option on.
+  bool get isOpeningSyncPending {
+    if (!isInitialized) return true;
+    if (_openingSyncDone) return false;
+    if (_engine != null) return _engine!.question == null;
+    if (_adapterRef != null) return !_pendingRestoreDecision;
+    return switch (_habittSync?.stage) {
+      HabittSyncStage.loading || HabittSyncStage.ready => true,
+      _ => false,
+    };
+  }
 
   /// Runs [action], which changes habits behind the sync's back, with no
   /// Habitt Sync run in between. [replaced]: the user chose this data, so it
@@ -710,6 +754,7 @@ class BackupProvider extends ChangeNotifier {
   }
 
   void attachHabitProvider(HabitProvider provider) {
+    if (_habitProvider == null) _tidyDecisions(provider);
     _habitProvider = provider;
     if (!_habitsAttached.isCompleted) _habitsAttached.complete();
   }
@@ -1479,6 +1524,8 @@ class BackupProvider extends ChangeNotifier {
       try {
         await _replaceFromCloud(key);
         await _onSyncSuccess();
+        // the ones that stayed because the backup has none
+        _decisions?.sendAgain();
         markRestored();
         _startPeriodicSync();
       } catch (e) {
@@ -1567,24 +1614,29 @@ class BackupProvider extends ChangeNotifier {
     // Let the habit provider reload the (now empty) state.
     await _habitProvider?.init();
 
+    final decisions = _KeptDecisions();
     // Restore the latest full backup.
     progressMessage = 'Downloading backup...';
     final backupData = await _downloadBackupFromCloud(key);
     if (backupData != null) {
       progressMessage = 'Restoring data...';
-      await _mergeBackupData(backupData);
+      await _mergeBackupData(backupData, replacing: decisions);
     }
 
     // Apply every delta file on top (all devices, all deltas).
     if (_adapter != null) {
       progressMessage = 'Applying updates...';
-      await _downloadAndApplyAllDeltas(key);
+      await _downloadAndApplyAllDeltas(key, replacing: decisions);
     }
+    _replaceDecisions(decisions);
   }
 
   /// Downloads and applies every delta file without skipping by device ID or
   /// already-applied set. Used after a full local wipe to reconstruct cloud state.
-  Future<void> _downloadAndApplyAllDeltas(SecretKey key) async {
+  Future<void> _downloadAndApplyAllDeltas(
+    SecretKey key, {
+    _KeptDecisions? replacing,
+  }) async {
     if (_adapter == null) return;
     final allFiles = await _adapter!.listFiles(nameContains: 'habitt-delta');
     if (allFiles.isEmpty) return;
@@ -1604,7 +1656,7 @@ class BackupProvider extends ChangeNotifier {
 
         final backupData = await _tryDecryptWithFallback(bytes, key);
         if (backupData != null) {
-          await _mergeBackupData(backupData);
+          await _mergeBackupData(backupData, replacing: replacing);
           applied.add(f.id);
           debugPrint('Applied delta ${f.id} (${f.name})');
         }
@@ -1674,6 +1726,10 @@ class BackupProvider extends ChangeNotifier {
         abandon: () => _abandonRun(run),
       );
       await Future.any([work, run.gaveUp]);
+      if (mode != SyncMode.uploadOnly &&
+          (_engine != null || _adapterRef != null)) {
+        _openingSyncDone = true;
+      }
     } finally {
       // a failed sync may have merged some deltas before it failed
       await _reloadAfterMerges();
@@ -2395,6 +2451,7 @@ class BackupProvider extends ChangeNotifier {
       habitProvider: _habitProvider!,
       devices: _sharesDevices ? await _syncDevices?.listForUpload() : null,
       profile: _profile?.forUpload,
+      decisions: decisionsForUpload,
     );
     if (encryptedDatabase == null) {
       _lastError = 'Failed to export database.';
@@ -2685,6 +2742,7 @@ class BackupProvider extends ChangeNotifier {
       devicesChanged:
           devices != null && _syncDevices!.changedSince(_lastSyncTime!),
       profile: _changedProfile(_lastSyncTime!),
+      decisions: _decisions?.changedSince(_lastSyncTime!),
     );
     if (bytes == null) {
       debugPrint(
@@ -2807,11 +2865,48 @@ class BackupProvider extends ChangeNotifier {
   UserProfile? _changedProfile(DateTime since) =>
       _profile?.changedSince(since) == true ? _profile!.forUpload : null;
 
+  /// Everything decided here, for a full backup or a file. Null for nothing.
+  UserDecisions? get decisionsForUpload => _decisions?.forUpload;
+
+  /// From a local file. It never undoes a newer decision.
+  void importDecisions(UserDecisions? incoming) {
+    _mergeDecisions(incoming, full: true);
+    _decisions?.sendAgain();
+  }
+
+  void _mergeDecisions(UserDecisions? incoming, {required bool full}) {
+    if (_decisions?.merge(incoming, full: full) == true) {
+      _habitProvider?.refreshNudges();
+    }
+  }
+
+  Future<void> _tidyDecisions(HabitProvider provider) async {
+    final store = _decisions;
+    if (store == null) return;
+    await provider.firstLoadDone;
+    store.tidy({for (final h in Hive.box<Habit>('habits').values) h.id});
+  }
+
+  /// The end of a restore that keeps the other side's data.
+  void _replaceDecisions(_KeptDecisions kept) {
+    final store = _decisions;
+    if (store == null) return;
+    // without the backup itself nothing here is given up
+    if (!kept.hasBackup) return _mergeDecisions(kept.read, full: false);
+    final changed = store.replace(
+      kept.read,
+      habitIds: {for (final h in Hive.box<Habit>('habits').values) h.id},
+    );
+    if (changed) _habitProvider?.refreshNudges();
+  }
+
   /// [withProfile] is false for an older backup the user picked: that brings
-  /// back habits, not an old name or photo.
+  /// back habits, not an old name or photo. With [replacing] its decisions are
+  /// only collected, for [_replaceDecisions].
   Future<void> _mergeBackupData(
     BackupData backupData, {
     bool withProfile = true,
+    _KeptDecisions? replacing,
   }) async {
     _ensureRunActive();
     if (withProfile) {
@@ -2949,6 +3044,11 @@ class BackupProvider extends ChangeNotifier {
       adoptAlways: addedHabitIds,
     );
 
+    // after the habits they are about
+    replacing == null
+        ? _mergeDecisions(backupData.decisions, full: !backupData.isDelta)
+        : replacing.add(backupData);
+
     // A light reload per merge (habit list, today's list, redraw) and the full
     // HabitProvider.init once the flow's merges are done (_reloadAfterMerges):
     // a sync can apply 20 delta files, and init per file reran its walk over
@@ -3078,6 +3178,7 @@ class BackupProvider extends ChangeNotifier {
       await _onSyncSuccess();
       // the restore moved the sync cursor past an edit not sent yet
       await _profile?.sendAgain();
+      _decisions?.sendAgain();
       markRestored();
     } catch (e) {
       await _reloadAfterMerges();
@@ -3135,6 +3236,7 @@ class BackupProvider extends ChangeNotifier {
       await _onSyncSuccess();
       // the restore moved the sync cursor past an edit not sent yet
       await _profile?.sendAgain();
+      _decisions?.sendAgain();
       markRestored();
       return true;
     } catch (e) {

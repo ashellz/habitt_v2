@@ -1,3 +1,4 @@
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_trends.dart';
 import 'package:habitt/util/date_key.dart';
@@ -35,7 +36,7 @@ class Focus {
   final FocusReason reason;
   final DateTime start;
 
-  /// When it was picked, for merging with other devices later.
+  /// When it was picked. The later one counts on every device.
   final DateTime decidedAt;
 
   /// The first day after it.
@@ -194,7 +195,7 @@ class FocusResult {
 class FocusAnalyzer {
   const FocusAnalyzer._();
 
-  static const int focusDays = 14;
+  static const int focusDays = UserDecisions.focusDays;
   static const int baselineDays = 28;
   static const int minBaselineLogged = 10;
 

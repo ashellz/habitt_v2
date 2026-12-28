@@ -11,6 +11,7 @@ import 'package:habitt/services/goal_check_in_store.dart';
 import 'package:habitt/services/goal_suggestions.dart';
 import 'package:habitt/services/lighter_day_offers.dart';
 import 'package:habitt/services/lighter_day_policy.dart';
+import 'package:habitt/util/opening_sync_wait.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/dialogs/log_progress_dialog.dart';
 import 'package:habitt/widgets/goal_check_in/goal_check_in_sheet.dart';
@@ -29,6 +30,7 @@ class GoalCheckInFlow {
 
   Timer? _debounce;
   Timer? _retry;
+  final _syncWait = OpeningSyncWait();
   bool _sheetOpen = false;
   bool _evaluating = false;
 
@@ -84,8 +86,15 @@ class GoalCheckInFlow {
     if (!_canProceed(context, isActive) || _sheetOpen || _evaluating) return;
 
     final backupProvider = context.read<BackupProvider>();
-    if (!backupProvider.isInitialized ||
-        backupProvider.syncState == SyncState.syncing) {
+    final syncing =
+        !backupProvider.isInitialized ||
+        backupProvider.syncState == SyncState.syncing;
+    final waits = _syncWait.holds(
+      syncing: syncing || backupProvider.isOpeningSyncPending,
+      opened: backupProvider.openedAt,
+      now: DateTime.now(),
+    );
+    if (syncing && waits) {
       _retryLater(context, isActive);
       return;
     }
@@ -149,10 +158,14 @@ class GoalCheckInFlow {
 
       // ─── Weekly check-in ──────────────────────────────────
       if (!store.weeklyDue) return;
+      // it may have shown on another device meanwhile
+      if (waits) {
+        _retryLater(context, isActive);
+        return;
+      }
       final items = weeklyItems(hp, store, now: now);
       if (items.isEmpty || !_canProceed(context, isActive)) return;
-      await store.markShown();
-      if (!_canProceed(context, isActive)) return;
+      store.markShown();
       await _showWeekly(context, items, store);
     } finally {
       _evaluating = false;

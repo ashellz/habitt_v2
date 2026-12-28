@@ -90,11 +90,11 @@ class GoalSuggestions implements GoalCheckInActions {
             ? live.duration
             : live.amount;
     _setGoal(live, item.suggestion.suggestedValue);
-    await _store.startCooldown(live.id, GoalDirection.values);
+    _store.startCooldown(live.id, GoalDirection.values);
   }
 
   @override
-  Future<void> notNow(GoalCheckInItem item) =>
+  Future<void> notNow(GoalCheckInItem item) async =>
       _store.startCooldown(item.habit.id, [item.suggestion.direction]);
 
   @override
@@ -103,9 +103,9 @@ class GoalSuggestions implements GoalCheckInActions {
       final live = _live(item.habit.id);
       final previous = _previousGoal.remove(item.habit.id);
       if (live != null && previous != null) _setGoal(live, previous);
-      await _store.clearCooldown(item.habit.id, GoalDirection.values);
+      _store.clearCooldown(item.habit.id, GoalDirection.values);
     } else if (from == GoalCardStatus.skipped) {
-      await _store.clearCooldown(item.habit.id, [item.suggestion.direction]);
+      _store.clearCooldown(item.habit.id, [item.suggestion.direction]);
     }
   }
 }

@@ -31,16 +31,20 @@ Focus _focus([int habit = 1]) => Focus(
   decidedAt: _start,
 );
 
-FocusResult _result(FocusNumbers n, {int habit = 1, DateTime? start}) =>
-    FocusResult(
-      habitId: habit,
-      name: 'Push-ups',
-      icon: '💪',
-      reason: FocusReason.driver,
-      start: start ?? _start,
-      decidedAt: start ?? _start,
-      numbers: n,
-    );
+FocusResult _result(
+  FocusNumbers n, {
+  int habit = 1,
+  DateTime? start,
+  DateTime? decidedAt,
+}) => FocusResult(
+  habitId: habit,
+  name: 'Push-ups',
+  icon: '💪',
+  reason: FocusReason.driver,
+  start: start ?? _start,
+  decidedAt: decidedAt ?? start ?? _start,
+  numbers: n,
+);
 
 /// Every other day before the focus, [during] in it.
 bool Function(DateTime) _then(bool Function(DateTime) during) =>
@@ -223,10 +227,10 @@ void main() {
     });
 
     test('keeps the running focus, then its result', () {
-      store.startFocus(1, FocusReason.driver);
+      final focus = store.startFocus(1, FocusReason.driver);
       expect(store.focus!.end, DateTime(2026, 11, 16));
       now = DateTime(2026, 11, 16);
-      store.concludeFocus(_result(numbers));
+      store.concludeFocus(_result(numbers, decidedAt: focus.decidedAt));
       expect(store.focus, isNull);
       expect(store.focusResults.single.seen, isFalse);
       expect(store.focusHidden(1, FocusReason.driver), isTrue);

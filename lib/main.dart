@@ -36,6 +36,7 @@ import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/providers/timer_provider.dart';
 import 'package:habitt/services/account_actions.dart';
+import 'package:habitt/services/decision_store.dart';
 import 'package:habitt/services/insights/insights_store.dart';
 import 'package:habitt/services/widget_launch_handler.dart';
 import 'package:habitt/services/widget_snapshot_service.dart';
@@ -196,6 +197,7 @@ Future<void> main() async {
   final backupProvider = BackupProvider(
     syncDevices: syncDevicesProvider,
     profile: profileProvider,
+    decisions: DecisionStore.of(prefs),
   );
   backupProvider.initialize();
 

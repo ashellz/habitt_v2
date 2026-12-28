@@ -5,6 +5,7 @@ import 'package:habitt/hive/hive_adapters.dart';
 import 'package:habitt/hive/hive_registrar.g.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
@@ -13,6 +14,7 @@ import 'package:habitt/util/date_key.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../fixtures/habit_factory.dart';
 import '../fixtures/insights_factory.dart';
 
 void main() {
@@ -80,6 +82,7 @@ void main() {
       store: InsightsStore(prefs),
       readHasPlus: () => hasPlus,
       canBuyPlus: canBuy,
+      focusEnabled: true,
     )..attachHabitProvider(habits);
     addTearDown(p.dispose);
     return p;
@@ -128,6 +131,62 @@ void main() {
     expect(notified, 1);
     expect(p.latestRecap!.completed, before + 1);
     expect(p.builds, 2);
+  });
+
+  group('a focus from another device', () {
+    UserDecisions pick(int habit) => UserDecisions(
+      focus: FocusPick(
+        habitId: habit,
+        reason: 'driver',
+        start: today,
+        at: DateTime.now().toUtc(),
+      ),
+    );
+
+    test('shows at once', () async {
+      final p = await boot();
+      p.warmUp();
+      expect(p.focus, isNull);
+      var notified = 0;
+      p.addListener(() => notified++);
+      p.store.decisions.merge(pick(1), full: false);
+      expect(notified, greaterThan(0));
+      expect(p.focus?.habitId, 1);
+    });
+
+    test('waits for a habit that comes later', () async {
+      final p = await boot();
+      p.warmUp();
+      p.store.decisions.merge(pick(99), full: false);
+      expect(p.focus, isNull);
+      expect(p.store.focus?.habitId, 99, reason: 'hidden, not stopped');
+
+      final other = habits.habits.first;
+      await habitBox.put(
+        99,
+        buildTestHabit(id: 99, name: 'late', createdAt: other.createdAt),
+      );
+      await habits.init();
+      await settle();
+      expect(p.focus?.habitId, 99);
+    });
+
+    for (final (what, change) in <(String, void Function(Habit))>[
+      ('deleted', (h) => h.isDeleted = true),
+      ('paused', (h) => h.isPaused = true),
+    ]) {
+      test('ends for a $what habit', () async {
+        final p = await boot();
+        p.warmUp();
+        p.store.decisions.merge(pick(1), full: false);
+        change(habits.habits.firstWhere((h) => h.id == 1));
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        habits.notifyListeners();
+        await settle();
+        expect(p.focus, isNull);
+        expect(p.store.focus, isNull);
+      });
+    }
   });
 
   test('deleting a habit drops its connections', () async {

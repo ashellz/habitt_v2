@@ -15,7 +15,7 @@ old day simply gives new numbers. Only the user's own choices (focus, its result
 | Build option | What it does |
 |---|---|
 | `--dart-define=ADVANCED_STATS=false` | Turns the feature off (`kAdvancedStatsEnabled`). On by default |
-| `--dart-define=WEEKLY_FOCUS=true` | Turns on the focus and the reminder after a miss (`kWeeklyFocusEnabled`). Off by default until they sync |
+| `--dart-define=WEEKLY_FOCUS=false` | Turns off the focus and the reminder after a miss (`kWeeklyFocusEnabled`). On by default |
 | `--dart-define=PREVIEW_PLUS=true` | Shows the Plus version without a subscription. Ignored in release builds |
 
 With the flag off nothing is registered, calculated or shown.
@@ -165,9 +165,9 @@ a confirmation and with an undo while the page is open. Past days keep their res
 
 ## Focus (`kWeeklyFocusEnabled`)
 
-One habit for 14 days. **Off by default** (`--dart-define=WEEKLY_FOCUS=true` turns it on,
-together with the reminder after a miss) until its state syncs: an answer given on one phone
-must not be asked for again on another.
+One habit for 14 days. **On by default** (`--dart-define=WEEKLY_FOCUS=false` turns it off,
+together with the reminder after a miss). Its state syncs, so an answer given on one phone
+is not asked for again on another.
 
 - **Suggested**, first match: the driver, if done on under 85 % of its last 28 days; then a
   slipping habit without a button of its own (no open goal suggestion, one just applied
@@ -266,18 +266,19 @@ it, nothing shows.
 
 ## Local state
 
-SharedPreferences on this device only, not synced and not in backups:
+What the user decides is synced and in every backup: the running and stopped focuses, the last 12 results and whether they were seen, "Not now", "Remind me after a miss", weeks in which Home's idea was ignored, and closed Home cards about a focus. `InsightsStore` reads and writes it through `DecisionStore` (`lib/services/decision_store.dart`), which keeps one `UserDecisions` (`lib/models/user_decisions.dart`). How two devices are merged is in [`backup_system.md`](backup_system.md) § "Decisions".
 
-| Key | Holds |
-|---|---|
-| `insights_recap_seen` | latest recap opened |
-| `insights_connections_seen` | connections seen |
-| `insights_cards_closed` | Home cards opened (or dismissed, while the card had an X) |
-| `insights_card_first_shown` | when each Home card first showed |
-| `insights_focus` | the running focus |
-| `insights_focus_results` | the last 12 results |
-| `insights_focus_not_now` | "Not now", by habit and reason |
-| `insights_focus_offers` | weeks in which Home's suggestion was ignored |
-| `insights_nudges` | the switch "Remind me after a miss", by habit |
+SharedPreferences:
 
-The user's decisions carry the time they were made, for the later sync.
+| Key | Holds | Synced |
+|---|---|---|
+| `user_decisions` | all of the above and the goal check-in's answers, as JSON | yes |
+| `user_decisions_upload_marked_at` | when there last was something to send | no |
+| `insights_recap_seen` | latest recap opened | no |
+| `insights_connections_seen` | connections seen | no |
+| `insights_cards_closed` | Home cards opened, except those about a focus | no |
+| `insights_card_first_shown` | when each of these cards first showed | no |
+
+- A focus from another device can arrive before its habit. Until then it is hidden, not stopped. Only a deleted or paused habit stops it.
+- "It is over" isn't stored: every device works that out from the same history, and a focus with a result is over.
+- `insights_focus`, `insights_focus_results`, `insights_focus_not_now`, `insights_focus_offers` and `insights_nudges` were used before. `DecisionStore` reads them once and leaves them in place.

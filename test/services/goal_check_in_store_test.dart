@@ -16,7 +16,7 @@ void main() {
 
   test('weekly sheet is due when never shown, then after 7 days', () async {
     expect(store().weeklyDue, isTrue);
-    await store().markShown();
+    store().markShown();
     now = now.add(const Duration(days: 3));
     expect(store().weeklyDue, isFalse);
     now = now.add(const Duration(days: 4));
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('not now blocks one direction for 14 days', () async {
-    await store().startCooldown(1, [GoalDirection.lower]);
+    store().startCooldown(1, [GoalDirection.lower]);
     expect(store().blocked(1), {GoalDirection.lower});
     expect(store().blocked(2), isEmpty);
     now = now.add(const Duration(days: 15));
@@ -32,8 +32,8 @@ void main() {
   });
 
   test('undo clears a cooldown', () async {
-    await store().startCooldown(1, GoalDirection.values);
-    await store().clearCooldown(1, GoalDirection.values);
+    store().startCooldown(1, GoalDirection.values);
+    store().clearCooldown(1, GoalDirection.values);
     expect(store().blocked(1), isEmpty);
   });
 

@@ -308,6 +308,35 @@ Drive, iCloud and Habitt Sync payloads carry an optional `profile` (`UserProfile
 - **First sync:** the synced name and photo win over what is on this device (`startJoining`), whatever their times, for *Merge both* and *Use Google Drive / iCloud*. *Use this device* sends this device's own as the newest (`finishJoining`). They never cause the "which data" question on their own.
 - **Left alone** by restoring an older backup and by importing. Local files (export and the automatic backups) don't contain them.
 
+### Decisions
+All payloads and local files carry an optional `decisions` (`UserDecisions`, [`lib/models/user_decisions.dart`](../lib/models/user_decisions.dart)): what the user decided in Insights and the goal check-in. It is encrypted with the rest of the payload. `DecisionStore` ([`lib/services/decision_store.dart`](../lib/services/decision_store.dart)) owns it on the device, under one key. "New" on recaps and connections is not in it.
+
+- **Upload:** always in full backups; in deltas all of it, but only when something was decided here after the cursor (`changedSince`). A decision alone uploads a delta, and calls `scheduleAutoSync`.
+- **Merge** (`UserDecisions.merge`, after the habits and days): order and repetition make no difference.
+
+| What | Two devices differ |
+|---|---|
+| Focus | the one picked later. Stopped on one is stopped, also after another was picked (`stopped`, the last 12) |
+| Results | all, newest 12. The same focus finished on both: the one with more logged days. Hidden when that focus was stopped before its last day or another was picked during it |
+| Not now, Remind me after a miss, goal answers, weekly sheet | the later one |
+| Ideas in a week | opened if opened on any device |
+| Home cards, result seen | closed or seen if so on any device |
+
+- **Which data to keep:**
+
+| Situation | Decisions |
+|---|---|
+| Normal sync, *Merge both*, *Keep both*, same data | merged |
+| *Use Google Drive / iCloud*, *Use Habitt Sync*, another device chose *This phone* | the incoming ones replace those here, once the backup was read (`_KeptDecisions`) |
+| The same, but the backup has none (older app version) | those here stay, for habits that exist |
+| *Use this device*, *This phone* | those here are uploaded |
+| An older cloud backup or a local file restored by hand | merged: an old file never undoes a newer decision |
+
+- **Sent again:** when a full backup was merged that lacks something of this device's, and after every restore, because that moves the cursor.
+- **They never** cause the "which data" question, and reading them never throws: a broken entry is left out, the habits next to it still arrive. An unknown reason or a newer format is passed on.
+- **Clean-up** at app start (`tidy`): answers and *Not now* after 60 days, and what belongs to a habit that is gone. Times more than a day ahead are ignored when they arrive, and set to now when this device wrote them with a wrong clock.
+- **Older app versions** ignore `decisions` and sync habits as before.
+
 ---
 
 ## Sync Modes
@@ -523,6 +552,7 @@ List<Day> days
 DateTime? dateJoined
 SyncDeviceList? devices   // Drive only; null from older app versions
 UserProfile? profile      // name and photo; null from older app versions and in local files
+UserDecisions? decisions  // Insights and goal check-in; null from older app versions and in most deltas
 ```
 
 ### `BackupMetadata`

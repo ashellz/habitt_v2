@@ -469,6 +469,7 @@ class _HabittSyncDevice implements HabittSyncLocal {
         dateJoined: _dateJoined,
         devices: await _bp._syncDevices?.listForUpload(),
         profile: _bp._profile?.forUpload,
+        decisions: _bp.decisionsForUpload,
       );
 
   @override
@@ -480,8 +481,12 @@ class _HabittSyncDevice implements HabittSyncLocal {
       devices: devices,
       devicesChanged: devices != null && _bp._syncDevices!.changedSince(since),
       profile: _bp._changedProfile(since),
+      decisions: _bp._decisions?.changedSince(since),
     );
   }
+
+  @override
+  DateTime? get decisionsChangedAt => _bp._decisions?.lastChange;
 
   @override
   Future<void> merge(BackupData data) => _bp._mergeBackupData(data);
@@ -497,7 +502,9 @@ class _HabittSyncDevice implements HabittSyncLocal {
     for (final habit in data.habits) {
       habit.clearDayState();
     }
-    await _bp._mergeBackupData(data);
+    final decisions = _KeptDecisions();
+    await _bp._mergeBackupData(data, replacing: decisions);
+    _bp._replaceDecisions(decisions);
     _bp._restoredHere = true;
   }
 

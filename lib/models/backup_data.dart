@@ -2,6 +2,7 @@ import 'package:habitt/models/backup_metadata.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/sync_device.dart';
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/models/user_profile.dart';
 import 'package:habitt/util/duration_seconds_migration.dart';
 
@@ -28,6 +29,10 @@ class BackupData {
   // the payload came from an app version without it
   final UserProfile? profile;
 
+  // what the user decided in Insights and the goal check-in; null in most
+  // deltas and when the payload came from an app version without it
+  final UserDecisions? decisions;
+
   BackupData({
     required this.version,
     required this.metadata,
@@ -39,6 +44,7 @@ class BackupData {
     this.wasUpconvertedFromLegacy = false,
     this.devices,
     this.profile,
+    this.decisions,
   });
 
   bool get isLegacyDurationMinutes =>
@@ -54,6 +60,7 @@ class BackupData {
     'dateJoined': dateJoined.toIso8601String(),
     if (devices != null) 'devices': devices!.toMap(),
     if (profile != null) 'profile': profile!.toMap(),
+    if (decisions != null) 'decisions': decisions!.toMap(),
   };
 
   factory BackupData.fromMap(Map<String, dynamic> map) {
@@ -99,6 +106,7 @@ class BackupData {
               ? null
               : SyncDeviceList.fromMap(map['devices']),
       profile: UserProfile.fromMap(map['profile']),
+      decisions: UserDecisions.fromMap(map['decisions']),
     );
   }
 }

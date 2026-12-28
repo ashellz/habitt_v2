@@ -95,6 +95,7 @@ class InsightsProvider extends ChangeNotifier {
        _daysBox = daysBox ?? Hive.box<Day>('days') {
     _hadPlus = hasPlus;
     accessChanges?.addListener(refreshAccess);
+    store.decisions.addListener(_onOtherDevice);
     _daySubscription = _daysBox.watch().listen((event) {
       // today never counts, and it is written on every tap
       if (event.key != dateKey(_clock())) _changed();
@@ -189,6 +190,14 @@ class InsightsProvider extends ChangeNotifier {
     });
   }
 
+  // A focus that arrived may be over already, which only a new calculation
+  // finds out.
+  void _onOtherDevice() {
+    _focusNumbers = null;
+    notifyListeners();
+    _changed();
+  }
+
   void _clear() {
     _history = null;
     _recaps = null;
@@ -210,6 +219,7 @@ class InsightsProvider extends ChangeNotifier {
     _pending?.cancel();
     _daySubscription.cancel();
     accessChanges?.removeListener(refreshAccess);
+    store.decisions.removeListener(_onOtherDevice);
     _habitProvider?.removeListener(_onHabitsChanged);
     super.dispose();
   }
@@ -450,8 +460,11 @@ class InsightsProvider extends ChangeNotifier {
 
   /// The running focus.
   Focus? get focus {
-    history; // ends one that is over
-    return _focusShown ? store.focus : null;
+    final h = history; // ends one that is over
+    if (!_focusShown) return null;
+    final running = store.focus;
+    // from another device, before its habit
+    return h.habits.containsKey(running?.habitId) ? running : null;
   }
 
   FocusNumbers? get focusNumbers {
@@ -472,16 +485,17 @@ class InsightsProvider extends ChangeNotifier {
     return last == null || last.seen ? null : last;
   }
 
-  // Saves the numbers of a focus that is over, and drops one whose habit is
-  // gone or paused.
+  // Saves the numbers of a focus that is over, and stops one whose habit is
+  // deleted or paused. One that isn't here at all may still arrive.
   void _settleFocus(InsightHistory h) {
     // without the habits it would look deleted
     if (!focusEnabled || _habitProvider?.isInitialized != true) return;
     final running = store.focus;
     if (running == null) return;
-    final habit = h.habits[running.habitId];
-    if (habit == null || habit.isPaused == true) {
-      store.clearFocus();
+    final habit = _live(running.habitId);
+    if (habit == null) return;
+    if (habit.isDeleted == true || habit.isPaused == true) {
+      store.stopFocus();
       return;
     }
     // the clock was set back
@@ -539,7 +553,7 @@ class InsightsProvider extends ChangeNotifier {
   }
 
   void stopFocus() {
-    store.clearFocus();
+    store.stopFocus();
     _focusNumbers = null;
     notifyListeners();
   }
