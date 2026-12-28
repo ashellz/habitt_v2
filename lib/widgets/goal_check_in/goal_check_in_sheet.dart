@@ -1,24 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
-import 'package:habitt/models/habit.dart';
-import 'package:habitt/services/goal_check_in_analyzer.dart';
+import 'package:habitt/services/goal_suggestions.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/goal_check_in/goal_suggestion_card.dart';
-
-/// A habit and its goal suggestion, one card in [GoalCheckInSheet].
-class GoalCheckInItem {
-  const GoalCheckInItem({required this.habit, required this.suggestion});
-
-  final Habit habit;
-  final GoalSuggestion suggestion;
-}
-
-/// What the sheet's buttons do. Undo gets the status the card is leaving.
-abstract class GoalCheckInActions {
-  Future<void> apply(GoalCheckInItem item);
-  Future<void> notNow(GoalCheckInItem item);
-  Future<void> undo(GoalCheckInItem item, GoalCardStatus from);
-}
 
 /// The weekly check-in: every goal suggestion on one sheet. See
 /// docs/goal_check_in.md.

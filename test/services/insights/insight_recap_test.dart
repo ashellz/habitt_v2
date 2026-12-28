@@ -298,15 +298,115 @@ void main() {
       expect(r.dayRates[DateTime(2026, 11, 21)], 0);
     });
 
-    test('a streak across two months counts its part in this one', () {
-      final r =
-          _recaps({
-            insightHabit(1, 'Read'):
-                (d) =>
-                    (d.month == 10 && d.day >= 25) ||
-                    (d.month == 11 && (d.day <= 10 || d.day == 20)),
-          }).recap(_nov)!;
-      expect((r.longestStreak, r.longestStreakHabitId), (10, 1));
+    group('longest streak', () {
+      Recap recap(bool Function(DateTime) done, {RecapPeriod period = _nov}) =>
+          _recaps(
+            {insightHabit(1, 'Read'): done},
+            from: DateTime(2026, 9),
+            today: DateTime(2027, 1, 1),
+          ).recap(period)!;
+
+      test('across two months counts from its first day', () {
+        final r = recap(
+          (d) =>
+              (d.month == 10 && d.day >= 25) ||
+              (d.month == 11 && (d.day <= 10 || d.day == 20)),
+        );
+        expect((r.longestStreak, r.longestStreakHabitId), (17, 1));
+        expect(r.streakStillGoing, isFalse);
+      });
+
+      test('longer than the month, and still going', () {
+        // 20 September to 10 December
+        bool done(DateTime d) =>
+            !d.isBefore(DateTime(2026, 9, 20)) &&
+            !d.isAfter(DateTime(2026, 12, 10));
+        final november = recap(done);
+        expect((november.longestStreak, november.streakStillGoing), (72, true));
+        // the days after it leave the old recap alone
+        final december = recap(done, period: const RecapPeriod.month(2026, 12));
+        expect(december.longestStreak, 82);
+        expect(december.streakStillGoing, isFalse);
+      });
+
+      test('one that only ended in the month is not one of it', () {
+        final r = recap(
+          (d) => d.month == 10 || (d.month == 11 && d.day >= 10 && d.day < 21),
+        );
+        expect(r.longestStreak, 11);
+      });
+
+      test('a year', () {
+        final r = recap(
+          (d) => d.month < 12,
+          period: const RecapPeriod.year(2026),
+        );
+        expect((r.longestStreak, r.streakStillGoing), (91, false));
+      });
+    });
+
+    group('totals', () {
+      Habit pages(int id, String label) =>
+          insightHabit(id, 'Read')
+            ..trackingType = HabitTrackingType.amount
+            ..amount = 20
+            ..amountLabel = label;
+
+      /// [value] logged every day; [label] tells the unit of a day.
+      Recap recap(
+        Habit live,
+        int Function(DateTime) value, {
+        String Function(DateTime)? label,
+        int octoberDays = 31,
+      }) {
+        final days = insightDays(DateTime(2026, 10), _dec1, {
+          live: (d) => d.month == 11 || d.day <= octoberDays,
+        });
+        for (final day in days) {
+          final copy = day.habits.first;
+          if (day.date.month == 10 && day.date.day > octoberDays) continue;
+          copy.amountCompleted = value(day.date);
+          copy.completed = copy.amountCompleted >= copy.amount;
+          if (label != null) copy.amountLabel = label(day.date);
+        }
+        return RecapAnalyzer(
+          InsightHistory.build(days: days, habits: [live], today: _dec1),
+        ).recap(_nov)!;
+      }
+
+      test('add up partial days and compare with the month before', () {
+        final total =
+            recap(
+              pages(1, 'pages'),
+              (d) => d.month == 11 ? 10 : 5,
+            ).totals.single;
+        expect((total.habitId, total.value, total.before), (1, 300, 155));
+        expect(total.isTime, isFalse);
+      });
+
+      test('only days with the current unit, and no comparison then', () {
+        final total =
+            recap(
+              pages(1, 'chapters'),
+              (_) => 2,
+              label: (d) => d.day <= 10 ? 'pages' : 'chapters',
+            ).totals.single;
+        expect((total.value, total.before), (40, null));
+      });
+
+      test('no comparison with a quiet month', () {
+        final r = recap(pages(1, 'pages'), (_) => 10, octoberDays: 5);
+        expect(r.totals.single.before, isNull);
+      });
+
+      test('none without amounts or time, or in a quiet month', () {
+        expect(
+          _recaps({insightHabit(1, 'Read'): (_) => true}).recap(_nov)!.totals,
+          isEmpty,
+        );
+        final quiet = recap(pages(1, 'pages'), (d) => d.day <= 3 ? 10 : 0);
+        expect((quiet.quiet, quiet.totals.isEmpty), (true, true));
+      });
     });
 
     test('a user who joined mid-month is measured from their first day', () {

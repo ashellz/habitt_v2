@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/models/category.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
@@ -15,8 +16,12 @@ import 'package:habitt/providers/preferences_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/providers/stats_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/watch_action_queue.dart';
 import 'package:habitt/services/completion_sound_player.dart';
+import 'package:habitt/services/insights/insight_history.dart';
+import 'package:habitt/services/miss_nudge.dart';
+import 'package:habitt/services/miss_nudges.dart';
 import 'package:habitt/services/notification_service.dart';
 import 'package:habitt/util/check_reorder_categories.dart';
 import 'package:habitt/util/custom_appearance.dart';
@@ -179,6 +184,13 @@ class HabitProvider extends ChangeNotifier {
     // builders shifted a day early after an autumn clock change
     await migrateDstShiftedCustomAppearance(habitBox: habitBox, prefs: prefs);
 
+    NotificationService.missNudgeOf = missNudgeOf;
+    _prefs = prefs;
+    // part of Plus: they stop and come back with it
+    BillingService.knownLocked
+      ..removeListener(refreshNudges)
+      ..addListener(refreshNudges);
+
     await _loadHabits();
     await _seedDeletedAtTimestamps();
     await _purgeExpiredDeletedHabits();
@@ -307,6 +319,58 @@ class HabitProvider extends ChangeNotifier {
     );
 
     await prefs.setString('lastNotificationSyncDate', today);
+    refreshNudges();
+  }
+
+  SharedPreferences? _prefs;
+
+  /// Brings the reminders after a miss in line with what was done.
+  void refreshNudges() =>
+      unawaited(MissNudges.refresh(this, notificationsProvider));
+
+  /// The next nudge [habit] gets, null when it is off for it. Follows the
+  /// habit's own schedule: days it isn't planned on are neither missed nor
+  /// nudged. See docs/advanced_stats.md.
+  MissNudge? missNudgeOf(Habit habit) {
+    final prefs = _prefs;
+    if (!kWeeklyFocusEnabled || prefs == null) return null;
+    final active = MissNudges.activeHabits(
+      prefs,
+      notificationsOn: notificationsProvider?.isMissNudgeEnabled ?? true,
+    );
+    return active.contains(habit.id) ? nextNudge(habit) : null;
+  }
+
+  /// [missNudgeOf], whether it is on or not.
+  @visibleForTesting
+  MissNudge? nextNudge(Habit habit) {
+    if (habit.isPaused == true || habit.isDeleted == true) return null;
+    // nothing is missed when any day will do
+    if (InsightHistory.scheduleOf(habit) != InsightSchedule.fixed) return null;
+    return MissNudge.plan(
+      today: _normalizeDate(DateTime.now()),
+      past: (day) => _nudgeDay(habit, day),
+      doneToday: habit.skipped || habit.hasAnyProgress(),
+      planned: (day) => _isScheduledOnDay(habit, day),
+      carriesOver:
+          habit.showIfMissed && habit.scheduleType == ScheduleType.custom,
+    );
+  }
+
+  NudgeDay _nudgeDay(Habit habit, DateTime day) {
+    if (_inactiveOnPastDay(habit.id, day)) return NudgeDay.inactive;
+    Habit? recorded;
+    for (final h in daysBox.get(_dayKeyOf(day))?.habits ?? const <Habit>[]) {
+      if (h.id == habit.id) recorded = h;
+    }
+    if (recorded != null && (recorded.skipped || recorded.hasAnyProgress())) {
+      return NudgeDay.done;
+    }
+    final planned =
+        recorded == null
+            ? _isScheduledOnDay(habit, day)
+            : _appearedOnPastDay(habit, recorded, day);
+    return planned ? NudgeDay.missed : NudgeDay.off;
   }
 
   Future<void> syncSingleHabitNotifications(Habit habit) async {
@@ -404,6 +468,8 @@ class HabitProvider extends ChangeNotifier {
     required DateTime todaySimple,
   }) async {
     if (wasCompleted == isNowCompleted) return;
+    // a later day's reminder may say that this one was missed
+    refreshNudges();
 
     // dismiss/cancel that day's notification whenever a habit becomes completed
     if (isNowCompleted) {
@@ -2132,6 +2198,7 @@ class HabitProvider extends ChangeNotifier {
       ),
     );
     syncSingleHabitNotifications(persistedHabit);
+    refreshNudges();
 
     notifyListeners();
   }

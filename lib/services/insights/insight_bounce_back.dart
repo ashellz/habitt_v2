@@ -1,40 +1,20 @@
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/util/date_key.dart';
 
-/// How quickly the user is back after missing a habit.
-class BounceBack {
-  const BounceBack({
-    required this.next,
-    required this.second,
-    required this.later,
-    this.slowestId,
-    this.slowestAverage,
-  });
+/// How often a miss of one habit turned into a longer break.
+class HabitBreaks {
+  const HabitBreaks({required this.total, required this.long});
 
-  /// Misses that lasted 1, 2, and 3 or more planned days.
-  final int next;
-  final int second;
-  final int later;
-  final int? slowestId;
+  /// Misses that have ended, or are already long.
+  final int total;
 
-  /// Planned days until the slowest habit is done again.
-  final double? slowestAverage;
+  /// Those that lasted [BounceBackAnalyzer.longBreak] planned days or more.
+  final int long;
 
-  int get total => next + second + later;
-
-  /// Whole percentages that add up to 100.
-  List<int> get percents {
-    final parts = [next, second, later];
-    final exact = [for (final p in parts) p * 100 / total];
-    final whole = [for (final e in exact) e.floor()];
-    final order = [0, 1, 2]
-      ..sort((a, b) => (exact[b] - whole[b]).compareTo(exact[a] - whole[a]));
-    var rest = 100 - whole.reduce((a, b) => a + b);
-    for (final i in order) {
-      if (rest-- > 0) whole[i]++;
-    }
-    return whole;
-  }
+  /// Whether a nudge right after the first miss could help.
+  bool get comesBackLate =>
+      total >= BounceBackAnalyzer.minBreaks &&
+      long / total >= BounceBackAnalyzer.minLongShare - 1e-9;
 }
 
 /// Rules in docs/advanced_stats.md.
@@ -42,12 +22,12 @@ class BounceBackAnalyzer {
   const BounceBackAnalyzer._();
 
   static const int windowDays = 180;
-  static const int minMisses = 10;
-  static const int minHabitMisses = 5;
-  static const double minSlower = 1;
-  static const int longMiss = 3;
+  static const int minBreaks = 5;
+  static const int longBreak = 3;
+  static const double minLongShare = 0.40;
 
-  static BounceBack? analyze(InsightHistory history) {
+  /// The breaks of every fixed-day habit that had any, in planned days.
+  static Map<int, HabitBreaks> analyze(InsightHistory history) {
     final from = addCalendarDays(history.today, -windowDays);
     final days = history.between(from, history.today);
     final used = <DateTime>{
@@ -57,7 +37,7 @@ class BounceBackAnalyzer {
 
     final unused = [for (final d in days) !used.contains(monthStart(d.date))];
 
-    final lengths = <int, List<int>>{};
+    final breaks = <int, HabitBreaks>{};
     for (final entry in history.habits.entries) {
       final id = entry.key;
       final found = <int>[];
@@ -87,31 +67,13 @@ class BounceBackAnalyzer {
         }
       }
       // still missing: long enough to know it is a long one
-      if (started && length >= longMiss) found.add(length);
-      if (found.isNotEmpty) lengths[id] = found;
+      if (started && length >= longBreak) found.add(length);
+      if (found.isEmpty) continue;
+      breaks[id] = HabitBreaks(
+        total: found.length,
+        long: found.where((l) => l >= longBreak).length,
+      );
     }
-
-    final all = [for (final l in lengths.values) ...l];
-    if (all.length < minMisses) return null;
-    double average(List<int> l) => l.reduce((a, b) => a + b) / l.length;
-    final overall = average(all);
-    int? slowest;
-    double? slowestAverage;
-    lengths.forEach((id, l) {
-      if (l.length < minHabitMisses) return;
-      final a = average(l);
-      if (a < overall + minSlower - 1e-9) return;
-      if (slowestAverage == null || a > slowestAverage!) {
-        slowest = id;
-        slowestAverage = a;
-      }
-    });
-    return BounceBack(
-      next: all.where((l) => l == 1).length,
-      second: all.where((l) => l == 2).length,
-      later: all.where((l) => l >= longMiss).length,
-      slowestId: slowest,
-      slowestAverage: slowestAverage,
-    );
+    return breaks;
   }
 }

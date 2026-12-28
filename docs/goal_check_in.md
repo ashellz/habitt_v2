@@ -14,8 +14,9 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 | `lib/services/goal_check_in_store.dart` | SharedPreferences: weekly last-shown date, cooldowns, lighter-day sheet shown today. |
 | `lib/services/goal_check_in_notifications.dart` | Schedules / cancels the 20:25 notification (today + a tentative one for tomorrow). |
 | `lib/services/pending_day_goal_queue.dart` | Durable queue for the notification's "Count it" button (background isolate → app). |
+| `lib/services/goal_suggestions.dart` | The weekly suggestions and their actions, shared by the sheet and Insights. |
 | `lib/util/goal_check_in_flow.dart` | When the sheets show on the main page; applies the weekly sheet's actions. |
-| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalChangeComparison`, the animated Current → Raised / Lowered panel), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
+| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalDaysChart`: 14 bars as high as what was logged, a dashed line for the current goal and a solid one for the suggested; Apply plays the change, Undo plays it backwards), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
 | `Habit.dayGoal` | Today's lighter goal, day-state. |
 
 ## Today's goal (`Habit.dayGoal`)
@@ -46,6 +47,8 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 **When it shows** (`GoalCheckInFlow`): on main page open / resume / habit changes (debounced like the old flow, same guards: backup initialised and not syncing, no streak celebration, no other check-in sheet open). An evaluation held back by the backup or the streak moment (which raises its gate on every launch and resume, right before the main page evaluates) runs again after `GoalCheckInFlow.retryDelay` (1 s) instead of waiting for the next habit change. After the streak moment asks for a store review (`StateProvider.reviewAskedAt`) the sheets wait `GoalCheckInFlow.afterReviewPause` (10 min): the system prompt can't be waited for and would otherwise land on top of a sheet. The 20:25 notification is still refreshed, when `goal_check_in_last_shown` is 7+ days old or missing, and only if at least one habit has a suggestion. Nothing to suggest doesn't restart the clock. The lighter-day sheet goes first when both are due.
 
 **Actions**: Apply sets the usual goal (`HabitProvider.updateHabit`) and starts a 14-day cooldown for **both** directions. Not now starts a 14-day cooldown for that direction. Undo (while the sheet is open) restores the old goal / clears the cooldown. Apply all applies every open card. Later / close records nothing.
+
+**In Insights** (Habitt Plus) a slipping habit shows its suggestion too, with the same actions and cooldowns, so an answer counts in both places. It doesn't restart the weekly clock. The sheet stays free. The reminder after a miss leaves out the habit that the evening offer is about (see [advanced_stats.md](advanced_stats.md)).
 
 ## Lighter day (evening offer)
 

@@ -33,6 +33,21 @@ class FakeHabitProvider extends ChangeNotifier implements HabitProvider {
   void changed() => notifyListeners();
 
   @override
+  bool inactiveOnPastDay(int habitId, DateTime day) => false;
+
+  @override
+  void updateHabit(Habit habit) {
+    habits = [for (final h in habits) h.id == habit.id ? habit : h];
+    notifyListeners();
+  }
+
+  /// How often the reminders after a miss were planned again.
+  int nudgeRefreshes = 0;
+
+  @override
+  void refreshNudges() => nudgeRefreshes++;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -64,8 +79,10 @@ class InsightsApp {
     DateTime? from,
     DateTime? today,
     bool Function(DateTime)? away,
+    int? Function(Habit habit, DateTime day)? logged,
     bool plus = true,
     bool canBuyPlus = true,
+    bool focus = true,
     Map<String, Object> prefsValues = const {},
   }) async {
     SharedPreferences.setMockInitialValues({
@@ -82,9 +99,16 @@ class InsightsApp {
       store: InsightsStore(prefs, clock: () => day),
       readHasPlus: () => access.value,
       canBuyPlus: canBuyPlus,
+      focusEnabled: focus,
       accessChanges: access,
       daysBox: FakeDaysBox(
-        insightDays(from ?? DateTime(2026, 1), day, sample, away: away),
+        insightDays(
+          from ?? DateTime(2026, 1),
+          day,
+          sample,
+          away: away,
+          logged: logged,
+        ),
       ),
       clock: () => day,
     )..attachHabitProvider(habits);
@@ -96,6 +120,25 @@ class InsightsApp {
       clock: () => day,
     );
     return InsightsApp._(prefs, habits, insights, support, access);
+  }
+
+  /// [adviceHabits] on Monday 7 December 2026.
+  static Future<InsightsApp> advice({
+    DateTime? today,
+    bool plus = true,
+    bool focus = true,
+    Map<String, Object> prefsValues = const {},
+  }) {
+    final habits = adviceHabits();
+    return create(
+      done: habits.done,
+      logged: habits.logged,
+      from: DateTime(2026, 6),
+      today: today ?? DateTime(2026, 12, 7),
+      plus: plus,
+      focus: focus,
+      prefsValues: prefsValues,
+    );
   }
 
   final SharedPreferences prefs;

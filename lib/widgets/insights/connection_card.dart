@@ -42,6 +42,45 @@ class ConnectionPair extends StatelessWidget {
   }
 }
 
+/// A rate as a bar, with its label and the number above.
+class RateBar extends StatelessWidget {
+  const RateBar({
+    super.key,
+    required this.label,
+    required this.rate,
+    required this.color,
+  });
+
+  final String label;
+  final double rate;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          children: [
+            Expanded(child: InsightCaption(label)),
+            const SizedBox(width: 12),
+            Text(
+              '${percentOf(rate)}%',
+              style: TextStyle(
+                color: context.watch<ColorProvider>().text,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        InsightBar(value: rate, color: color),
+      ],
+    ),
+  );
+}
+
 /// How often a habit is done on days with and without [habit].
 class WithWithoutBars extends StatelessWidget {
   const WithWithoutBars({
@@ -60,37 +99,13 @@ class WithWithoutBars extends StatelessWidget {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
 
-    Widget bar(String label, double rate, int done, int total, Color color) {
-      return MergeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InsightCaption(
-                    showDays
-                        ? '$label · ${loc.insightsDaysOf(done, total)}'
-                        : label,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '${percentOf(rate)}%',
-                  style: TextStyle(
-                    color: cp.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            InsightBar(value: rate, color: color),
-          ],
-        ),
-      );
-    }
+    Widget bar(String label, double rate, int done, int total, Color color) =>
+        RateBar(
+          label:
+              showDays ? '$label · ${loc.insightsDaysOf(done, total)}' : label,
+          rate: rate,
+          color: color,
+        );
 
     return Column(
       spacing: 12,

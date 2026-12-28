@@ -4663,14 +4663,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String insightsBasedOn(String period) {
-    return 'Na osnovu perioda $period';
-  }
-
-  @override
-  String get insightsPastRecaps => 'Prošli pregledi';
-
-  @override
   String get insightsNothingLogged => 'Ništa nije zabilježeno';
 
   @override
@@ -4741,37 +4733,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Ako nastaviš kao u posljednjih 8 sedmica';
 
   @override
-  String get insightsAfterMiss => 'Nakon propusta';
-
-  @override
-  String get insightsBackNext =>
-      'slučajeva se vraćaš sljedećeg planiranog dana';
-
-  @override
-  String get insightsMissNext => 'Sljedeći planirani dan';
-
-  @override
-  String get insightsMissTwo => 'Nakon 2 planirana dana';
-
-  @override
-  String get insightsMissLater => 'Nakon 3 ili više';
-
-  @override
-  String insightsSlowest(String habit, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planiranih dana',
-      few:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirana dana',
-      one:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirani dan',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get insightsWholePicture => 'Pogledaj cijelu sliku';
 
   @override
@@ -4800,12 +4761,6 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get insightsLockedSubtitle =>
       'Šta stoji iza ovih brojeva, iz tvojih navika';
-
-  @override
-  String get insightsLockedForecast => 'Kuda ide tvoj mjesec';
-
-  @override
-  String get insightsLockedBounce => 'Kako se vraćaš u ritam';
 
   @override
   String get insightsLockedRecaps => 'Potpuni pregledi, mjesec i godina';
@@ -5326,4 +5281,462 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get photoUnreadable =>
       'Ova fotografija se ne može koristiti. Pokušaj drugu.';
+
+  @override
+  String get missNudgeYesterday =>
+      'Jučer si propustio/la. Danas je dobar dan za povratak.';
+
+  @override
+  String get missNudgeLastTime =>
+      'Prošli put si propustio/la. Danas je dobar dan za povratak.';
+
+  @override
+  String get missNudgeYesterdayOwn =>
+      'Jučer si propustio/la. Danas još ima vremena.';
+
+  @override
+  String get missNudgeLastTimeOwn =>
+      'Prošli put si propustio/la. Danas još ima vremena.';
+
+  @override
+  String get missNudgeTitle => 'Podsjeti me nakon propusta';
+
+  @override
+  String missNudgeBreaks(int long, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total pauza',
+      one: '$total pauze',
+    );
+    return '$long od $_temp0 trajalo je 3 dana ili duže';
+  }
+
+  @override
+  String get missNudgeSettingDesc =>
+      'Na sljedeći planirani dan, za navike kod kojih je uključeno u Uvidima';
+
+  @override
+  String get focusThisWeek => 'Ove sedmice';
+
+  @override
+  String get focusYours => 'Tvoj fokus';
+
+  @override
+  String focusOn(String habit) {
+    return 'Fokus na: $habit';
+  }
+
+  @override
+  String focusReasonDriver(int done, int total) {
+    return 'Ide uz tvoje bolje dane i još ima prostora za rast: završeno $done od zadnjih $total dana.';
+  }
+
+  @override
+  String focusReasonSlipping(int done, int total) {
+    return 'Završeno $done od zadnjih $total dana, rjeđe nego u 4 sedmice prije.';
+  }
+
+  @override
+  String get focusStart => 'Počni';
+
+  @override
+  String get focusStop => 'Prekini';
+
+  @override
+  String focusDayOf(int day, int total) {
+    return 'Dan $day od $total';
+  }
+
+  @override
+  String get focusDayDone => 'Završeno';
+
+  @override
+  String get focusDayPartly => 'Djelimično';
+
+  @override
+  String get focusDayMissed => 'Propušteno';
+
+  @override
+  String get focusDaysDone => 'Završeni dani';
+
+  @override
+  String focusCountOf(int done, int total) {
+    return '$done od $total';
+  }
+
+  @override
+  String focusBeforeDays(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prije: $countString dana sedmično',
+      one: 'Prije: 1 dan sedmično',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String focusBeforePercent(int percent) {
+    return 'Prije: $percent%';
+  }
+
+  @override
+  String get focusEverythingElse => 'Sve ostalo';
+
+  @override
+  String focusResultComes(String date) {
+    return 'Tvoj rezultat stiže $date.';
+  }
+
+  @override
+  String get focusCalmTitle => 'Ove sedmice ništa ne traži pažnju';
+
+  @override
+  String get focusCalmText => 'Tvoje navike su stabilne. Samo nastavi ovako.';
+
+  @override
+  String get focusFirstTitle => 'Tvoja prva ideja uskoro stiže';
+
+  @override
+  String get focusFirstText =>
+      'Habitt prvo treba vidjeti kako tvoje sedmice obično izgledaju.';
+
+  @override
+  String get trendsGoingWell => 'Ide dobro';
+
+  @override
+  String get trendsSlipping => 'Popušta';
+
+  @override
+  String get trendsNothingSlips => 'Trenutno ništa ne popušta';
+
+  @override
+  String get trendsLastWeeks => 'Zadnje 4 sedmice';
+
+  @override
+  String trendsUpFrom(int percent) {
+    return 'Rast sa $percent% u 4 sedmice prije';
+  }
+
+  @override
+  String trendsDownFrom(int percent) {
+    return 'Pad sa $percent% u 4 sedmice prije';
+  }
+
+  @override
+  String trendsOnDays(int done, int total) {
+    return '$done od $total dana';
+  }
+
+  @override
+  String get trendsWaitTitle => 'Poređenje tvojih sedmica';
+
+  @override
+  String get trendsWaitText =>
+      'Tvoje zadnje 4 sedmice porede se sa 4 prije njih.';
+
+  @override
+  String get trendsFewTitle => 'Premalo dana za poređenje';
+
+  @override
+  String get trendsFewText =>
+      'Tvoje sedmice se ponovo porede kad zabilježiš nešto u oko 10 dana.';
+
+  @override
+  String goalTooMuch(String goal) {
+    return 'Je li $goal trenutno previše?';
+  }
+
+  @override
+  String goalStopNear(String value) {
+    return 'Obično staneš oko $value.';
+  }
+
+  @override
+  String goalTooLittle(String goal) {
+    return 'Može i više od $goal?';
+  }
+
+  @override
+  String goalGetTo(String value) {
+    return 'Obično stigneš do $value.';
+  }
+
+  @override
+  String weekdayTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Tvoji ponedjeljci',
+      'tue': 'Tvoji utorci',
+      'wed': 'Tvoje srijede',
+      'thu': 'Tvoji četvrci',
+      'fri': 'Tvoji petci',
+      'sat': 'Tvoje subote',
+      'other': 'Tvoje nedjelje',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaySentence(String percent, String others, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'ponedjeljaka',
+      'tue': 'utoraka',
+      'wed': 'srijeda',
+      'thu': 'četvrtaka',
+      'fri': 'petaka',
+      'sat': 'subota',
+      'other': 'nedjelja',
+    });
+    return 'Završeno $percent $_temp0 i $others ostalih dana.';
+  }
+
+  @override
+  String weekdaySince(String month) {
+    return 'Od: $month';
+  }
+
+  @override
+  String weekdayOff(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Bez ponedjeljka',
+      'tue': 'Bez utorka',
+      'wed': 'Bez srijede',
+      'thu': 'Bez četvrtka',
+      'fri': 'Bez petka',
+      'sat': 'Bez subote',
+      'other': 'Bez nedjelje',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Izostaviti ponedjeljke?',
+      'tue': 'Izostaviti utorke?',
+      'wed': 'Izostaviti srijede?',
+      'thu': 'Izostaviti četvrtke?',
+      'fri': 'Izostaviti petke?',
+      'sat': 'Izostaviti subote?',
+      'other': 'Izostaviti nedjelje?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffText(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$habit će se od sada planirati $count dana sedmično.',
+      one: '$habit će se od sada planirati $count dan sedmično.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Ponedjeljci su sada slobodni',
+      'tue': 'Utorci su sada slobodni',
+      'wed': 'Srijede su sada slobodne',
+      'thu': 'Četvrci su sada slobodni',
+      'fri': 'Petci su sada slobodni',
+      'sat': 'Subote su sada slobodne',
+      'other': 'Nedjelje su sada slobodne',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdaysYours => 'Tvoji dani u sedmici';
+
+  @override
+  String get driverTitle => 'Uz tvoje bolje dane';
+
+  @override
+  String driverGoesWith(String habit) {
+    return '$habit ide uz bolje dane';
+  }
+
+  @override
+  String driverElseWith(String habit) {
+    return 'Sve ostalo, uz $habit';
+  }
+
+  @override
+  String get driverElseWithout => 'Sve ostalo, bez';
+
+  @override
+  String get driverTwice =>
+      'U dane s tom navikom završiš otprilike dvostruko više svega ostalog.';
+
+  @override
+  String driverMore(String percent, String others) {
+    return 'U dane s tom navikom završiš $percent svega ostalog, a $others u dane bez nje.';
+  }
+
+  @override
+  String get driverWithout => 'Bez';
+
+  @override
+  String get driverHabits => 'Navika po navika';
+
+  @override
+  String driverHabitsCaption(String habit) {
+    return 'Uz $habit i bez';
+  }
+
+  @override
+  String get driverFocus => 'Postavi kao fokus';
+
+  @override
+  String get driverWaitTitle => 'Tražimo šta ide zajedno';
+
+  @override
+  String get driverWaitText =>
+      'Za ovo treba najmanje 15 dana s navikom i 15 bez nje. Nema svako naviku koja se izdvaja.';
+
+  @override
+  String driverWaitDays(int count, int total) {
+    return '$count od najmanje $total dana';
+  }
+
+  @override
+  String get insightsRecaps => 'Pregledi';
+
+  @override
+  String get focusUp => 'Tvoje dvije sedmice su prošle';
+
+  @override
+  String focusSeeResult(String habit) {
+    return 'Pogledaj šta se promijenilo: $habit';
+  }
+
+  @override
+  String get focusIdea => 'Jedna ideja za ovu sedmicu';
+
+  @override
+  String get focusResultTitle => 'Tvoje dvije sedmice';
+
+  @override
+  String focusBothUp(String habit) {
+    return '$habit: češće, kao i ostalo';
+  }
+
+  @override
+  String focusHabitUp(String habit) {
+    return '$habit: češće nego prije';
+  }
+
+  @override
+  String focusHabitUpRestDown(String habit) {
+    return '$habit: češće, ostalo rjeđe';
+  }
+
+  @override
+  String focusRestUp(String habit) {
+    return '$habit: isto, ostalo češće';
+  }
+
+  @override
+  String focusRestDown(String habit) {
+    return '$habit: isto, ostalo rjeđe';
+  }
+
+  @override
+  String focusHabitDown(String habit) {
+    return '$habit: rjeđe nego prije';
+  }
+
+  @override
+  String get focusSame => 'Otprilike isto kao prije';
+
+  @override
+  String get focusSameText =>
+      'I to je dobro znati. Možda ti sada više odgovara nešto drugo.';
+
+  @override
+  String focusNoCompare(String habit) {
+    return '$habit, dvije sedmice kasnije';
+  }
+
+  @override
+  String get focusFew => 'Premalo dana za poređenje';
+
+  @override
+  String focusFewText(int logged) {
+    return 'Zabilježeno je nešto $logged od 14 dana.';
+  }
+
+  @override
+  String focusDaysAWeek(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dana sedmično',
+      one: 'dan sedmično',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusCompleted => 'završeno';
+
+  @override
+  String get focusYourDays => 'Tvojih 14 dana';
+
+  @override
+  String focusDoneOn(int done, int total) {
+    return 'Završeno $done od $total dana';
+  }
+
+  @override
+  String get focusGreat => 'Odlično';
+
+  @override
+  String get focusGotIt => 'U redu';
+
+  @override
+  String get focusCompared => 'U poređenju sa 4 sedmice prije.';
+
+  @override
+  String get focusComparedOther =>
+      'U poređenju sa 4 sedmice prije. U ove dvije sedmice su se mogle promijeniti i druge stvari.';
+
+  @override
+  String get focusPast => 'Prošli rezultati';
+
+  @override
+  String get recapAddsUp => 'Ukupno';
+
+  @override
+  String recapCountIn(String amount, String period) {
+    return '$amount ($period)';
+  }
+
+  @override
+  String recapStillGoing(String habit) {
+    return '$habit, još traje';
+  }
+
+  @override
+  String get lockedFocus => 'Jedna stvar za rad svake sedmice';
+
+  @override
+  String get lockedTrends => 'Šta ide dobro, a šta popušta';
+
+  @override
+  String focusBeforeValue(String value) {
+    return 'Prije: $value';
+  }
 }

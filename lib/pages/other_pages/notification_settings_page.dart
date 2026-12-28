@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/models/notification.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
@@ -39,6 +40,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   late bool _draftPeriodEnabled;
   late bool _draftHabitsEnabled;
   late bool _draftGoalCheckInEnabled;
+  late bool _draftMissNudgeEnabled;
   late String _draftSoundKey;
   late bool _draftAlarmRingDuringDnd;
   final Map<NotificationPeriod, NotificationSettings> _draftSettings = {};
@@ -73,6 +75,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     _draftPeriodEnabled = np.arePeriodNotificationsEnabled;
     _draftHabitsEnabled = np.areHabitNotificationsEnabled;
     _draftGoalCheckInEnabled = np.isGoalCheckInEnabled;
+    _draftMissNudgeEnabled = np.isMissNudgeEnabled;
     _draftSoundKey = np.globalSoundKey;
     _draftAlarmRingDuringDnd = np.alarmRingDuringDnd;
     for (final period in NotificationPeriod.values) {
@@ -146,7 +149,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
         _draftHabitsEnabled != np.areHabitNotificationsEnabled ||
         _draftSoundKey != np.globalSoundKey ||
         _draftAlarmRingDuringDnd != np.alarmRingDuringDnd ||
-        _draftGoalCheckInEnabled != np.isGoalCheckInEnabled) {
+        _draftGoalCheckInEnabled != np.isGoalCheckInEnabled ||
+        _draftMissNudgeEnabled != np.isMissNudgeEnabled) {
       return true;
     }
 
@@ -268,7 +272,11 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     if (_draftGoalCheckInEnabled != np.goalCheckInSetting) {
       await np.setGoalCheckInEnabled(_draftGoalCheckInEnabled);
     }
+    if (_draftMissNudgeEnabled != np.missNudgeSetting) {
+      await np.setMissNudgeEnabled(_draftMissNudgeEnabled);
+    }
     await GoalCheckInNotifications.refresh(habitProvider, np);
+    habitProvider.refreshNudges();
 
     if (!mounted) {
       return;
@@ -394,6 +402,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                                           _draftPeriodEnabled = false;
                                           _draftHabitsEnabled = false;
                                           _draftGoalCheckInEnabled = false;
+                                          _draftMissNudgeEnabled = false;
                                           for (final p
                                               in NotificationPeriod.values) {
                                             final cur = _draftSettings[p];
@@ -498,44 +507,33 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                               ),
                             ),
                             Divider(color: cp.border, height: 32),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 2,
-                                    children: [
-                                      Text(
-                                        loc.goalCheckInSettingTitle,
-                                        style: TextStyle(
-                                          color: cp.text,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      Text(
-                                        loc.goalCheckInSettingDesc,
-                                        style: TextStyle(
-                                          color: cp.greyText,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                NewDefaultSwitch(
-                                  value: _draftGoalCheckInEnabled,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      _draftGoalCheckInEnabled = value;
-                                      if (value) _draftMasterEnabled = true;
-                                    });
-                                  },
-                                ),
-                              ],
+                            _switchRow(
+                              cp,
+                              title: loc.goalCheckInSettingTitle,
+                              desc: loc.goalCheckInSettingDesc,
+                              value: _draftGoalCheckInEnabled,
+                              onChanged: (value) {
+                                setState(() {
+                                  _draftGoalCheckInEnabled = value;
+                                  if (value) _draftMasterEnabled = true;
+                                });
+                              },
                             ),
+                            if (kWeeklyFocusEnabled) ...[
+                              const SizedBox(height: 16),
+                              _switchRow(
+                                cp,
+                                title: loc.missNudgeTitle,
+                                desc: loc.missNudgeSettingDesc,
+                                value: _draftMissNudgeEnabled,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _draftMissNudgeEnabled = value;
+                                    if (value) _draftMasterEnabled = true;
+                                  });
+                                },
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -660,6 +658,36 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       ),
     );
   }
+
+  Widget _switchRow(
+    ColorProvider cp, {
+    required String title,
+    required String desc,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) => Row(
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                color: cp.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Text(desc, style: TextStyle(color: cp.greyText, fontSize: 13)),
+          ],
+        ),
+      ),
+      const SizedBox(width: 12),
+      NewDefaultSwitch(value: value, onChanged: onChanged),
+    ],
+  );
 
   // App-wide default notification sound. Applies immediately (no draft) and
   // reschedules so future reminders use the new sound's channel.

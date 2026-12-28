@@ -115,6 +115,11 @@ Reuse these before drawing something new.
 | Days of a month | Consistency calendar: 38 circles, `main` in five strengths |
 | Card that asks or offers | `SupportBanner`: 42 icon circle, title 16, text 14, one button, dismiss |
 | Habit | `NewHabitWidget`: 42 emoji circle, name 16, meta 13 |
+| A suggestion's answers | `AnswerButtons`: 44, "Not now" and one short verb, side by side; Undo small on the right afterwards |
+| Two rates to compare | `RatePair`: a bar in `main`, the one below faded |
+| Days of a focus | `FocusDays`: rounded cells, `main` done, orange partly, grey missed, outlined ahead, always with a legend |
+| Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new |
+| A total to be proud of | `CountUp`: counts up once, stands still with reduced motion |
 
 - **Habits are shown with their emoji** in a circle, everywhere. Don't replace it with
   a colour or an initial.
@@ -174,7 +179,7 @@ first one stays, so it must never be the answer.
 - Grid lines at 0, 50 and 100 at most. Bars have round tops.
 - Give the amount behind a percentage ("18 of 21 days") when it is small enough to matter.
 - A smaller number than before is neutral grey text, not red. The one exception is the
-  falling arrow in the recap's **What changed** list, which is red.
+  falling arrow next to a habit (**What changed** in the recap, **Slipping** in Insights).
 
 ## States
 

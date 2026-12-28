@@ -94,7 +94,10 @@ void main() {
     p.latestRecap;
     p.connections;
     p.forecast;
-    p.bounceBack;
+    p.breaks;
+    p.driver;
+    p.trends;
+    p.weekdayPattern;
     expect(p.builds, 1);
   });
 
@@ -145,10 +148,10 @@ void main() {
       final p = await boot();
       p.warmUp();
       final recap = p.homeNews(freeCardAllowed: true)!;
-      expect(recap.recap, isNotNull);
+      expect(recap, isA<RecapNews>());
       p.dismissCard(recap);
       final connection = p.homeNews(freeCardAllowed: true)!;
-      expect(connection.connection, isNotNull);
+      expect(connection, isA<ConnectionNews>());
       // dismissing is not reading: the Calendar still calls it new
       expect(p.hasNews, isTrue);
       p.markConnectionsSeen();
@@ -156,7 +159,7 @@ void main() {
       // visiting Insights doesn't open the recap
       expect(p.hasNewRecap, isTrue);
       expect(p.hasNewConnections, isFalse);
-      p.markRecapSeen(recap.recap!.period);
+      p.markRecapSeen((recap as RecapNews).recap.period);
       expect(p.hasNews, isFalse);
     });
 
@@ -167,7 +170,7 @@ void main() {
       expect(p.hasNews, isFalse);
       expect(p.homeNews(freeCardAllowed: false), isNull);
       final card = p.homeNews(freeCardAllowed: true)!;
-      expect(card.recap, isNotNull);
+      expect(card, isA<RecapNews>());
       p.dismissCard(card);
       expect(p.homeNews(freeCardAllowed: true), isNull);
     });
@@ -194,6 +197,9 @@ void main() {
     expect(p.connections.enoughDays, isFalse);
     expect(p.statusFor(1), ConnectionStatus.tooFewDays);
     expect(p.forecast, isNull);
-    expect(p.bounceBack, isNull);
+    expect(p.breaks.values.any((b) => b.comesBackLate), isFalse);
+    expect(p.driver.driver, isNull);
+    expect(p.trends.comparable, isFalse);
+    expect(p.weekdayPattern, isNull);
   });
 }

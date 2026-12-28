@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/pages/insights/focus_result_page.dart';
+import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
@@ -28,7 +30,7 @@ InsightNews? watchHomeNews(BuildContext context) {
   );
 }
 
-/// Card above the habits for a new recap or connection. Gone for good once
+/// Card above the habits for a new recap, focus result, idea or connection. Gone for good once
 /// opened or 14 days old (InsightsStore).
 class InsightsHomeCard extends StatefulWidget {
   const InsightsHomeCard({super.key});
@@ -92,39 +94,54 @@ class _Card extends StatelessWidget {
     final Widget picture;
     // whose colours the card takes, none for the usual blue to green
     final List<String> emojis;
-    if (news.recap case final recap?) {
-      final best = insights.hasPlus ? recap.habitOfPeriod : null;
-      emojis = [if (best != null) text.emoji(best.habitId)];
-      picture = ShufflingCircle(
-        best != null ? emojis : insights.recapTeaser(recap),
-        size: 54,
-        color: background,
-      );
-      title = capitalized(loc.insightsRecapTitle(text.period(recap.period)));
-      line = switch (best) {
-        null => loc.insightsHabitsCompleted(recap.completed),
-        final b when recap.period.isYear => loc.insightsIsHabitOfYear(
-          text.habit(b.habitId),
-        ),
-        final b => loc.insightsIsHabitOfMonth(text.habit(b.habitId)),
-      };
-    } else {
-      final c = news.connection!;
-      final first = text.habit(c.withId), second = text.habit(c.habitId);
-      // the habit it is about gives the colour, the other one if that is grey
-      emojis = [text.emoji(c.habitId), text.emoji(c.withId)];
-      picture = LinkedHabits(
-        left: [emojis.last],
-        right: [emojis.first],
-        size: 48,
-        color: background,
-        ringColor: Colors.transparent,
-      );
-      title = loc.insightsConnectionNew;
-      line =
-          c.more
-              ? loc.insightsGoTogether(first, second)
-              : loc.insightsLessOften(first, second);
+    switch (news) {
+      case RecapNews(:final recap):
+        final best = insights.hasPlus ? recap.habitOfPeriod : null;
+        emojis = [if (best != null) text.emoji(best.habitId)];
+        picture = ShufflingCircle(
+          best != null ? emojis : insights.recapTeaser(recap),
+          size: 54,
+          color: background,
+        );
+        title = capitalized(loc.insightsRecapTitle(text.period(recap.period)));
+        line = switch (best) {
+          null => loc.insightsHabitsCompleted(recap.completed),
+          final b when recap.period.isYear => loc.insightsIsHabitOfYear(
+            text.habit(b.habitId),
+          ),
+          final b => loc.insightsIsHabitOfMonth(text.habit(b.habitId)),
+        };
+      case FocusResultNews(:final result):
+        emojis = [result.icon];
+        picture = InsightCircle.emoji(result.icon, size: 54, color: background);
+        title = loc.focusUp;
+        line = loc.focusSeeResult(text.resultName(result));
+      case FocusNews(:final suggestion):
+        emojis = [text.emoji(suggestion.habitId)];
+        picture = InsightCircle.emoji(
+          emojis.first,
+          size: 54,
+          color: background,
+        );
+        title = loc.focusIdea;
+        line = loc.focusOn(text.habit(suggestion.habitId));
+      case ConnectionNews(connection: final c):
+        final first = text.habit(c.withId), second = text.habit(c.habitId);
+        // the habit it is about gives the colour, the other one if that is
+        // grey
+        emojis = [text.emoji(c.habitId), text.emoji(c.withId)];
+        picture = LinkedHabits(
+          left: [emojis.last],
+          right: [emojis.first],
+          size: 48,
+          color: background,
+          ringColor: Colors.transparent,
+        );
+        title = loc.insightsConnectionNew;
+        line =
+            c.more
+                ? loc.insightsGoTogether(first, second)
+                : loc.insightsLessOften(first, second);
     }
 
     return Padding(
@@ -139,10 +156,17 @@ class _Card extends StatelessWidget {
               c == null ? kRecapBrandColors.sublist(0, 2) : [c.start, c.middle];
           return TapCard(
             onTap: () {
-              if (news.recap case final recap?) {
-                openRecap(context, recap.period);
-              } else {
-                openConnection(context, news.connection!);
+              switch (news) {
+                case RecapNews(:final recap):
+                  openRecap(context, recap.period);
+                case ConnectionNews(:final connection):
+                  openConnection(context, connection);
+                case FocusResultNews(:final result):
+                  insights.openCard(news);
+                  openFocusResult(context, result);
+                case FocusNews():
+                  insights.openCard(news);
+                  openInsights(context);
               }
             },
             child: AnimatedContainer(

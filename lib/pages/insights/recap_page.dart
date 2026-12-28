@@ -15,6 +15,7 @@ import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
+import 'package:habitt/widgets/insights/totals_section.dart';
 import 'package:habitt/widgets/stats/stat_card.dart';
 import 'package:provider/provider.dart';
 
@@ -188,7 +189,10 @@ class _FullRecap extends StatelessWidget {
                   title: loc.longestStreak,
                   iconPath: insightIcon('longest-streak'),
                   value: loc.insightsDays(r.longestStreak),
-                  subtitle: text.habit(id),
+                  subtitle:
+                      r.streakStillGoing
+                          ? loc.recapStillGoing(text.habit(id))
+                          : text.habit(id),
                 ),
               _completedCard(loc, text, r),
               StatCard(
@@ -205,6 +209,7 @@ class _FullRecap extends StatelessWidget {
           ),
         ],
       ),
+      if (r.totals.isNotEmpty) TotalsSection(recap: r),
       if (r.percent case final percent?)
         InsightSection(
           title: loc.insightsCompletion,
@@ -619,6 +624,46 @@ class _LockedRecap extends StatelessWidget {
                           : const Color(0xFFE08A00),
                 ),
               ],
+            ),
+          ],
+        ),
+        InsightSection(
+          title: loc.recapAddsUp,
+          gap: 12,
+          children: [
+            InsightCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+              child: Column(
+                children: [
+                  for (final (i, width) in const [.56, .44, .5].indexed) ...[
+                    if (i > 0) const InsightDivider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(
+                        children: [
+                          habit({for (final t in r.totals) t.habitId}, i),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: LockedValue(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  PlaceholderBar(
+                                    width,
+                                    height: 15,
+                                    strong: true,
+                                  ),
+                                  const PlaceholderBar(.34, height: 9),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
         ),

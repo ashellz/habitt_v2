@@ -6,15 +6,14 @@ import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/notifications_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
-import 'package:habitt/services/goal_check_in_analyzer.dart';
 import 'package:habitt/services/goal_check_in_notifications.dart';
 import 'package:habitt/services/goal_check_in_store.dart';
+import 'package:habitt/services/goal_suggestions.dart';
 import 'package:habitt/services/lighter_day_offers.dart';
 import 'package:habitt/services/lighter_day_policy.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/dialogs/log_progress_dialog.dart';
 import 'package:habitt/widgets/goal_check_in/goal_check_in_sheet.dart';
-import 'package:habitt/widgets/goal_check_in/goal_suggestion_card.dart';
 import 'package:habitt/widgets/goal_check_in/lighter_day_sheet.dart';
 import 'package:provider/provider.dart';
 
@@ -106,6 +105,7 @@ class GoalCheckInFlow {
           context.read<NotificationsProvider>(),
         ),
       );
+      hp.refreshNudges();
       // the notification above still gets scheduled; only the sheets wait
       final reviewAskedAt = context.read<StateProvider>().reviewAskedAt;
       if (reviewAskedAt != null &&
@@ -165,29 +165,13 @@ class GoalCheckInFlow {
     GoalCheckInStore store, {
     DateTime? now,
   }) {
-    final today = now ?? DateTime.now();
-    final days = hp.daysBox.values.toList();
-    final items = <GoalCheckInItem>[];
-    for (final habit in hp.habits) {
-      if (habit.isDeleted == true || habit.isPaused == true) continue;
-      if (!GoalCheckInAnalyzer.supports(habit)) continue;
-      final isDuration = habit.trackingType == HabitTrackingType.duration;
-      final suggestion = GoalCheckInAnalyzer.analyze(
-        currentGoal: isDuration ? habit.duration : habit.amount,
-        isDuration: isDuration,
-        days: GoalCheckInAnalyzer.collect(
-          days: days,
-          habitId: habit.id,
-          today: today,
-          isInactiveOnDay: (d) => hp.inactiveOnPastDay(habit.id, d),
-        ),
-        blocked: store.blocked(habit.id),
-      );
-      if (suggestion != null) {
-        items.add(GoalCheckInItem(habit: habit, suggestion: suggestion));
-      }
-    }
-    return items;
+    return GoalSuggestions.items(
+      habits: hp.habits,
+      days: hp.daysBox.values,
+      inactiveOnDay: hp.inactiveOnPastDay,
+      blocked: store.blocked,
+      now: now ?? DateTime.now(),
+    );
   }
 
   Future<void> _showWeekly(
@@ -202,7 +186,7 @@ class GoalCheckInFlow {
         builder:
             (_) => GoalCheckInSheet(
               items: items,
-              actions: _WeeklyActions(context.read<HabitProvider>(), store),
+              actions: GoalSuggestions(context.read<HabitProvider>(), store),
             ),
       );
     } finally {
@@ -248,60 +232,5 @@ class GoalCheckInFlow {
         builder: (_) => LogProgressDialog(progressType: type, habit: habit),
       ),
     );
-  }
-}
-
-/// Apply / not now / undo for the weekly sheet: goal changes go through
-/// [HabitProvider.updateHabit], cooldowns through [GoalCheckInStore].
-class _WeeklyActions implements GoalCheckInActions {
-  _WeeklyActions(this._hp, this._store);
-
-  final HabitProvider _hp;
-  final GoalCheckInStore _store;
-  final Map<int, int> _previousGoal = {};
-
-  Habit? _live(int id) {
-    for (final h in _hp.habits) {
-      if (h.id == id) return h;
-    }
-    return null;
-  }
-
-  void _setGoal(Habit live, int value) {
-    final edited = live.copy();
-    if (edited.trackingType == HabitTrackingType.duration) {
-      edited.duration = value;
-    } else {
-      edited.amount = value;
-    }
-    _hp.updateHabit(edited);
-  }
-
-  @override
-  Future<void> apply(GoalCheckInItem item) async {
-    final live = _live(item.habit.id);
-    if (live == null) return;
-    _previousGoal[live.id] =
-        live.trackingType == HabitTrackingType.duration
-            ? live.duration
-            : live.amount;
-    _setGoal(live, item.suggestion.suggestedValue);
-    await _store.startCooldown(live.id, GoalDirection.values);
-  }
-
-  @override
-  Future<void> notNow(GoalCheckInItem item) =>
-      _store.startCooldown(item.habit.id, [item.suggestion.direction]);
-
-  @override
-  Future<void> undo(GoalCheckInItem item, GoalCardStatus from) async {
-    if (from == GoalCardStatus.applied) {
-      final live = _live(item.habit.id);
-      final previous = _previousGoal.remove(item.habit.id);
-      if (live != null && previous != null) _setGoal(live, previous);
-      await _store.clearCooldown(item.habit.id, GoalDirection.values);
-    } else if (from == GoalCardStatus.skipped) {
-      await _store.clearCooldown(item.habit.id, [item.suggestion.direction]);
-    }
   }
 }

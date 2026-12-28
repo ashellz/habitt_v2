@@ -45,6 +45,22 @@ class GoalCheckInNotifications {
     await AwesomeNotifications().cancel(tomorrowId);
   }
 
+  /// The habits that get today's and tomorrow's goal check-in.
+  static ({LighterDayOffer? today, LighterDayOffer? tomorrow}) offers(
+    HabitProvider hp,
+    NotificationsProvider np,
+    DateTime now,
+  ) {
+    if (!np.isGoalCheckInEnabled) return (today: null, tomorrow: null);
+    return (
+      today:
+          now.isBefore(LighterDayOffers.eveningOf(now))
+              ? LighterDayOffers.best(hp, now: now)
+              : null,
+      tomorrow: _tomorrowCandidate(hp, now, addCalendarDays(now, 1)),
+    );
+  }
+
   /// Schedules or cancels today's and tomorrow's goal check-in.
   static Future<void> refresh(
     HabitProvider hp,
@@ -60,21 +76,20 @@ class GoalCheckInNotifications {
         return;
       }
       final current = now ?? DateTime.now();
-      final loc = await HabitNotificationLocaleResolver.resolveFromPreferences();
+      final loc =
+          await HabitNotificationLocaleResolver.resolveFromPreferences();
       final singulars = await CustomAmountLabel.loadCustomSingularsFromPrefs();
 
+      final found = offers(hp, np, current);
+
       // ─── Today ────────────────────────────────────────────
-      final evening = LighterDayOffers.eveningOf(current);
-      final offer =
-          current.isBefore(evening)
-              ? LighterDayOffers.best(hp, now: current)
-              : null;
+      final offer = found.today;
       if (offer == null) {
         await AwesomeNotifications().cancel(todayId);
       } else {
         await _schedule(
           id: todayId,
-          at: evening,
+          at: LighterDayOffers.eveningOf(current),
           offer: offer,
           loc: loc,
           singulars: singulars,
@@ -83,7 +98,7 @@ class GoalCheckInNotifications {
 
       // ─── Tomorrow (tentative) ─────────────────────────────
       final tomorrow = addCalendarDays(current, 1);
-      final next = _tomorrowCandidate(hp, current, tomorrow);
+      final next = found.tomorrow;
       if (next == null) {
         await AwesomeNotifications().cancel(tomorrowId);
       } else {
@@ -158,9 +173,10 @@ class GoalCheckInNotifications {
       fmt(offer.progress),
       fmt(offer.usualGoal),
     );
-    final title = icon.isNotEmpty && !icon.contains('assets')
-        ? '$icon $rawTitle'
-        : rawTitle;
+    final title =
+        icon.isNotEmpty && !icon.contains('assets')
+            ? '$icon $rawTitle'
+            : rawTitle;
     final String body;
     if (offer.streakAtRisk != null) {
       body = loc.goalCheckInNotifStreakBody(offer.streakAtRisk!);

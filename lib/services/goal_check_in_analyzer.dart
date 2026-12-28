@@ -6,10 +6,6 @@ import 'package:habitt/util/date_key.dart';
 /// Which way a goal suggestion goes.
 enum GoalDirection { lower, raise }
 
-/// How a single day looked against the usual goal, for the 14 small marks on a
-/// suggestion card.
-enum GoalDayMark { met, partial, missed }
-
 /// One concluded day of a habit, read from its `Day` snapshot. [goal] and
 /// [value] are in the habit's unit (a count, or seconds for duration habits).
 class GoalDayRecord {
@@ -35,11 +31,6 @@ class GoalDayRecord {
 
   bool get met => goal > 0 && value >= goal;
   double get ratio => goal <= 0 ? 0 : value / goal;
-
-  GoalDayMark get mark =>
-      met
-          ? GoalDayMark.met
-          : (value > 0 ? GoalDayMark.partial : GoalDayMark.missed);
 }
 
 /// A suggestion to change a habit's usual goal, with the facts its card shows.
@@ -52,7 +43,7 @@ class GoalSuggestion {
     required this.daysMet,
     required this.daysPastGoal,
     required this.typicalValue,
-    required this.marks,
+    required this.values,
     this.lighterDays = 0,
   });
 
@@ -70,8 +61,8 @@ class GoalSuggestion {
   /// The rounded typical value (median) behind the suggestion.
   final int typicalValue;
 
-  /// Oldest first, one per qualifying day.
-  final List<GoalDayMark> marks;
+  /// What was logged, oldest first, one per qualifying day.
+  final List<int> values;
 
   /// Qualifying days completed with a lighter goal.
   final int lighterDays;
@@ -228,7 +219,7 @@ class GoalCheckInAnalyzer {
       daysMet: qual.where((d) => d.met).length,
       daysPastGoal: qual.where((d) => d.ratio >= raisePastRatio).length,
       typicalValue: full.typical,
-      marks: [for (final d in qual) d.mark],
+      values: [for (final d in qual) d.value],
       lighterDays: qual.where((d) => d.lighter).length,
     );
   }

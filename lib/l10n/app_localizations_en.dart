@@ -4659,14 +4659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsBasedOn(String period) {
-    return 'Based on $period';
-  }
-
-  @override
-  String get insightsPastRecaps => 'Past recaps';
-
-  @override
   String get insightsNothingLogged => 'Nothing logged';
 
   @override
@@ -4736,35 +4728,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsForecastBasis => 'If you keep going like the last 8 weeks';
 
   @override
-  String get insightsAfterMiss => 'After a miss';
-
-  @override
-  String get insightsBackNext =>
-      'of the time you\'re back the next planned day';
-
-  @override
-  String get insightsMissNext => 'Next planned day';
-
-  @override
-  String get insightsMissTwo => 'After 2 planned days';
-
-  @override
-  String get insightsMissLater => 'After 3 or more';
-
-  @override
-  String insightsSlowest(String habit, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'After missing $habit, you take longest to come back: about $count planned days',
-      one:
-          'After missing $habit, you take longest to come back: about 1 planned day',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get insightsWholePicture => 'See the whole picture';
 
   @override
@@ -4792,12 +4755,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insightsLockedSubtitle =>
       'What’s behind these numbers, from your own habits';
-
-  @override
-  String get insightsLockedForecast => 'Where your month is heading';
-
-  @override
-  String get insightsLockedBounce => 'How you bounce back';
 
   @override
   String get insightsLockedRecaps => 'Full recaps, month and year';
@@ -5314,4 +5271,462 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoUnreadable => 'This photo can\'t be used. Try another one.';
+
+  @override
+  String get missNudgeYesterday =>
+      'You missed it yesterday. Today is a good day to come back.';
+
+  @override
+  String get missNudgeLastTime =>
+      'You missed it last time. Today is a good day to come back.';
+
+  @override
+  String get missNudgeYesterdayOwn =>
+      'You missed it yesterday. There is still time today.';
+
+  @override
+  String get missNudgeLastTimeOwn =>
+      'You missed it last time. There is still time today.';
+
+  @override
+  String get missNudgeTitle => 'Remind me after a miss';
+
+  @override
+  String missNudgeBreaks(int long, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total breaks',
+      one: '1 break',
+    );
+    return '$long of $_temp0 lasted 3 days or more';
+  }
+
+  @override
+  String get missNudgeSettingDesc =>
+      'On the next planned day, for the habits you turned it on for in Insights';
+
+  @override
+  String get focusThisWeek => 'This week';
+
+  @override
+  String get focusYours => 'Your focus';
+
+  @override
+  String focusOn(String habit) {
+    return 'Focus on $habit';
+  }
+
+  @override
+  String focusReasonDriver(int done, int total) {
+    return 'Your better days go with it, and it still has room to grow: you did it on $done of the last $total days.';
+  }
+
+  @override
+  String focusReasonSlipping(int done, int total) {
+    return 'You did it on $done of the last $total days, less often than in the 4 weeks before.';
+  }
+
+  @override
+  String get focusStart => 'Focus';
+
+  @override
+  String get focusStop => 'Stop';
+
+  @override
+  String focusDayOf(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String get focusDayDone => 'Done';
+
+  @override
+  String get focusDayPartly => 'Partly done';
+
+  @override
+  String get focusDayMissed => 'Missed';
+
+  @override
+  String get focusDaysDone => 'Days done';
+
+  @override
+  String focusCountOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String focusBeforeDays(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Before: $countString days a week',
+      one: 'Before: 1 day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String focusBeforePercent(int percent) {
+    return 'Before: $percent%';
+  }
+
+  @override
+  String get focusEverythingElse => 'Everything else';
+
+  @override
+  String focusResultComes(String date) {
+    return 'Your result comes on $date.';
+  }
+
+  @override
+  String get focusCalmTitle => 'Nothing needs work this week';
+
+  @override
+  String get focusCalmText => 'Your habits are steady. Keep going like this.';
+
+  @override
+  String get focusFirstTitle => 'Your first idea is on its way';
+
+  @override
+  String get focusFirstText =>
+      'Habitt first needs to see what your weeks usually look like.';
+
+  @override
+  String get trendsGoingWell => 'Going well';
+
+  @override
+  String get trendsSlipping => 'Slipping';
+
+  @override
+  String get trendsNothingSlips => 'Nothing is slipping right now';
+
+  @override
+  String get trendsLastWeeks => 'Last 4 weeks';
+
+  @override
+  String trendsUpFrom(int percent) {
+    return 'Up from $percent% the 4 weeks before';
+  }
+
+  @override
+  String trendsDownFrom(int percent) {
+    return 'Down from $percent% the 4 weeks before';
+  }
+
+  @override
+  String trendsOnDays(int done, int total) {
+    return 'On $done of $total days';
+  }
+
+  @override
+  String get trendsWaitTitle => 'Comparing your weeks';
+
+  @override
+  String get trendsWaitText =>
+      'Your last 4 weeks are compared with the 4 before.';
+
+  @override
+  String get trendsFewTitle => 'Too few days to compare';
+
+  @override
+  String get trendsFewText =>
+      'Your weeks are compared again once you\'ve logged something on about 10 days.';
+
+  @override
+  String goalTooMuch(String goal) {
+    return 'Is $goal too much right now?';
+  }
+
+  @override
+  String goalStopNear(String value) {
+    return 'You usually stop near $value.';
+  }
+
+  @override
+  String goalTooLittle(String goal) {
+    return 'Ready for more than $goal?';
+  }
+
+  @override
+  String goalGetTo(String value) {
+    return 'You usually get to $value.';
+  }
+
+  @override
+  String weekdayTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Your Mondays',
+      'tue': 'Your Tuesdays',
+      'wed': 'Your Wednesdays',
+      'thu': 'Your Thursdays',
+      'fri': 'Your Fridays',
+      'sat': 'Your Saturdays',
+      'other': 'Your Sundays',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaySentence(String percent, String others, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mondays',
+      'tue': 'Tuesdays',
+      'wed': 'Wednesdays',
+      'thu': 'Thursdays',
+      'fri': 'Fridays',
+      'sat': 'Saturdays',
+      'other': 'Sundays',
+    });
+    return 'You do it on $percent of $_temp0 and $others of other days.';
+  }
+
+  @override
+  String weekdaySince(String month) {
+    return 'Since $month';
+  }
+
+  @override
+  String weekdayOff(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mondays off',
+      'tue': 'Tuesdays off',
+      'wed': 'Wednesdays off',
+      'thu': 'Thursdays off',
+      'fri': 'Fridays off',
+      'sat': 'Saturdays off',
+      'other': 'Sundays off',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Take Mondays off?',
+      'tue': 'Take Tuesdays off?',
+      'wed': 'Take Wednesdays off?',
+      'thu': 'Take Thursdays off?',
+      'fri': 'Take Fridays off?',
+      'sat': 'Take Saturdays off?',
+      'other': 'Take Sundays off?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffText(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$habit will be planned on $count days a week from now on.',
+      one: '$habit will be planned on 1 day a week from now on.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mondays are off now',
+      'tue': 'Tuesdays are off now',
+      'wed': 'Wednesdays are off now',
+      'thu': 'Thursdays are off now',
+      'fri': 'Fridays are off now',
+      'sat': 'Saturdays are off now',
+      'other': 'Sundays are off now',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdaysYours => 'Your weekdays';
+
+  @override
+  String get driverTitle => 'What drives your days';
+
+  @override
+  String driverGoesWith(String habit) {
+    return 'Better days go with $habit';
+  }
+
+  @override
+  String driverElseWith(String habit) {
+    return 'Everything else, with $habit';
+  }
+
+  @override
+  String get driverElseWithout => 'Everything else, without';
+
+  @override
+  String get driverTwice =>
+      'On days with it, you finish about twice as much of everything else.';
+
+  @override
+  String driverMore(String percent, String others) {
+    return 'On days with it, you finish $percent of everything else, and $others on days without.';
+  }
+
+  @override
+  String get driverWithout => 'Without';
+
+  @override
+  String get driverHabits => 'Habit by habit';
+
+  @override
+  String driverHabitsCaption(String habit) {
+    return 'With $habit, and without';
+  }
+
+  @override
+  String get driverFocus => 'Make it my focus';
+
+  @override
+  String get driverWaitTitle => 'Looking for what goes together';
+
+  @override
+  String get driverWaitText =>
+      'This takes at least 15 days with a habit and 15 without. Not everyone has a habit that stands out.';
+
+  @override
+  String driverWaitDays(int count, int total) {
+    return '$count of at least $total days';
+  }
+
+  @override
+  String get insightsRecaps => 'Recaps';
+
+  @override
+  String get focusUp => 'Your two weeks are up';
+
+  @override
+  String focusSeeResult(String habit) {
+    return 'See what changed with $habit';
+  }
+
+  @override
+  String get focusIdea => 'One idea for this week';
+
+  @override
+  String get focusResultTitle => 'Your two weeks';
+
+  @override
+  String focusBothUp(String habit) {
+    return '$habit moved up, and so did the rest';
+  }
+
+  @override
+  String focusHabitUp(String habit) {
+    return '$habit moved up';
+  }
+
+  @override
+  String focusHabitUpRestDown(String habit) {
+    return '$habit moved up, the rest fell';
+  }
+
+  @override
+  String focusRestUp(String habit) {
+    return '$habit stayed the same, the rest moved up';
+  }
+
+  @override
+  String focusRestDown(String habit) {
+    return '$habit stayed the same, the rest fell';
+  }
+
+  @override
+  String focusHabitDown(String habit) {
+    return '$habit was done less often';
+  }
+
+  @override
+  String get focusSame => 'About the same as before';
+
+  @override
+  String get focusSameText =>
+      'That is worth knowing too. Something else may suit you better right now.';
+
+  @override
+  String focusNoCompare(String habit) {
+    return '$habit, two weeks on';
+  }
+
+  @override
+  String get focusFew => 'Too few days to compare';
+
+  @override
+  String focusFewText(int logged) {
+    return 'You logged something on $logged of 14 days.';
+  }
+
+  @override
+  String focusDaysAWeek(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days a week',
+      one: 'day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusCompleted => 'completed';
+
+  @override
+  String get focusYourDays => 'Your 14 days';
+
+  @override
+  String focusDoneOn(int done, int total) {
+    return 'Done on $done of $total days';
+  }
+
+  @override
+  String get focusGreat => 'Great';
+
+  @override
+  String get focusGotIt => 'Got it';
+
+  @override
+  String get focusCompared => 'Compared with the 4 weeks before.';
+
+  @override
+  String get focusComparedOther =>
+      'Compared with the 4 weeks before. Other things may have changed in these two weeks too.';
+
+  @override
+  String get focusPast => 'Past results';
+
+  @override
+  String get recapAddsUp => 'What it adds up to';
+
+  @override
+  String recapCountIn(String amount, String period) {
+    return '$amount in $period';
+  }
+
+  @override
+  String recapStillGoing(String habit) {
+    return '$habit, still going';
+  }
+
+  @override
+  String get lockedFocus => 'One thing to work on each week';
+
+  @override
+  String get lockedTrends => 'What goes well and what slips';
+
+  @override
+  String focusBeforeValue(String value) {
+    return 'Before: $value';
+  }
 }

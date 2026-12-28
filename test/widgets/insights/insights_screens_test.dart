@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/pages/insights/connection_page.dart';
+import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/pages/insights/focus_result_page.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
+import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/locked_sheet.dart';
@@ -142,9 +145,12 @@ void main() {
     testWidgets('opening the latest one marks it as seen', (tester) async {
       final app = await InsightsApp.create();
       app.insights.warmUp();
-      expect(app.insights.homeNews(freeCardAllowed: true)?.recap, isNotNull);
+      expect(app.insights.homeNews(freeCardAllowed: true), isA<RecapNews>());
       await app.pump(tester, const RecapPage(period: _november));
-      expect(app.insights.homeNews(freeCardAllowed: true)?.recap, isNull);
+      expect(
+        app.insights.homeNews(freeCardAllowed: true),
+        isNot(isA<RecapNews>()),
+      );
     });
   });
 
@@ -155,13 +161,12 @@ void main() {
 
       final tops = [
         'November recap',
-        'Connections',
+        'Going well',
         'December so far',
-        'After a miss',
-        'Past recaps',
+        'Recaps',
       ].map((t) => _top(tester, t));
       expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.text('Based on June to November'), findsOneWidget);
+      expect(find.text('June to November'), findsOneWidget);
       expect(app.insights.hasNewConnections, isFalse);
       expect(app.insights.hasNewRecap, isTrue);
     });
@@ -175,7 +180,7 @@ void main() {
       expect(find.text('Nothing logged'), findsOneWidget);
       await tester.tap(find.text('August'));
       await tester.pumpAndSettle();
-      expect(find.text('Past recaps'), findsOneWidget);
+      expect(find.text('Recaps'), findsOneWidget);
 
       await tester.tap(find.text('July'));
       await tester.pumpAndSettle();
@@ -207,11 +212,14 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       expect(find.text('Your first recap comes on January 1'), findsOneWidget);
-      expect(find.text('Finding out what goes together'), findsOneWidget);
-      expect(find.text('11 of 28 days'), findsOneWidget);
-      expect(find.textContaining('last 8 weeks'), findsNothing);
-      expect(find.text('Past recaps'), findsNothing);
-      expect(find.text('After a miss'), findsNothing);
+      expect(find.text('Your first idea is on its way'), findsOneWidget);
+      expect(find.text('Comparing your weeks'), findsOneWidget);
+      expect(find.text('12 of 56 days'), findsOneWidget);
+      expect(find.text('Looking for what goes together'), findsOneWidget);
+      expect(find.text('11 of at least 30 days'), findsOneWidget);
+      // one note about waiting for this is enough
+      expect(find.text('Finding out what goes together'), findsNothing);
+      expect(find.text('Slipping'), findsNothing);
     });
 
     testWidgets('enough days before the 1st: says when they are compared', (
@@ -219,7 +227,7 @@ void main() {
     ) async {
       final app = await InsightsApp.create(
         from: DateTime(2026, 11, 20),
-        today: DateTime(2026, 12, 23),
+        today: DateTime(2026, 12, 28),
       );
       await app.pump(tester, const InsightsPage());
 
@@ -230,7 +238,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('of 28 days'), findsNothing);
+      expect(find.textContaining('at least'), findsNothing);
     });
 
     testWidgets('a month away: no recap, the older ones stay', (tester) async {
@@ -238,7 +246,7 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       expect(find.text('No recap for November'), findsOneWidget);
-      expect(find.text('Past recaps'), findsOneWidget);
+      expect(find.text('Recaps'), findsOneWidget);
       expect(find.text('October'), findsOneWidget);
     });
 
@@ -254,8 +262,8 @@ void main() {
       expect(find.text('No clear connections'), findsOneWidget);
       expect(find.byType(ConnectionCard), findsNothing);
       expect(find.textContaining('Based on'), findsNothing);
-      // never missed, so there is nothing to come back from
-      expect(find.text('After a miss'), findsNothing);
+      // two habits are too few to look for one that drives the rest
+      expect(find.text('What drives your days'), findsNothing);
     });
 
     testWidgets('no forecast without a fixed-day habit', (tester) async {
@@ -324,7 +332,16 @@ void main() {
       expect(find.text('See the whole picture'), findsOneWidget);
       expect(find.text('Unlock with Plus'), findsOneWidget);
       expect(find.text('Not now'), findsNothing);
-      expect(find.text('After a miss'), findsOneWidget);
+      for (final title in [
+        'This week',
+        'Going well',
+        'Slipping',
+        'Your weekdays',
+        'What drives your days',
+        'December so far',
+      ]) {
+        expect(find.widgetWithText(InsightSection, title), findsOneWidget);
+      }
       for (final name in ['Walk', 'Read', 'Drink water']) {
         expect(find.textContaining(name, findRichText: true), findsNothing);
       }
@@ -345,7 +362,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.text('Past recaps'), findsNothing);
+      expect(find.text('Recaps'), findsNothing);
       // nothing else on the page is a number
       final numbers = tester
           .widgetList<Text>(find.byType(Text))
@@ -354,8 +371,6 @@ void main() {
       expect(numbers.toSet(), {
         '${recap.completed} done',
         '${recap.percent}% of what you planned',
-        'After 2 planned days',
-        'After 3 or more',
       });
     });
 
@@ -611,6 +626,34 @@ void main() {
       }
       await loader.load();
     });
+
+    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+      testWidgets('all advice, 320 px, large text: $lang', (tester) async {
+        for (final page in <Widget Function(InsightsApp)>[
+          (_) => const InsightsPage(),
+          (_) => const DriverPage(),
+          (_) => const RecapPage(period: _november),
+          (a) => FocusResultPage(result: a.insights.focusResults.first),
+        ]) {
+          final app = await InsightsApp.advice(
+            prefsValues: {
+              'insights_focus':
+                  '{"habit":1,"reason":"driver","start":"2026-11-20",'
+                  '"at":"2026-11-20T08:00:00.000Z"}',
+            },
+          );
+          await app.pump(
+            tester,
+            page(app),
+            size: const Size(320, 9000),
+            locale: Locale(lang),
+            textScale: 1.3,
+            fontFamily: 'Satoshi',
+          );
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
 
     final pages = <String, Widget Function(InsightsApp)>{
       'Insights': (_) => const InsightsPage(),

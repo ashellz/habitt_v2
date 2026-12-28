@@ -4664,14 +4664,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String insightsBasedOn(String period) {
-    return '$period dönemine göre';
-  }
-
-  @override
-  String get insightsPastRecaps => 'Geçmiş özetler';
-
-  @override
   String get insightsNothingLogged => 'Kayıt yok';
 
   @override
@@ -4741,35 +4733,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get insightsForecastBasis => 'Son 8 haftadaki gibi devam edersen';
 
   @override
-  String get insightsAfterMiss => 'Kaçırdıktan sonra';
-
-  @override
-  String get insightsBackNext =>
-      'oranında sonraki planlı günde geri dönüyorsun';
-
-  @override
-  String get insightsMissNext => 'Sonraki planlı gün';
-
-  @override
-  String get insightsMissTwo => '2 planlı gün sonra';
-
-  @override
-  String get insightsMissLater => '3 veya daha fazla sonra';
-
-  @override
-  String insightsSlowest(String habit, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$habit alışkanlığını kaçırdıktan sonra en geç buna geri dönüyorsun: yaklaşık $count planlı gün',
-      one:
-          '$habit alışkanlığını kaçırdıktan sonra en geç buna geri dönüyorsun: yaklaşık 1 planlı gün',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get insightsWholePicture => 'Büyük resmi gör';
 
   @override
@@ -4797,12 +4760,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get insightsLockedSubtitle =>
       'Kendi alışkanlıklarından bu sayıların ardındakiler';
-
-  @override
-  String get insightsLockedForecast => 'Ayının gidişatı';
-
-  @override
-  String get insightsLockedBounce => 'Nasıl toparlandığın';
 
   @override
   String get insightsLockedRecaps => 'Aylık ve yıllık tam özetler';
@@ -5322,4 +5279,461 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get photoUnreadable =>
       'Bu fotoğraf kullanılamıyor. Başka bir tane dene.';
+
+  @override
+  String get missNudgeYesterday =>
+      'Dün kaçırdın. Bugün geri dönmek için güzel bir gün.';
+
+  @override
+  String get missNudgeLastTime =>
+      'Geçen sefer kaçırdın. Bugün geri dönmek için güzel bir gün.';
+
+  @override
+  String get missNudgeYesterdayOwn => 'Dün kaçırdın. Bugün hâlâ vakit var.';
+
+  @override
+  String get missNudgeLastTimeOwn =>
+      'Geçen sefer kaçırdın. Bugün hâlâ vakit var.';
+
+  @override
+  String get missNudgeTitle => 'Kaçırınca hatırlat';
+
+  @override
+  String missNudgeBreaks(int long, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total aranın',
+      one: '1 aranın',
+    );
+    return '$_temp0 $long tanesi 3 gün veya daha uzun sürdü';
+  }
+
+  @override
+  String get missNudgeSettingDesc =>
+      'İçgörüler\'de açtığın alışkanlıklar için, bir sonraki planlı günde';
+
+  @override
+  String get focusThisWeek => 'Bu hafta';
+
+  @override
+  String get focusYours => 'Odağın';
+
+  @override
+  String focusOn(String habit) {
+    return 'Odak: $habit';
+  }
+
+  @override
+  String focusReasonDriver(int done, int total) {
+    return 'Daha iyi günlerinle birlikte gidiyor ve hâlâ gelişebilir: son $total günün $done gününde yaptın.';
+  }
+
+  @override
+  String focusReasonSlipping(int done, int total) {
+    return 'Son $total günün $done gününde yaptın, önceki 4 haftadan daha seyrek.';
+  }
+
+  @override
+  String get focusStart => 'Başla';
+
+  @override
+  String get focusStop => 'Bitir';
+
+  @override
+  String focusDayOf(int day, int total) {
+    return '$day. gün, toplam $total';
+  }
+
+  @override
+  String get focusDayDone => 'Yapıldı';
+
+  @override
+  String get focusDayPartly => 'Kısmen yapıldı';
+
+  @override
+  String get focusDayMissed => 'Kaçırıldı';
+
+  @override
+  String get focusDaysDone => 'Yapılan günler';
+
+  @override
+  String focusCountOf(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String focusBeforeDays(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Önce: haftada $countString gün',
+      one: 'Önce: haftada 1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String focusBeforePercent(int percent) {
+    return 'Önce: %$percent';
+  }
+
+  @override
+  String get focusEverythingElse => 'Diğer her şey';
+
+  @override
+  String focusResultComes(String date) {
+    return 'Sonucun $date tarihinde gelir.';
+  }
+
+  @override
+  String get focusCalmTitle => 'Bu hafta üzerinde çalışılacak bir şey yok';
+
+  @override
+  String get focusCalmText => 'Alışkanlıkların istikrarlı. Böyle devam et.';
+
+  @override
+  String get focusFirstTitle => 'İlk fikrin yolda';
+
+  @override
+  String get focusFirstText =>
+      'Habitt\'in önce haftalarının genelde nasıl geçtiğini görmesi gerekiyor.';
+
+  @override
+  String get trendsGoingWell => 'İyi gidenler';
+
+  @override
+  String get trendsSlipping => 'Azalanlar';
+
+  @override
+  String get trendsNothingSlips => 'Şu anda azalan bir şey yok';
+
+  @override
+  String get trendsLastWeeks => 'Son 4 hafta';
+
+  @override
+  String trendsUpFrom(int percent) {
+    return 'Önceki 4 haftadaki %$percent oranından arttı';
+  }
+
+  @override
+  String trendsDownFrom(int percent) {
+    return 'Önceki 4 haftadaki %$percent oranından azaldı';
+  }
+
+  @override
+  String trendsOnDays(int done, int total) {
+    return '$total günün $done günü';
+  }
+
+  @override
+  String get trendsWaitTitle => 'Haftaların karşılaştırılıyor';
+
+  @override
+  String get trendsWaitText =>
+      'Son 4 haftan, önceki 4 haftayla karşılaştırılır.';
+
+  @override
+  String get trendsFewTitle => 'Karşılaştırmak için çok az gün';
+
+  @override
+  String get trendsFewText =>
+      'Yaklaşık 10 gün bir şeyler kaydettiğinde haftaların yeniden karşılaştırılır.';
+
+  @override
+  String goalTooMuch(String goal) {
+    return '$goal şu an çok mu fazla?';
+  }
+
+  @override
+  String goalStopNear(String value) {
+    return 'Genelde $value civarında bırakıyorsun.';
+  }
+
+  @override
+  String goalTooLittle(String goal) {
+    return '$goal hedefinden fazlasına hazır mısın?';
+  }
+
+  @override
+  String goalGetTo(String value) {
+    return 'Genelde $value seviyesine ulaşıyorsun.';
+  }
+
+  @override
+  String weekdayTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günlerin',
+      'tue': 'Salı günlerin',
+      'wed': 'Çarşamba günlerin',
+      'thu': 'Perşembe günlerin',
+      'fri': 'Cuma günlerin',
+      'sat': 'Cumartesi günlerin',
+      'other': 'Pazar günlerin',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaySentence(String percent, String others, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günlerinin',
+      'tue': 'Salı günlerinin',
+      'wed': 'Çarşamba günlerinin',
+      'thu': 'Perşembe günlerinin',
+      'fri': 'Cuma günlerinin',
+      'sat': 'Cumartesi günlerinin',
+      'other': 'Pazar günlerinin',
+    });
+    return '$_temp0 $percent kadarında, diğer günlerin $others kadarında yapıyorsun.';
+  }
+
+  @override
+  String weekdaySince(String month) {
+    return '$month ayından beri';
+  }
+
+  @override
+  String weekdayOff(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi boş',
+      'tue': 'Salı boş',
+      'wed': 'Çarşamba boş',
+      'thu': 'Perşembe boş',
+      'fri': 'Cuma boş',
+      'sat': 'Cumartesi boş',
+      'other': 'Pazar boş',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günleri boş kalsın mı?',
+      'tue': 'Salı günleri boş kalsın mı?',
+      'wed': 'Çarşamba günleri boş kalsın mı?',
+      'thu': 'Perşembe günleri boş kalsın mı?',
+      'fri': 'Cuma günleri boş kalsın mı?',
+      'sat': 'Cumartesi günleri boş kalsın mı?',
+      'other': 'Pazar günleri boş kalsın mı?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffText(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$habit artık haftada $count gün planlanacak.',
+      one: '$habit artık haftada 1 gün planlanacak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günleri artık boş',
+      'tue': 'Salı günleri artık boş',
+      'wed': 'Çarşamba günleri artık boş',
+      'thu': 'Perşembe günleri artık boş',
+      'fri': 'Cuma günleri artık boş',
+      'sat': 'Cumartesi günleri artık boş',
+      'other': 'Pazar günleri artık boş',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdaysYours => 'Haftanın günleri';
+
+  @override
+  String get driverTitle => 'İyi günlerinle birlikte';
+
+  @override
+  String driverGoesWith(String habit) {
+    return 'Daha iyi günler $habit ile birlikte gidiyor';
+  }
+
+  @override
+  String driverElseWith(String habit) {
+    return 'Diğer her şey, $habit ile';
+  }
+
+  @override
+  String get driverElseWithout => 'Diğer her şey, onsuz';
+
+  @override
+  String get driverTwice =>
+      'Onu yaptığın günlerde diğer her şeyin yaklaşık iki katını tamamlıyorsun.';
+
+  @override
+  String driverMore(String percent, String others) {
+    return 'Onu yaptığın günlerde diğer her şeyin $percent kadarını, yapmadığın günlerde $others kadarını tamamlıyorsun.';
+  }
+
+  @override
+  String get driverWithout => 'Onsuz';
+
+  @override
+  String get driverHabits => 'Tek tek alışkanlıklar';
+
+  @override
+  String driverHabitsCaption(String habit) {
+    return '$habit ile ve onsuz';
+  }
+
+  @override
+  String get driverFocus => 'Odağım yap';
+
+  @override
+  String get driverWaitTitle => 'Birlikte gidenler aranıyor';
+
+  @override
+  String get driverWaitText =>
+      'Bunun için bir alışkanlığın yapıldığı en az 15 gün ve yapılmadığı 15 gün gerekir. Herkeste öne çıkan bir alışkanlık olmaz.';
+
+  @override
+  String driverWaitDays(int count, int total) {
+    return 'En az $total günün $count günü';
+  }
+
+  @override
+  String get insightsRecaps => 'Özetler';
+
+  @override
+  String get focusUp => 'İki haftan doldu';
+
+  @override
+  String focusSeeResult(String habit) {
+    return '$habit ile neler değişti, gör';
+  }
+
+  @override
+  String get focusIdea => 'Bu hafta için bir fikir';
+
+  @override
+  String get focusResultTitle => 'İki haftan';
+
+  @override
+  String focusBothUp(String habit) {
+    return '$habit arttı, diğerleri de';
+  }
+
+  @override
+  String focusHabitUp(String habit) {
+    return '$habit arttı';
+  }
+
+  @override
+  String focusHabitUpRestDown(String habit) {
+    return '$habit arttı, diğerleri azaldı';
+  }
+
+  @override
+  String focusRestUp(String habit) {
+    return '$habit aynı kaldı, diğerleri arttı';
+  }
+
+  @override
+  String focusRestDown(String habit) {
+    return '$habit aynı kaldı, diğerleri azaldı';
+  }
+
+  @override
+  String focusHabitDown(String habit) {
+    return '$habit daha seyrek yapıldı';
+  }
+
+  @override
+  String get focusSame => 'Aşağı yukarı eskisi gibi';
+
+  @override
+  String get focusSameText =>
+      'Bunu bilmek de değerli. Şu anda sana başka bir şey daha uygun olabilir.';
+
+  @override
+  String focusNoCompare(String habit) {
+    return '$habit, iki hafta sonra';
+  }
+
+  @override
+  String get focusFew => 'Karşılaştırmak için çok az gün';
+
+  @override
+  String focusFewText(int logged) {
+    return '14 günün $logged gününde bir şeyler kaydettin.';
+  }
+
+  @override
+  String focusDaysAWeek(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gün/hafta',
+      one: 'gün/hafta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusCompleted => 'tamamlandı';
+
+  @override
+  String get focusYourDays => '14 günün';
+
+  @override
+  String focusDoneOn(int done, int total) {
+    return '$total günün $done gününde yapıldı';
+  }
+
+  @override
+  String get focusGreat => 'Harika';
+
+  @override
+  String get focusGotIt => 'Anladım';
+
+  @override
+  String get focusCompared => 'Önceki 4 haftayla karşılaştırıldı.';
+
+  @override
+  String get focusComparedOther =>
+      'Önceki 4 haftayla karşılaştırıldı. Bu iki haftada başka şeyler de değişmiş olabilir.';
+
+  @override
+  String get focusPast => 'Geçmiş sonuçlar';
+
+  @override
+  String get recapAddsUp => 'Toplamda';
+
+  @override
+  String recapCountIn(String amount, String period) {
+    return '$period: $amount';
+  }
+
+  @override
+  String recapStillGoing(String habit) {
+    return '$habit, devam ediyor';
+  }
+
+  @override
+  String get lockedFocus => 'Her hafta üzerinde çalışılacak tek bir şey';
+
+  @override
+  String get lockedTrends => 'Neler iyi gidiyor, neler azalıyor';
+
+  @override
+  String focusBeforeValue(String value) {
+    return 'Önce: $value';
+  }
 }

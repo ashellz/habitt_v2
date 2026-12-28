@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/health_metric_type.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/util/custom_appearance.dart';
@@ -262,7 +263,68 @@ void main() {
     final h = insightHistory(_from, DateTime(2026, 11, 21), {
       habit: (d) => ![9, 10, 16, 17, 18].contains(d.day),
     });
-    expect(h.longestStreak(1, h.days), 12);
+    expect(h.bestStreak(1, _from, h.today).days, 12);
     expect(h.currentStreak(1), 2);
+  });
+
+  group('what was logged', () {
+    InsightRecord record(Habit habit) =>
+        InsightHistory.build(
+          days: [
+            Day(
+              date: DateTime(2026, 11, 10),
+              habits: [habit.forDay()],
+              timestamp: DateTime(2026, 11, 10),
+            ),
+          ],
+          habits: [habit],
+          today: DateTime(2026, 11, 12),
+        ).days.first.records[1]!;
+
+    test('an amount with its label, a duration in seconds', () {
+      final pages = record(
+        insightHabit(1, 'Read')
+          ..trackingType = HabitTrackingType.amount
+          ..amount = 20
+          ..amountLabel = 'Pages'
+          ..amountCompleted = 12,
+      );
+      expect((pages.logged, pages.goal, pages.unit), (12, 20, 'pages'));
+      final time = record(
+        insightHabit(1, 'Read')
+          ..trackingType = HabitTrackingType.duration
+          ..duration = 1200
+          ..durationCompleted = 600,
+      );
+      expect((time.logged, time.unit), (600, InsightHistory.timeUnit));
+    });
+
+    test('nothing to add up for sleep, times of day and plain habits', () {
+      final sleep =
+          insightHabit(1, 'Sleep')
+            ..trackingType = HabitTrackingType.amount
+            ..amount = 480
+            ..amountCompleted = 450
+            ..healthMetric = HealthMetricType.sleep;
+      final bedtime =
+          insightHabit(1, 'Bed')
+            ..trackingType = HabitTrackingType.timeOfDay
+            ..amount = 1320
+            ..amountCompleted = 1300;
+      expect(record(sleep).unit, isNull);
+      expect(record(bedtime).unit, isNull);
+      expect(record(insightHabit(1, 'Read')..completed = true).unit, isNull);
+    });
+  });
+
+  test('three days without anything logged are time away, two are not', () {
+    final h = insightHistory(_from, DateTime(2026, 11, 21), {
+      insightHabit(1, 'Read'): (d) => ![5, 6, 11, 12, 13].contains(d.day),
+    });
+    final used = [for (final d in h.usedDays(_from, h.today)) d.date.day];
+    expect(used, containsAll([5, 6]));
+    expect(used.any([11, 12, 13].contains), isFalse);
+    // also when only the end of it lies in the range
+    expect(h.usedDays(DateTime(2026, 11, 13), h.today).first.date.day, 14);
   });
 }

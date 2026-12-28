@@ -5,14 +5,13 @@ import 'package:habitt/models/habit.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/state_provider.dart';
 import 'package:habitt/services/goal_check_in_analyzer.dart';
+import 'package:habitt/services/goal_suggestions.dart';
 import 'package:habitt/util/goal_value_format.dart';
+import 'package:habitt/widgets/default/answer_buttons.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/goal_check_in/goal_change_comparison.dart';
+import 'package:habitt/widgets/goal_check_in/goal_days_chart.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:provider/provider.dart';
-
-/// Where a card in the weekly check-in stands.
-enum GoalCardStatus { open, applied, skipped }
 
 /// One habit's goal suggestion in the weekly check-in sheet.
 class GoalSuggestionCard extends StatelessWidget {
@@ -62,7 +61,8 @@ class GoalSuggestionCard extends StatelessWidget {
               suggestion.daysPastGoal,
               suggestion.daysUsed,
             );
-    final suggested = fmt(suggestion.suggestedValue);
+    // the reason above has the unit
+    String short(int v) => formatGoalValue(habit, v, loc, withLabel: false);
     final name = habit.resolvedName(
       Localizations.localeOf(context).languageCode,
     );
@@ -122,76 +122,50 @@ class GoalSuggestionCard extends StatelessWidget {
             ],
           ),
 
-          // ─── Last days ────────────────────────────────────────
-          Row(
-            spacing: 4,
-            children: [
-              for (final mark in suggestion.marks)
-                Expanded(
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: switch (mark) {
-                        GoalDayMark.met => cp.main,
-                        GoalDayMark.partial => cp.mid,
-                        GoalDayMark.missed => cp.disabled,
-                      },
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-
-          // ─── Current → Suggested / Raised / Lowered ───────────
-          GoalChangeComparison(
-            currentLabel: loc.current,
-            currentValue: fmt(suggestion.currentValue),
-            suggestedLabel: loc.suggested,
+          // ─── Last days, goal now and suggested ────────────────
+          GoalDaysChart(
+            values: suggestion.values,
+            current: suggestion.currentValue,
+            suggested: suggestion.suggestedValue,
+            currentText: short(suggestion.currentValue),
+            suggestedText: short(suggestion.suggestedValue),
             appliedLabel:
                 isLower ? loc.goalCheckInLowered : loc.goalCheckInRaised,
-            newValue: suggested,
-            // fixed colours, not the theme accent: green up, orange (like
-            // the partial days above) down, never a warning red
+            // never a warning red
             changeColor: isLower ? cp.mid : cp.progressGreen,
             applied: status == GoalCardStatus.applied,
+            semanticLabel:
+                '${loc.current}: ${fmt(suggestion.currentValue)}, '
+                '${loc.suggested}: ${fmt(suggestion.suggestedValue)}',
           ),
 
           // ─── Actions ──────────────────────────────────────────
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            child: SizedBox(
+            child: KeyedSubtree(
               key: ValueKey(status),
-              height: 36,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                spacing: 8,
-                children: switch (status) {
-                  GoalCardStatus.open => [
-                    NewDefaultButton.secondarySmall(
-                      width: null,
-                      onPressed: onNotNow,
-                      label: loc.goalCheckInNotNow,
-                    ),
-                    NewDefaultButton.primarySmall(
-                      width: null,
-                      onPressed: onApply,
-                      label:
-                          isLower ? loc.goalCheckInLower : loc.goalCheckInRaise,
-                    ),
-                  ],
-                  GoalCardStatus.applied => [_undo(loc)],
-                  GoalCardStatus.skipped => [
+              child: switch (status) {
+                GoalCardStatus.open => AnswerButtons(
+                  no: loc.goalCheckInNotNow,
+                  yes: isLower ? loc.goalCheckInLower : loc.goalCheckInRaise,
+                  strong: true,
+                  onNo: onNotNow,
+                  onYes: onApply,
+                ),
+                _ => Row(
+                  children: [
                     Expanded(
                       child: Text(
-                        loc.goalCheckInSkipped,
+                        status == GoalCardStatus.skipped
+                            ? loc.goalCheckInSkipped
+                            : '',
                         style: TextStyle(color: cp.greyText, fontSize: 14),
                       ),
                     ),
                     _undo(loc),
                   ],
-                },
-              ),
+                ),
+              },
             ),
           ),
         ],

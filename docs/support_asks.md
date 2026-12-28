@@ -122,7 +122,7 @@ which the banner needs.
 
 ## Main-page banner
 
-**Yields to the Insights card.** While Home shows a card for a new recap or connection
+**Yields to the Insights card.** While Home shows a card for a new recap, focus result, idea or connection
 (`watchHomeNews`), the banner isn't built, so there is only one card at a time. Its
 dismiss schedule isn't touched: it comes back as soon as the card is gone. The card
 without Plus follows `asksHidden` and `mainBannerAllowed` like the banner and has its

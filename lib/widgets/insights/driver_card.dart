@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/providers/insights_provider.dart';
+import 'package:habitt/services/insights/insight_driver.dart';
+import 'package:habitt/services/insights/insight_history.dart';
+import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/insight_parts.dart';
+import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
+import 'package:provider/provider.dart';
+
+/// The habit that goes with clearly better days, or how long it takes to know.
+/// Never says that it is the reason, see docs/advanced_stats.md.
+class DriverSection extends StatelessWidget {
+  const DriverSection({super.key});
+
+  /// Days with it and days without it.
+  static const int neededDays = DriverAnalyzer.minSideDays * 2;
+
+  static bool shows(InsightsProvider insights) =>
+      insights.driver.driver != null || waiting(insights);
+
+  static bool waiting(InsightsProvider insights) =>
+      insights.driver.driver == null &&
+      insights.driver.mostDays < neededDays &&
+      _possible(insights);
+
+  /// With only a few habits there is no "everything else" to compare with, and
+  /// waiting would never end.
+  static bool _possible(InsightsProvider insights) {
+    if (insights.driverDays > 0) return true;
+    final fixed = insights.history.habits.values.where(
+      (h) => InsightHistory.scheduleOf(h) == InsightSchedule.fixed,
+    );
+    return fixed.length > DriverAnalyzer.minOthers &&
+        !insights.connections.enoughDays;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+    final text = InsightText(context, insights);
+    final report = insights.driver;
+    final driver = report.driver;
+
+    if (driver == null) {
+      final days = insights.driverDays.clamp(0, neededDays);
+      // drivers are worked out on the 1st
+      final enough = days == neededDays;
+      return InsightSection(
+        title: loc.driverTitle,
+        children: [
+          InsightBox(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InsightRow(
+                  leading: InsightCircle.icon(
+                    'heatmap',
+                    color: cp.bg,
+                    border: true,
+                  ),
+                  title: loc.driverWaitTitle,
+                  text:
+                      enough
+                          ? loc.insightsComparedOn(
+                            text.day(monthStart(insights.history.today, 1)),
+                          )
+                          : loc.driverWaitText,
+                ),
+                if (!enough) ...[
+                  const SizedBox(height: 14),
+                  InsightBar(value: days / neededDays),
+                  const SizedBox(height: 8),
+                  InsightCaption(loc.driverWaitDays(days, neededDays)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    final name = text.habit(driver.habitId);
+    return InsightSection(
+      title: loc.driverTitle,
+      caption: text.compared(report.from, report.to),
+      children: [
+        InsightCard(
+          onTap: () => openDriver(context),
+          child: Column(
+            spacing: 16,
+            children: [
+              InsightRow(
+                leading: InsightCircle.emoji(text.emoji(driver.habitId)),
+                title: loc.driverGoesWith(name),
+                trailing: CardChevron(color: cp.text),
+              ),
+              RatePair(
+                withLabel: loc.driverElseWith(name),
+                withoutLabel: loc.driverElseWithout,
+                withRate: driver.withRate,
+                withoutRate: driver.withoutRate,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Two labelled bars, the second one fainter.
+class RatePair extends StatelessWidget {
+  const RatePair({
+    super.key,
+    required this.withLabel,
+    required this.withoutLabel,
+    required this.withRate,
+    required this.withoutRate,
+  });
+
+  final String withLabel;
+  final String withoutLabel;
+  final double withRate;
+  final double withoutRate;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+
+    return Column(
+      spacing: 12,
+      children: [
+        RateBar(label: withLabel, rate: withRate, color: cp.main),
+        RateBar(
+          label: withoutLabel,
+          rate: withoutRate,
+          color: insightFaded(cp),
+        ),
+      ],
+    );
+  }
+}

@@ -7717,18 +7717,6 @@ abstract class AppLocalizations {
   /// **'You logged {logged} of {total} days. That\'s too few to compare, so here\'s just what you did.'**
   String insightsQuietText(int logged, int total);
 
-  /// period is a range like 'June – November'
-  ///
-  /// In en, this message translates to:
-  /// **'Based on {period}'**
-  String insightsBasedOn(String period);
-
-  /// Section title
-  ///
-  /// In en, this message translates to:
-  /// **'Past recaps'**
-  String get insightsPastRecaps;
-
   /// Under the name of a month in which the app wasn't used
   ///
   /// In en, this message translates to:
@@ -7831,42 +7819,6 @@ abstract class AppLocalizations {
   /// **'If you keep going like the last 8 weeks'**
   String get insightsForecastBasis;
 
-  /// Section title. A miss is a planned day on which the habit was not done, not a break or pause
-  ///
-  /// In en, this message translates to:
-  /// **'After a miss'**
-  String get insightsAfterMiss;
-
-  /// Follows a large percentage: '64%' of the time
-  ///
-  /// In en, this message translates to:
-  /// **'of the time you\'re back the next planned day'**
-  String get insightsBackNext;
-
-  /// Row label
-  ///
-  /// In en, this message translates to:
-  /// **'Next planned day'**
-  String get insightsMissNext;
-
-  /// Row label
-  ///
-  /// In en, this message translates to:
-  /// **'After 2 planned days'**
-  String get insightsMissTwo;
-
-  /// Row label: planned days
-  ///
-  /// In en, this message translates to:
-  /// **'After 3 or more'**
-  String get insightsMissLater;
-
-  /// Of all habits, this is the one the user resumes slowest after not doing it on a planned day
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{After missing {habit}, you take longest to come back: about 1 planned day} other{After missing {habit}, you take longest to come back: about {count} planned days}}'**
-  String insightsSlowest(String habit, int count);
-
   /// Title above what the paid version adds
   ///
   /// In en, this message translates to:
@@ -7902,18 +7854,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What’s behind these numbers, from your own habits'**
   String get insightsLockedSubtitle;
-
-  /// No description provided for @insightsLockedForecast.
-  ///
-  /// In en, this message translates to:
-  /// **'Where your month is heading'**
-  String get insightsLockedForecast;
-
-  /// No description provided for @insightsLockedBounce.
-  ///
-  /// In en, this message translates to:
-  /// **'How you bounce back'**
-  String get insightsLockedBounce;
 
   /// No description provided for @insightsLockedRecaps.
   ///
@@ -8748,6 +8688,576 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This photo can\'t be used. Try another one.'**
   String get photoUnreadable;
+
+  /// Reminder text for a habit on the day after it was missed
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it yesterday. Today is a good day to come back.'**
+  String get missNudgeYesterday;
+
+  /// Reminder text for a habit whose last planned day was missed, but that day wasn't yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it last time. Today is a good day to come back.'**
+  String get missNudgeLastTime;
+
+  /// Notification later in the day for a habit that was missed yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it yesterday. There is still time today.'**
+  String get missNudgeYesterdayOwn;
+
+  /// Notification later in the day for a habit whose last planned day was missed, but that day wasn't yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it last time. There is still time today.'**
+  String get missNudgeLastTimeOwn;
+
+  /// Title of a switch: a reminder on the next planned day after a habit was missed
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me after a miss'**
+  String get missNudgeTitle;
+
+  /// Explains why the reminder after a miss is offered. A break is planned days missed in a row
+  ///
+  /// In en, this message translates to:
+  /// **'{long} of {total, plural, =1{1 break} other{{total} breaks}} lasted 3 days or more'**
+  String missNudgeBreaks(int long, int total);
+
+  /// Description of the notification setting "Remind me after a miss"
+  ///
+  /// In en, this message translates to:
+  /// **'On the next planned day, for the habits you turned it on for in Insights'**
+  String get missNudgeSettingDesc;
+
+  /// Section title: the one thing to work on this week
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get focusThisWeek;
+
+  /// Section title: the habit the user picked to work on for two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Your focus'**
+  String get focusYours;
+
+  /// Suggestion to give a habit extra attention for two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on {habit}'**
+  String focusOn(String habit);
+
+  /// Why a habit is suggested. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'Your better days go with it, and it still has room to grow: you did it on {done} of the last {total} days.'**
+  String focusReasonDriver(int done, int total);
+
+  /// Why a habit is suggested
+  ///
+  /// In en, this message translates to:
+  /// **'You did it on {done} of the last {total} days, less often than in the 4 weeks before.'**
+  String focusReasonSlipping(int done, int total);
+
+  /// Button label: pick this habit as the focus. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusStart;
+
+  /// Button label: end the focus early. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get focusStop;
+
+  /// How far the two weeks are
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String focusDayOf(int day, int total);
+
+  /// Legend: a day on which the habit was done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get focusDayDone;
+
+  /// Legend: a day on which the habit was started but not finished
+  ///
+  /// In en, this message translates to:
+  /// **'Partly done'**
+  String get focusDayPartly;
+
+  /// Legend: a day on which the habit was missed
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get focusDayMissed;
+
+  /// Label above "4 of 5"
+  ///
+  /// In en, this message translates to:
+  /// **'Days done'**
+  String get focusDaysDone;
+
+  /// For example 4 of 5 days
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String focusCountOf(int done, int total);
+
+  /// How often the habit was done before the focus. {count} can be a half, such as 4.5
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Before: 1 day a week} other{Before: {count} days a week}}'**
+  String focusBeforeDays(num count);
+
+  /// Completion before the focus
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {percent}%'**
+  String focusBeforePercent(int percent);
+
+  /// All other habits together
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else'**
+  String get focusEverythingElse;
+
+  /// {date} is a day such as 21 December
+  ///
+  /// In en, this message translates to:
+  /// **'Your result comes on {date}.'**
+  String focusResultComes(String date);
+
+  /// Good news, no advice this week
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs work this week'**
+  String get focusCalmTitle;
+
+  /// Good news, no advice this week
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits are steady. Keep going like this.'**
+  String get focusCalmText;
+
+  /// For new users, before there is enough data for advice
+  ///
+  /// In en, this message translates to:
+  /// **'Your first idea is on its way'**
+  String get focusFirstTitle;
+
+  /// For new users, before there is enough data for advice
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt first needs to see what your weeks usually look like.'**
+  String get focusFirstText;
+
+  /// Section title: habits that go well
+  ///
+  /// In en, this message translates to:
+  /// **'Going well'**
+  String get trendsGoingWell;
+
+  /// Section title: habits done clearly less often than before. Kind, not blaming
+  ///
+  /// In en, this message translates to:
+  /// **'Slipping'**
+  String get trendsSlipping;
+
+  /// No habit is done clearly less often than before
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is slipping right now'**
+  String get trendsNothingSlips;
+
+  /// Period of the numbers below
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 weeks'**
+  String get trendsLastWeeks;
+
+  /// Completion rose
+  ///
+  /// In en, this message translates to:
+  /// **'Up from {percent}% the 4 weeks before'**
+  String trendsUpFrom(int percent);
+
+  /// Completion fell
+  ///
+  /// In en, this message translates to:
+  /// **'Down from {percent}% the 4 weeks before'**
+  String trendsDownFrom(int percent);
+
+  /// How many of the planned days a habit was done on
+  ///
+  /// In en, this message translates to:
+  /// **'On {done} of {total} days'**
+  String trendsOnDays(int done, int total);
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing your weeks'**
+  String get trendsWaitTitle;
+
+  /// For new users, above a progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Your last 4 weeks are compared with the 4 before.'**
+  String get trendsWaitText;
+
+  /// The app was hardly used lately. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Too few days to compare'**
+  String get trendsFewTitle;
+
+  /// The app was hardly used lately. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Your weeks are compared again once you\'ve logged something on about 10 days.'**
+  String get trendsFewText;
+
+  /// Question above a suggestion to lower a goal, for example 20 min
+  ///
+  /// In en, this message translates to:
+  /// **'Is {goal} too much right now?'**
+  String goalTooMuch(String goal);
+
+  /// Reason to lower a goal, for example 10 min
+  ///
+  /// In en, this message translates to:
+  /// **'You usually stop near {value}.'**
+  String goalStopNear(String value);
+
+  /// Question above a suggestion to raise a goal, for example 20 min
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for more than {goal}?'**
+  String goalTooLittle(String goal);
+
+  /// Reason to raise a goal, for example 30 min
+  ///
+  /// In en, this message translates to:
+  /// **'You usually get to {value}.'**
+  String goalGetTo(String value);
+
+  /// Section title: a weekday on which a habit is done clearly less often
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Your Mondays} tue{Your Tuesdays} wed{Your Wednesdays} thu{Your Thursdays} fri{Your Fridays} sat{Your Saturdays} other{Your Sundays}}'**
+  String weekdayTitle(String day);
+
+  /// How often a habit is done on a weekday. {percent} and {others} are numbers with a percent sign
+  ///
+  /// In en, this message translates to:
+  /// **'You do it on {percent} of {day, select, mon{Mondays} tue{Tuesdays} wed{Wednesdays} thu{Thursdays} fri{Fridays} sat{Saturdays} other{Sundays}} and {others} of other days.'**
+  String weekdaySentence(String percent, String others, String day);
+
+  /// {month} is the name of a month
+  ///
+  /// In en, this message translates to:
+  /// **'Since {month}'**
+  String weekdaySince(String month);
+
+  /// Button label: stop planning the habit on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} other{Sundays off}}'**
+  String weekdayOff(String day);
+
+  /// Title of a question: stop planning the habit on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} other{Take Sundays off?}}'**
+  String weekdayOffTitle(String day);
+
+  /// What happens after confirming
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{habit} will be planned on 1 day a week from now on.} other{{habit} will be planned on {count} days a week from now on.}}'**
+  String weekdayOffText(String habit, int count);
+
+  /// Shown after a weekday was taken off, next to an Undo button
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mondays are off now} tue{Tuesdays are off now} wed{Wednesdays are off now} thu{Thursdays are off now} fri{Fridays are off now} sat{Saturdays are off now} other{Sundays are off now}}'**
+  String weekdayOffDone(String day);
+
+  /// Title of a locked section: which weekdays are harder
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekdays'**
+  String get weekdaysYours;
+
+  /// Section title: the habit that goes with clearly better days. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'What drives your days'**
+  String get driverTitle;
+
+  /// On days with this habit the others are done more often too. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'Better days go with {habit}'**
+  String driverGoesWith(String habit);
+
+  /// Label of a bar: how much of all other habits is done on days with this one
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else, with {habit}'**
+  String driverElseWith(String habit);
+
+  /// Label of a bar: how much of all other habits is done on days without the habit named above
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else, without'**
+  String get driverElseWithout;
+
+  /// About the habit named above. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with it, you finish about twice as much of everything else.'**
+  String get driverTwice;
+
+  /// About the habit named above. Both are numbers with a percent sign. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with it, you finish {percent} of everything else, and {others} on days without.'**
+  String driverMore(String percent, String others);
+
+  /// Label of a bar: days without the habit named above
+  ///
+  /// In en, this message translates to:
+  /// **'Without'**
+  String get driverWithout;
+
+  /// Section title: each other habit on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Habit by habit'**
+  String get driverHabits;
+
+  /// Explains two bars per habit
+  ///
+  /// In en, this message translates to:
+  /// **'With {habit}, and without'**
+  String driverHabitsCaption(String habit);
+
+  /// Button label
+  ///
+  /// In en, this message translates to:
+  /// **'Make it my focus'**
+  String get driverFocus;
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for what goes together'**
+  String get driverWaitTitle;
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'This takes at least 15 days with a habit and 15 without. Not everyone has a habit that stands out.'**
+  String get driverWaitText;
+
+  /// Under a progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of at least {total} days'**
+  String driverWaitDays(int count, int total);
+
+  /// Section title: monthly and yearly recaps
+  ///
+  /// In en, this message translates to:
+  /// **'Recaps'**
+  String get insightsRecaps;
+
+  /// The two weeks of the focus are over
+  ///
+  /// In en, this message translates to:
+  /// **'Your two weeks are up'**
+  String get focusUp;
+
+  /// Card that opens the result of a focus
+  ///
+  /// In en, this message translates to:
+  /// **'See what changed with {habit}'**
+  String focusSeeResult(String habit);
+
+  /// Card with the suggestion of a habit to focus on
+  ///
+  /// In en, this message translates to:
+  /// **'One idea for this week'**
+  String get focusIdea;
+
+  /// Title of the page with the result of a focus
+  ///
+  /// In en, this message translates to:
+  /// **'Your two weeks'**
+  String get focusResultTitle;
+
+  /// Result: the habit and all others were done more often. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up, and so did the rest'**
+  String focusBothUp(String habit);
+
+  /// Result: the habit was done more often
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up'**
+  String focusHabitUp(String habit);
+
+  /// Result: the habit was done more often, all others less. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up, the rest fell'**
+  String focusHabitUpRestDown(String habit);
+
+  /// Result: the habit was done about as often as before, all others more. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} stayed the same, the rest moved up'**
+  String focusRestUp(String habit);
+
+  /// Result: the habit was done about as often as before, all others less. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} stayed the same, the rest fell'**
+  String focusRestDown(String habit);
+
+  /// Result, neutral, no blame
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} was done less often'**
+  String focusHabitDown(String habit);
+
+  /// Result: nothing changed much
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as before'**
+  String get focusSame;
+
+  /// Result: nothing got better
+  ///
+  /// In en, this message translates to:
+  /// **'That is worth knowing too. Something else may suit you better right now.'**
+  String get focusSameText;
+
+  /// Result without a comparison, because there was too little data before
+  ///
+  /// In en, this message translates to:
+  /// **'{habit}, two weeks on'**
+  String focusNoCompare(String habit);
+
+  /// Result: the app was hardly used in the two weeks. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Too few days to compare'**
+  String get focusFew;
+
+  /// Result: the app was hardly used in the two weeks. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'You logged something on {logged} of 14 days.'**
+  String focusFewText(int logged);
+
+  /// Unit after a number, which can be a half such as 4.5
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day a week} other{days a week}}'**
+  String focusDaysAWeek(num count);
+
+  /// After a percentage: that much of all other habits was completed
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get focusCompleted;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Your 14 days'**
+  String get focusYourDays;
+
+  /// How often the habit was done in the two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {done} of {total} days'**
+  String focusDoneOn(int done, int total);
+
+  /// Button label: closes a good result
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get focusGreat;
+
+  /// Button label: closes a neutral result
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get focusGotIt;
+
+  /// Footnote
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the 4 weeks before.'**
+  String get focusCompared;
+
+  /// Footnote: the focus isn't said to be the cause
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the 4 weeks before. Other things may have changed in these two weeks too.'**
+  String get focusComparedOther;
+
+  /// Section title: results of earlier focuses
+  ///
+  /// In en, this message translates to:
+  /// **'Past results'**
+  String get focusPast;
+
+  /// Section title: totals such as 1,032 push-ups in the month
+  ///
+  /// In en, this message translates to:
+  /// **'What it adds up to'**
+  String get recapAddsUp;
+
+  /// A total in the period before, for example 860 in October
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {period}'**
+  String recapCountIn(String amount, String period);
+
+  /// The habit with the longest streak, which hasn't ended
+  ///
+  /// In en, this message translates to:
+  /// **'{habit}, still going'**
+  String recapStillGoing(String habit);
+
+  /// What Habitt Plus adds. At most two short lines
+  ///
+  /// In en, this message translates to:
+  /// **'One thing to work on each week'**
+  String get lockedFocus;
+
+  /// What Habitt Plus adds. At most two short lines
+  ///
+  /// In en, this message translates to:
+  /// **'What goes well and what slips'**
+  String get lockedTrends;
+
+  /// Read out after the new value, for example Before: 4
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {value}'**
+  String focusBeforeValue(String value);
 }
 
 class _AppLocalizationsDelegate

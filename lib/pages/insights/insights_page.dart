@@ -4,30 +4,33 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
-import 'package:habitt/services/insights/insight_bounce_back.dart';
 import 'package:habitt/services/insights/insight_forecast.dart';
-import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/driver_card.dart';
+import 'package:habitt/widgets/insights/focus_section.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/locked_sections.dart';
 import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
+import 'package:habitt/widgets/insights/trends_section.dart';
+import 'package:habitt/widgets/insights/weekday_section.dart';
 import 'package:provider/provider.dart';
 
 Future<void> openInsights(BuildContext context) => Navigator.of(
   context,
 ).push(MaterialPageRoute(builder: (_) => const InsightsPage()));
 
-/// The latest recap, connections, forecast, bounce-back and past recaps.
-/// Without Plus the recap's headline, the shape of the rest and a sheet with
-/// what Plus adds.
+/// What to work on, what goes well and what slips, what drives the days,
+/// connections, the month so far and the recaps. Without Plus the latest
+/// recap's headline, the shape of the rest and a sheet with what Plus adds.
 class InsightsPage extends StatefulWidget {
   const InsightsPage({super.key});
 
@@ -36,20 +39,27 @@ class InsightsPage extends StatefulWidget {
 }
 
 class _InsightsPageState extends State<InsightsPage> {
+  late final InsightsProvider _insights = context.read<InsightsProvider>();
+
   @override
   void initState() {
     super.initState();
+    _insights;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<InsightsProvider>().markConnectionsSeen();
+      if (mounted) _insights.markConnectionsSeen();
     });
+  }
+
+  @override
+  void dispose() {
+    _insights.forgetDayOff();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
-    final recap = insights.latestRecap;
-    final past = insights.recaps.past();
 
     return InsightPage(
       title: loc.insightsTitle,
@@ -60,35 +70,73 @@ class _InsightsPageState extends State<InsightsPage> {
                 title: loc.insightsWholePicture,
                 subtitle: loc.insightsLockedSubtitle,
                 features: [
-                  (icon: 'heatmap', label: loc.insightsLockedTogether),
-                  (icon: 'increase', label: loc.insightsLockedForecast),
-                  (icon: 'restore', label: loc.insightsLockedBounce),
-                  (icon: 'sparkle-star', label: loc.insightsLockedRecaps),
+                  insights.focusEnabled
+                      ? (icon: 'sparkle-star', label: loc.lockedFocus)
+                      : (icon: 'link', label: loc.insightsLockedTogether),
+                  (icon: 'increase', label: loc.lockedTrends),
+                  (icon: 'heatmap', label: loc.driverTitle),
+                  (icon: 'calendar', label: loc.insightsLockedRecaps),
                 ],
                 onUnlock: () => openPaywall(context, PaywallReason.insights),
               ),
-      children: [
-        recap == null
-            ? const _NoRecapNote()
-            : RecapCard(
-              recap: recap,
-              tag: insights.hasNewRecap ? loc.insightsNew : null,
-              onTap: () => openRecap(context, recap.period),
-            ),
-        if (insights.hasPlus) ...[
-          const _Connections(),
-          if (insights.forecast != null || insights.milestone != null)
-            _Forecast(month: insights.forecast, milestone: insights.milestone),
-          if (insights.bounceBack case final b?) _AfterMiss(bounceBack: b),
-          if (past.isNotEmpty) _PastRecaps(past: past),
-        ] else ...const [
-          _LockedConnections(),
-          _LockedForecast(),
-          _LockedAfterMiss(),
-        ],
-      ],
+      children: insights.hasPlus ? _open(context) : _locked(context),
     );
   }
+
+  Widget _recapCard(BuildContext context) {
+    final insights = context.watch<InsightsProvider>();
+    final recap = insights.latestRecap;
+    if (recap == null) return const _NoRecapNote();
+    return RecapCard(
+      recap: recap,
+      tag:
+          insights.hasNewRecap
+              ? AppLocalizations.of(context)!.insightsNew
+              : null,
+      onTap: () => openRecap(context, recap.period),
+    );
+  }
+
+  List<Widget> _open(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+    final past = insights.recaps.past();
+    final recapFirst = insights.hasNewRecap;
+    final nudges = NudgeSection.habitsFor(insights);
+    final results = [
+      for (final r in insights.focusResults)
+        if (r != insights.newResult) r,
+    ];
+
+    return [
+      if (recapFirst) _recapCard(context),
+      if (FocusSection.shows(insights)) const FocusSection(),
+      if (GoingWellSection.shows(insights)) const GoingWellSection(),
+      if (insights.trends.slipping.isNotEmpty) const SlippingSection(),
+      if (nudges.isNotEmpty) NudgeSection(habits: nudges),
+      if (insights.weekdayPattern case final p?) WeekdaySection(pattern: p),
+      if (DriverSection.shows(insights)) const DriverSection(),
+      if (_Connections.shows(insights)) const _Connections(),
+      if (insights.forecast != null || insights.milestone != null)
+        _Forecast(month: insights.forecast, milestone: insights.milestone),
+      if (!recapFirst || past.isNotEmpty)
+        InsightSection(
+          title: loc.insightsRecaps,
+          children: [
+            if (!recapFirst) _recapCard(context),
+            if (past.isNotEmpty) _PastRecaps(past: past),
+          ],
+        ),
+      if (results.isNotEmpty) PastFocusResults(results: results),
+    ];
+  }
+
+  List<Widget> _locked(BuildContext context) => [
+    _recapCard(context),
+    const LockedAdvice(),
+    const _LockedConnections(),
+    const _LockedForecast(),
+  ];
 }
 
 /// Why there is no recap to show, and when the next one comes.
@@ -122,39 +170,31 @@ class _NoRecapNote extends StatelessWidget {
 class _Connections extends StatelessWidget {
   const _Connections();
 
+  /// While the driver's note says how long it takes, that is enough. The
+  /// driver's own connections are on its page.
+  static bool shows(InsightsProvider insights) =>
+      insights.shownConnections.isNotEmpty ||
+      (insights.driver.driver == null && !DriverSection.waiting(insights));
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
     final report = insights.connections;
-    final found =
-        report.connections.take(InsightsProvider.maxShownConnections).toList();
-    final start = insights.history.start;
-
-    // the days compared, from the first one stored to the last one used
-    String based() {
-      final from =
-          start != null && start.isAfter(report.from) ? start : report.from;
-      var to = report.to;
-      while (to.isAfter(from) &&
-          insights.history.loggedDays(monthStart(to, -1), to) == 0) {
-        to = monthStart(to, -1);
-      }
-      return loc.insightsBasedOn(text.range(from, to));
-    }
+    final found = insights.shownConnections;
 
     return InsightSection(
       title: loc.insightsConnections,
-      caption: found.isEmpty ? null : based(),
+      caption: found.isEmpty ? null : text.compared(report.from, report.to),
       children: [
         if (found.isNotEmpty)
           for (final c in found) ConnectionCard(connection: c)
         else if (!report.enoughDays)
           ConnectionWaitNote(
+            days: insights.sharedDays(),
             title: loc.insightsFindingTitle,
             text: loc.insightsFindingText,
-            days: insights.sharedDays(),
           )
         else
           InsightNote(
@@ -227,154 +267,6 @@ class _Forecast extends StatelessWidget {
           ),
         if (hasWeeks && month != null)
           InsightCaption(loc.insightsForecastBasis),
-      ],
-    );
-  }
-}
-
-class _AfterMiss extends StatelessWidget {
-  const _AfterMiss({required this.bounceBack});
-
-  final BounceBack bounceBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
-    final loc = AppLocalizations.of(context)!;
-    final text = InsightText(context, context.watch<InsightsProvider>());
-    final percents = bounceBack.percents;
-    final labels = [
-      loc.insightsMissNext,
-      loc.insightsMissTwo,
-      loc.insightsMissLater,
-    ];
-    const strengths = [1.0, .45, .2];
-
-    return InsightSection(
-      title: loc.insightsAfterMiss,
-      children: [
-        InsightBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              MergeSemantics(
-                child: Row(
-                  children: [
-                    InsightCircle.icon(
-                      'restore',
-                      size: 44,
-                      color: cp.bg,
-                      border: true,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${percents.first}%',
-                            style: TextStyle(
-                              color: cp.text,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            loc.insightsBackNext,
-                            style: TextStyle(
-                              color: insightGrey(cp),
-                              fontSize: 14,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Row(
-                    spacing: 4,
-                    children: [
-                      for (final (i, p) in percents.indexed)
-                        if (p > 0)
-                          Expanded(
-                            flex: p,
-                            child: Container(
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: cp.main.withValues(alpha: strengths[i]),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              for (final (i, label) in labels.indexed)
-                Padding(
-                  padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                  child: MergeSemantics(
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: cp.main.withValues(alpha: strengths[i]),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: TextStyle(
-                              color: insightGrey(cp),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '${percents[i]}%',
-                          style: TextStyle(
-                            color: cp.text,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (bounceBack.slowestId case final id?) ...[
-                const SizedBox(height: 14),
-                const InsightDivider(),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    InsightCircle.emoji(text.emoji(id), size: 34, color: cp.bg),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: NamedSentence(
-                        loc.insightsSlowest(
-                          NamedSentence.marked(text.habit(id)),
-                          bounceBack.slowestAverage!.round(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -456,9 +348,9 @@ class _PastRecapsState extends State<_PastRecaps> {
       );
     }
 
-    return InsightSection(
-      title: loc.insightsPastRecaps,
-      gap: 12,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
         InsightCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -704,127 +596,6 @@ class _LockedForecast extends StatelessWidget {
           ),
         ),
         const LockedValue(child: PlaceholderBar(.62, height: 9)),
-      ],
-    );
-  }
-}
-
-/// "After a miss" without Plus, with one bar for everyone.
-class _LockedAfterMiss extends StatelessWidget {
-  const _LockedAfterMiss();
-
-  @override
-  Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
-    final loc = AppLocalizations.of(context)!;
-    final insights = context.watch<InsightsProvider>();
-    final colors = [cp.text, cp.text.withValues(alpha: .45), cp.disabled];
-    final labels = [
-      loc.insightsMissNext,
-      loc.insightsMissTwo,
-      loc.insightsMissLater,
-    ];
-
-    return InsightSection(
-      title: loc.insightsAfterMiss,
-      children: [
-        InsightBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  InsightCircle.icon(
-                    'restore',
-                    size: 44,
-                    color: cp.bg,
-                    border: true,
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: LockedValue(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PlaceholderBar(.3, height: 16, strong: true),
-                          PlaceholderBar(.82),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Row(
-                    spacing: 4,
-                    children: [
-                      for (final (i, flex) in const [50, 30, 20].indexed)
-                        Expanded(
-                          flex: flex,
-                          child: Container(
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: colors[i],
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              for (final (i, label) in labels.indexed)
-                Padding(
-                  padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                  child: MergeSemantics(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: TextStyle(
-                              color: insightGrey(cp),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const LockedValue(
-                          child: PlaceholderBar(36, strong: true),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 14),
-              const InsightDivider(),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  ExcludeSemantics(
-                    child: ShufflingCircle(
-                      insights.lockedIcons(
-                        answers: {
-                          if (insights.bounceBack?.slowestId case final id?) id,
-                        },
-                        slot: 1,
-                      ),
-                      size: 34,
-                      color: cp.bg,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: LockedValue(child: PlaceholderBar(.72)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

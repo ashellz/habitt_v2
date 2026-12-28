@@ -110,7 +110,7 @@ class StatCard extends StatelessWidget {
                 if (subtitle != null && placeholder == null)
                   Text(
                     subtitle!,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: cp.lightGreyText, fontSize: 13),
                   ),

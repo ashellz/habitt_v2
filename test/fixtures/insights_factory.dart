@@ -37,12 +37,14 @@ Habit insightHabit(
 /// One stored day per calendar day from [from] up to and without [to], holding
 /// a copy of every habit in [done]; [done] says whether it was completed. Days
 /// in [away] are stored the way the app fills in days it wasn't opened on:
-/// there, with nothing done.
+/// there, with nothing done. [logged] is how much of a goal was done, null for
+/// habits without one.
 List<Day> insightDays(
   DateTime from,
   DateTime to,
   Map<Habit, bool Function(DateTime day)> done, {
   bool Function(DateTime day)? away,
+  int? Function(Habit habit, DateTime day)? logged,
 }) {
   final counts = <int, Map<String, int>>{};
   final days = <Day>[];
@@ -51,6 +53,13 @@ List<Day> insightDays(
     final copies = <Habit>[];
     done.forEach((habit, isDone) {
       final copy = habit.forDay()..completed = !gone && isDone(d);
+      if (logged?.call(habit, d) case final value? when !gone) {
+        if (habit.trackingType == HabitTrackingType.duration) {
+          copy.durationCompleted = value;
+        } else {
+          copy.amountCompleted = value;
+        }
+      }
       // the counters the app keeps for any-day habits
       final week = 'w${dateKey(addCalendarDays(d, 1 - d.weekday))}';
       final month = 'm${d.year}-${d.month}';
@@ -126,4 +135,66 @@ Map<Habit, bool Function(DateTime)> sampleHabits() {
     meditate: (d) => roll('meditate$d', .6),
     yoga: (d) => roll('yoga$d', .35),
   };
+}
+
+/// Everything Insights can find, up to Monday 7 December 2026: Push-ups go
+/// with better days, Meditate slips and stops near 10 of 20 minutes, Read
+/// rarely happens on Saturdays, Stretch went up.
+({
+  Map<Habit, bool Function(DateTime)> done,
+  int? Function(Habit habit, DateTime day) logged,
+})
+adviceHabits() {
+  final r = Random(11);
+  final memo = <String, double>{};
+  double roll(String key, DateTime d) =>
+      memo.putIfAbsent('$key$d', r.nextDouble);
+  bool pushed(DateTime d) => roll('push', d) < .6;
+  bool with_(String key, DateTime d, {double yes = .92, double no = .45}) =>
+      roll(key, d) < (pushed(d) ? yes : no);
+  final slip = DateTime(2026, 11, 9);
+
+  final push =
+      insightHabit(1, 'Push-ups')
+        ..iconPath = '💪'
+        ..trackingType = HabitTrackingType.amount
+        ..amount = 40
+        ..amountLabel = 'push-ups';
+  final meditate =
+      insightHabit(2, 'Meditate')
+        ..iconPath = '🧘'
+        ..trackingType = HabitTrackingType.duration
+        ..duration = 20 * 60;
+  final read = insightHabit(3, 'Read')..iconPath = '📖';
+  final water = insightHabit(4, 'Drink water')..iconPath = '💧';
+  final teeth = insightHabit(5, 'Brush teeth')..iconPath = '🪥';
+  final stretch = insightHabit(6, 'Stretch')..iconPath = '🤸';
+  bool meditated(DateTime d) =>
+      d.isBefore(slip)
+          ? with_('meditate', d, yes: .95, no: .7)
+          : roll('meditate', d) < .15;
+
+  return (
+    done: {
+      push: pushed,
+      meditate: meditated,
+      read: (d) => d.weekday == 6 ? roll('read', d) < .25 : with_('read', d),
+      water: (d) => with_('water', d),
+      teeth: (_) => true,
+      stretch:
+          (d) =>
+              d.isBefore(slip)
+                  ? with_('stretch', d, yes: .65, no: .2)
+                  : roll('stretch', d) < .95,
+    },
+    logged:
+        (h, d) => switch (h.id) {
+          1 => pushed(d) ? 40 : (roll('some', d) < .3 ? 15 : 0),
+          2 =>
+            meditated(d)
+                ? 20 * 60
+                : (d.isBefore(slip) ? 0 : (8 + d.day % 5) * 60),
+          _ => null,
+        },
+  );
 }

@@ -13,7 +13,7 @@ server's access check must also update this file.
 | Habitt Sync (real-time sync) | Google Drive, iCloud and local backup |
 | All themes but Habitt green | Habitt green, light and dark mode |
 | The numbered notification sounds | App default and system sound |
-| Insights | Calendar, streaks, charts and all stats from before Insights |
+| Insights, with the focus and the reminder after a miss | The goal check-in, calendar, streaks, charts and all stats from before Insights |
 
 A theme or sound that is already in use is never taken away. Always call it "Plus" or
 "Habitt Plus", never "premium".

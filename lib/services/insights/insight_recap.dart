@@ -73,6 +73,27 @@ class HabitChange {
   int get points => after.percent - before.percent;
 }
 
+/// How much of a habit was logged in a period, in its current unit.
+class HabitTotal {
+  const HabitTotal({
+    required this.habitId,
+    required this.value,
+    required this.unit,
+    this.before,
+  });
+
+  final int habitId;
+
+  /// A count, or seconds when [isTime].
+  final int value;
+  final String unit;
+
+  /// The period before, when both can be compared.
+  final int? before;
+
+  bool get isTime => unit == InsightHistory.timeUnit;
+}
+
 /// One bar of the completion trend. [percent] is null for an unused month.
 class TrendMonth {
   const TrendMonth(this.month, this.percent);
@@ -97,6 +118,8 @@ class Recap {
     required this.mostDone,
     required this.longestStreakHabitId,
     required this.longestStreak,
+    required this.streakStillGoing,
+    required this.totals,
     required this.changes,
     required this.comparedHabits,
     required this.trend,
@@ -130,6 +153,12 @@ class Recap {
   final HabitPeriodStats? mostDone;
   final int? longestStreakHabitId;
   final int longestStreak;
+
+  /// Whether [longestStreak] was still going at the end of the period.
+  final bool streakStillGoing;
+
+  /// In the app's habit order: units can't be ranked.
+  final List<HabitTotal> totals;
   final List<HabitChange> changes;
 
   /// How many habits could be compared with the period before.
@@ -225,12 +254,14 @@ class RecapAnalyzer {
 
     var streak = 0;
     int? streakId;
+    var stillGoing = false;
     if (!quiet) {
       for (final id in history.habits.keys) {
-        final n = history.longestStreak(id, s.days);
-        if (n > streak) {
-          streak = n;
+        final best = history.bestStreak(id, p.from, p.to);
+        if (best.days > streak) {
+          streak = best.days;
           streakId = id;
+          stillGoing = best.stillGoing;
         }
       }
     }
@@ -270,6 +301,8 @@ class RecapAnalyzer {
       mostDone: mostDone,
       longestStreakHabitId: streakId,
       longestStreak: streak,
+      streakStillGoing: stillGoing,
+      totals: quiet ? const [] : _totals(s, comparable ? before : null),
       changes: _largest(compared),
       comparedHabits: compared.length,
       trend: trend,
@@ -308,6 +341,23 @@ class RecapAnalyzer {
     }
     return best;
   }
+
+  List<HabitTotal> _totals(_PeriodStats s, _PeriodStats? before) => [
+    for (final h in history.habits.values)
+      if (InsightHistory.unitOf(h) case final unit?)
+        if (s.total(h.id, unit) case final now when now.value > 0)
+          HabitTotal(
+            habitId: h.id,
+            value: now.value,
+            unit: unit,
+            before: switch (before?.total(h.id, unit)) {
+              // days in another unit are missing from the sum
+              final old? when now.whole && old.whole && old.value > 0 =>
+                old.value,
+              _ => null,
+            },
+          ),
+  ];
 
   List<HabitChange> _compared(
     _PeriodStats s,
@@ -436,6 +486,23 @@ class _PeriodStats {
   int _done = 0;
   int _planned = 0;
   bool anythingKept = false;
+
+  /// What was logged of a habit in [unit]. Not [whole] when some of it was
+  /// logged in another unit.
+  ({int value, bool whole}) total(int id, String unit) {
+    var value = 0;
+    var whole = true;
+    for (final d in days) {
+      final r = d.records[id];
+      if (r == null || r.logged <= 0) continue;
+      if (r.unit == unit) {
+        value += r.logged;
+      } else {
+        whole = false;
+      }
+    }
+    return (value: value, whole: whole);
+  }
 
   int? get percent => _planned == 0 ? null : (_done / _planned * 100).round();
 

@@ -55,6 +55,10 @@ class BillingService {
   /// server decides in the meantime.
   static bool get plusKnownLocked => _known && plusLocked;
 
+  /// Changes when [plusKnownLocked] does after the store account was read.
+  /// [plus] alone stays silent when a cold start finds that Plus has ended.
+  static final ValueNotifier<bool> knownLocked = ValueNotifier(false);
+
   // ─── Status ───────────────────────────────────────────────
 
   static Future<void> init() async {
@@ -77,6 +81,7 @@ class BillingService {
   static void _read(CustomerInfo info) {
     _known = true;
     plus.value = entitlementOf(info) != null;
+    knownLocked.value = plusKnownLocked;
   }
 
   static EntitlementInfo? entitlementOf(CustomerInfo info) =>
