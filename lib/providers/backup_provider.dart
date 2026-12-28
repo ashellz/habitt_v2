@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math' show Random;
 
 import 'package:cryptography/cryptography.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -65,6 +66,22 @@ class _SyncAbandoned implements Exception {
 
   @override
   String toString() => 'sync abandoned';
+}
+
+/// The latest full backup exists but couldn't be read. Uploading this device's
+/// data then would hide it behind a newer one.
+class _UnreadableBackup implements Exception {
+  const _UnreadableBackup(this.name, {required this.downloaded});
+
+  final String name;
+
+  /// It was downloaded but can't be decrypted: another key, or damaged.
+  final bool downloaded;
+
+  @override
+  String toString() =>
+      'full backup $name could not be '
+      '${downloaded ? 'decrypted' : 'downloaded'}';
 }
 
 enum BackupBackend { googleDrive, iCloud }
@@ -334,6 +351,18 @@ class BackupProvider extends ChangeNotifier {
 
   /// start a full compaction sync when this many delta files accumulate:
   static const int _kDeltaCompactionThreshold = 20;
+
+  /// ... or when one is this old. Older app versions delete every delta after
+  /// 7 days, whether or not a full backup has it, so this has to come first.
+  static const Duration _kDeltaCompactionAge = Duration(days: 5);
+
+  /// SharedPrefs key storing when a delta's age last started a compaction.
+  static const String _kLastAgeCompactionTimeKey =
+      'backup_last_age_compaction_time';
+
+  /// How long a delta this device can't read is kept. Another device may still
+  /// read it, or the right key may arrive.
+  static const Duration _kUnreadDeltaExpiry = Duration(days: 30);
 
   static const String _kActiveBackendKey = 'backup_active_backend';
 
@@ -1253,7 +1282,14 @@ class BackupProvider extends ChangeNotifier {
       _legacyPassphrase = await _secureStorage.read(key: _kLegacyPassphraseKey);
       _needsMigration = _legacyPassphrase != null;
 
-      _dataExists = await _checkDataExists();
+      try {
+        _dataExists = await _checkDataExists();
+      } catch (_) {
+        // Whether there is a backup to ask about isn't known, and a later sync
+        // would merge without asking. Connecting again starts over.
+        await disconnectDrive();
+        rethrow;
+      }
 
       if (!_needsMigration) {
         final localIsEmpty = Hive.box<Habit>('habits').isEmpty;
@@ -1371,7 +1407,9 @@ class BackupProvider extends ChangeNotifier {
       }
 
       // Download and decrypt legacy backup
-      final backupBytes = await _downloadLatestBackupBytes();
+      final backup = await _latestBackup();
+      final backupBytes =
+          backup == null ? null : await _downloadBackupBytes(backup);
       BackupData? backupData;
       if (backupBytes != null) {
         backupData = await BackupService.importDataFromGoogleDriveLegacy(
@@ -1486,6 +1524,8 @@ class BackupProvider extends ChangeNotifier {
         markRestored();
         _startPeriodicSync();
       } catch (e) {
+        // ask again: the next sync would merge what was to be replaced
+        if (_adapter != null) await _setPendingRestoreDecision(true);
         syncState = SyncState.error;
         lastError = 'Restore failed: $e';
         debugPrint(lastError);
@@ -1513,8 +1553,10 @@ class BackupProvider extends ChangeNotifier {
     syncState = SyncState.syncing;
     lastError = null;
 
+    var cleared = false;
     try {
       await _adapter!.deleteAll();
+      cleared = true;
 
       // Nothing from the old cloud state applies to the new backup.
       final prefs = await SharedPreferences.getInstance();
@@ -1549,6 +1591,8 @@ class BackupProvider extends ChangeNotifier {
       _startPeriodicSync();
     } catch (e) {
       _syncIsUploading = false;
+      // ask again: the next sync would merge what was to be replaced
+      if (!cleared && _adapter != null) await _setPendingRestoreDecision(true);
       syncState = SyncState.error;
       lastError = 'Upload failed: $e';
       debugPrint(lastError);
@@ -1556,10 +1600,16 @@ class BackupProvider extends ChangeNotifier {
     }
   }
 
-  /// Clears the local DB, then downloads the latest full backup from Drive
-  /// and applies every delta on top, giving a clean slate identical to the
+  /// Downloads the latest full backup, clears the local DB, then restores the
+  /// backup and applies every delta on top, giving a clean slate identical to the
   /// cloud state.
+  ///
+  /// Throws before clearing anything when the backup can't be read.
   Future<void> _replaceFromCloud(SecretKey key) async {
+    progressMessage = 'Downloading backup...';
+    final backup = await _latestBackup();
+    final backupData = backup == null ? null : await _readBackup(backup, key);
+
     progressMessage = 'Clearing local data...';
     await Hive.box<Habit>('habits').clear();
     await Hive.box<Day>('days').clear();
@@ -1572,8 +1622,6 @@ class BackupProvider extends ChangeNotifier {
     await _habitProvider?.init();
 
     // Restore the latest full backup.
-    progressMessage = 'Downloading backup...';
-    final backupData = await _downloadBackupFromCloud(key);
     if (backupData != null) {
       progressMessage = 'Restoring data...';
       await _mergeBackupData(backupData);
@@ -1719,6 +1767,11 @@ class BackupProvider extends ChangeNotifier {
       return; // No backup backend active.
     }
 
+    // The first full sync hasn't succeeded yet. An upload alone would send
+    // nothing and still set the cursor, and the full sync would never be
+    // retried.
+    if (_lastSyncTime == null) mode = SyncMode.full;
+
     // Nothing syncs until the user answers the restore choice dialog.
     if (_pendingRestoreDecision) {
       debugPrint('Sync paused: pending restore decision');
@@ -1808,10 +1861,16 @@ class BackupProvider extends ChangeNotifier {
         progressMessage = 'Uploading changes...';
         await _uploadDeltaToCloud(key);
 
-        // Compaction: too many delta files → collapse to a full backup.
-        if (await _countCompactableDeltas() >= _kDeltaCompactionThreshold) {
+        // Compaction: many or old delta files → collapse to a full backup.
+        if (await _shouldCompact()) {
           progressMessage = 'Compacting backups...';
-          await _fullSyncPath(key, force: true);
+          try {
+            await _fullSyncPath(key, force: true);
+          } on _UnreadableBackup catch (e) {
+            // The changes are synced already. Failing here would keep the
+            // cursor back and upload them again every cycle.
+            debugPrint('[SYNC] compaction put off: $e');
+          }
         }
       } else {
         // Full-backup path: merge what the cloud has, re-upload entire DB.
@@ -1893,11 +1952,16 @@ class BackupProvider extends ChangeNotifier {
   /// runs rarely (first sync, "Back up now", compaction) and merging twice
   /// changes nothing.
   ///
+  /// Throws when there is a full backup that can't be read
+  /// ([_UnreadableBackup]), unless this device has its data.
+  ///
   /// Does nothing when the last backup was from this device, there are no
   /// deltas and [force] is false: there is nothing new to pull.
   Future<void> _fullSyncPath(SecretKey key, {bool force = false}) async {
     if (_adapter == null) return;
     progressMessage = 'Fetching cloud metadata...';
+    // Only says which device uploaded last. Whether there is a backup is up to
+    // the listing below: the metadata file can be missing or unreadable.
     final metadata = await _fetchCloudMetadata(key);
     // Listed before the backup is downloaded: if another device compacts in
     // between, its new backup is the one downloaded and has these deltas.
@@ -1914,12 +1978,16 @@ class BackupProvider extends ChangeNotifier {
 
     if (sameDevice && !force && deltas.isEmpty) return;
 
-    if (metadata != null) {
+    final backup = await _latestBackup();
+    if (backup != null) {
       progressMessage = 'Downloading backup...';
-      final backupData = await _downloadBackupFromCloud(key);
-      if (backupData != null) {
+      try {
+        final backupData = await _readBackup(backup, key);
         progressMessage = 'Merging...';
         await _mergeBackupData(backupData);
+      } on _UnreadableBackup catch (e) {
+        if (!e.downloaded || !await _alreadyHas(backup)) rethrow;
+        debugPrint('[SYNC] $e, but its data is here: replacing it');
       }
     }
     _advanceProgress(10); // backup done, or none to download
@@ -1928,7 +1996,7 @@ class BackupProvider extends ChangeNotifier {
     final merged = await _mergeDeltas(deltas, key);
 
     progressMessage =
-        metadata != null
+        backup != null
             ? 'Uploading merged backup...'
             : 'No cloud data. Uploading local backup...';
     _syncIsUploading = true;
@@ -1945,14 +2013,27 @@ class BackupProvider extends ChangeNotifier {
     return (await _adapter!.listFiles(nameContains: 'habitt-delta')).length;
   }
 
-  /// Deltas a compaction can delete. Without the unread ones, which stay: they
-  /// would otherwise start a compaction every cycle.
-  Future<int> _countCompactableDeltas() async {
-    if (_adapter == null) return 0;
+  /// Whether to collapse the deltas into a new full backup: there are
+  /// [_kDeltaCompactionThreshold], or one is [_kDeltaCompactionAge] old. The
+  /// unread ones don't count: they stay, and would start one every cycle.
+  ///
+  /// For age it's tried once per 24 h, in case the old delta can't be deleted
+  /// or the compaction is put off.
+  Future<bool> _shouldCompact() async {
+    if (_adapter == null) return false;
     final files = await _adapter!.listFiles(nameContains: 'habitt-delta');
     final prefs = await SharedPreferences.getInstance();
     final unread = _savedIds(prefs, _kUnreadDeltaIdsKey);
-    return files.where((f) => !unread.contains(f.id)).length;
+    files.removeWhere((f) => unread.contains(f.id));
+    if (files.length >= _kDeltaCompactionThreshold) return true;
+
+    final cutoff = DateTime.now().subtract(_kDeltaCompactionAge);
+    final hasOld = files.any(
+      (f) => (f.createdTime ?? f.modifiedTime)?.isBefore(cutoff) ?? false,
+    );
+    if (!hasOld || !_isDue(prefs, _kLastAgeCompactionTimeKey)) return false;
+    await _markDone(prefs, _kLastAgeCompactionTimeKey);
+    return true;
   }
 
   Future<void> _onSyncSuccess({bool clearWarning = true}) async {
@@ -2312,8 +2393,8 @@ class BackupProvider extends ChangeNotifier {
 
   // --- Cloud helpers -------------------------------------------------------
 
-  /// Returns bytes of the most recently modified full backup, or null.
-  Future<Uint8List?> _downloadLatestBackupBytes() async {
+  /// The most recently modified full backup, or null when there is none.
+  Future<CloudFileInfo?> _latestBackup() async {
     if (_adapter == null) return null;
     final files = await _adapter!.listFiles(nameContains: 'habitt-backup');
     if (files.isEmpty) return null;
@@ -2322,16 +2403,39 @@ class BackupProvider extends ChangeNotifier {
       final tb = a.modifiedTime ?? a.createdTime ?? DateTime(0);
       return ta.compareTo(tb);
     });
-    return _adapter!.downloadById(files.first.id);
+    return files.first;
   }
 
-  /// [_checkDataExists] for startup: a stalled check counts as no data, so the
+  /// The iCloud adapter returns null when a download fails, which must not look
+  /// like there is no backup.
+  Future<Uint8List> _downloadBackupBytes(CloudFileInfo backup) async =>
+      await _adapter?.downloadById(backup.id) ??
+      (throw _UnreadableBackup(backup.name, downloaded: false));
+
+  /// Throws [_UnreadableBackup] when it can't be downloaded or decrypted, and
+  /// the 'legacy_v1' [FormatException] when it needs migrating.
+  Future<BackupData> _readBackup(CloudFileInfo backup, SecretKey key) async {
+    final bytes = await _downloadBackupBytes(backup);
+    if (_isLegacyV1(bytes)) throw const FormatException('legacy_v1');
+    return await _tryDecryptWithFallback(bytes, key) ??
+        (throw _UnreadableBackup(backup.name, downloaded: true));
+  }
+
+  /// Whether this device uploaded or merged [backup] and still syncs with the
+  /// cloud it's in, so a new full backup from here loses nothing.
+  Future<bool> _alreadyHas(CloudFileInfo backup) async {
+    if (_lastSyncTime == null) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kLastAppliedBackupIdKey) == backup.id;
+  }
+
+  /// [_checkDataExists] for startup: a failed check counts as no data, so the
   /// rest of startup (the periodic sync, which retries) still runs.
   Future<bool> _checkDataExistsAtStartup() async {
     try {
       return await _checkDataExists();
-    } on CloudStallException catch (e) {
-      debugPrint('[SYNC] startup data check stalled: $e');
+    } catch (e) {
+      debugPrint('[SYNC] startup data check failed: $e');
       return false;
     }
   }
@@ -2367,19 +2471,34 @@ class BackupProvider extends ChangeNotifier {
     if (_adapter == null) return null;
     final metadataBytes = await _adapter!.download('metadata.meta');
     if (metadataBytes == null) return null;
-    return BackupService.importMetadata(
-      encryptedBytes: metadataBytes,
-      secretKey: key,
-    );
+    try {
+      return await BackupService.importMetadata(
+        encryptedBytes: metadataBytes,
+        secretKey: key,
+      );
+    } on FormatException catch (e) {
+      if (e.message == 'legacy_v1') rethrow;
+      return null; // damaged; the next upload replaces it
+    }
   }
 
-  Future<BackupData?> _downloadBackupFromCloud(SecretKey key) async {
-    final backupBytes = await _downloadLatestBackupBytes();
-    if (backupBytes == null) return null;
-    return BackupService.importDataFromGoogleDrive(
-      encryptedBytes: backupBytes,
-      secretKey: key,
-    );
+  /// The start of a cloud file's name, "DD-MM-YY-HHMM", [shortId] of the
+  /// device when given, and a random part. The random part keeps apart files
+  /// made within the same minute: on iCloud the name is the file's id, and an
+  /// upload replaces the file that has it. It's shorter than a short id, so it
+  /// can't be taken for one.
+  String _cloudNamePrefix([String? shortId]) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final now = DateTime.now();
+    final random = Random.secure().nextInt(1 << 24).toRadixString(16);
+    return [
+      two(now.day),
+      two(now.month),
+      two(now.year % 100),
+      '${two(now.hour)}${two(now.minute)}',
+      if (shortId != null) shortId,
+      random.padLeft(6, '0'),
+    ].join('-');
   }
 
   /// False when there was nothing to upload to or the export failed; a failed
@@ -2405,14 +2524,7 @@ class BackupProvider extends ChangeNotifier {
       metadata: metadata,
     );
 
-    final now = DateTime.now();
-    final day = now.day.toString().padLeft(2, '0');
-    final month = now.month.toString().padLeft(2, '0');
-    final year = now.year.toString().substring(2);
-    final hour = now.hour.toString().padLeft(2, '0');
-    final minute = now.minute.toString().padLeft(2, '0');
-    final backupFileName =
-        '$day-$month-$year-$hour$minute-habitt-backup.habitt';
+    final backupFileName = '${_cloudNamePrefix()}-habitt-backup.habitt';
 
     await _adapter!.upload(backupFileName, encryptedDatabase);
     debugPrint('Uploaded backup: $backupFileName');
@@ -2469,19 +2581,11 @@ class BackupProvider extends ChangeNotifier {
       '[SYNC] _checkAndApplyNewerBackup: checking for newer full backup...',
     );
 
-    final files = await _adapter!.listFiles(nameContains: 'habitt-backup');
-    if (files.isEmpty) {
+    final latest = await _latestBackup();
+    if (latest == null) {
       debugPrint('[SYNC] _checkAndApplyNewerBackup: no backup files found.');
       return;
     }
-
-    // Find the most recently modified backup.
-    files.sort((a, b) {
-      final ta = b.modifiedTime ?? b.createdTime ?? DateTime(0);
-      final tb = a.modifiedTime ?? a.createdTime ?? DateTime(0);
-      return ta.compareTo(tb);
-    });
-    final latest = files.first;
     final fileId = latest.id;
     final modifiedTime = latest.modifiedTime ?? latest.createdTime;
     if (modifiedTime == null) {
@@ -2518,17 +2622,17 @@ class BackupProvider extends ChangeNotifier {
       '[SYNC] _checkAndApplyNewerBackup: backup is newer than last sync — downloading and merging.',
     );
 
-    final backupData = await _downloadBackupFromCloud(key);
-    if (backupData != null) {
-      await _mergeBackupData(backupData);
+    try {
+      await _mergeBackupData(await _readBackup(latest, key));
       await prefs.setString(_kLastAppliedBackupIdKey, fileId);
       debugPrint(
         '[SYNC] _checkAndApplyNewerBackup: applied newer full backup $fileId',
       );
-    } else {
-      debugPrint(
-        '[SYNC] _checkAndApplyNewerBackup: failed to download/decrypt backup.',
-      );
+    } on _UnreadableBackup catch (e) {
+      // Without a cursor (iCloud) the next sync tries again. With one, this
+      // sync has to fail, or the cursor would move past the backup.
+      if (!e.downloaded && cursor != null) rethrow;
+      debugPrint('[SYNC] _checkAndApplyNewerBackup: skipped: $e');
     }
     _advanceProgress(10); // backup phase done (downloaded or not)
   }
@@ -2751,16 +2855,9 @@ class BackupProvider extends ChangeNotifier {
       '[SYNC] _uploadDeltaToCloud: exporting delta with fromTime=$_lastSyncTime',
     );
 
-    final now = DateTime.now();
-    final day = now.day.toString().padLeft(2, '0');
-    final month = now.month.toString().padLeft(2, '0');
-    final year = now.year.toString().substring(2);
-    final hour = now.hour.toString().padLeft(2, '0');
-    final minute = now.minute.toString().padLeft(2, '0');
     final deviceId = _localMetadata?.deviceId ?? 'unknown';
     final shortId = deviceId.length >= 8 ? deviceId.substring(0, 8) : deviceId;
-    final fileName =
-        '$day-$month-$year-$hour$minute-$shortId-habitt-delta.habittd';
+    final fileName = '${_cloudNamePrefix(shortId)}-habitt-delta.habittd';
 
     await _adapter!.upload(fileName, bytes);
     debugPrint('Uploaded delta: $fileName');
@@ -2771,44 +2868,43 @@ class BackupProvider extends ChangeNotifier {
     await _rotateDeltaFiles();
   }
 
-  /// Delete delta files older than 7 days. Throttled to once per 24 h.
+  /// Deletes deltas this device can't read once they are
+  /// [_kUnreadDeltaExpiry] old. Any other delta only goes when a full backup
+  /// has its changes ([_deleteMergedDeltas]). At most once per 24 h.
   Future<void> _rotateDeltaFiles() async {
     if (_adapter == null) return;
-
     final prefs = await SharedPreferences.getInstance();
-    final lastMs = prefs.getInt(_kLastRotationTimeKey);
-    if (lastMs != null) {
-      final lastRotation = DateTime.fromMillisecondsSinceEpoch(
-        lastMs,
-        isUtc: true,
-      );
-      if (DateTime.now().toUtc().difference(lastRotation) <
-          const Duration(hours: 24)) {
-        debugPrint('[SYNC] _rotateDeltaFiles: throttled — ran within 24 h.');
-        return;
-      }
-    }
+    final unread = _savedIds(prefs, _kUnreadDeltaIdsKey);
+    if (unread.isEmpty || !_isDue(prefs, _kLastRotationTimeKey)) return;
 
-    final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 7));
     final old = await _adapter!.listFiles(
       nameContains: 'habitt-delta',
-      createdBefore: cutoff,
+      createdBefore: DateTime.now().toUtc().subtract(_kUnreadDeltaExpiry),
     );
     for (final f in old) {
+      if (!unread.contains(f.id)) continue;
       await _adapter!.delete(f.id);
-      debugPrint('Rotated old delta: ${f.id}');
+      debugPrint('Deleted expired unreadable delta: ${f.id}');
     }
-
-    await prefs.setInt(
-      _kLastRotationTimeKey,
-      DateTime.now().toUtc().millisecondsSinceEpoch,
-    );
+    await _markDone(prefs, _kLastRotationTimeKey);
   }
+
+  /// Whether the last [_markDone] of [key] is at least 24 h ago.
+  bool _isDue(SharedPreferences prefs, String key) {
+    final last = prefs.getInt(key);
+    return last == null ||
+        DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(last)) >=
+            const Duration(hours: 24);
+  }
+
+  Future<void> _markDone(SharedPreferences prefs, String key) =>
+      prefs.setInt(key, DateTime.now().millisecondsSinceEpoch);
 
   /// Deletes the deltas in [merged], which the full backup just uploaded
   /// contains. Everything else stays: what couldn't be read, and what another
-  /// device uploaded meanwhile. On iCloud that can be under the same name, as
-  /// names only go down to the minute, so the modified time has to match too.
+  /// device uploaded meanwhile. On iCloud that can be under the same name (older app
+  /// versions name files down to the minute), so the modified time has to
+  /// match too.
   Future<void> _deleteMergedDeltas(List<CloudFileInfo> merged) async {
     if (_adapter == null) return;
     final listed = await _adapter!.listFiles(nameContains: 'habitt-delta');

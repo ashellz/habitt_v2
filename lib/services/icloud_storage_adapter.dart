@@ -173,24 +173,13 @@ class ICloudStorageAdapter implements CloudStorageAdapter {
   }
 
   Future<List<ICloudFile>> _gatherAll() async {
-    try {
-      return await withStallLimit(
-        ICloudStorage.gather(containerId: _containerId),
-        _callLimit,
-        'iCloud gather',
-      );
-    } on CloudStallException {
-      rethrow;
-    } on PlatformException catch (e) {
-      // E_CTR means iCloud is entirely inaccessible — propagate so the caller
-      // can deactivate the backend and show the error. Swallow everything else.
-      if (e.code == 'E_CTR') rethrow;
-      debugPrint('[iCloud] gather error: $e');
-      return [];
-    } catch (e) {
-      debugPrint('[iCloud] gather error: $e');
-      return [];
-    }
+    // Errors are thrown: an empty list would look like an empty cloud. On E_CTR
+    // (iCloud not accessible at all) the caller deactivates the backend.
+    return withStallLimit(
+      ICloudStorage.gather(containerId: _containerId),
+      _callLimit,
+      'iCloud gather',
+    );
   }
 
   // ── Key file — iCloud Keychain handles sync; no file needed ──────────────
