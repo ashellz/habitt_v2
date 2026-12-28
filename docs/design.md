@@ -193,7 +193,7 @@ Every screen that shows data needs all of these designed:
 - Show what the feature is with the user's own real headline, then what Plus adds. Never
   blur invented numbers.
 - A locked screen (Insights, recap) is the unlocked layout with grey placeholder bars of
-  fixed shapes, and one `LockedSheet` pinned to the bottom: title, one line, three features,
+  fixed shapes, and one `LockedSheet` pinned to the bottom: title, one line, three features (or four, two by two),
   unlock (open padlock). No "Not now": the back button leaves. It is frosted glass with a slow blue and green glow and three habits
   linked on its top edge, and the page blurs more the closer it gets. This is the one
   exception to flat surfaces besides the nav bar and the round button.

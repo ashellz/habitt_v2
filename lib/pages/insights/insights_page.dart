@@ -60,6 +60,7 @@ class _InsightsPageState extends State<InsightsPage> {
                 title: loc.insightsWholePicture,
                 subtitle: loc.insightsLockedSubtitle,
                 features: [
+                  (icon: 'heatmap', label: loc.insightsLockedTogether),
                   (icon: 'increase', label: loc.insightsLockedForecast),
                   (icon: 'restore', label: loc.insightsLockedBounce),
                   (icon: 'sparkle-star', label: loc.insightsLockedRecaps),

@@ -15,7 +15,8 @@ import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:provider/provider.dart';
 
-/// One of the three things a [LockedSheet] says Plus adds.
+/// One of the things a [LockedSheet] says Plus adds: three in a row, or four two
+/// by two.
 typedef LockedFeature = ({String icon, String label});
 
 const Color _blue = Color(0xFF0374A8);
@@ -222,11 +223,19 @@ class LockedSheet extends StatelessWidget {
           const SizedBox(height: 4),
           InsightCaption(subtitle, textAlign: TextAlign.center),
           const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [for (final f in features) Expanded(child: _Feature(f))],
-          ),
+          if (features.length > 3)
+            // one column where two would be too narrow
+            InsightGrid(
+              children: [for (final f in features) _Feature(f, beside: true)],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                for (final f in features) Expanded(child: _Feature(f)),
+              ],
+            ),
           const SizedBox(height: 20),
           NewDefaultButton.primary(
             width: double.infinity,
@@ -292,34 +301,37 @@ class LockedSheet extends StatelessWidget {
 }
 
 class _Feature extends StatelessWidget {
-  const _Feature(this.feature);
+  const _Feature(this.feature, {this.beside = false});
 
   final LockedFeature feature;
+
+  /// The label next to the icon instead of under it.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final icon = feature.icon;
 
+    final circle = InsightCircle.icon(
+      icon,
+      size: 44,
+      color: cp.bg,
+      keepColors: icon == 'increase' || icon == 'sparkle-star',
+      // drawn with a wide margin
+      iconSize: icon == 'sparkle-star' ? 32 : 22,
+    );
+    final label = Text(
+      feature.label,
+      textAlign: beside ? TextAlign.start : TextAlign.center,
+      style: TextStyle(color: cp.text, fontSize: 13, height: 1.3),
+    );
+
     return MergeSemantics(
-      child: Column(
-        spacing: 8,
-        children: [
-          InsightCircle.icon(
-            icon,
-            size: 44,
-            color: cp.bg,
-            keepColors: icon == 'increase' || icon == 'sparkle-star',
-            // drawn with a wide margin
-            iconSize: icon == 'sparkle-star' ? 32 : 22,
-          ),
-          Text(
-            feature.label,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: cp.text, fontSize: 13, height: 1.3),
-          ),
-        ],
-      ),
+      child:
+          beside
+              ? Row(spacing: 8, children: [circle, Expanded(child: label)])
+              : Column(spacing: 8, children: [circle, label]),
     );
   }
 }
