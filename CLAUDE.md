@@ -26,6 +26,10 @@ Before any new update is pushed out (TestFlight, Play, a store release), check e
 
 Keep every locale in step with the English text.
 
+## Build Flags
+
+Do not use `--dart-define` flags until the user tells you to. This applies to `flutter run`, `build` and `test`, build scripts and CI config. The defaults in `lib/config/feature_flags.dart` are what every build ships with, so a new feature that should be in the app is on by default there.
+
 ## Common Commands
 
 ```bash
@@ -164,7 +168,7 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 ### Advanced Stats (Insights)
 
-What goes well and what slips, the habit that goes with better days, a two-week focus with a reminder after a miss (both behind `kWeeklyFocusEnabled`, off until they sync), habit connections, monthly/yearly recaps and a forecast, part of Habitt Plus, behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; only the user's own choices are stored, on the device. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
+What goes well and what slips, the habit that goes with better days, a two-week focus with a reminder after a miss (both behind `kWeeklyFocusEnabled`, on by default), habit connections, monthly/yearly recaps and a forecast, part of Habitt Plus, behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; only the user's own choices are stored, and synced with the habits (`DecisionStore`, see [`docs/backup_system.md`](docs/backup_system.md)). The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
 
 **Maintenance rule:** Any change to the insights rules, thresholds, entry points, access or local state must also update `docs/advanced_stats.md`.
 

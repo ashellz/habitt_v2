@@ -19,11 +19,10 @@ const bool kAdvancedStatsEnabled =
     bool.fromEnvironment('ADVANCED_STATS', defaultValue: true);
 
 /// The weekly focus and the reminder after a miss, both part of Insights, see
-/// docs/advanced_stats.md. Off until the user's decisions about them sync
-/// between devices (openspec/changes/insights-weekly-focus, design D6). Turn it
-/// on for a build with `--dart-define=WEEKLY_FOCUS=true`.
-const bool kWeeklyFocusEnabled =
-    kAdvancedStatsEnabled && bool.fromEnvironment('WEEKLY_FOCUS');
+/// docs/advanced_stats.md. On in every build. Turn it off for a build with
+/// `--dart-define=WEEKLY_FOCUS=false`.
+const bool kWeeklyFocusEnabled = kAdvancedStatsEnabled &&
+    bool.fromEnvironment('WEEKLY_FOCUS', defaultValue: true);
 
 /// Treats the user as having Habitt Plus, to look at the Plus screens before
 /// the subscription exists: `--dart-define=PREVIEW_PLUS=true`. Never in a
