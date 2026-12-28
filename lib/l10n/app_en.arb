@@ -2274,8 +2274,6 @@
   "insightsMonthByMonth": "Month by month",
   "insightsOtherWay": "The other way round",
   "insightsConnectionNote": "This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).",
-  "insightsHide": "Hide connection",
-  "insightsShowHidden": "Show hidden",
   "insightsYourDays": "Your days",
   "insightsYourYear": "Your year",
   "insightsLoggedDays": "You logged something on {logged} of {total} days",
@@ -2331,7 +2329,6 @@
   "insightsDoneCount": "{count} done",
   "insightsSince": "from {period}",
   "insightsSeeAll": "See all",
-  "insightsHideText": "You can show it again in Insights.",
   "insightsSoFar": "{period} so far",
   "insightsHeadingFor": "Heading for about {count} of {total} days",
   "insightsAboutMore": "About {count} more",
@@ -2584,12 +2581,6 @@
       }
     }
   },
-  "@insightsHide": {
-    "description": "Button label on a wide button: stop showing this connection between two habits. Two words at most if possible"
-  },
-  "@insightsShowHidden": {
-    "description": "Button label: show the hidden connections again. Keep it short"
-  },
   "@insightsYourDays": {
     "description": "Section title above a calendar of the month"
   },
@@ -2790,9 +2781,6 @@
   },
   "@insightsSeeAll": {
     "description": "Button label next to a title, keep it very short"
-  },
-  "@insightsHideText": {
-    "description": "Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)"
   },
   "@insightsSoFar": {
     "description": "Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case",

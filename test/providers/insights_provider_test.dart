@@ -140,20 +140,6 @@ void main() {
     expect(p.statusFor(1), isNull);
   });
 
-  test('hiding a connection, and bringing it back', () async {
-    final p = await boot();
-    final c = p.connections.connections.firstWhere((c) => c.pairKey == '1-2');
-    p.hideConnection(c);
-    expect(
-      p.connections.connections.map((c) => c.pairKey),
-      isNot(contains('1-2')),
-    );
-    expect(p.hasHiddenConnections, isTrue);
-    p.showHiddenConnections();
-    expect(p.connections.connections.map((c) => c.pairKey), contains('1-2'));
-    expect(p.hasHiddenConnections, isFalse);
-  });
-
   group('Home card', () {
     test('recap first, then a connection, then nothing', () async {
       final p = await boot();

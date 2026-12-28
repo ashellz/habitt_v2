@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -7,13 +8,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
+import 'package:habitt/widgets/default/blur_fade.dart';
+import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
-import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:provider/provider.dart';
 
-/// One of the three things a [LockedSheet] says Plus adds.
+/// One of the things a [LockedSheet] says Plus adds: three in a row, or four two
+/// by two.
 typedef LockedFeature = ({String icon, String label});
 
 const Color _blue = Color(0xFF0374A8);
@@ -177,14 +180,12 @@ class LockedSheet extends StatelessWidget {
     required this.subtitle,
     required this.features,
     required this.onUnlock,
-    required this.onDismiss,
   });
 
   final String title;
   final String subtitle;
   final List<LockedFeature> features;
   final VoidCallback onUnlock;
-  final VoidCallback onDismiss;
 
   /// How far the habits stand out above the panel.
   static const double overlap = 36;
@@ -222,44 +223,32 @@ class LockedSheet extends StatelessWidget {
           const SizedBox(height: 4),
           InsightCaption(subtitle, textAlign: TextAlign.center),
           const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [for (final f in features) Expanded(child: _Feature(f))],
-          ),
+          if (features.length > 3)
+            // one column where two would be too narrow
+            InsightGrid(
+              children: [for (final f in features) _Feature(f, beside: true)],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                for (final f in features) Expanded(child: _Feature(f)),
+              ],
+            ),
           const SizedBox(height: 20),
           NewDefaultButton.primary(
             width: double.infinity,
             label: loc.insightsUnlockPlus,
             textColor: const Color(0xFF0C0C0C),
             prefix: const Icon(
-              Icons.lock_outline_rounded,
+              Icons.lock_open_rounded,
               size: 18,
               color: Color(0xFF0C0C0C),
             ),
             onPressed: onUnlock,
           ),
-          Semantics(
-            button: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onDismiss,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Center(
-                  heightFactor: 1,
-                  child: Text(
-                    loc.notNow,
-                    style: TextStyle(
-                      color: insightGrey(cp),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const SizedBox(height: 12),
           InsightCaption(loc.insightsStaysFree, textAlign: TextAlign.center),
         ],
       ),
@@ -312,34 +301,37 @@ class LockedSheet extends StatelessWidget {
 }
 
 class _Feature extends StatelessWidget {
-  const _Feature(this.feature);
+  const _Feature(this.feature, {this.beside = false});
 
   final LockedFeature feature;
+
+  /// The label next to the icon instead of under it.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final icon = feature.icon;
 
+    final circle = InsightCircle.icon(
+      icon,
+      size: 44,
+      color: cp.bg,
+      keepColors: icon == 'increase' || icon == 'sparkle-star',
+      // drawn with a wide margin
+      iconSize: icon == 'sparkle-star' ? 32 : 22,
+    );
+    final label = Text(
+      feature.label,
+      textAlign: beside ? TextAlign.start : TextAlign.center,
+      style: TextStyle(color: cp.text, fontSize: 13, height: 1.3),
+    );
+
     return MergeSemantics(
-      child: Column(
-        spacing: 8,
-        children: [
-          InsightCircle.icon(
-            icon,
-            size: 44,
-            color: cp.bg,
-            keepColors: icon == 'increase' || icon == 'sparkle-star',
-            // drawn with a wide margin
-            iconSize: icon == 'sparkle-star' ? 32 : 22,
-          ),
-          Text(
-            feature.label,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: cp.text, fontSize: 13, height: 1.3),
-          ),
-        ],
-      ),
+      child:
+          beside
+              ? Row(spacing: 8, children: [circle, Expanded(child: label)])
+              : Column(spacing: 8, children: [circle, label]),
     );
   }
 }
@@ -430,15 +422,61 @@ class _GlowState extends State<_Glow> with TickerProviderStateMixin {
 }
 
 /// Three habits joined by two links, each shuffling.
-class _LinkedTrio extends StatelessWidget {
+class _LinkedTrio extends StatefulWidget {
   const _LinkedTrio();
+
+  @override
+  State<_LinkedTrio> createState() => _LinkedTrioState();
+}
+
+/// One timer for all three, changing one at a time to an emoji neither of the
+/// others shows.
+class _LinkedTrioState extends State<_LinkedTrio> {
+  Timer? _timer;
+
+  /// Which emoji of the pool each habit shows: middle, left, right.
+  final List<int> _shown = [0, 1, 2];
+  int _slot = 0;
+  int _next = 3;
+  int _pool = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    _timer = null;
+    if (MediaQuery.disableAnimationsOf(context) ||
+        // covered by another page
+        !TickerMode.of(context)) {
+      return;
+    }
+    _timer = Timer.periodic(ShufflingEmoji.interval ~/ 3, (_) => _turn());
+  }
+
+  void _turn() {
+    if (_pool <= _shown.length) return;
+    setState(() {
+      while (_shown.contains(_next % _pool)) {
+        _next++;
+      }
+      _shown[_slot] = _next++ % _pool;
+      _slot = (_slot + 1) % _shown.length;
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
-    final insights = context.watch<InsightsProvider>();
+    final pool = context.watch<InsightsProvider>().lockedPool();
+    _pool = pool.length;
 
-    Widget habit(int slot, double size, Duration delay) => DecoratedBox(
+    Widget habit(int slot, double size) => DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
@@ -455,10 +493,26 @@ class _LinkedTrio extends StatelessWidget {
         ],
       ),
       position: DecorationPosition.background,
-      child: ShufflingCircle(
-        insights.lockedIcons(slot: slot),
-        size: size,
-        delay: delay,
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: cp.habitIconBg,
+          shape: BoxShape.circle,
+        ),
+        child: AnimatedSwitcher(
+          duration:
+              MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 400),
+          transitionBuilder: BlurFade.transition,
+          child: TextIcon(
+            pool[_shown[slot] % pool.length],
+            key: ValueKey(pool[_shown[slot] % pool.length]),
+            size: size * .56,
+          ),
+        ),
       ),
     );
 
@@ -485,17 +539,9 @@ class _LinkedTrio extends StatelessWidget {
         height: 72,
         child: Stack(
           children: [
-            Positioned(left: 0, top: 10, child: habit(1, 56, Duration.zero)),
-            Positioned(
-              right: 0,
-              top: 10,
-              child: habit(2, 56, const Duration(seconds: 1)),
-            ),
-            Positioned(
-              left: 60,
-              top: 0,
-              child: habit(0, 72, const Duration(seconds: 2)),
-            ),
+            Positioned(left: 0, top: 10, child: habit(1, 56)),
+            Positioned(right: 0, top: 10, child: habit(2, 56)),
+            Positioned(left: 60, top: 0, child: habit(0, 72)),
             Positioned(left: 44, top: 25, child: link()),
             Positioned(right: 44, top: 25, child: link()),
           ],

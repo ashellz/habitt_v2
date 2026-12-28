@@ -44,7 +44,7 @@ Build one group at a time, each on its own branch, and stop for review after eac
 - [x] 5.1 Build the Insights page: latest recap, connections, past recaps; verify with widget tests for order and for unused months not opening
 - [x] 5.2 Add the states for the first weeks, a month away, too few days and nothing found; verify with a widget test each, and that no text promises a connection
 - [x] 5.3 Build the connection page with both rates, months, the other direction and the note; verify with widget tests for a negative connection and an unused month
-- [x] 5.4 Add Hide on the connection page and "Show hidden" on Insights; verify with a test that the pair leaves Insights, details and recaps, and comes back
+- [x] 5.4 Add Hide on the connection page and "Show hidden" on Insights; verify with a test that the pair leaves Insights, details and recaps, and comes back (removed again later)
 - [x] 5.5 Add the Connections section to `habit_details_page.dart` between completion ratio and strength over time; verify a widget test for each of its states
 - [x] 5.6 Add the strings in all 8 languages; verify the sentences read naturally with long and with English habit names
 - [x] 5.7 Compare with the mockups in light and dark; verify with screenshots for the owner's review

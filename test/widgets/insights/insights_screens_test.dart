@@ -7,12 +7,14 @@ import 'package:habitt/pages/insights/connection_page.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
+import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/locked_sheet.dart';
-import 'package:habitt/services/insights/insight_connections.dart';
-import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
+import 'package:habitt/widgets/habit_widget/text_icon.dart';
 
 import '../../fixtures/insights_app.dart';
 import '../../fixtures/insights_factory.dart';
@@ -304,53 +306,6 @@ void main() {
         findsNothing,
       );
     });
-
-    testWidgets('the button hides it and leaves the page', (tester) async {
-      final app = await InsightsApp.create();
-      final c = app.insights.connections.connections.first;
-      await app.pump(
-        tester,
-        Builder(
-          builder:
-              (context) => TextButton(
-                onPressed: () => openConnection(context, c),
-                child: const Text('open'),
-              ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Hide connection'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConnectionPage), findsNothing);
-      expect(app.insights.hasHiddenConnections, isTrue);
-    });
-
-    testWidgets('hiding takes it out everywhere until shown again', (
-      tester,
-    ) async {
-      final app = await InsightsApp.create();
-      final c = app.insights.connections.connections.first;
-      app.insights.hideConnection(c);
-      await app.pump(tester, const InsightsPage());
-
-      expect(find.byType(ConnectionCard), findsNothing);
-      // hidden isn't the same as not found
-      expect(find.text('No clear connections'), findsNothing);
-      expect(
-        app.insights
-            .connectionsAt(monthStart(DateTime(2026, 12)))
-            .connections
-            .any((x) => x.pairKey == c.pairKey),
-        isFalse,
-      );
-      expect(app.insights.statusFor(c.habitId), isNot(ConnectionStatus.found));
-
-      await tester.tap(find.text('Show hidden'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConnectionCard), findsOneWidget);
-      expect(find.text('Show hidden'), findsNothing);
-    });
   });
 
   group('Without Plus', () {
@@ -368,12 +323,28 @@ void main() {
       );
       expect(find.text('See the whole picture'), findsOneWidget);
       expect(find.text('Unlock with Plus'), findsOneWidget);
-      expect(find.text('Not now'), findsOneWidget);
+      expect(find.text('Not now'), findsNothing);
       expect(find.text('After a miss'), findsOneWidget);
       for (final name in ['Walk', 'Read', 'Drink water']) {
         expect(find.textContaining(name, findRichText: true), findsNothing);
       }
-      expect(find.text('Connections'), findsNothing);
+      // two placeholder connections, with nothing to open
+      expect(find.text('Connections'), findsOneWidget);
+      expect(find.byType(LinkedHabits), findsNWidgets(2));
+      expect(
+        find.ancestor(
+          of: find.byType(LinkedHabits),
+          matching: find.byType(TapCard),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InsightSection, 'Connections'),
+          matching: find.byType(CardChevron),
+        ),
+        findsNothing,
+      );
       expect(find.text('Past recaps'), findsNothing);
       // nothing else on the page is a number
       final numbers = tester
@@ -468,26 +439,6 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('Not now goes back', (tester) async {
-      final app = await InsightsApp.create(plus: false);
-      await app.pump(
-        tester,
-        Builder(
-          builder:
-              (context) => TextButton(
-                onPressed: () => openInsights(context),
-                child: const Text('open'),
-              ),
-        ),
-        still: true,
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
-      expect(find.byType(InsightsPage), findsNothing);
-    });
-
     testWidgets('the recap card opens the locked recap', (tester) async {
       final app = await InsightsApp.create(plus: false);
       await app.pump(tester, const InsightsPage(), still: true);
@@ -542,6 +493,71 @@ void main() {
           }
         }
       }
+    });
+
+    testWidgets('habits that shuffle never show the same emoji', (
+      tester,
+    ) async {
+      for (final names in [
+        <String>[],
+        ['Read', 'Walk'],
+      ]) {
+        final app = await InsightsApp.create(
+          plus: false,
+          done: {
+            for (final (n, name) in names.indexed)
+              insightHabit(n + 1, name): everyTen(3),
+          },
+        );
+        await app.pump(tester, const SizedBox(), still: true);
+        final pool = app.insights.lockedPool();
+        expect(pool.toSet(), hasLength(8), reason: '$names');
+      }
+
+      // the three on the sheet, over many turns. The glow never settles, so the
+      // page is pushed and pumped by hand.
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(
+        tester,
+        Builder(
+          builder:
+              (context) => TextButton(
+                onPressed: () => openInsights(context),
+                child: const Text('open'),
+              ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      // past the page transition
+      await tester.pump(const Duration(seconds: 1));
+      final switchers = find.descendant(
+        of: find.byType(LockedSheet),
+        matching: find.byType(AnimatedSwitcher),
+      );
+      expect(switchers, findsNWidgets(3));
+      final seen = <String>{};
+      for (var turn = 0; turn < 30; turn++) {
+        await tester.pump(const Duration(seconds: 1));
+        // what each habit shows now, not the one still fading out
+        final shown = [
+          for (var i = 0; i < 3; i++)
+            tester
+                .widgetList<TextIcon>(
+                  find.descendant(
+                    of: switchers.at(i),
+                    matching: find.byType(TextIcon),
+                  ),
+                )
+                .last
+                .text,
+        ];
+        expect(shown, hasLength(3));
+        expect(shown.toSet(), hasLength(3), reason: 'turn $turn');
+        seen.addAll(shown);
+      }
+      expect(seen.length, greaterThan(3));
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('the sheet moves only with animations on', (tester) async {

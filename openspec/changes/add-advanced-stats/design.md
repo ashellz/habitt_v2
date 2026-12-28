@@ -88,7 +88,7 @@ A recap is a pure function of the history and a month or year. Editing a past da
 ### D4. State and provider
 `InsightsProvider` (proxy on `HabitProvider`) calculates lazily and caches in memory, dropped when habits or past days change. Home needs only cheap answers (is there a recap, was it seen). Connections are worked out after the first frame.
 
-`InsightsStore` (SharedPreferences) holds: last recap seen or dismissed, connection pairs seen, hidden pairs, first day a card was shown. Local only, like the support flags; a second device may show a card again.
+`InsightsStore` (SharedPreferences) holds: last recap seen or dismissed, connection pairs seen, first day a card was shown. Local only, like the support flags; a second device may show a card again.
 
 ### D5. Entry points
 - **Home card** above the "Today" row, in both list and plan view, for today only. Order: recap, then new connection, one at a time. It goes away when opened, dismissed, or 14 days after it first showed.

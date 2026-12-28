@@ -4640,12 +4640,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Bağlantıyı gizle';
-
-  @override
-  String get insightsShowHidden => 'Gizlenenleri göster';
-
-  @override
   String get insightsYourDays => 'Günlerin';
 
   @override
@@ -4859,10 +4853,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get insightsSeeAll => 'Tümünü gör';
-
-  @override
-  String get insightsHideText =>
-      'Bunu İçgörüler bölümünden tekrar gösterebilirsin.';
 
   @override
   String insightsSoFar(String period) {

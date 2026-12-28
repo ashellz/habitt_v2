@@ -7681,18 +7681,6 @@ abstract class AppLocalizations {
   /// **'This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).'**
   String insightsConnectionNote(int count, String period);
 
-  /// Button label on a wide button: stop showing this connection between two habits. Two words at most if possible
-  ///
-  /// In en, this message translates to:
-  /// **'Hide connection'**
-  String get insightsHide;
-
-  /// Button label: show the hidden connections again. Keep it short
-  ///
-  /// In en, this message translates to:
-  /// **'Show hidden'**
-  String get insightsShowHidden;
-
   /// Section title above a calendar of the month
   ///
   /// In en, this message translates to:
@@ -8004,12 +7992,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get insightsSeeAll;
-
-  /// Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)
-  ///
-  /// In en, this message translates to:
-  /// **'You can show it again in Insights.'**
-  String get insightsHideText;
 
   /// Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case
   ///

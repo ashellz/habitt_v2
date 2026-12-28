@@ -4639,12 +4639,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Sakrij vezu';
-
-  @override
-  String get insightsShowHidden => 'Prikaži skrivene';
-
-  @override
   String get insightsYourDays => 'Tvoji dani';
 
   @override
@@ -4862,9 +4856,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get insightsSeeAll => 'Vidi sve';
-
-  @override
-  String get insightsHideText => 'Možeš je ponovo prikazati u Uvidima.';
 
   @override
   String insightsSoFar(String period) {

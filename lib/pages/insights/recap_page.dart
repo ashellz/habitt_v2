@@ -108,7 +108,6 @@ class _RecapPageState extends State<RecapPage> {
                   (icon: 'heatmap', label: loc.insightsLockedTogether),
                 ],
                 onUnlock: () => openPaywall(context, PaywallReason.insights),
-                onDismiss: () => Navigator.of(context).maybePop(),
               ),
       children: [
         Column(
@@ -739,7 +738,14 @@ class _LockedRecap extends StatelessWidget {
             children: [
               LockedValue(
                 name: loc.insightsYourYear,
-                child: RecapYearDays(year: r.period.year, rates: const {}),
+                child: RecapYearDays(
+                  year: r.period.year,
+                  rates: {
+                    for (var d = 1; d <= 366; d++)
+                      DateTime(r.period.year, 1, d): _shade(d),
+                  },
+                  scale: _greys(cp),
+                ),
               ),
             ],
           )
@@ -749,13 +755,18 @@ class _LockedRecap extends StatelessWidget {
             children: [
               LockedValue(
                 name: loc.insightsYourDays,
-                // every day alike
+                // made up, the same pattern for everyone
                 child: RecapMonthDays(
                   month: r.period.from,
                   rates: {
                     for (var d = 1; d <= r.totalDays; d++)
-                      DateTime(r.period.from.year, r.period.from.month, d): 0,
+                      DateTime(
+                        r.period.from.year,
+                        r.period.from.month,
+                        d,
+                      ): _shade(d),
                   },
+                  scale: _greys(cp),
                 ),
               ),
               const LockedValue(
@@ -766,6 +777,16 @@ class _LockedRecap extends StatelessWidget {
       ],
     );
   }
+
+  /// A made-up rate for day [d] of a locked calendar.
+  static double _shade(int d) =>
+      const [.6, 1.0, .3, .8, 0.0, 1.0, .45, .8, .15, .6, 1.0][d * 7 % 11];
+
+  /// [ConsistencyCalendar.progressScale] without the accent.
+  static List<Color> _greys(ColorProvider cp) => [
+    for (final a in const [.06, .11, .17, .24, .32])
+      cp.text.withValues(alpha: a),
+  ];
 
   /// The months before and the one recapped under bars of fixed heights.
   Widget _chart(BuildContext context) {

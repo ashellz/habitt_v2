@@ -60,12 +60,12 @@ class _InsightsPageState extends State<InsightsPage> {
                 title: loc.insightsWholePicture,
                 subtitle: loc.insightsLockedSubtitle,
                 features: [
+                  (icon: 'heatmap', label: loc.insightsLockedTogether),
                   (icon: 'increase', label: loc.insightsLockedForecast),
                   (icon: 'restore', label: loc.insightsLockedBounce),
                   (icon: 'sparkle-star', label: loc.insightsLockedRecaps),
                 ],
                 onUnlock: () => openPaywall(context, PaywallReason.insights),
-                onDismiss: () => Navigator.of(context).maybePop(),
               ),
       children: [
         recap == null
@@ -81,7 +81,11 @@ class _InsightsPageState extends State<InsightsPage> {
             _Forecast(month: insights.forecast, milestone: insights.milestone),
           if (insights.bounceBack case final b?) _AfterMiss(bounceBack: b),
           if (past.isNotEmpty) _PastRecaps(past: past),
-        ] else ...const [_LockedForecast(), _LockedAfterMiss()],
+        ] else ...const [
+          _LockedConnections(),
+          _LockedForecast(),
+          _LockedAfterMiss(),
+        ],
       ],
     );
   }
@@ -152,17 +156,11 @@ class _Connections extends StatelessWidget {
             text: loc.insightsFindingText,
             days: insights.sharedDays(),
           )
-        else if (!insights.hasHiddenConnections)
+        else
           InsightNote(
             icon: 'heatmap',
             title: loc.insightsNoneTitle,
             text: loc.insightsNoneText,
-          ),
-        if (insights.hasHiddenConnections)
-          NewDefaultButton.secondary(
-            height: 44,
-            label: loc.insightsShowHidden,
-            onPressed: insights.showHiddenConnections,
           ),
       ],
     );
@@ -478,6 +476,99 @@ class _PastRecapsState extends State<_PastRecaps> {
             height: 44,
             label: loc.more,
             onPressed: () => setState(() => _all = true),
+          ),
+      ],
+    );
+  }
+}
+
+/// Two connections without Plus: shuffling habits, placeholder text and bars of
+/// fixed lengths. Nothing to open, so no chevron.
+class _LockedConnections extends StatelessWidget {
+  const _LockedConnections();
+
+  // shapes, the same for everyone: the sentence, then with and without
+  static const List<(double, double, double, double)> _cards = [
+    (.9, .58, .78, .42),
+    (.8, .7, .64, .3),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.watch<InsightsProvider>();
+    final found = insights.connections.connections;
+    final pool = insights.lockedPool(
+      answers: {
+        for (final c in found) ...[c.habitId, c.withId],
+      },
+    );
+    // every circle has its own emojis, so no two ever show the same one
+    List<String> circle(int i) => [
+      for (var j = i; j < pool.length; j += 4) pool[j],
+    ];
+
+    Widget bar(double label, double share, {bool strong = false}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            PlaceholderBar(label, height: 9),
+            const PlaceholderBar(34, height: 13, strong: true),
+          ],
+        ),
+        InsightBar(
+          value: share,
+          color: PlaceholderBar.color(cp, strong: strong),
+        ),
+      ],
+    );
+
+    return InsightSection(
+      title: loc.insightsConnections,
+      children: [
+        for (final (i, (first, second, withRate, withoutRate))
+            in _cards.indexed)
+          InsightCard(
+            child: Column(
+              spacing: 16,
+              children: [
+                Row(
+                  children: [
+                    LinkedHabits(
+                      left: circle(i * 2),
+                      right: circle(i * 2 + 1),
+                      size: 38,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: LockedValue(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PlaceholderBar(first, height: 11, strong: true),
+                            PlaceholderBar(second, height: 11),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                LockedValue(
+                  name: loc.insightsConnections,
+                  child: Column(
+                    spacing: 12,
+                    children: [
+                      bar(92, withRate, strong: true),
+                      bar(116, withoutRate),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );
