@@ -1761,7 +1761,6 @@
   "weekdayTitle": "{day, select, mon{Tvoji ponedjeljci} tue{Tvoji utorci} wed{Tvoje srijede} thu{Tvoji četvrci} fri{Tvoji petci} sat{Tvoje subote} weekend{Tvoji vikendi} other{Tvoje nedjelje}}",
   "weekdaySentence": "Završeno {percent} {day, select, mon{ponedjeljaka} tue{utoraka} wed{srijeda} thu{četvrtaka} fri{petaka} sat{subota} weekend{dana vikenda} other{nedjelja}} i {others} ostalih dana.",
   "weekdaySince": "Od: {month}",
-  "weekdayOff": "{day, select, mon{Bez ponedjeljka} tue{Bez utorka} wed{Bez srijede} thu{Bez četvrtka} fri{Bez petka} sat{Bez subote} weekend{Bez vikenda} other{Bez nedjelje}}",
   "weekdayOffTitle": "{day, select, mon{Izostaviti ponedjeljke?} tue{Izostaviti utorke?} wed{Izostaviti srijede?} thu{Izostaviti četvrtke?} fri{Izostaviti petke?} sat{Izostaviti subote?} weekend{Izostaviti vikende?} other{Izostaviti nedjelje?}}",
   "weekdayOffText": "{count, plural, one{{habit} će se od sada planirati {count} dan sedmično.} other{{habit} će se od sada planirati {count} dana sedmično.}}",
   "weekdayOffDone": "{day, select, mon{Ponedjeljci su sada slobodni} tue{Utorci su sada slobodni} wed{Srijede su sada slobodne} thu{Četvrci su sada slobodni} fri{Petci su sada slobodni} sat{Subote su sada slobodne} weekend{Vikendi su sada slobodni} other{Nedjelje su sada slobodne}}",
@@ -1821,5 +1820,14 @@
   "focusIsThis": "Ovo je tvoj fokus, dan {day} od {total}.",
   "focusDriverShort": "Ide uz tvoje bolje dane.",
   "focusSoFar": "Do sada",
-  "focusBefore": "Prije"
+  "focusBefore": "Prije",
+  "optionalSome": "Neki dani",
+  "optionalEvery": "Svaki dan",
+  "optionalHint": "Ne računa se u niz savršenih dana. Propušten dan se i dalje računa u vlastiti niz ove navike.",
+  "optionalNeverHint": "Računa se u tvoje savršene dane kad god je planirana.",
+  "optionalPickDays": "Odaberi dane kada je opcionalna.",
+  "weekdayMakeOptional": "Učini opcionalnim",
+  "weekdayTakeOff": "Izostavi",
+  "weekdayOptionalTitle": "{day, select, mon{Učiniti ponedjeljke opcionalnim?} tue{Učiniti utorke opcionalnim?} wed{Učiniti srijede opcionalnim?} thu{Učiniti četvrtke opcionalnim?} fri{Učiniti petke opcionalnim?} sat{Učiniti subote opcionalnim?} weekend{Učiniti vikende opcionalnim?} other{Učiniti nedjelje opcionalnim?}}",
+  "weekdayOptionalDone": "{day, select, mon{Ponedjeljci su sada opcionalni} tue{Utorci su sada opcionalni} wed{Srijede su sada opcionalne} thu{Četvrci su sada opcionalni} fri{Petci su sada opcionalni} sat{Subote su sada opcionalne} weekend{Vikendi su sada opcionalni} other{Nedjelje su sada opcionalne}}"
 }

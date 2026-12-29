@@ -50,6 +50,7 @@ class LighterDayOffers {
           perfectStreak: stats?.perfectDaysStreak ?? 0,
           perfectTailMisses: stats?.perfectDaysTailMisses ?? 0,
           order: i,
+          optionalToday: habit.isOptionalOn(today),
         ),
       );
       if (offer != null) offers.add(offer);
@@ -58,12 +59,15 @@ class LighterDayOffers {
   }
 
   /// The offer to show or notify about, skipping habits [skip] returns true
-  /// for (already shown today).
+  /// for (already shown today) and those that don't [LighterDayOffer.prompts].
   static LighterDayOffer? best(
     HabitProvider hp, {
     DateTime? now,
     bool Function(int habitId)? skip,
   }) => LighterDayPolicy.pick(
-    forToday(hp, now: now).where((o) => !(skip?.call(o.habit.id) ?? false)),
+    forToday(
+      hp,
+      now: now,
+    ).where((o) => o.prompts && !(skip?.call(o.habit.id) ?? false)),
   );
 }

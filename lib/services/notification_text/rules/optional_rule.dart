@@ -8,7 +8,7 @@ class OptionalNotificationRule {
   ) {
     evaluatedChecks.add('optional');
 
-    if (!context.habit.optional) {
+    if (!context.habit.isOptionalOn(context.scheduledDay)) {
       return null;
     }
 

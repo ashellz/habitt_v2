@@ -17,6 +17,7 @@ Habit insightHabit(
   int weeklyTarget = 1,
   int monthlyTarget = 1,
   bool optional = false,
+  List<int>? optionalDays,
   DateTime? createdAt,
 }) => Habit(
   id: id,
@@ -25,6 +26,7 @@ Habit insightHabit(
   categoryId: 1,
   notificationTimes: const [],
   optional: optional,
+  optionalDays: optionalDays,
   scheduleType: schedule,
   selectedDaysAWeek: weekdays,
   selectedDaysAMonth: monthDays,

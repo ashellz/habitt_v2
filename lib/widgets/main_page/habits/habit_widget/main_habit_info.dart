@@ -12,6 +12,7 @@ import 'package:habitt/providers/timer_provider.dart';
 import 'package:habitt/util/format_minutes_of_day.dart';
 import 'package:habitt/util/goal_value_format.dart';
 import 'package:habitt/util/habit_progress.dart';
+import 'package:habitt/widgets/default/selectable_weekdays.dart';
 import 'package:habitt/widgets/habit_widget/habit_tag.dart';
 import 'package:habitt/widgets/habit_widget/next_scheduled_tag.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +73,14 @@ class MainHabitInfo extends StatelessWidget {
                 ),
               ),
             ),
-            if (habit.optional && !habitsPage) _optionalTag(loc),
+            if (!habitsPage &&
+                habit.isOptionalOn(
+                  context.select<HabitProvider, DateTime?>(
+                        (hp) => hp.selectedDate,
+                      ) ??
+                      DateTime.now(),
+                ))
+              _optionalTag(loc),
           ],
         ),
 
@@ -149,7 +157,7 @@ class MainHabitInfo extends StatelessWidget {
               ? null
               : habitProvider.nextScheduledDate(habit);
       tags = [
-        if (habit.optional) _optionalTag(loc),
+        if (habit.optional || habit.optionalDays.isNotEmpty) _optionalTag(loc),
         if (nextDate != null) NextScheduledTag(date: nextDate, cp: cp),
       ];
     }
@@ -161,9 +169,14 @@ class MainHabitInfo extends StatelessWidget {
     );
   }
 
+  // the habits page isn't about one day, so it names the optional ones
   Widget _optionalTag(AppLocalizations loc) {
+    final days = habitsPage && !habit.optional ? habit.optionalDays : const [];
     return HabitTag(
-      label: loc.optional,
+      label:
+          days.isEmpty
+              ? loc.optional
+              : '${loc.optional}: ${[for (final d in days) weekdayLabel(loc, d)].join(', ')}',
       color: cp.isDark ? cp.greyText : cp.lightGreyText,
       backgroundColor: habit.completed && !habitsPage ? cp.bg : cp.habitBg,
     );

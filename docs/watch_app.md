@@ -77,6 +77,8 @@ user's phone and watch (see [Privacy](#privacy)).
 On top of the widget snapshot (`v` 1, additive, widgets ignore them):
 
 - per habit: `completed` and
+  `optional` is about the block's day, so a habit optional on some weekdays
+  needs nothing on the watch.
   `log: { type: amount|duration|timeOfDay|null, target, value, unit, step, healthLinked, watchLoggable }`.
   `target` is today's goal (a lighter day's `dayGoal` when set, see
   [goal_check_in.md](goal_check_in.md)). Durations are in seconds, `step` is

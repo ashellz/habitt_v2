@@ -4,6 +4,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/notifications_provider.dart';
+import 'package:habitt/providers/stats_provider.dart' show kStreakMissTolerance;
 import 'package:habitt/services/lighter_day_offers.dart';
 import 'package:habitt/services/lighter_day_policy.dart';
 import 'package:habitt/services/notification_service.dart';
@@ -118,7 +119,8 @@ class GoalCheckInNotifications {
   }
 
   /// A habit not done today that is due tomorrow: if the app isn't opened, it
-  /// has a missed day before tomorrow, so it qualifies with no progress.
+  /// has a missed day before tomorrow, so it qualifies with no progress. One
+  /// that is optional today or tomorrow only when its streak would end then.
   static LighterDayOffer? _tomorrowCandidate(
     HabitProvider hp,
     DateTime now,
@@ -126,14 +128,19 @@ class GoalCheckInNotifications {
   ) {
     for (var i = 0; i < hp.todaysHabits.length; i++) {
       final h = hp.todaysHabits[i];
-      if (h.completed || h.skipped || h.optional || h.isPaused == true) {
-        continue;
-      }
+      if (h.completed || h.skipped || h.isPaused == true) continue;
       if (h.isDeleted == true || !hp.appearsOnDay(h, tomorrow)) continue;
       if (h.trackingType != HabitTrackingType.amount &&
           h.trackingType != HabitTrackingType.duration) {
         continue;
       }
+      final streakEnds =
+          h.streak > 0 &&
+          !h.hasAnyProgress() &&
+          hp.consecutiveMissesFor(h.id) + 1 >= kStreakMissTolerance;
+      final optionalTomorrow = h.isOptionalOn(tomorrow);
+      final optional = optionalTomorrow || h.isOptionalOn(now);
+      if (optional && !streakEnds) continue;
       final isDuration = h.trackingType == HabitTrackingType.duration;
       final goal = isDuration ? h.duration : h.amount;
       final values = LighterDayPolicy.offeredValues(
@@ -152,6 +159,8 @@ class GoalCheckInNotifications {
         daysLeft: LighterDayPolicy.allowancePerWeek,
         missedYesterday: true,
         order: i,
+        streakAtRisk: optional ? h.streak : null,
+        optionalToday: optionalTomorrow,
       );
     }
     return null;

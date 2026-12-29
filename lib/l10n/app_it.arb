@@ -1769,7 +1769,6 @@
   "weekdayTitle": "{day, select, mon{I tuoi lunedì} tue{I tuoi martedì} wed{I tuoi mercoledì} thu{I tuoi giovedì} fri{I tuoi venerdì} sat{I tuoi sabati} weekend{I tuoi weekend} other{Le tue domeniche}}",
   "weekdaySentence": "La fai il {percent} {day, select, mon{dei lunedì} tue{dei martedì} wed{dei mercoledì} thu{dei giovedì} fri{dei venerdì} sat{dei sabati} weekend{dei giorni del weekend} other{delle domeniche}} e il {others} degli altri giorni.",
   "weekdaySince": "Da {month}",
-  "weekdayOff": "{day, select, mon{Senza lunedì} tue{Senza martedì} wed{Senza mercoledì} thu{Senza giovedì} fri{Senza venerdì} sat{Senza sabati} weekend{Senza weekend} other{Senza domeniche}}",
   "weekdayOffTitle": "{day, select, mon{Togliere i lunedì?} tue{Togliere i martedì?} wed{Togliere i mercoledì?} thu{Togliere i giovedì?} fri{Togliere i venerdì?} sat{Togliere i sabati?} weekend{Togliere i weekend?} other{Togliere le domeniche?}}",
   "weekdayOffText": "{count, plural, =1{Da ora {habit} sarà pianificata 1 giorno a settimana.} other{Da ora {habit} sarà pianificata {count} giorni a settimana.}}",
   "weekdayOffDone": "{day, select, mon{I lunedì ora sono liberi} tue{I martedì ora sono liberi} wed{I mercoledì ora sono liberi} thu{I giovedì ora sono liberi} fri{I venerdì ora sono liberi} sat{I sabati ora sono liberi} weekend{I weekend ora sono liberi} other{Le domeniche ora sono libere}}",
@@ -1829,5 +1828,14 @@
   "focusIsThis": "È la tua priorità, giorno {day} di {total}.",
   "focusDriverShort": "Va con i tuoi giorni migliori.",
   "focusSoFar": "Finora",
-  "focusBefore": "Prima"
+  "focusBefore": "Prima",
+  "optionalSome": "Alcuni giorni",
+  "optionalEvery": "Ogni giorno",
+  "optionalHint": "Non conta per la serie di giorni perfetti. Un giorno saltato conta comunque per la serie di questa abitudine.",
+  "optionalNeverHint": "Conta per i tuoi giorni perfetti ogni volta che è pianificata.",
+  "optionalPickDays": "Scegli i giorni in cui è facoltativa.",
+  "weekdayMakeOptional": "Rendi facoltativo",
+  "weekdayTakeOff": "Togli",
+  "weekdayOptionalTitle": "{day, select, mon{Rendere facoltativi i lunedì?} tue{Rendere facoltativi i martedì?} wed{Rendere facoltativi i mercoledì?} thu{Rendere facoltativi i giovedì?} fri{Rendere facoltativi i venerdì?} sat{Rendere facoltativi i sabati?} weekend{Rendere facoltativi i weekend?} other{Rendere facoltative le domeniche?}}",
+  "weekdayOptionalDone": "{day, select, mon{I lunedì ora sono facoltativi} tue{I martedì ora sono facoltativi} wed{I mercoledì ora sono facoltativi} thu{I giovedì ora sono facoltativi} fri{I venerdì ora sono facoltativi} sat{I sabati ora sono facoltativi} weekend{I weekend ora sono facoltativi} other{Le domeniche ora sono facoltative}}"
 }

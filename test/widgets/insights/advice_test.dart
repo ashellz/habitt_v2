@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Focus;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/pages/insights/driver_page.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/habit.dart';
@@ -390,7 +391,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Saturdays off'));
+      await tester.tap(find.text('Take off'));
       await tester.pumpAndSettle();
       expect(find.text('Take Saturdays off?'), findsOneWidget);
       expect(
@@ -405,9 +406,9 @@ void main() {
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(find.text('Saturdays off'), findsOneWidget);
+      expect(find.text('Take off'), findsOneWidget);
       await _settle(tester);
-      expect(find.text('Saturdays off'), findsOneWidget);
+      expect(find.text('Take off'), findsOneWidget);
     });
   });
 
@@ -426,7 +427,7 @@ void main() {
       expect(find.text('Read'), findsNothing);
 
       Future<void> takeOff() async {
-        await tester.tap(find.text('Saturdays off'));
+        await tester.tap(find.text('Take off'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Apply'));
         await _settle(tester);
@@ -436,12 +437,32 @@ void main() {
       expect(find.text('Saturdays are off now'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await _settle(tester);
-      expect(find.text('Saturdays off'), findsOneWidget);
+      expect(find.text('Take off'), findsOneWidget);
 
       await takeOff();
       await app.pump(tester, const Scaffold());
       expect(app.insights.dayOff, isNull);
       expect(app.insights.weekdayFor(3), isNull);
+    });
+
+    testWidgets('made optional and undone, still planned', (tester) async {
+      final app = await InsightsApp.advice();
+      await app.pump(tester, section(3));
+      Habit habit() => app.habits.habits.firstWhere((h) => h.id == 3);
+      await tester.tap(find.text('Make optional'));
+      await tester.pumpAndSettle();
+      expect(find.text('Make Saturdays optional?'), findsOneWidget);
+      await tester.tap(find.text('Apply'));
+      await _settle(tester);
+      expect(find.text('Saturdays are optional now'), findsOneWidget);
+      expect(habit().optionalDays, [6]);
+      expect(habit().optional, isFalse);
+      expect(habit().scheduleType, ScheduleType.daily);
+
+      await tester.tap(find.text('Undo'));
+      await _settle(tester);
+      expect(habit().optionalDays, isEmpty);
+      expect(find.text('Make optional'), findsOneWidget);
     });
 
     testWidgets('a page above it leaves its undo alone', (tester) async {
@@ -481,7 +502,7 @@ void main() {
         final loc = lookupAppLocalizations(locale);
         expect(find.text(loc.weekdayTitle('weekend')), findsOneWidget);
         expect(loc.weekdayTitle('weekend'), isNot(loc.weekdayTitle('sun')));
-        await tester.tap(find.text(loc.weekdayOff('weekend')));
+        await tester.tap(find.text(loc.weekdayTakeOff));
         await tester.pumpAndSettle();
         expect(find.text(loc.weekdayOffTitle('weekend')), findsOneWidget);
         await tester.tap(find.text(loc.apply));

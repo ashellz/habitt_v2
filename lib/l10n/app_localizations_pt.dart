@@ -5457,21 +5457,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Sem segundas',
-      'tue': 'Sem terças',
-      'wed': 'Sem quartas',
-      'thu': 'Sem quintas',
-      'fri': 'Sem sextas',
-      'sat': 'Sem sábados',
-      'weekend': 'Sem fins de semana',
-      'other': 'Sem domingos',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Tirar as segundas?',
@@ -5752,4 +5737,57 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get focusBefore => 'Antes';
+
+  @override
+  String get optionalSome => 'Alguns dias';
+
+  @override
+  String get optionalEvery => 'Todo dia';
+
+  @override
+  String get optionalHint =>
+      'Não conta para a sequência de dias perfeitos. Uma falha ainda conta para a sequência deste hábito.';
+
+  @override
+  String get optionalNeverHint =>
+      'Ele conta para seus dias perfeitos sempre que estiver planejado.';
+
+  @override
+  String get optionalPickDays => 'Escolha os dias em que ele é opcional.';
+
+  @override
+  String get weekdayMakeOptional => 'Tornar opcional';
+
+  @override
+  String get weekdayTakeOff => 'Tirar';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Tornar as segundas opcionais?',
+      'tue': 'Tornar as terças opcionais?',
+      'wed': 'Tornar as quartas opcionais?',
+      'thu': 'Tornar as quintas opcionais?',
+      'fri': 'Tornar as sextas opcionais?',
+      'sat': 'Tornar os sábados opcionais?',
+      'weekend': 'Tornar os fins de semana opcionais?',
+      'other': 'Tornar os domingos opcionais?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'As segundas agora são opcionais',
+      'tue': 'As terças agora são opcionais',
+      'wed': 'As quartas agora são opcionais',
+      'thu': 'As quintas agora são opcionais',
+      'fri': 'As sextas agora são opcionais',
+      'sat': 'Os sábados agora são opcionais',
+      'weekend': 'Os fins de semana agora são opcionais',
+      'other': 'Os domingos agora são opcionais',
+    });
+    return '$_temp0';
+  }
 }

@@ -1432,7 +1432,6 @@
   "weekdayTitle": "{day, select, mon{Suas segundas} tue{Suas terças} wed{Suas quartas} thu{Suas quintas} fri{Suas sextas} sat{Seus sábados} weekend{Seus fins de semana} other{Seus domingos}}",
   "weekdaySentence": "Você faz em {percent} {day, select, mon{das segundas} tue{das terças} wed{das quartas} thu{das quintas} fri{das sextas} sat{dos sábados} weekend{dos dias de fim de semana} other{dos domingos}} e em {others} dos outros dias.",
   "weekdaySince": "Desde {month}",
-  "weekdayOff": "{day, select, mon{Sem segundas} tue{Sem terças} wed{Sem quartas} thu{Sem quintas} fri{Sem sextas} sat{Sem sábados} weekend{Sem fins de semana} other{Sem domingos}}",
   "weekdayOffTitle": "{day, select, mon{Tirar as segundas?} tue{Tirar as terças?} wed{Tirar as quartas?} thu{Tirar as quintas?} fri{Tirar as sextas?} sat{Tirar os sábados?} weekend{Tirar os fins de semana?} other{Tirar os domingos?}}",
   "weekdayOffText": "{count, plural, =1{A partir de agora, {habit} será planejado em 1 dia por semana.} other{A partir de agora, {habit} será planejado em {count} dias por semana.}}",
   "weekdayOffDone": "{day, select, mon{As segundas agora estão livres} tue{As terças agora estão livres} wed{As quartas agora estão livres} thu{As quintas agora estão livres} fri{As sextas agora estão livres} sat{Os sábados agora estão livres} weekend{Os fins de semana agora estão livres} other{Os domingos agora estão livres}}",
@@ -1492,5 +1491,14 @@
   "focusIsThis": "Este é seu foco, dia {day} de {total}.",
   "focusDriverShort": "Combina com seus melhores dias.",
   "focusSoFar": "Até agora",
-  "focusBefore": "Antes"
+  "focusBefore": "Antes",
+  "optionalSome": "Alguns dias",
+  "optionalEvery": "Todo dia",
+  "optionalHint": "Não conta para a sequência de dias perfeitos. Uma falha ainda conta para a sequência deste hábito.",
+  "optionalNeverHint": "Ele conta para seus dias perfeitos sempre que estiver planejado.",
+  "optionalPickDays": "Escolha os dias em que ele é opcional.",
+  "weekdayMakeOptional": "Tornar opcional",
+  "weekdayTakeOff": "Tirar",
+  "weekdayOptionalTitle": "{day, select, mon{Tornar as segundas opcionais?} tue{Tornar as terças opcionais?} wed{Tornar as quartas opcionais?} thu{Tornar as quintas opcionais?} fri{Tornar as sextas opcionais?} sat{Tornar os sábados opcionais?} weekend{Tornar os fins de semana opcionais?} other{Tornar os domingos opcionais?}}",
+  "weekdayOptionalDone": "{day, select, mon{As segundas agora são opcionais} tue{As terças agora são opcionais} wed{As quartas agora são opcionais} thu{As quintas agora são opcionais} fri{As sextas agora são opcionais} sat{Os sábados agora são opcionais} weekend{Os fins de semana agora são opcionais} other{Os domingos agora são opcionais}}"
 }

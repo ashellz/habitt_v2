@@ -1406,7 +1406,7 @@ class HabitProvider extends ChangeNotifier {
     int satisfiedHabits = 0;
 
     for (final habit in dayHabits) {
-      if (habit.optional) {
+      if (habit.isOptionalOn(normalizedDay)) {
         continue;
       }
 
@@ -1763,9 +1763,17 @@ class HabitProvider extends ChangeNotifier {
       final moved = reorderedCategory.removeAt(oldIndex);
       reorderedCategory.insert(newIndex, moved);
     } else {
+      final today = DateTime.now();
       final scheduledCategoryHabits =
           todaysHabits
-              .where((h) => h.categoryId == categoryId && inScope(h))
+              .where(
+                (h) =>
+                    h.categoryId == categoryId &&
+                    inScope(h) &&
+                    // only optional today: shown with the optional ones, but
+                    // keeps its slot in the category for its other days
+                    !(separateOptional && h.isOptionalOn(today)),
+              )
               .toList();
       if (oldIndex >= scheduledCategoryHabits.length ||
           newIndex >= scheduledCategoryHabits.length ||
@@ -1841,7 +1849,10 @@ class HabitProvider extends ChangeNotifier {
     reorderedVisible.insert(newIndex, reorderedVisible.removeAt(oldIndex));
 
     final all = sortOptionalHabits(
-      habits.where((h) => h.optional && h.isDeleted != true),
+      habits.where(
+        (h) =>
+            (h.optional || h.optionalDays.isNotEmpty) && h.isDeleted != true,
+      ),
       categories,
     );
     final visibleIds = visible.map((h) => h.id).toSet();
@@ -1968,7 +1979,11 @@ class HabitProvider extends ChangeNotifier {
     await habit.completeHabit();
     debugPrint("Habit completed: ${habit.completed}");
     if (playSound && !wasCompleted && habit.completed && context.mounted) {
-      playCompletionSound(context, daySimple, isOptionalHabit: habit.optional);
+      playCompletionSound(
+        context,
+        daySimple,
+        isOptionalHabit: habit.isOptionalOn(daySimple),
+      );
     }
     final currentHabit = habits.firstWhere((h) => h.id == id);
     _updatePeriodCountersOnCompletionChange(
@@ -2485,7 +2500,11 @@ class HabitProvider extends ChangeNotifier {
     }
     final isNowCompleted = habit.completed;
     if (playSound && !wasCompleted && isNowCompleted) {
-      playCompletionSound(context, daySimple, isOptionalHabit: habit.optional);
+      playCompletionSound(
+        context,
+        daySimple,
+        isOptionalHabit: habit.isOptionalOn(daySimple),
+      );
     }
     debugPrint("Habit is now completed: $isNowCompleted");
     if (wasCompleted != isNowCompleted) {
@@ -2549,7 +2568,7 @@ class HabitProvider extends ChangeNotifier {
         playCompletionSound(
           context,
           todaySimple,
-          isOptionalHabit: habit.optional,
+          isOptionalHabit: habit.isOptionalOn(todaySimple),
         );
       }
       checkReorderCategories(context, habit);
@@ -2934,7 +2953,11 @@ class HabitProvider extends ChangeNotifier {
     habit.updateHabitDurationCompleted(durationCompleted);
     final isNowCompleted = habit.completed;
     if (playSound && !wasCompleted && isNowCompleted) {
-      playCompletionSound(context, daySimple, isOptionalHabit: habit.optional);
+      playCompletionSound(
+        context,
+        daySimple,
+        isOptionalHabit: habit.isOptionalOn(daySimple),
+      );
     }
     if (wasCompleted != isNowCompleted) {
       _updatePeriodCountersOnCompletionChange(

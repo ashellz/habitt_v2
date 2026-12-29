@@ -5432,21 +5432,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Pazartesi boş',
-      'tue': 'Salı boş',
-      'wed': 'Çarşamba boş',
-      'thu': 'Perşembe boş',
-      'fri': 'Cuma boş',
-      'sat': 'Cumartesi boş',
-      'weekend': 'Hafta sonu boş',
-      'other': 'Pazar boş',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Pazartesi günleri boş kalsın mı?',
@@ -5726,4 +5711,57 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get focusBefore => 'Önce';
+
+  @override
+  String get optionalSome => 'Bazı günler';
+
+  @override
+  String get optionalEvery => 'Her gün';
+
+  @override
+  String get optionalHint =>
+      'Mükemmel günler serisine dahil edilmez. Kaçırılan gün yine de bu alışkanlığın kendi serisine sayılır.';
+
+  @override
+  String get optionalNeverHint =>
+      'Planlandığı her gün mükemmel günlerine sayılır.';
+
+  @override
+  String get optionalPickDays => 'İsteğe bağlı olduğu günleri seç.';
+
+  @override
+  String get weekdayMakeOptional => 'İsteğe bağlı yap';
+
+  @override
+  String get weekdayTakeOff => 'Boş bırak';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günleri isteğe bağlı olsun mu?',
+      'tue': 'Salı günleri isteğe bağlı olsun mu?',
+      'wed': 'Çarşamba günleri isteğe bağlı olsun mu?',
+      'thu': 'Perşembe günleri isteğe bağlı olsun mu?',
+      'fri': 'Cuma günleri isteğe bağlı olsun mu?',
+      'sat': 'Cumartesi günleri isteğe bağlı olsun mu?',
+      'weekend': 'Hafta sonları isteğe bağlı olsun mu?',
+      'other': 'Pazar günleri isteğe bağlı olsun mu?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Pazartesi günleri artık isteğe bağlı',
+      'tue': 'Salı günleri artık isteğe bağlı',
+      'wed': 'Çarşamba günleri artık isteğe bağlı',
+      'thu': 'Perşembe günleri artık isteğe bağlı',
+      'fri': 'Cuma günleri artık isteğe bağlı',
+      'sat': 'Cumartesi günleri artık isteğe bağlı',
+      'weekend': 'Hafta sonları artık isteğe bağlı',
+      'other': 'Pazar günleri artık isteğe bağlı',
+    });
+    return '$_temp0';
+  }
 }

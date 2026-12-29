@@ -70,11 +70,14 @@ class ConnectionNews extends InsightNews {
   String get id => 'connection:${connection.pairKey}';
 }
 
-/// A weekday that was just taken off, until its page is left.
+/// A weekday that was just taken off or made optional, until its page is left.
 class DayOff {
-  const DayOff._(this.pattern, this._before);
+  const DayOff._(this.pattern, this._before, {required this.optional});
 
   final WeekdayPattern pattern;
+
+  /// Made optional, still planned.
+  final bool optional;
   final Habit _before;
 }
 
@@ -166,7 +169,7 @@ class InsightsProvider extends ChangeNotifier {
         h.isPaused,
         Object.hashAll(h.pausedRanges),
         h.createdAt,
-        h.optional,
+        Object.hash(h.optional, Object.hashAll(h.optionalDays)),
         h.trackingType,
         h.amount,
         h.duration,
@@ -375,7 +378,7 @@ class InsightsProvider extends ChangeNotifier {
 
   DayOff? _dayOff;
 
-  /// The day just taken off, while it can be undone.
+  /// The day just taken off or made optional, while it can be undone.
   DayOff? get dayOff => _dayOff;
 
   Map<int, WeekdayPattern> get _weekdayPatterns {
@@ -398,11 +401,39 @@ class InsightsProvider extends ChangeNotifier {
     final live = _live(pattern.habitId);
     final left = pattern.daysLeft;
     if (live == null || left == null) return;
-    _dayOff = DayOff._(pattern, live.copy());
+    _dayOff = DayOff._(pattern, live.copy(), optional: false);
+    final optional = Habit.resolveOptional(
+      optional: live.optional,
+      days: live.optionalDays,
+      scheduleType: ScheduleType.weekly,
+      selectedDaysAWeek: left,
+    );
     _habitProvider!.updateHabit(
       live.copy()
         ..scheduleType = ScheduleType.weekly
-        ..selectedDaysAWeek = [...left],
+        ..selectedDaysAWeek = [...left]
+        ..optional = optional.optional
+        ..optionalDays = optional.days,
+    );
+    notifyListeners();
+  }
+
+  /// From now on: still planned, but a day can be perfect without it. Past days
+  /// stay as they were.
+  void makeDayOptional(WeekdayPattern pattern) {
+    final live = _live(pattern.habitId);
+    if (live == null || !pattern.canBeOptional) return;
+    _dayOff = DayOff._(pattern, live.copy(), optional: true);
+    final optional = Habit.resolveOptional(
+      optional: live.optional,
+      days: [...live.optionalDays, ...pattern.weekdays],
+      scheduleType: live.scheduleType,
+      selectedDaysAWeek: live.selectedDaysAWeek,
+    );
+    _habitProvider!.updateHabit(
+      live.copy()
+        ..optional = optional.optional
+        ..optionalDays = optional.days,
     );
     notifyListeners();
   }
@@ -416,7 +447,9 @@ class InsightsProvider extends ChangeNotifier {
       _habitProvider!.updateHabit(
         live.copy()
           ..scheduleType = off._before.scheduleType
-          ..selectedDaysAWeek = [...off._before.selectedDaysAWeek],
+          ..selectedDaysAWeek = [...off._before.selectedDaysAWeek]
+          ..optional = off._before.optional
+          ..optionalDays = [...off._before.optionalDays],
       );
     }
     // back at once, not only after [settleTime]

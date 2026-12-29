@@ -187,6 +187,36 @@ void main() {
   });
 
   group('collect', () {
+    test('an optional day only counts when something was logged', () {
+      final today = DateTime(2026, 11, 25); // a Wednesday
+      List<int> values({bool optional = false, List<int>? optionalDays}) => [
+        for (final r in GoalCheckInAnalyzer.collect(
+          days: [
+            for (final (ago, done) in [(1, 0), (2, 10), (3, 12), (4, 0)])
+              Day(
+                date: today.subtract(Duration(days: ago)),
+                habits: [
+                  buildTestHabit(
+                    amount: 30,
+                    amountCompleted: done,
+                    optional: optional,
+                    optionalDays: optionalDays,
+                  ),
+                ],
+                timestamp: null,
+              ),
+          ],
+          habitId: 1,
+          today: today,
+        ))
+          r.value,
+      ];
+      expect(values(), [0, 12, 10, 0]);
+      // Saturday was skipped, Sunday not; Tuesday is a planned day
+      expect(values(optionalDays: [6, 7]), [12, 10, 0]);
+      expect(values(optional: true), [12, 10]);
+    });
+
     test('reads the 14 days before today from day snapshots', () {
       final today = DateTime(2026, 11, 25);
       Day day(int daysAgo, int done, {int dayGoal = 0}) {
@@ -223,11 +253,11 @@ void main() {
     });
   });
 
-  test('supports only required amount and duration habits', () {
+  test('supports amount and duration habits, optional or not', () {
     expect(GoalCheckInAnalyzer.supports(buildTestHabit()), isTrue);
     expect(
       GoalCheckInAnalyzer.supports(buildTestHabit(optional: true)),
-      isFalse,
+      isTrue,
     );
     expect(
       GoalCheckInAnalyzer.supports(

@@ -3423,15 +3423,6 @@
       }
     }
   },
-  "weekdayOff": "{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} weekend{Weekends off} other{Sundays off}}",
-  "@weekdayOff": {
-    "description": "Button label: stop planning the habit on this weekday",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "weekdayOffTitle": "{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} weekend{Take weekends off?} other{Take Sundays off?}}",
   "@weekdayOffTitle": {
     "description": "Title of a question: stop planning the habit on this weekday",
@@ -3836,5 +3827,51 @@
   "focusBefore": "Before",
   "@focusBefore": {
     "description": "Label of a bar: the 4 weeks before the focus, below one labelled Now"
+  },
+  "optionalSome": "Some days",
+  "@optionalSome": {
+    "description": "Selector label: the habit is optional on some of its weekdays. Short, a third of the width"
+  },
+  "optionalEvery": "Every day",
+  "@optionalEvery": {
+    "description": "Selector label: the habit is optional on every day. Short, a third of the width"
+  },
+  "optionalHint": "Doesn't count towards perfect days streak. A miss still counts for this habit's own streak.",
+  "@optionalHint": {
+    "description": "Below the choice when a habit is optional. Perfect days streak: days in a row with every habit done"
+  },
+  "optionalNeverHint": "It counts towards your perfect days whenever it's planned.",
+  "@optionalNeverHint": {
+    "description": "Below the choice when a habit is not optional"
+  },
+  "optionalPickDays": "Pick the days it's optional on.",
+  "@optionalPickDays": {
+    "description": "Below the choice, while no weekday is picked yet"
+  },
+  "weekdayMakeOptional": "Make optional",
+  "@weekdayMakeOptional": {
+    "description": "Button label: keep the habit planned on this weekday, but make it optional"
+  },
+  "weekdayTakeOff": "Take off",
+  "@weekdayTakeOff": {
+    "description": "Button label: stop planning the habit on this weekday"
+  },
+  "weekdayOptionalTitle": "{day, select, mon{Make Mondays optional?} tue{Make Tuesdays optional?} wed{Make Wednesdays optional?} thu{Make Thursdays optional?} fri{Make Fridays optional?} sat{Make Saturdays optional?} weekend{Make weekends optional?} other{Make Sundays optional?}}",
+  "@weekdayOptionalTitle": {
+    "description": "Title of a question: make the habit optional on this weekday",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayOptionalDone": "{day, select, mon{Mondays are optional now} tue{Tuesdays are optional now} wed{Wednesdays are optional now} thu{Thursdays are optional now} fri{Fridays are optional now} sat{Saturdays are optional now} weekend{Weekends are optional now} other{Sundays are optional now}}",
+  "@weekdayOptionalDone": {
+    "description": "Shown after a weekday was made optional, next to an Undo button",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   }
 }

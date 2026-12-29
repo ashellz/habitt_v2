@@ -1432,7 +1432,6 @@
   "weekdayTitle": "{day, select, mon{Pazartesi günlerin} tue{Salı günlerin} wed{Çarşamba günlerin} thu{Perşembe günlerin} fri{Cuma günlerin} sat{Cumartesi günlerin} weekend{Hafta sonların} other{Pazar günlerin}}",
   "weekdaySentence": "{day, select, mon{Pazartesi günlerinin} tue{Salı günlerinin} wed{Çarşamba günlerinin} thu{Perşembe günlerinin} fri{Cuma günlerinin} sat{Cumartesi günlerinin} weekend{Hafta sonu günlerinin} other{Pazar günlerinin}} {percent} kadarında, diğer günlerin {others} kadarında yapıyorsun.",
   "weekdaySince": "{month} ayından beri",
-  "weekdayOff": "{day, select, mon{Pazartesi boş} tue{Salı boş} wed{Çarşamba boş} thu{Perşembe boş} fri{Cuma boş} sat{Cumartesi boş} weekend{Hafta sonu boş} other{Pazar boş}}",
   "weekdayOffTitle": "{day, select, mon{Pazartesi günleri boş kalsın mı?} tue{Salı günleri boş kalsın mı?} wed{Çarşamba günleri boş kalsın mı?} thu{Perşembe günleri boş kalsın mı?} fri{Cuma günleri boş kalsın mı?} sat{Cumartesi günleri boş kalsın mı?} weekend{Hafta sonları boş kalsın mı?} other{Pazar günleri boş kalsın mı?}}",
   "weekdayOffText": "{count, plural, =1{{habit} artık haftada 1 gün planlanacak.} other{{habit} artık haftada {count} gün planlanacak.}}",
   "weekdayOffDone": "{day, select, mon{Pazartesi günleri artık boş} tue{Salı günleri artık boş} wed{Çarşamba günleri artık boş} thu{Perşembe günleri artık boş} fri{Cuma günleri artık boş} sat{Cumartesi günleri artık boş} weekend{Hafta sonları artık boş} other{Pazar günleri artık boş}}",
@@ -1492,5 +1491,14 @@
   "focusIsThis": "Odağın bu, {total} günün {day}. günü.",
   "focusDriverShort": "Daha iyi günlerinle birlikte gidiyor.",
   "focusSoFar": "Şimdiye kadar",
-  "focusBefore": "Önce"
+  "focusBefore": "Önce",
+  "optionalSome": "Bazı günler",
+  "optionalEvery": "Her gün",
+  "optionalHint": "Mükemmel günler serisine dahil edilmez. Kaçırılan gün yine de bu alışkanlığın kendi serisine sayılır.",
+  "optionalNeverHint": "Planlandığı her gün mükemmel günlerine sayılır.",
+  "optionalPickDays": "İsteğe bağlı olduğu günleri seç.",
+  "weekdayMakeOptional": "İsteğe bağlı yap",
+  "weekdayTakeOff": "Boş bırak",
+  "weekdayOptionalTitle": "{day, select, mon{Pazartesi günleri isteğe bağlı olsun mu?} tue{Salı günleri isteğe bağlı olsun mu?} wed{Çarşamba günleri isteğe bağlı olsun mu?} thu{Perşembe günleri isteğe bağlı olsun mu?} fri{Cuma günleri isteğe bağlı olsun mu?} sat{Cumartesi günleri isteğe bağlı olsun mu?} weekend{Hafta sonları isteğe bağlı olsun mu?} other{Pazar günleri isteğe bağlı olsun mu?}}",
+  "weekdayOptionalDone": "{day, select, mon{Pazartesi günleri artık isteğe bağlı} tue{Salı günleri artık isteğe bağlı} wed{Çarşamba günleri artık isteğe bağlı} thu{Perşembe günleri artık isteğe bağlı} fri{Cuma günleri artık isteğe bağlı} sat{Cumartesi günleri artık isteğe bağlı} weekend{Hafta sonları artık isteğe bağlı} other{Pazar günleri artık isteğe bağlı}}"
 }

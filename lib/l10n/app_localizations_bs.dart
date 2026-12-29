@@ -5435,21 +5435,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Bez ponedjeljka',
-      'tue': 'Bez utorka',
-      'wed': 'Bez srijede',
-      'thu': 'Bez četvrtka',
-      'fri': 'Bez petka',
-      'sat': 'Bez subote',
-      'weekend': 'Bez vikenda',
-      'other': 'Bez nedjelje',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Izostaviti ponedjeljke?',
@@ -5731,4 +5716,57 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get focusBefore => 'Prije';
+
+  @override
+  String get optionalSome => 'Neki dani';
+
+  @override
+  String get optionalEvery => 'Svaki dan';
+
+  @override
+  String get optionalHint =>
+      'Ne računa se u niz savršenih dana. Propušten dan se i dalje računa u vlastiti niz ove navike.';
+
+  @override
+  String get optionalNeverHint =>
+      'Računa se u tvoje savršene dane kad god je planirana.';
+
+  @override
+  String get optionalPickDays => 'Odaberi dane kada je opcionalna.';
+
+  @override
+  String get weekdayMakeOptional => 'Učini opcionalnim';
+
+  @override
+  String get weekdayTakeOff => 'Izostavi';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Učiniti ponedjeljke opcionalnim?',
+      'tue': 'Učiniti utorke opcionalnim?',
+      'wed': 'Učiniti srijede opcionalnim?',
+      'thu': 'Učiniti četvrtke opcionalnim?',
+      'fri': 'Učiniti petke opcionalnim?',
+      'sat': 'Učiniti subote opcionalnim?',
+      'weekend': 'Učiniti vikende opcionalnim?',
+      'other': 'Učiniti nedjelje opcionalnim?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Ponedjeljci su sada opcionalni',
+      'tue': 'Utorci su sada opcionalni',
+      'wed': 'Srijede su sada opcionalne',
+      'thu': 'Četvrci su sada opcionalni',
+      'fri': 'Petci su sada opcionalni',
+      'sat': 'Subote su sada opcionalne',
+      'weekend': 'Vikendi su sada opcionalni',
+      'other': 'Nedjelje su sada opcionalne',
+    });
+    return '$_temp0';
+  }
 }

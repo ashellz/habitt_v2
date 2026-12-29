@@ -66,6 +66,7 @@ class WeekdayPattern {
     required this.rates,
     required this.since,
     required this.daysLeft,
+    this.canBeOptional = false,
   });
 
   final int habitId;
@@ -86,6 +87,9 @@ class WeekdayPattern {
   /// The weekdays left when [weekdays] are taken off, null when its schedule
   /// has no weekdays to take them from.
   final List<int>? daysLeft;
+
+  /// [weekdays] can be made optional instead: the habit isn't always.
+  final bool canBeOptional;
 
   bool get isWeekend => weekdays.length > 1;
   double get gap => otherRate - rate;
@@ -233,8 +237,8 @@ class TrendAnalyzer {
 
   /// For each habit the weekday that stands out most in the [weekdayWindow]
   /// days before [end], the first day of a month. The weekend when that is a
-  /// Saturday or Sunday and the other one stands out too. Days taken off since
-  /// then don't count.
+  /// Saturday or Sunday and the other one stands out too. Days taken off or made
+  /// optional since then don't count.
   static Map<int, WeekdayPattern> weekdays(
     InsightHistory history,
     DateTime end,
@@ -278,6 +282,7 @@ class TrendAnalyzer {
 
       final weak = <int, double>{};
       for (final weekday in onDays) {
+        if (habit.optionalDays.contains(weekday)) continue;
         final c = split([weekday], own);
         if (c.withTotal < minPlanned || c.withoutTotal < minPlanned) continue;
         if (c.gap! > -minWeekdayGap + _eps) continue;
@@ -326,6 +331,7 @@ class TrendAnalyzer {
         ],
         since: own.first.date,
         daysLeft: canTakeOff && left.isNotEmpty ? left : null,
+        canBeOptional: canTakeOff && left.isNotEmpty && !habit.optional,
       );
     });
     return found;

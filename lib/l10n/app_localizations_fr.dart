@@ -5476,21 +5476,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Sans les lundis',
-      'tue': 'Sans les mardis',
-      'wed': 'Sans les mercredis',
-      'thu': 'Sans les jeudis',
-      'fri': 'Sans les vendredis',
-      'sat': 'Sans les samedis',
-      'weekend': 'Sans les week-ends',
-      'other': 'Sans les dimanches',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Retirer les lundis ?',
@@ -5771,4 +5756,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get focusBefore => 'Avant';
+
+  @override
+  String get optionalSome => 'Certains jours';
+
+  @override
+  String get optionalEvery => 'Chaque jour';
+
+  @override
+  String get optionalHint =>
+      'Ne compte pas dans la série de jours parfaits. Un jour manqué compte quand même pour la série de cette habitude.';
+
+  @override
+  String get optionalNeverHint =>
+      'Elle compte pour tes jours parfaits chaque fois qu\'elle est prévue.';
+
+  @override
+  String get optionalPickDays => 'Choisis les jours où elle est facultative.';
+
+  @override
+  String get weekdayMakeOptional => 'Rendre facultatif';
+
+  @override
+  String get weekdayTakeOff => 'Retirer';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Rendre les lundis facultatifs ?',
+      'tue': 'Rendre les mardis facultatifs ?',
+      'wed': 'Rendre les mercredis facultatifs ?',
+      'thu': 'Rendre les jeudis facultatifs ?',
+      'fri': 'Rendre les vendredis facultatifs ?',
+      'sat': 'Rendre les samedis facultatifs ?',
+      'weekend': 'Rendre les week-ends facultatifs ?',
+      'other': 'Rendre les dimanches facultatifs ?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Les lundis sont maintenant facultatifs',
+      'tue': 'Les mardis sont maintenant facultatifs',
+      'wed': 'Les mercredis sont maintenant facultatifs',
+      'thu': 'Les jeudis sont maintenant facultatifs',
+      'fri': 'Les vendredis sont maintenant facultatifs',
+      'sat': 'Les samedis sont maintenant facultatifs',
+      'weekend': 'Les week-ends sont maintenant facultatifs',
+      'other': 'Les dimanches sont maintenant facultatifs',
+    });
+    return '$_temp0';
+  }
 }

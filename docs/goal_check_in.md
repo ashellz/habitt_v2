@@ -31,9 +31,9 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 ## Weekly check-in
 
-**Which days count** (`GoalCheckInAnalyzer.collect` + `qualifying`): the 14 calendar days before today, days the habit appears in a `Day` snapshot, not skipped, not paused/inactive, not deleted, and whose **usual** goal equals today's usual goal (days before the last goal change drop out). At least 7 such days, else no suggestion. A day's value is the real amount logged, scored against the usual goal (a lighter day of 18 on a 30 goal is a 0.6 day).
+**Which days count** (`GoalCheckInAnalyzer.collect` + `qualifying`): the 14 calendar days before today, days the habit appears in a `Day` snapshot, not skipped, not paused/inactive, not deleted, and whose **usual** goal equals today's usual goal (days before the last goal change drop out). A day the habit was optional on (`Habit.isOptionalOn`) only counts when something was logged: skipping it was allowed and says nothing about the goal. At least 7 such days, else no suggestion. A day's value is the real amount logged, scored against the usual goal (a lighter day of 18 on a 30 goal is a 0.6 day).
 
-**Which habits**: required, amount or duration tracking, not sleep (minutes with a tolerance), goal > 0, not paused or deleted.
+**Which habits**: required or optional, amount or duration tracking, not sleep (minutes with a tolerance), goal > 0, not paused or deleted.
 
 **Rules** (`GoalCheckInAnalyzer`):
 
@@ -54,7 +54,9 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 ## Lighter day (evening offer)
 
-**Eligible** (`LighterDayPolicy.evaluate`): required, amount/duration, due today, not completed / skipped / paused, no lighter goal yet today, usual goal ≥ 2 steps, lighter days left this week, and one reason:
+**Optional today** (`LighterDayOffer.optionalToday`): offered like any other, but only on the habit's page (`LighterDayCard`). The app brings it up by itself (sheet, notification: `LighterDayOffer.prompts`) only when the habit's own streak ends tonight. The perfect-days streak never counts as a reason, since the habit can't end it. A skipped optional day isn't a missed one for reason 1.
+
+**Eligible** (`LighterDayPolicy.evaluate`): amount/duration, due today, not completed / skipped / paused, no lighter goal yet today, usual goal ≥ 2 steps, lighter days left this week, and one reason:
 
 1. the previous scheduled day was missed or partial,
 2. the habit's streak has misses (`HabitProvider.consecutiveMissesFor` > 0 on a running streak; read from the past days when `assignStreaks` hasn't run yet this session, e.g. a cold start later the same day),
@@ -75,7 +77,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 ## Notification
 
 - `GoalCheckInNotifications.refresh` runs from every flow evaluation (app open, resume, habit changes) and after saving notification settings. It schedules one notification for **20:25 today** for the top offer (only before 20:25; after that the in-app sheet covers it) and cancels it when nothing is eligible.
-- Tomorrow: a tentative notification for 20:25 tomorrow for the first habit not done today that is due tomorrow (it would be "missed yesterday" with no progress). Replaced on the next evaluation, so it only fires when the app isn't opened.
+- Tomorrow: a tentative notification for 20:25 tomorrow for the first habit not done today that is due tomorrow (it would be "missed yesterday" with no progress). One that is optional today or tomorrow only when its streak would end tomorrow. Replaced on the next evaluation, so it only fires when the app isn't opened.
 - Fixed ids `1950000000` (today) and `1950000001` (tomorrow), payload `notification_type = goal_check_in`, `habit_id`, `habit_day`, `goal` (the progress at scheduling time).
 - Buttons: **Count it** (only with progress; `SilentBackgroundAction` → `PendingDayGoalQueue` → `setTodayGoal` when the app drains, entries for a past day are dropped), **Choose a smaller goal** / **Log progress** (opens the app; `GoalCheckInFlow.requestLighterDay` shows that habit's sheet right away, the main page listens to `GoalCheckInFlow.requestedHabit`), **Keep** (dismiss).
 - Off when `NotificationsProvider.isGoalCheckInEnabled` is false: its own toggle ("Goal check-in" in notification settings, on by default, key `notifications_goal_check_in_enabled`) and the master switch. Onboarding shows the same toggle to people who say a missed day is what breaks their streak (`MissedAnswerStep`).

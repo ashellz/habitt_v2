@@ -239,7 +239,8 @@ class TimerProvider extends ChangeNotifier {
       if (effectivePlaySound) {
         _playTimerCompletionSound(
           s.dayKey,
-          isOptionalHabit: habit?.optional ?? false,
+          isOptionalHabit:
+              habit?.isOptionalOn(DateTime.parse(s.dayKey)) ?? false,
         );
         if (habit != null) {
           _pendingCompletionToastIcon = habit.iconPath.trim();

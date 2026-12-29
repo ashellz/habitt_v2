@@ -73,8 +73,9 @@ class CategoryProvider extends ChangeNotifier {
     // 2. Calculate habit counts
     // Optional habits never block a category from being "completed", so they
     // are left out of the counts entirely.
+    final today = DateTime.now();
     for (var habit in habits) {
-      if (habit.optional) continue;
+      if (habit.isOptionalOn(today)) continue;
 
       // Get the effective category id
       int effectiveCategoryId;

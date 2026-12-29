@@ -5473,21 +5473,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Montag frei',
-      'tue': 'Dienstag frei',
-      'wed': 'Mittwoch frei',
-      'thu': 'Donnerstag frei',
-      'fri': 'Freitag frei',
-      'sat': 'Samstag frei',
-      'weekend': 'Wochenende frei',
-      'other': 'Sonntag frei',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Montage freihalten?',
@@ -5768,4 +5753,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get focusBefore => 'Davor';
+
+  @override
+  String get optionalSome => 'Manche Tage';
+
+  @override
+  String get optionalEvery => 'Jeden Tag';
+
+  @override
+  String get optionalHint =>
+      'Zählt nicht für den Perfekte-Tage-Streak. Ein ausgelassener Tag zählt trotzdem für den eigenen Streak dieser Gewohnheit.';
+
+  @override
+  String get optionalNeverHint =>
+      'Sie zählt für deine perfekten Tage, wann immer sie geplant ist.';
+
+  @override
+  String get optionalPickDays => 'Wähle die Tage, an denen sie optional ist.';
+
+  @override
+  String get weekdayMakeOptional => 'Optional machen';
+
+  @override
+  String get weekdayTakeOff => 'Freihalten';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Montage optional machen?',
+      'tue': 'Dienstage optional machen?',
+      'wed': 'Mittwoche optional machen?',
+      'thu': 'Donnerstage optional machen?',
+      'fri': 'Freitage optional machen?',
+      'sat': 'Samstage optional machen?',
+      'weekend': 'Wochenenden optional machen?',
+      'other': 'Sonntage optional machen?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Montage sind jetzt optional',
+      'tue': 'Dienstage sind jetzt optional',
+      'wed': 'Mittwoche sind jetzt optional',
+      'thu': 'Donnerstage sind jetzt optional',
+      'fri': 'Freitage sind jetzt optional',
+      'sat': 'Samstage sind jetzt optional',
+      'weekend': 'Wochenenden sind jetzt optional',
+      'other': 'Sonntage sind jetzt optional',
+    });
+    return '$_temp0';
+  }
 }

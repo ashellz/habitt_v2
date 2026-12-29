@@ -10,7 +10,7 @@ void checkReorderCategories(BuildContext context, Habit habit) {
   );
   // Optional habits are excluded from category completion, so toggling one
   // can never change which category should be the main one.
-  if (habit.optional) return;
+  if (habit.isOptionalOn(DateTime.now())) return;
 
   if (categoryStatusChanged(context, habit)) {
     final categoryProvider = context.read<CategoryProvider>();
@@ -36,9 +36,10 @@ bool categoryStatusChanged(BuildContext context, Habit habit) {
 
   final mainCategoryId = orderedCategories.first.id;
 
+  final today = DateTime.now();
   final habitsInMainCategory =
       habitProvider.todaysHabits
-          .where((h) => h.categoryId == mainCategoryId && !h.optional)
+          .where((h) => h.categoryId == mainCategoryId && !h.isOptionalOn(today))
           .toList();
 
   if (habitsInMainCategory.isEmpty) {

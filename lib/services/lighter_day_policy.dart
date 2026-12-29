@@ -25,6 +25,7 @@ class LighterDayInput {
     this.perfectStreak = 0,
     this.perfectTailMisses = 0,
     this.order = 0,
+    this.optionalToday = false,
   });
 
   /// The live habit, today's state.
@@ -45,6 +46,9 @@ class LighterDayInput {
 
   /// Position in today's list, the last tie-breaker.
   final int order;
+
+  /// The habit doesn't count toward today's perfect day.
+  final bool optionalToday;
 }
 
 /// An evening offer for one habit.
@@ -60,6 +64,7 @@ class LighterDayOffer {
     required this.missedYesterday,
     required this.order,
     this.streakAtRisk,
+    this.optionalToday = false,
   });
 
   final Habit habit;
@@ -79,6 +84,11 @@ class LighterDayOffer {
 
   /// The length of the streak that ends tonight without progress, or null.
   final int? streakAtRisk;
+  final bool optionalToday;
+
+  /// Whether the app brings it up by itself (sheet, notification). A habit that
+  /// is optional today only waits on its page, unless its streak ends tonight.
+  bool get prompts => !optionalToday || streakAtRisk != null;
 
   double get progressRatio => usualGoal <= 0 ? 0 : progress / usualGoal;
 }
@@ -154,7 +164,7 @@ class LighterDayPolicy {
   /// The offer for one habit, or null when it doesn't qualify.
   static LighterDayOffer? evaluate(LighterDayInput input) {
     final h = input.habit;
-    if (h.optional || !_tracksGoal(h) || !input.scheduledToday) return null;
+    if (!_tracksGoal(h) || !input.scheduledToday) return null;
     if (!GoalCheckInAnalyzer.supports(h)) return null;
     if (h.completed || h.skipped || h.isPaused == true || h.hasDayGoal) {
       return null;
@@ -181,7 +191,8 @@ class LighterDayPolicy {
     if (progress == 0) {
       if (h.streak > 0 && input.habitMisses >= kStreakMissTolerance) {
         streakAtRisk = h.streak;
-      } else if (input.perfectStreak > 0 &&
+      } else if (!input.optionalToday &&
+          input.perfectStreak > 0 &&
           input.perfectTailMisses >= kStreakMissTolerance) {
         streakAtRisk = input.perfectStreak;
       }
@@ -207,6 +218,7 @@ class LighterDayPolicy {
         missedYesterday: missedYesterday,
         order: input.order,
         streakAtRisk: streakAtRisk,
+        optionalToday: input.optionalToday,
       );
     }
 
@@ -235,6 +247,7 @@ class LighterDayPolicy {
       daysLeft: daysLeft,
       missedYesterday: missedYesterday,
       order: input.order,
+      optionalToday: input.optionalToday,
     );
   }
 

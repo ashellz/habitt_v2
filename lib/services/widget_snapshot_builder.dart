@@ -118,8 +118,13 @@ class WidgetSnapshotBuilder {
         'wearLogOnPhone': loc.wearLogOnPhone,
         'wearUpdateNeededBody': loc.wearUpdateNeededBody,
       },
-      'today': _dayBlock(input, input.todayHabits, todayStreak),
-      'tomorrow': _dayBlock(input, input.tomorrowHabits, tomorrowStreak),
+      'today': _dayBlock(input, today, input.todayHabits, todayStreak),
+      'tomorrow': _dayBlock(
+        input,
+        tomorrow,
+        input.tomorrowHabits,
+        tomorrowStreak,
+      ),
       // ids of the watch actions the app has applied (docs/watch_app.md)
       'watchAcks': input.watchAcks.length > maxWatchAcks
           ? input.watchAcks.sublist(input.watchAcks.length - maxWatchAcks)
@@ -129,10 +134,11 @@ class WidgetSnapshotBuilder {
 
   static Map<String, dynamic> _dayBlock(
     WidgetSnapshotInput input,
+    DateTime day,
     List<Habit> habits,
     Map<String, dynamic> streak,
   ) {
-    final rows = [for (final h in habits) _habitRow(input, h)];
+    final rows = [for (final h in habits) _habitRow(input, day, h)];
     final counted = rows.where((r) => r['optional'] != true).toList();
     final done = counted.where((r) => r['state'] == 'done').length;
     final perfect = counted.isNotEmpty && done == counted.length;
@@ -152,7 +158,11 @@ class WidgetSnapshotBuilder {
     };
   }
 
-  static Map<String, dynamic> _habitRow(WidgetSnapshotInput input, Habit h) {
+  static Map<String, dynamic> _habitRow(
+    WidgetSnapshotInput input,
+    DateTime day,
+    Habit h,
+  ) {
     final progress = habitProgressValue(h);
     final done = h.completed || h.skipped;
     return {
@@ -160,7 +170,7 @@ class WidgetSnapshotBuilder {
       'emoji': h.iconPath,
       'name': h.resolvedName(input.localeCode),
       'category': h.categoryId,
-      'optional': h.optional,
+      'optional': h.isOptionalOn(day),
       'progress': double.parse(progress.toStringAsFixed(3)),
       'progressText': habitProgressText(
         h,

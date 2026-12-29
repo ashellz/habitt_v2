@@ -1769,7 +1769,6 @@
   "weekdayTitle": "{day, select, mon{Deine Montage} tue{Deine Dienstage} wed{Deine Mittwoche} thu{Deine Donnerstage} fri{Deine Freitage} sat{Deine Samstage} weekend{Deine Wochenenden} other{Deine Sonntage}}",
   "weekdaySentence": "Du machst es an {percent} der {day, select, mon{Montage} tue{Dienstage} wed{Mittwoche} thu{Donnerstage} fri{Freitage} sat{Samstage} weekend{Wochenendtage} other{Sonntage}} und an {others} der anderen Tage.",
   "weekdaySince": "Seit {month}",
-  "weekdayOff": "{day, select, mon{Montag frei} tue{Dienstag frei} wed{Mittwoch frei} thu{Donnerstag frei} fri{Freitag frei} sat{Samstag frei} weekend{Wochenende frei} other{Sonntag frei}}",
   "weekdayOffTitle": "{day, select, mon{Montage freihalten?} tue{Dienstage freihalten?} wed{Mittwoche freihalten?} thu{Donnerstage freihalten?} fri{Freitage freihalten?} sat{Samstage freihalten?} weekend{Wochenenden freihalten?} other{Sonntage freihalten?}}",
   "weekdayOffText": "{count, plural, =1{{habit} wird ab jetzt an 1 Tag pro Woche geplant.} other{{habit} wird ab jetzt an {count} Tagen pro Woche geplant.}}",
   "weekdayOffDone": "{day, select, mon{Montage sind jetzt frei} tue{Dienstage sind jetzt frei} wed{Mittwoche sind jetzt frei} thu{Donnerstage sind jetzt frei} fri{Freitage sind jetzt frei} sat{Samstage sind jetzt frei} weekend{Wochenenden sind jetzt frei} other{Sonntage sind jetzt frei}}",
@@ -1829,5 +1828,14 @@
   "focusIsThis": "Das ist dein Fokus, Tag {day} von {total}.",
   "focusDriverShort": "Deine besseren Tage gehen damit einher.",
   "focusSoFar": "Bisher",
-  "focusBefore": "Davor"
+  "focusBefore": "Davor",
+  "optionalSome": "Manche Tage",
+  "optionalEvery": "Jeden Tag",
+  "optionalHint": "Zählt nicht für den Perfekte-Tage-Streak. Ein ausgelassener Tag zählt trotzdem für den eigenen Streak dieser Gewohnheit.",
+  "optionalNeverHint": "Sie zählt für deine perfekten Tage, wann immer sie geplant ist.",
+  "optionalPickDays": "Wähle die Tage, an denen sie optional ist.",
+  "weekdayMakeOptional": "Optional machen",
+  "weekdayTakeOff": "Freihalten",
+  "weekdayOptionalTitle": "{day, select, mon{Montage optional machen?} tue{Dienstage optional machen?} wed{Mittwoche optional machen?} thu{Donnerstage optional machen?} fri{Freitage optional machen?} sat{Samstage optional machen?} weekend{Wochenenden optional machen?} other{Sonntage optional machen?}}",
+  "weekdayOptionalDone": "{day, select, mon{Montage sind jetzt optional} tue{Dienstage sind jetzt optional} wed{Mittwoche sind jetzt optional} thu{Donnerstage sind jetzt optional} fri{Freitage sind jetzt optional} sat{Samstage sind jetzt optional} weekend{Wochenenden sind jetzt optional} other{Sonntage sind jetzt optional}}"
 }

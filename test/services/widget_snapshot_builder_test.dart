@@ -65,7 +65,7 @@ Map<String, dynamic> _build({
           {
             for (int i = 1; i <= 6; i++)
               _today.subtract(Duration(days: i)): DayCompletionStatus.perfect,
-            _today: classifyDayStatus(todayHabits),
+            _today: classifyDayStatus(todayHabits, _today),
           },
       dayProgress: dayProgress,
       streak: streak,
@@ -88,6 +88,21 @@ void main() {
   });
 
   group('today block', () {
+    test('optional on some days follows the day of its block', () {
+      Habit habit() =>
+          _habit(1, 'Read')..optionalDays = [_today.weekday];
+      final snap = _build(
+        today: [habit(), _habit(2, 'Run')],
+        tomorrow: [habit(), _habit(2, 'Run')],
+      );
+      final today = snap['today'] as Map<String, dynamic>;
+      final tomorrow = snap['tomorrow'] as Map<String, dynamic>;
+      expect([today['total'], today['ring']], [1, [2]]);
+      expect((today['habits'] as List).first['optional'], true);
+      expect([tomorrow['total'], tomorrow['ring']], [2, [1, 2]]);
+      expect((tomorrow['habits'] as List).first['optional'], false);
+    });
+
     test('counts required habits, lists optional ones, keeps app order', () {
       final snap = _build(
         today: [

@@ -98,7 +98,7 @@ Available from the first day after the period.
 | Planned times to be habit of the month / year | ≥ 8 | ≥ 30 |
 
 - **Habit of the month:** completion rate plus half of the improvement on the month
-  before, at least 50 %, not optional. Ties: more completions, then habit order.
+  before, at least 50 %, not always optional (optional on some weekdays is fine). Ties: more completions, then habit order.
 - **What changed:** 10 points or more, up to three. Under 5 points overall is "about the
   same".
 - **Any-day habits:** completions up to the target, out of the target. A week belongs to
@@ -172,8 +172,12 @@ Checked weekly, up to the last Sunday: the last 4 weeks against the 4 before.
 
 **Weekday:** for each habit the weekday on which it is done at least 25 points less often, over 180
 days, ≥ 8 planned on it, lower in both halves, Fisher p ≤ 0.01 / (habits × 7), checked
-monthly. Daily and weekly habits get a button that takes the day out of the schedule, after
-a confirmation and with an undo while the page is open. Past days keep their result.
+monthly. Daily and weekly habits get two buttons, each with a confirmation and an undo while
+the page is open: **Make optional** (`makeDayOptional`: still planned, but a day can be perfect
+without it) first, **Take off** (`takeDayOff`: out of the schedule) second. A habit that is
+always optional only gets "Take off". Past days keep their result.
+
+- A day already made optional is never the pattern, like one taken off.
 
 - **Any weekday**, compared with all the habit's other days together. When all days, or most of
   them, are equally weak, none stands out and nothing shows: that is for a goal or a focus.
@@ -183,7 +187,7 @@ a confirmation and with an undo while the page is open. Past days keep their res
 - **Insights** shows the clearest of all habits (`TrendAnalyzer.strongest`), the **habit's
   details** its own (`HabitWeekdaySection`, only with Plus). The chance limit already counts
   all habits, so showing each one names no more false ones: 4 % of simulated users ever see one.
-- A day taken off on one page keeps its undo while another page with the offer opens on top.
+- A day taken off or made optional on one page keeps its undo while another page with the offer opens on top.
 
 ## Focus (`kWeeklyFocusEnabled`)
 

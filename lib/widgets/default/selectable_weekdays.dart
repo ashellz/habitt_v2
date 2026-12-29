@@ -3,6 +3,10 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:provider/provider.dart';
 
+/// The short name of [weekday], 1 for Monday as in [DateTime.weekday].
+String weekdayLabel(AppLocalizations loc, int weekday) =>
+    SelectableWeekdays._weekDays(loc)[weekday - 1];
+
 class SelectableWeekdays extends StatelessWidget {
   const SelectableWeekdays({
     super.key,
