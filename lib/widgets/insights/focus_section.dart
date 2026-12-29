@@ -5,6 +5,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_focus.dart';
 import 'package:habitt/widgets/default/answer_buttons.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/focus_days.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
@@ -173,16 +174,9 @@ class _Running extends StatelessWidget {
       title: loc.focusYours,
       trailing: Semantics(
         button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: insights.stopFocus,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              loc.focusStop,
-              style: TextStyle(color: insightGrey(cp), fontSize: 14),
-            ),
-          ),
+        child: NewDefaultButton.secondarySmall(
+          label: loc.focusStop,
+          onPressed: insights.stopFocus,
         ),
       ),
       children: [
