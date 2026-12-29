@@ -1,17 +1,21 @@
 # Habitt v2 — Advanced Stats (Insights)
 
-Part of Habitt Plus: habit connections, monthly and yearly recaps, a forecast and
-how quickly the user is back after a miss. The stats that existed before stay free.
-Specs: [`openspec/changes/add-advanced-stats`](../openspec/changes/add-advanced-stats).
+Part of Habitt Plus: what goes well and what slips, the habit that goes with better days, one
+focus for two weeks, habit connections, monthly and yearly recaps and a forecast. Every
+finding comes with one thing the app can do about it. The stats that existed before stay free.
+Specs: [`add-advanced-stats`](../openspec/changes/add-advanced-stats),
+[`insights-weekly-focus`](../openspec/changes/insights-weekly-focus).
 
-Everything is **calculated on the device from the stored days, every time**. No result
-is saved, synced or backed up, so editing an old day simply gives new numbers.
+Everything is **calculated on the device from the stored days, every time**, so editing an
+old day simply gives new numbers. Only the user's own choices (focus, its results, switches,
+"Not now") are saved, on this device.
 
 ## Trying it
 
 | Build option | What it does |
 |---|---|
 | `--dart-define=ADVANCED_STATS=false` | Turns the feature off (`kAdvancedStatsEnabled`). On by default |
+| `--dart-define=WEEKLY_FOCUS=false` | Turns off the focus and the reminder after a miss (`kWeeklyFocusEnabled`). On by default |
 | `--dart-define=PREVIEW_PLUS=true` | Shows the Plus version without a subscription. Ignored in release builds |
 
 With the flag off nothing is registered, calculated or shown.
@@ -24,8 +28,13 @@ With the flag off nothing is registered, calculated or shown.
 | `lib/services/insights/insight_connections.dart` | Which habits go together |
 | `lib/services/insights/insight_recap.dart` | Month and year recaps, the past recaps list |
 | `lib/services/insights/insight_forecast.dart` | Month range and next streak milestone |
-| `lib/services/insights/insight_bounce_back.dart` | Coming back after a miss |
-| `lib/services/insights/insights_store.dart` | Seen, dismissed and hidden flags (SharedPreferences) |
+| `lib/services/insights/insight_driver.dart` | The habit that goes with better days |
+| `lib/services/insights/insight_trends.dart` | Going well, slipping, the weak weekday |
+| `lib/services/insights/insight_focus.dart` | Focus: suggestion, numbers, result |
+| `lib/services/insights/insight_bounce_back.dart` | How often a miss becomes a long break |
+| `lib/services/miss_nudge.dart`, `miss_nudges.dart` | When the reminder after a miss comes; its notifications |
+| `lib/services/goal_suggestions.dart` | Goal suggestions, shared with the goal check-in |
+| `lib/services/insights/insights_store.dart` | Seen flags, focus, results, switches (SharedPreferences) |
 | `lib/providers/insights_provider.dart` | Lazy results, cache, what is new, access |
 | `lib/pages/insights/`, `lib/widgets/insights/` | Screens |
 
@@ -95,8 +104,11 @@ Available from the first day after the period.
 - **Any-day habits:** completions up to the target, out of the target. A week belongs to
   the month it ends in, and only whole weeks the habit was active count.
 - **Months without a logged day** are left out of a year's planned days and shown empty.
-- **Longest streak** is the best of one habit inside the period, with the app's rule (two
-  misses in a row are forgiven).
+- **Longest streak** is the longest one that was running in the period, counted from its real
+  start with the app's rule (two misses in a row are forgiven). One that hasn't ended says
+  "still going". Later days never change an old recap.
+- **What it adds up to:** amounts and times per habit in the app's habit order, next to the
+  period before when the unit is the same. Sleep and time-of-day habits are left out.
 - In January the yearly recap comes first; December's is in the list.
 
 ## Forecast
@@ -111,21 +123,98 @@ The section shows one number, `likely` (the expected value, kept inside the rang
 dot for each planned day: done, likely, the rest. "If you keep going like the last 8 weeks"
 appears once there are 56 days of history.
 
-## After a miss
+## Driver ("What drives your days")
 
-Over 180 days, counted in **planned** days, so three fixed days a week isn't slow by
-definition. A pause or an unused month ends a miss without counting it. A miss that is
-still running counts from the third planned day. Needs 10 misses; the slowest habit is
-named from 5 of its own, if it takes at least one planned day longer than average.
+One habit that goes with clearly better days. For each fixed-day habit: the average share
+of the **other** planned habits completed on logged days with it, minus days without it,
+over the 180 days before the 1st of the month.
+
+| Check | Value |
+|---|---|
+| Other habits planned that day | ≥ 3 (so at least 4 fixed-day habits; below that the note about waiting is hidden) |
+| Days with / without | ≥ 15 each |
+| Difference | ≥ 20 points, same direction in both halves, ≥ 3 standard errors |
+| Stands out | ≥ 15 points above what the other habits' average link would give |
+
+The average link is scaled by how often each habit is done; otherwise a real driver hides
+among steady habits. Simulated: at most 2.8 % of 1,000 users ever see a false one, 300 of
+300 real ones (35 points) are found. The reasons and tables are in
+[`design.md`](../openspec/changes/insights-weekly-focus/design.md) D1.
+
+Its own connections aren't listed again below it. The text says "goes with", never that it
+is the cause, in every language. The order or time in which habits were marked is never
+used: people log several at once.
+
+## Going well, slipping, weekdays
+
+Checked weekly, up to the last Sunday: the last 4 weeks against the 4 before.
+
+- **Slipping:** 30 points lower. With 20 points a third of all weeks had a false one, with
+  30 it is 5 %. At most what is clear; milder falls stay out.
+- **Going well:** 30 points higher, or done on at least 85 % of the planned days. Up to 3 each.
+- **Time away:** 3 or more days in a row without anything logged are left out. A single
+  empty day counts as missed.
+- Needs 56 days since the start, 10 logged days in each half and 8 planned days per habit.
+- A slipping habit shows the goal check-in's suggestion for it, if there is one, with the
+  same actions and cooldowns ([goal_check_in.md](goal_check_in.md)).
+
+**Weekday:** one weekday on which a habit is done at least 25 points less often, over 180
+days, ≥ 8 planned on it, lower in both halves, Fisher p ≤ 0.01 / (habits × 7), checked
+monthly. Daily and weekly habits get a button that takes the day out of the schedule, after
+a confirmation and with an undo while the page is open. Past days keep their result.
+
+## Focus (`kWeeklyFocusEnabled`)
+
+One habit for 14 days. **On by default** (`--dart-define=WEEKLY_FOCUS=false` turns it off,
+together with the reminder after a miss). Its state syncs, so an answer given on one phone
+is not asked for again on another.
+
+- **Suggested**, first match: the driver, if done on under 85 % of its last 28 days; then a
+  slipping habit without a button of its own (no open goal suggestion, one just applied
+  counts too, and no weekday to take off). "Not now" and a finished focus hide that habit
+  and reason for 4 weeks. Without a match the page says that nothing needs work, but only
+  when nothing is slipping either.
+- **Running:** done, partly done and missed days, and everything else, next to the 28 days
+  before. Can be stopped, without a result.
+- **Result:** "moved up" or "fell" from half a day a week, or 5 points for the rest; below
+  that it is about the same. No comparison under 10 logged days before, no change named
+  under 8 in the two weeks. Saved as numbers, so later edits don't change it. A habit that
+  was deleted or paused ends the focus without a result.
+- No headline says why something changed.
+
+## Reminder after a miss (`MissNudge`, `MissNudges`)
+
+Offered in Insights for a habit whose misses often become long breaks: at least 5 breaks in
+180 days, 40 % of them 3 planned days or longer (`HabitBreaks`). A pause or an unused month
+ends a miss without counting it.
+
+- **The habit's own schedule decides.** It comes on the next **planned** day after a single
+  missed one, never on a day off, and not again after a second miss. The text says "You
+  missed it yesterday" only when the missed planned day was the day before, otherwise "You
+  missed it last time". Any-day habits have no missed day and get none. A custom-interval
+  habit that shows until it is done is planned on those days too.
+- The first reminder of that day says it; time and number of reminders stay the same, alarms
+  keep their text. Without a reminder that day it is one notification at 12:00 (morning),
+  16:00 (afternoon) or 18:00, at most one a day, and none for the habit that the evening goal
+  check-in is about.
+- Planned up to 7 days ahead, assuming that nothing gets done, so it also comes when the app
+  isn't opened. `HabitProvider.refreshNudges` runs after every completion, edit, daily
+  schedule, on resume and when Plus is known to have ended or started. A completion from a
+  notification while the app is closed removes the pending ones
+  (`MissNudges.completedInBackground`).
+- Switches: per habit in Insights, all of them in the notification settings
+  (`notifications_miss_nudge_enabled`).
 
 ## Where it shows
 
 | Place | Widget | What it does |
 |---|---|---|
-| Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a connection. A raised card with an arrow; pressing it opens it. The support banner waits meanwhile |
-| Calendar, under the title | `InsightsCalendarCard` | Two raised cards with an arrow: the latest recap, which opens the recap itself, and an **Insights** row under it, which opens Insights. "New" on the recap while it is unseen, on the row while a connection is. The recap card shows its habit of the month in its emoji's colours (`HabitRecapCard`), or how much was completed without one or without Plus. Without Plus it is blue to green, the user's habit emojis take turns and there is no tag. Without a recap yet, one card says when the first comes and opens Insights |
-| Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none |
-| Insights | `InsightsPage` | Latest recap, connections (3), forecast, after a miss, past recaps (12, the rest on a tap) |
+| Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a focus result, a focus suggestion, a connection. Suggestions end with their week and stop after two ignored ones, until a focus is picked on the page. A flat card with a chevron; pressing it opens it. The support banner waits meanwhile |
+| Calendar, under the title | `InsightsCalendarCard` | One flat **Insights** row with a chevron, which opens Insights. "New" while the latest recap is unopened or a shown connection unseen (Plus only). No recap card here |
+| Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none. **See all** opens Insights, also without Plus; the unlock button goes to the paywall |
+| Insights | `InsightsPage` | Latest recap ("New" until opened), focus, going well, slipping, reminder after a miss (habits that aren't slipping), weekday, driver, connections (3), forecast, recaps (12, the rest on a tap), past focus results |
+| Driver | `DriverPage` | Both numbers, every other habit, "Make it my focus" |
+| Two weeks | `FocusResultPage` | The result of a focus |
 
 `InsightsProvider` is only registered with the flag on. The entry points read it as
 `InsightsProvider?` and take no room without it, so they need no flag check.
@@ -134,8 +223,8 @@ named from 5 of its own, if it takes at least one planned day longer than averag
 counted up to yesterday (`sharedDays`). Connections themselves wait for the 1st of the
 month, so once there are 28 the note gives that date instead.
 
-**What is new.** The latest recap until it or Insights was opened, and each shown connection
-until it or Insights was opened. The Home card also ends when dismissed or 14 calendar days
+**What is new.** The latest recap until it was opened itself (visiting Insights is not enough),
+and each shown connection until it or Insights was opened. The Home card has no dismiss button: it also ends 14 calendar days
 after it first showed. Recap and connections are worked out after Home's first frame
 (`warmUp`), never before it.
 
@@ -144,41 +233,52 @@ for 400 ms (`settleTime`), so a big sync doesn't calculate them again for every 
 
 ## Access
 
-Habitt Plus is open to **every supporter** for now: `BillingService.plus` is true with any
-active RevenueCat entitlement, the ones `hasPro` goes by. The "I already donated" switch
-does not unlock it. `InsightsProvider` listens, so an open page unlocks when the paywall
-closes, and `BillingService` hears about restores and renewals from RevenueCat. The paywall
-is still the support page; the plan is to turn it into a real paywall later, so the locked
-screens say "Supporters" and "Support".
+Insights are part of [Habitt Plus](habitt_plus.md). `InsightsProvider` listens to
+`BillingService.plus`, so an open page unlocks when the paywall closes. The "I already
+donated" switch does not unlock it.
 
-Without Plus: the real recap headline (completed and percent), the number of connections if
-there are any, and what Plus adds. Never the other habit's name, and never a hint at a
-result that isn't there. On the recap page, blurred bars stand where the results would be,
-and the list under them names only what this recap has.
+Without Plus, Insights and the recap page look like the unlocked ones, with a `LockedSheet`
+pinned to the bottom (`PinnedSheetLayout`): what Plus adds and "Unlock with Plus" (the paywall).
+The page scrolls behind it; the back button leaves.
 
-Shuffling emojis (`recapTeaser`, `partnerTeaser`, `linkTeaser`) are the user's own habits.
-They must never start on the answer, because with reduced motion only the first one shows:
-the habit of the month and the habits that are really connected come last. With only two
-habits that can't be avoided.
+- **Real:** the recap card on Insights and, on the recap page, how much was completed and the
+  completion rate.
+- **Placeholders:** everything else (`PlaceholderBar`, announced as locked through
+  `LockedValue`). Dots, bars, chart heights and calendar colours are fixed in code and the
+  same for everyone, never taken from the user's data. Locked calendars use shades of grey,
+  so they read as data without the accent.
+- Insights shows two placeholder connections. They open nothing, so they have no chevron,
+  unlike a real `ConnectionCard`.
+- Every section stands there, also before it has a result for this user: it will have one.
+  Past recaps and the recap arrows stay for Plus.
+
+Where several shuffle side by side (the sheet's three habits, the placeholder
+connections) they draw from `lockedPool` (eight different emojis) so no two show the same
+one at once. Elsewhere shuffling emojis (`lockedIcons`) are always three: the user's own habits, filled up with
+`fallbackIcons`. The habit a section hides never comes first, which is all that shows with
+reduced motion. The Home card and habit details keep their own `recapTeaser` and
+`partnerTeaser`, which follow the same rule. The glow and the shuffle stop when animations
+are off.
 
 The Home card then only announces recaps and follows the
 support-ask rules. Where Plus can't be bought (not iOS or Android) and the user doesn't have
 it, nothing shows.
 
-## Hiding a connection
-
-**Hide connection** at the bottom of its page takes the pair out of everything: Insights,
-habit details, recaps, the Home card and the counts. Habits and logged days don't change.
-**Show hidden** in the Connections section of Insights brings all of them back.
-
 ## Local state
 
-SharedPreferences on this device only, not synced and not in backups:
+What the user decides is synced and in every backup: the running and stopped focuses, the last 12 results and whether they were seen, "Not now", "Remind me after a miss", weeks in which Home's idea was ignored, and closed Home cards about a focus. `InsightsStore` reads and writes it through `DecisionStore` (`lib/services/decision_store.dart`), which keeps one `UserDecisions` (`lib/models/user_decisions.dart`). How two devices are merged is in [`backup_system.md`](backup_system.md) § "Decisions".
 
-| Key | Holds |
-|---|---|
-| `insights_recap_seen` | latest recap opened |
-| `insights_connections_seen` | connections seen |
-| `insights_cards_closed` | Home cards dismissed or opened |
-| `insights_card_first_shown` | when each Home card first showed |
-| `insights_hidden_pairs` | connections hidden with Hide connection |
+SharedPreferences:
+
+| Key | Holds | Synced |
+|---|---|---|
+| `user_decisions` | all of the above and the goal check-in's answers, as JSON | yes |
+| `user_decisions_upload_marked_at` | when there last was something to send | no |
+| `insights_recap_seen` | latest recap opened | no |
+| `insights_connections_seen` | connections seen | no |
+| `insights_cards_closed` | Home cards opened, except those about a focus | no |
+| `insights_card_first_shown` | when each of these cards first showed | no |
+
+- A focus from another device can arrive before its habit. Until then it is hidden, not stopped. Only a deleted or paused habit stops it.
+- "It is over" isn't stored: every device works that out from the same history, and a focus with a result is over.
+- `insights_focus`, `insights_focus_results`, `insights_focus_not_now`, `insights_focus_offers` and `insights_nudges` were used before. `DecisionStore` reads them once and leaves them in place.

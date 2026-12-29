@@ -4,11 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Habitt v2** is a privacy-first, local-first habit tracking Flutter app (iOS, Android, web, desktop). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. Optional Habitt Sync (end-to-end encrypted, our own Firebase backend) is the only feature that stores data on our servers, and only with an account. No analytics.
+**Habitt v2** is a privacy-first, local-first habit tracking Flutter app (iOS, Android, web, desktop). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. Optional Habitt Sync (end-to-end encrypted, our own Firebase backend, part of Habitt Plus) is the only feature that stores data on our servers, and only with an account. No analytics.
 
 - **App ID:** `com.shellz.habitt`
 - **Version:** 2.3.0+84
 - **Dart SDK:** ^3.7.0
+
+## Release Checklist
+
+Before any new update is pushed out (TestFlight, Play, a store release), check everything that changed since the last release against this list, and include the updates in the same release.
+
+1. **Changelog (every release, no exceptions).** Write new What's New text in every locale:
+   - iOS: `ios/fastlane/metadata/<locale>/release_notes.txt`
+   - Android: `android/fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (new file for the new build number)
+2. **A new feature worth mentioning** also updates:
+   - the website (`website/`)
+   - `README.md`
+   - the store descriptions: `ios/fastlane/metadata/<locale>/description.txt` and `android/fastlane/metadata/android/<locale>/full_description.txt`
+3. **A change that affects privacy or terms** (data collected, stored or sent, permissions, third parties, accounts, payments) updates `privacy.md` and/or `tos.md`, including their "Last Updated" date.
+4. **Anything else that is no longer accurate** gets fixed too. None of the texts above may contradict what the app does, even if the change is not a new feature: also check the short description, subtitle, promotional text and keywords, `delete-account.md` and the Project Overview in this file.
+
+Keep every locale in step with the English text.
+
+## Build Flags
+
+Do not use `--dart-define` flags until the user tells you to. This applies to `flutter run`, `build` and `test`, build scripts and CI config. The defaults in `lib/config/feature_flags.dart` are what every build ships with, so a new feature that should be in the app is on by default there.
 
 ## Common Commands
 
@@ -44,17 +64,17 @@ flutter build web                 # Web
 
 ### State Management — Provider
 
-All global state lives in 16 `ChangeNotifier`-based providers in `lib/providers/`. They are wired up in `main.dart` using `ChangeNotifierProvider` and `ChangeNotifierProxyProvider`.
+All global state lives in 19 `ChangeNotifier`-based providers in `lib/providers/`. They are wired up in `main.dart` using `ChangeNotifierProvider` and `ChangeNotifierProxyProvider`.
 
 **Dependency order (top = no dependencies):**
 ```
 StatsProvider
     └─> HabitProvider <──> HabitStatsProvider
             └─> CategoryProvider
-                    └─> BackupProvider
+                    └─> BackupProvider <── ProfileProvider (name and photo), HabittSyncProvider, SyncDevicesProvider
 ```
 
-Other providers (ThemeProvider, LanguageProvider, ColorProvider, CalendarProvider, PreferencesProvider, NotificationsProvider, ProfileImageProvider, StateProvider, SupportProvider) are independent.
+Other providers (ThemeProvider, LanguageProvider, ColorProvider, CalendarProvider, PreferencesProvider, NotificationsProvider, StateProvider, SupportProvider) are independent; TimerProvider, HealthProvider and InsightsProvider read from HabitProvider one-way.
 
 ### Data Layer — Hive
 
@@ -94,9 +114,15 @@ The backup/sync system (Google Drive and iCloud cloud backends, plus local file 
 
 ### Habitt Sync (real-time sync)
 
-Optional end-to-end encrypted real-time sync between a user's devices through Firebase (Firestore, Storage, Cloud Functions in `europe-west1`), behind `kHabittSyncEnabled`. Key bundle, Recovery Code, QR/code pairing, the sync engine (`lib/services/habitt_sync/`, `backup_provider_habitt_sync.dart`), server rules, the free period (`config/sync.freeUntil`) and the "update to continue" message are documented in full at [`docs/realtime_sync.md`](docs/realtime_sync.md); decisions are in `openspec/changes/add-habitt-sync/design.md`. Read it before touching Habitt Sync, `firestore.rules`, `storage.rules` or `functions/`.
+Optional end-to-end encrypted real-time sync between a user's devices through Firebase (Firestore, Storage, Cloud Functions in `europe-west1`), behind `kHabittSyncEnabled`. Key bundle, Recovery Code, QR/code pairing, the sync engine (`lib/services/habitt_sync/`, `backup_provider_habitt_sync.dart`), server rules and access (Habitt Plus, `config/sync.freeUntil` for who synced before Plus) are documented in full at [`docs/realtime_sync.md`](docs/realtime_sync.md); decisions are in `openspec/changes/add-habitt-sync/design.md`. Read it before touching Habitt Sync, `firestore.rules`, `storage.rules` or `functions/`.
 
 **Maintenance rule:** Any change to Habitt Sync must also update `docs/realtime_sync.md`.
+
+### Habitt Plus (paid tier)
+
+One paid tier (monthly, yearly, lifetime through RevenueCat, entitlement `plus`) unlocks Habitt Sync, all themes but Habitt green, the numbered notification sounds and Insights. Gate a feature with `if (!await openPaywall(context, PaywallReason.x)) return;`. The products, the paywall (last onboarding step, then only on a tap), the server's access check (`functions/src/access.ts`) and the store setup are documented in full at [`docs/habitt_plus.md`](docs/habitt_plus.md). Read it before touching `BillingService`, the paywall or anything that is locked.
+
+**Maintenance rule:** Any change to what Plus includes, the paywall, billing or the access check must also update `docs/habitt_plus.md`.
 
 ### Notification Sounds
 
@@ -124,7 +150,7 @@ How the app looks and why (principles, colours and what they mean, type, spacing
 
 ### Themes
 
-Accent themes (Habitt green plus five more, free for everyone, not part of Habitt Plus) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
+Accent themes (Habitt green, plus five more that need Habitt Plus) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
 
 **Maintenance rule:** Any change to how themes work, the catalog or the guardrails must also update `docs/themes.md`.
 
@@ -142,7 +168,7 @@ Goal suggestions come from what was actually logged: once a week one sheet lists
 
 ### Advanced Stats (Insights)
 
-Habit connections, monthly/yearly recaps, forecast and bounce-back, part of Habitt Plus (open to every supporter for now), behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; no result is stored or synced. The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
+What goes well and what slips, the habit that goes with better days, a two-week focus with a reminder after a miss (both behind `kWeeklyFocusEnabled`, on by default), habit connections, monthly/yearly recaps and a forecast, part of Habitt Plus, behind `kAdvancedStatsEnabled` (on by default; `--dart-define=ADVANCED_STATS=false` turns it off, and `--dart-define=PREVIEW_PLUS=true` previews the unlocked version in non-release builds). Everything is calculated on the device from the stored days by pure analyzers in `lib/services/insights/` and cached by `InsightsProvider`; only the user's own choices are stored, and synced with the habits (`DecisionStore`, see [`docs/backup_system.md`](docs/backup_system.md)). The rules, thresholds and the simulations behind them are documented in full at [`docs/advanced_stats.md`](docs/advanced_stats.md). Read it before touching Insights, its entry points or its thresholds.
 
 **Maintenance rule:** Any change to the insights rules, thresholds, entry points, access or local state must also update `docs/advanced_stats.md`.
 
@@ -160,7 +186,7 @@ Two small native watch apps show today's habits to complete, un-complete or log:
 
 ### Third-Party Integrations
 
-- **RevenueCat** (`purchases_flutter`) — in-app purchases/subscriptions (currently voluntary support only, no feature gating)
+- **RevenueCat** (`purchases_flutter`) — in-app purchases of Habitt Plus (see above)
 - **Firebase Auth + Google Sign-In** — optional account for Google Drive backup
 - **Google Drive APIs** — optional encrypted backup/restore
 - **iCloud** (`icloud_storage`) — optional encrypted backup/restore (iOS only), key synced via iCloud Keychain

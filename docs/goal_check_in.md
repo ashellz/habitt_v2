@@ -11,11 +11,12 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 | `lib/services/goal_check_in_analyzer.dart` | Pure Dart. Reads 14 days of `Day` snapshots (`collect`), works out lower/raise suggestions (`analyze`), clean rounding steps (`GoalSteps`). |
 | `lib/services/lighter_day_policy.dart` | Pure Dart. Who gets the evening offer, which values, the weekly allowance, "streak ends tonight", priority. |
 | `lib/services/lighter_day_offers.dart` | Builds today's offers from `HabitProvider` (+ `StatsProvider` for the perfect-days streak). The evening time (20:25). |
-| `lib/services/goal_check_in_store.dart` | SharedPreferences: weekly last-shown date, cooldowns, lighter-day sheet shown today. |
+| `lib/services/goal_check_in_store.dart` | Weekly last-shown date and cooldowns (in `DecisionStore`, synced), lighter-day sheet shown today. |
 | `lib/services/goal_check_in_notifications.dart` | Schedules / cancels the 20:25 notification (today + a tentative one for tomorrow). |
 | `lib/services/pending_day_goal_queue.dart` | Durable queue for the notification's "Count it" button (background isolate → app). |
+| `lib/services/goal_suggestions.dart` | The weekly suggestions and their actions, shared by the sheet and Insights. |
 | `lib/util/goal_check_in_flow.dart` | When the sheets show on the main page; applies the weekly sheet's actions. |
-| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalChangeComparison`, the animated Current → Raised / Lowered panel), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
+| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalDaysChart`: 14 bars as high as what was logged, a dashed line for the current goal and a solid one for the suggested; Apply plays the change, Undo plays it backwards), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
 | `Habit.dayGoal` | Today's lighter goal, day-state. |
 
 ## Today's goal (`Habit.dayGoal`)
@@ -43,9 +44,13 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 **Clean steps** (`GoalSteps`): amounts 1 below 10, 5 below 100, else 10. Durations 1 min below 10 min, 5 min below 2 h, else 15 min. Lighter-day values use the step for the **usual goal's** size.
 
-**When it shows** (`GoalCheckInFlow`): on main page open / resume / habit changes (debounced like the old flow, same guards: backup initialised and not syncing, no streak celebration, no other check-in sheet open). An evaluation held back by the backup or the streak moment (which raises its gate on every launch and resume, right before the main page evaluates) runs again after `GoalCheckInFlow.retryDelay` (1 s) instead of waiting for the next habit change. After the streak moment asks for a store review (`StateProvider.reviewAskedAt`) the sheets wait `GoalCheckInFlow.afterReviewPause` (10 min): the system prompt can't be waited for and would otherwise land on top of a sheet. The 20:25 notification is still refreshed, when `goal_check_in_last_shown` is 7+ days old or missing, and only if at least one habit has a suggestion. Nothing to suggest doesn't restart the clock. The lighter-day sheet goes first when both are due.
+**When it shows** (`GoalCheckInFlow`): on main page open / resume / habit changes (debounced like the old flow, same guards: backup initialised and not syncing, at most 10 s, no streak celebration, no other check-in sheet open). An evaluation held back by the backup or the streak moment (which raises its gate on every launch and resume, right before the main page evaluates) runs again after `GoalCheckInFlow.retryDelay` (1 s) instead of waiting for the next habit change. After the streak moment asks for a store review (`StateProvider.reviewAskedAt`) the sheets wait `GoalCheckInFlow.afterReviewPause` (10 min): the system prompt can't be waited for and would otherwise land on top of a sheet. The 20:25 notification is still refreshed, when the sheet last showed 7+ days ago or missing, and only if at least one habit has a suggestion. Nothing to suggest doesn't restart the clock. The lighter-day sheet goes first when both are due.
+
+**Several devices:** answers and the date are synced (see Local state keys). On open and resume the weekly sheet waits until the opening sync is through (`BackupProvider.isOpeningSyncPending`, `OpeningSyncWait`), at most 10 s, so an answer from the other phone arrives first. Offline or without a sync option it shows at once. Two phones opened within the same seconds can still both show it.
 
 **Actions**: Apply sets the usual goal (`HabitProvider.updateHabit`) and starts a 14-day cooldown for **both** directions. Not now starts a 14-day cooldown for that direction. Undo (while the sheet is open) restores the old goal / clears the cooldown. Apply all applies every open card. Later / close records nothing.
+
+**In Insights** (Habitt Plus) a slipping habit shows its suggestion too, with the same actions and cooldowns, so an answer counts in both places. It doesn't restart the weekly clock. The sheet stays free. The reminder after a miss leaves out the habit that the evening offer is about (see [advanced_stats.md](advanced_stats.md)).
 
 ## Lighter day (evening offer)
 
@@ -84,8 +89,8 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 | Key | What |
 |---|---|
-| `goal_check_in_last_shown` | ISO time the weekly sheet last showed |
-| `goal_check_in_cooldown_<habitId>_<lower\|raise>` | ISO time the cooldown ends |
+| `user_decisions` | `goalSheetShown`: when the weekly sheet last showed. `goals`: per habit and direction, when it was answered, or undone. An answer counts for 14 days. Synced and in every backup, see [backup_system.md](backup_system.md) § "Decisions" |
+| `goal_check_in_last_shown`, `goal_check_in_cooldown_<habitId>_<lower\|raise>` | From before the sync: read once by `DecisionStore`, then unused |
 | `lighter_day_shown_<habitId>_<yyyy-MM-dd>` | the lighter-day sheet showed for that habit that day |
 | `notifications_goal_check_in_enabled` | the notification toggle |
 | `pending_day_goals` | queued "Count it" presses |

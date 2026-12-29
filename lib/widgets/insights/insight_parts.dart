@@ -5,7 +5,8 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
-import 'package:habitt/widgets/insights/raised_card.dart';
+import 'package:habitt/widgets/insights/locked_sheet.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_history.dart';
@@ -20,11 +21,15 @@ class InsightPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.action,
+    this.sheet,
   });
 
   final String title;
   final List<Widget> children;
   final Widget? action;
+
+  /// Pinned to the bottom while the page scrolls behind it.
+  final Widget? sheet;
 
   @override
   Widget build(BuildContext context) {
@@ -65,26 +70,26 @@ class InsightPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  16,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 32,
-                ),
-                children: [
-                  for (final (i, child) in children.indexed) ...[
-                    if (i > 0) const SizedBox(height: 32),
-                    child,
-                  ],
-                ],
-              ),
+              child:
+                  sheet == null
+                      ? _list(MediaQuery.paddingOf(context).bottom + 32)
+                      : PinnedSheetLayout(sheet: sheet!, page: _list),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _list(double bottomPadding) => ListView(
+    padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(height: 32),
+        child,
+      ],
+    ],
+  );
 }
 
 class _IconTap extends StatelessWidget {
@@ -127,22 +132,6 @@ class _IconTap extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-/// The X on a card, 44 to tap.
-class InsightDismiss extends StatelessWidget {
-  const InsightDismiss({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => _IconTap(
-    icon: 'close',
-    label: AppLocalizations.of(context)!.supportBannerDismiss,
-    color: insightGrey(context.watch<ColorProvider>()),
-    size: 14,
-    onTap: onTap,
   );
 }
 
@@ -359,13 +348,19 @@ class InsightRow extends StatelessWidget {
     required this.leading,
     required this.title,
     this.text,
+    this.titleColor,
     this.textColor,
+    this.highlight,
     this.trailing,
   });
 
   final Widget leading;
   final String title;
   final String? text;
+
+  /// A part of [text] in the text colour, such as a habit's name.
+  final String? highlight;
+  final Color? titleColor;
   final Color? textColor;
   final Widget? trailing;
 
@@ -385,15 +380,15 @@ class InsightRow extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: cp.text,
+                  color: titleColor ?? cp.text,
                   fontSize: 16,
                   height: 1.35,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               if (text != null)
-                Text(
-                  text!,
+                Text.rich(
+                  _highlighted(text!, cp.text),
                   style: TextStyle(
                     color: textColor ?? insightGrey(cp),
                     fontSize: 14,
@@ -404,6 +399,20 @@ class InsightRow extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+      ],
+    );
+  }
+
+  TextSpan _highlighted(String text, Color color) {
+    final part = highlight;
+    final start = part == null || part.isEmpty ? -1 : text.indexOf(part);
+    if (start < 0) return TextSpan(text: text);
+    final end = start + part!.length;
+    return TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, start)),
+        TextSpan(text: part, style: TextStyle(color: color)),
+        TextSpan(text: text.substring(end)),
       ],
     );
   }
@@ -587,12 +596,15 @@ class NewTag extends StatelessWidget {
   const NewTag({super.key});
 
   @override
-  Widget build(BuildContext context) => _Tag(
-    color: context.watch<ColorProvider>().main,
-    textColor: Colors.white,
-    text: AppLocalizations.of(context)!.insightsNew,
-    locked: false,
-  );
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    return _Tag(
+      color: cp.main,
+      textColor: cp.isDark ? Colors.black : Colors.white,
+      text: AppLocalizations.of(context)!.insightsNew,
+      locked: false,
+    );
+  }
 }
 
 /// White tag on a [LoudCard].
@@ -724,13 +736,7 @@ class LoudCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return RaisedCard(
-      edge: const LinearGradient(
-        colors: [Color(0xFF0D4FA3), Color(0xFF016391), Color(0xFF007F50)],
-      ),
-      onTap: onTap!,
-      child: card,
-    );
+    return TapCard(onTap: onTap!, child: card);
   }
 }
 

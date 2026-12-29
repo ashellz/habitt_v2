@@ -210,50 +210,43 @@ class _TimeDialogState extends State<_TimeDialog> {
   }
 
   // the fields as the habit sheet shows them: a specific time on one line, a
-  // range side by side. Faded while a part of the day is picked instead
+  // range side by side. Hidden while a part of the day is picked instead
   Widget _times(AppLocalizations loc) {
     final cp = context.watch<ColorProvider>();
 
-    return Opacity(
-      opacity: _part == null ? 1 : 0.5,
-      child:
-          _isRange
-              ? Row(
-                spacing: 10,
-                children: [
-                  Expanded(
-                    child: ScheduleTimeColumn(
-                      label: loc.startsAt,
-                      minutes: _start,
-                      onTap: () => _pick(start: true),
-                    ),
-                  ),
-                  Expanded(
-                    child: ScheduleTimeColumn(
-                      label: loc.endsAt,
-                      minutes: _end,
-                      onTap: () => _pick(start: false),
-                    ),
-                  ),
-                ],
-              )
-              : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    loc.startsAt,
-                    style: TextStyle(
-                      color: cp.isDark ? cp.greyText : cp.lightGreyText,
-                      fontSize: 13,
-                    ),
-                  ),
-                  ScheduleTimeField(
-                    minutes: _start,
-                    onTap: () => _pick(start: true),
-                  ),
-                ],
+    return _isRange
+        ? Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: ScheduleTimeColumn(
+                label: loc.startsAt,
+                minutes: _start,
+                onTap: () => _pick(start: true),
               ),
-    );
+            ),
+            Expanded(
+              child: ScheduleTimeColumn(
+                label: loc.endsAt,
+                minutes: _end,
+                onTap: () => _pick(start: false),
+              ),
+            ),
+          ],
+        )
+        : Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              loc.startsAt,
+              style: TextStyle(
+                color: cp.isDark ? cp.greyText : cp.lightGreyText,
+                fontSize: 13,
+              ),
+            ),
+            ScheduleTimeField(minutes: _start, onTap: () => _pick(start: true)),
+          ],
+        );
   }
 
   @override
@@ -273,9 +266,10 @@ class _TimeDialogState extends State<_TimeDialog> {
         child: NewDefaultButton(
           height: 46,
           isGradient: false,
-          // a chip, not to be mistaken for the Back button
-          color: selected ? cp.main : cp.field,
-          borderColor: selected ? cp.main : cp.border,
+          // a chip, not to be mistaken for the Back button. Picked, it looks
+          // like the picked side of the selector above
+          color: selected ? cp.text : cp.field,
+          borderColor: selected ? cp.text : cp.border,
           textStyle: TextStyle(
             color: selected ? cp.bg : cp.text,
             fontSize: 16,
@@ -288,7 +282,8 @@ class _TimeDialogState extends State<_TimeDialog> {
     }
 
     return NewDefaultDialog(
-      title: _isRange ? loc.setTimeRange : loc.onboardingSetTime,
+      title:
+          _part == null && _isRange ? loc.setTimeRange : loc.onboardingSetTime,
       primaryButtonLabel: loc.done,
       primaryButtonEnabled: _part != null || !_isRange || _start != _end,
       secondaryButtonLabel: loc.back,
@@ -300,7 +295,8 @@ class _TimeDialogState extends State<_TimeDialog> {
           MultipleOptionSelector<bool>(
             labels: [loc.specificTime, loc.timeRange],
             values: const [false, true],
-            selectedValue: _isRange,
+            // a part of the day and a clock time exclude each other
+            selectedValue: _part == null ? _isRange : null,
             allowDeselect: false,
             onSelect:
                 (value) => setState(() {
@@ -308,7 +304,7 @@ class _TimeDialogState extends State<_TimeDialog> {
                   _part = null;
                 }),
           ),
-          _times(loc),
+          if (_part == null) _times(loc),
           if (_part == null && _isRange && _start == _end)
             Text(
               loc.timeRangeSameTimes,

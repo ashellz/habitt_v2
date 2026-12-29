@@ -30,6 +30,9 @@ extension _HabittSync on BackupProvider {
   /// comes once.
   static const _endedPref = 'habitt_sync_ended';
 
+  /// The end of the free period the user was told about.
+  static const _freeNoticePref = 'habitt_sync_free_notice';
+
   // ── On and off ──────────────────────────────────────────────────────────
 
   /// Follows [HabittSyncProvider.stage]: on as soon as this device is linked,
@@ -40,7 +43,7 @@ extension _HabittSync on BackupProvider {
     await _habitProvider!.firstLoadDone;
     switch (_habittSync!.stage) {
       case HabittSyncStage.ready:
-        if (!isLoggedIn) await _startHabittSync();
+        if (!isCloudConnected) await _startHabittSync();
       case HabittSyncStage.loading || HabittSyncStage.error:
         break;
       case HabittSyncStage.signedOut ||
@@ -62,10 +65,11 @@ extension _HabittSync on BackupProvider {
 
     final metadata = await BackupService.buildMetadata();
     final prefs = await SharedPreferences.getInstance();
+    await _syncAccess.identify(uid);
     // anything may have changed during the awaits
     if (sync.stage != HabittSyncStage.ready ||
         sync.auth.currentUser?.uid != uid ||
-        isLoggedIn ||
+        isCloudConnected ||
         _engine?.state.vault == vault) {
       return;
     }
@@ -87,19 +91,50 @@ extension _HabittSync on BackupProvider {
     engine.register = () => _registerDevice(engine, bundle.dk);
     _engine = engine;
     _engineKey = SecretKey(bundle.dk);
+    _followLinkedDevices(engine);
     _habittSyncEnded = prefs.getBool(_endedPref) ?? false;
     _hasLocalChanges = true;
+    final state = engine.state;
+    if (state.resetId == null &&
+        state.answer == null &&
+        state.publishingResetId == null) {
+      await _profile?.startJoining();
+      if (!identical(engine, _engine)) return;
+    }
     notifyListeners();
     await performSync();
+  }
+
+  /// Keeps the Health device list to the devices still linked.
+  void _followLinkedDevices(HabittSyncEngine engine) {
+    final devices = _syncDevices;
+    if (devices == null) return;
+    _linkedDevices?.cancel();
+    _linkedDevices = engine.store.watchDevices(confirmedOnly: true).listen(
+      (remote) {
+        // without this device in it, it isn't the whole list yet
+        if (!remote.any((d) => d.id == engine.deviceId)) return;
+        devices.setLinked({for (final d in remote) d.id}).ignore();
+      },
+      onError:
+          (Object e) => debugPrint(
+            '[HABITT_SYNC] watching devices failed: ${e.runtimeType}',
+          ),
+    );
   }
 
   void _stopHabittSync() {
     final engine = _engine;
     if (engine == null) return;
+    _linkedDevices?.cancel();
+    _linkedDevices = null;
+    _syncDevices?.setLinked(null).ignore();
     engine.unwatch();
     _engine = null;
     _engineKey = null;
     _habittSyncEnded = false;
+    _habittSyncFreeUntil = null;
+    _habittSyncFreeUntilReadAt = null;
     _dropRunningSync();
     notifyListeners();
   }
@@ -149,6 +184,17 @@ extension _HabittSync on BackupProvider {
     final full = mode != SyncMode.uploadOnly && mode != SyncMode.realtimeDelta;
     // nothing syncs until the user answered; an app start asks again
     if (engine.question != null && !full) return;
+    final paused = await _isPausedWithoutPlus(engine);
+    if (_inAbandonedRun || !identical(engine, _engine)) return;
+    if (paused) {
+      engine.unwatch();
+      _periodicSyncTimer?.cancel();
+      _hasLocalChanges = true;
+      _lastError = null;
+      syncState = SyncState.idle;
+      await _setHabittSyncEnded(true);
+      return;
+    }
 
     final upload = mode != SyncMode.realtimeDelta || _hasLocalChanges;
     if (upload) _hasLocalChanges = false;
@@ -169,7 +215,9 @@ extension _HabittSync on BackupProvider {
       _habittErrorShown = false;
       _periodicSyncTimer?.cancel();
       _watchHabittSync(engine);
-      if (engine.question != null) _hasLocalChanges = true;
+      engine.question != null
+          ? _hasLocalChanges = true
+          : await _profile?.finishJoining();
       _resetSyncProgress();
       syncState = SyncState.success;
       if (_restoredHere) markRestored();
@@ -197,7 +245,14 @@ extension _HabittSync on BackupProvider {
       _outsideRun(() => _habittSync!.refresh().ignore());
     }
 
-    final ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    var ended = _isRejectedWrite(e) && await _freePeriodOver(engine);
+    // Just bought or renewed: the server may not have heard of it yet. The
+    // retry goes through once it has.
+    final serverBehind = ended && _syncAccess.hasPlus;
+    if (serverBehind) {
+      ended = false;
+      await _syncAccess.refreshServer();
+    }
     if (!identical(engine, _engine)) return;
 
     _consecutiveSyncFailures++;
@@ -211,7 +266,9 @@ extension _HabittSync on BackupProvider {
     }
     // Being offline is normal and goes by itself. Anything else, a rejected
     // write above all, is told once.
-    if (!_isConnectionError(e) && !_habittErrorShown) {
+    if (!_isConnectionError(e) &&
+        !_habittErrorShown &&
+        !(serverBehind && _consecutiveSyncFailures < 3)) {
       _habittErrorShown = true;
       _pendingNotification = BackupProvider.habittSyncFailedNotice;
     }
@@ -223,6 +280,36 @@ extension _HabittSync on BackupProvider {
       e is FirebaseException &&
       const {'permission-denied', 'unauthorized'}.contains(e.code);
 
+  /// Who synced before Habitt Plus came keeps syncing until
+  /// `config/sync.freeUntil`, as on the server, and is told once.
+  Future<bool> _isPausedWithoutPlus(HabittSyncEngine engine) async {
+    if (!_syncAccess.isLocked) return false;
+    final now = DateTime.now();
+    final readAt = _habittSyncFreeUntilReadAt;
+    // it can be moved while the app is open
+    if (readAt == null ||
+        now.difference(readAt).abs() > const Duration(hours: 1)) {
+      try {
+        _habittSyncFreeUntil = await engine.store.readFreeUntil();
+        _habittSyncFreeUntilReadAt = now;
+      } catch (e) {
+        debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
+        return _habittSyncEnded;
+      }
+    }
+    final until = _habittSyncFreeUntil;
+    if (until == null) return false;
+    if (!now.isBefore(until)) return true;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getInt(_freeNoticePref) != until.millisecondsSinceEpoch) {
+      await prefs.setInt(_freeNoticePref, until.millisecondsSinceEpoch);
+      _pendingNotification = BackupProvider.habittSyncFreeUntilNotice;
+      notifyListeners();
+    }
+    return false;
+  }
+
   /// False when it can't be read: the generic error is shown then.
   Future<bool> _freePeriodOver(HabittSyncEngine engine) async {
     try {
@@ -232,6 +319,13 @@ extension _HabittSync on BackupProvider {
       debugPrint('[HABITT_SYNC] reading config failed: ${e.runtimeType}');
       return false;
     }
+  }
+
+  /// Bought: goes on right away. Ended: the next run pauses it.
+  Future<void> _onPlusChanged() async {
+    if (_engine == null) return;
+    if (_syncAccess.hasPlus) await _syncAccess.refreshServer();
+    if (_engine != null) performSync().ignore();
   }
 
   /// A run can succeed without writing anything, so only a write that goes
@@ -374,6 +468,8 @@ class _HabittSyncDevice implements HabittSyncLocal {
       BackupService.buildFullPayload(
         dateJoined: _dateJoined,
         devices: await _bp._syncDevices?.listForUpload(),
+        profile: _bp._profile?.forUpload,
+        decisions: _bp.decisionsForUpload,
       );
 
   @override
@@ -384,8 +480,13 @@ class _HabittSyncDevice implements HabittSyncLocal {
       dateJoined: _dateJoined,
       devices: devices,
       devicesChanged: devices != null && _bp._syncDevices!.changedSince(since),
+      profile: _bp._changedProfile(since),
+      decisions: _bp._decisions?.changedSince(since),
     );
   }
+
+  @override
+  DateTime? get decisionsChangedAt => _bp._decisions?.lastChange;
 
   @override
   Future<void> merge(BackupData data) => _bp._mergeBackupData(data);
@@ -401,13 +502,16 @@ class _HabittSyncDevice implements HabittSyncLocal {
     for (final habit in data.habits) {
       habit.clearDayState();
     }
-    await _bp._mergeBackupData(data);
+    final decisions = _KeptDecisions();
+    await _bp._mergeBackupData(data, replacing: decisions);
+    _bp._replaceDecisions(decisions);
     _bp._restoredHere = true;
   }
 
   @override
   Future<void> saveLocalBackup(Map<String, dynamic> payload) =>
-      AutoBackupService.save(payload);
+  // a file only brings back habits
+  AutoBackupService.save({...payload}..remove('profile'));
 
   @override
   void onFullTransfer({required bool upload}) {

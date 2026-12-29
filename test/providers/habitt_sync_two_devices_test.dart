@@ -1,4 +1,9 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitt/models/backup_metadata.dart';
+import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/cloud_storage_adapter.dart';
@@ -14,6 +19,7 @@ import '../fixtures/sync_lab.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  final photo = Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]);
   late SyncLab lab;
 
   setUp(() async {
@@ -192,11 +198,9 @@ void main() {
       await b.backup.answerKeepQuestion(KeepChoice.thisDevice);
       await b.settle();
       expect(b.names, {'walk'});
-      expect(
-        (await b.autoBackups()).single,
-        {'read'},
-        reason: 'the data it replaced is saved on the device that did it',
-      );
+      expect((await b.autoBackups()).single, {
+        'read',
+      }, reason: 'the data it replaced is saved on the device that did it');
 
       await lab.use(a);
       expect(a.names, {'walk'});
@@ -358,8 +362,14 @@ void main() {
       expect(b.names, {'read', 'walk'});
     });
 
-    test('after the free period a rejected write asks to update', () async {
-      final (a, b) = await linkedPair();
+    test('without a store the server decides, told once', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      a.access = NoStoreSyncAccess();
+      await a.restart();
+      await a.link();
+      final b = await lab.device('b');
+      await b.link();
+      await lab.use(a);
       lab.server
         ..rejectWrites = true
         ..freeUntil = DateTime.now().subtract(const Duration(days: 1));
@@ -380,6 +390,88 @@ void main() {
       expect(a.backup.habittSyncEnded, isFalse);
       await lab.use(b);
       expect(b.names, {'read', 'walk'});
+    });
+
+    test('without Plus it goes on until the date, told once', () async {
+      final (a, b) = await linkedPair();
+      final until = DateTime.now().add(const Duration(days: 15));
+      lab.server.freeUntil = until;
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      a.access.plus.value = false;
+      await a.settle();
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.backup.habittSyncFreeUntil, until);
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      await lab.use(b);
+      expect(b.names, {'read', 'walk'});
+
+      // moved: told again
+      await lab.use(a);
+      lab.server.freeUntil = until.add(const Duration(days: 5));
+      await a.restart();
+      expect(a.takeNotice(), BackupProvider.habittSyncFreeUntilNotice);
+      await a.restart();
+      expect(a.takeNotice(), isNull);
+
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      await a.restart();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.backup.habittSyncFreeUntil, isNull);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+    });
+
+    test('without Plus it pauses, and buying it catches up', () async {
+      final (a, b) = await linkedPair();
+      lab.server.freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      a.access.plus.value = false;
+      await a.settle();
+      expect(a.backup.habittSyncEnded, isTrue);
+      expect(a.backup.syncState, SyncState.idle);
+      expect(await a.backup.habittSyncDeletionDate(), isNull);
+      final date = DateTime.now().add(const Duration(days: 30));
+      lab.server.deleteAt = date;
+      expect(await a.backup.habittSyncDeletionDate(), date);
+      expect(a.takeNotice(), BackupProvider.habittSyncEndedNotice);
+      expect(a.store!.watchers, 0);
+
+      final sent = lab.server.deltas.length;
+      await a.add(2, 'walk');
+      await a.upload();
+      await a.fullSync();
+      expect(lab.server.deltas, hasLength(sent));
+      expect(a.takeNotice(), isNull, reason: 'told once');
+      expect(a.names, {'read', 'walk'});
+
+      await lab.use(b);
+      await b.add(3, 'stretch');
+      await b.upload();
+      await lab.use(a);
+      a.access.plus.value = true;
+      await a.settle();
+      expect(a.access.serverRefreshes, 1);
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.names, {'read', 'walk', 'stretch'});
+      expect(a.store!.watchers, 2);
+      await lab.use(b);
+      expect(b.names, {'read', 'walk', 'stretch'});
+    });
+
+    test('with Plus a server that is behind is told, not the user', () async {
+      final (a, _) = await linkedPair();
+      lab.server
+        ..rejectWrites = true
+        ..freeUntil = DateTime.now().subtract(const Duration(days: 1));
+      a.access.onServerRefresh = () => lab.server.rejectWrites = false;
+      await a.add(2, 'walk');
+      await a.upload();
+      expect(a.access.serverRefreshes, 1);
+      expect(a.backup.habittSyncEnded, isFalse);
+      expect(a.takeNotice(), isNull);
+      await a.upload();
+      expect(a.backup.syncState, SyncState.success);
     });
 
     test('before the end a rejected write is the usual error', () async {
@@ -493,6 +585,44 @@ void main() {
         b.backup.pendingNotification,
         BackupProvider.habittSyncRemovedNotice,
       );
+    });
+
+    test('a removed device is no longer offered for Health', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      final devices = a.devices = SyncDevicesProvider(selfId: 'device-a');
+      BackupMetadata from(String name) => BackupMetadata(
+        deviceId: 'device-$name',
+        model: name,
+        os: 'Android 16',
+        createdAt: DateTime.now().toUtc(),
+      );
+      await a.restart(); // the provider is handed over on opening
+      await a.link();
+      final b = await lab.device('b');
+      await b.link();
+      await lab.use(a);
+      // 'old' was removed, but data synced back then still names it
+      for (final name in ['a', 'b', 'old']) {
+        await devices.mergeIncoming(null, from(name));
+      }
+      List<String> listed() =>
+          [for (final d in devices.devices) d.model]..sort();
+      // the server's list arrives on a listener, later on a busy computer
+      Future<void> expectListed(List<String> names) async {
+        for (var i = 0; i < 500 && listed().join() != names.join(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 2));
+        }
+        expect(listed(), names);
+      }
+
+      await expectListed(['a', 'b']);
+
+      await a.backup.removeLinkedDevice('device-b');
+      await expectListed(['a']);
+      expect(devices.isMultiDevice, isFalse);
+
+      await devices.mergeIncoming(null, from('b'));
+      expect(listed(), ['a'], reason: 'old data must not bring it back');
     });
 
     test('every sync updates when a device was last seen', () async {
@@ -614,6 +744,76 @@ void main() {
     });
   });
 
+  group('name and photo', () {
+    test('a new device gets them, and changes travel', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.profile.save(name: 'Ana', photo: photo);
+      await a.link();
+      final b = await lab.device('b');
+      await b.profile.save(name: 'Typed here');
+      await b.link();
+      expect(b.profile.name, 'Ana');
+      expect(b.profile.forUpload!.photo.value, photo);
+
+      await b.profile.save(name: 'Ana B.', removePhoto: true);
+      await b.upload();
+      await lab.use(a);
+      expect(a.profile.name, 'Ana B.');
+      expect(a.profile.hasPhoto, isFalse);
+    });
+
+    test('a different name alone asks nothing', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.profile.save(name: 'Ana');
+      await a.link();
+      final habits = SyncLab.habitBox.values.toList();
+      final b = await lab.device(
+        'b',
+        habits: [for (final h in habits) h.copy()],
+      );
+      await b.profile.save(name: 'Phone');
+      await b.link();
+      expect(b.backup.keepQuestion, isNull);
+      expect(b.profile.name, 'Ana');
+    });
+
+    for (final (choice, name) in [
+      (KeepChoice.synced, 'Ana'),
+      (KeepChoice.both, 'Ana'),
+      (KeepChoice.thisDevice, 'Phone'),
+    ]) {
+      test('${choice.name} ends with "$name" everywhere', () async {
+        final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+        await a.profile.save(name: 'Ana');
+        await a.link();
+        final b = await lab.device('b', habits: [testHabit(2, 'walk')]);
+        await b.profile.save(name: 'Phone');
+        await b.link();
+        expect(b.backup.keepQuestion, isNotNull);
+        await b.backup.answerKeepQuestion(choice);
+        await b.settle();
+        expect(b.profile.name, name);
+        await lab.use(a);
+        await a.fullSync();
+        expect(a.profile.name, name);
+      });
+    }
+
+    test('the local backups leave them out', () async {
+      final a = await lab.device('a', habits: [testHabit(1, 'read')]);
+      await a.link();
+      final b = await lab.device('b', habits: [testHabit(2, 'walk')]);
+      await b.profile.save(name: 'Phone');
+      await b.link();
+      await b.backup.answerKeepQuestion(KeepChoice.both);
+      await b.settle();
+      final saved = (await AutoBackupService.list()).single;
+      final json = await File(saved.path).readAsString();
+      expect(json, isNot(contains('profile')));
+      expect(json, contains('walk'));
+    });
+  });
+
   group('one option at a time', () {
     test('nothing starts while Drive is on', () async {
       final a = await lab.device('a', habits: [testHabit(1, 'read')]);
@@ -644,8 +844,7 @@ void main() {
       expect(lab.server.devices.keys, ['device-b']);
 
       // the same habits: straight back in, with the keys still on the phone
-      a.signInAgain();
-      await a.sync!.continueWithExistingAccount();
+      await a.sync!.turnOn();
       await a.settle();
       expect(a.backup.isHabittSyncActive, isTrue);
       expect(a.backup.keepQuestion, isNull);

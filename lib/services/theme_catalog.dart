@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habitt/models/app_theme.dart';
 import 'package:habitt/services/color_service.dart';
 
-/// The themes a user can pick. All are free for everyone.
+/// The themes a user can pick. All but [habitt] need Habitt Plus.
 ///
 /// Rules for adding one (enforced by `test/services/theme_catalog_test.dart`):
 /// - Keep the hue away from the semantic colours: `fail` red (~23°) and the

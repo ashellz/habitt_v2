@@ -1,20 +1,20 @@
+import 'package:habitt/services/decision_store.dart';
 import 'package:habitt/services/goal_check_in_analyzer.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Local state for the goal check-in, in SharedPreferences: when the weekly
-/// sheet was last shown, per habit and direction cooldowns, and which habits
-/// already got the lighter-day sheet today. Device-local, never synced. See
-/// docs/goal_check_in.md.
+/// What the goal check-in remembers: when the weekly sheet last showed and the
+/// answers per habit and direction, both kept in [DecisionStore] and shared
+/// with the user's other devices, and which habits already got the lighter-day
+/// sheet today, on this device only. See docs/goal_check_in.md.
 class GoalCheckInStore {
   GoalCheckInStore(this._prefs, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
+  late final DecisionStore _decisions = DecisionStore.of(_prefs);
 
-  static const String lastShownKey = 'goal_check_in_last_shown';
-  static const String _cooldownPrefix = 'goal_check_in_cooldown';
   static const String _lighterShownPrefix = 'lighter_day_shown';
 
   static const Duration cadence = Duration(days: 7);
@@ -23,11 +23,10 @@ class GoalCheckInStore {
   static Future<GoalCheckInStore> load() async =>
       GoalCheckInStore(await SharedPreferences.getInstance());
 
-  static String cooldownKey(int habitId, GoalDirection direction) =>
-      '${_cooldownPrefix}_${habitId}_${direction.name}';
+  static String _key(int habitId, GoalDirection direction) =>
+      '$habitId|${direction.name}';
 
-  DateTime? get lastShown =>
-      DateTime.tryParse(_prefs.getString(lastShownKey) ?? '');
+  DateTime? get lastShown => _decisions.value.goalSheetShown;
 
   /// The weekly sheet may show: never shown, or shown [cadence] ago or more.
   bool get weeklyDue {
@@ -35,36 +34,48 @@ class GoalCheckInStore {
     return last == null || !_clock().isBefore(last.add(cadence));
   }
 
-  Future<void> markShown() =>
-      _prefs.setString(lastShownKey, _clock().toIso8601String());
+  void markShown() => _decisions.update(
+    (now) => now.copyWith(
+      goalSheetShown: DecisionStore.stamp(_clock(), now.goalSheetShown),
+    ),
+  );
 
   /// Directions in cooldown for [habitId].
   Set<GoalDirection> blocked(int habitId) {
-    final now = _clock();
+    final goals = _decisions.value.goals;
     return {
       for (final d in GoalDirection.values)
-        if (DateTime.tryParse(_prefs.getString(cooldownKey(habitId, d)) ?? '')
-                ?.isAfter(now) ??
-            false)
+        if (goals[_key(habitId, d)] case (
+          on: true,
+          :final at,
+        ) when at.add(cooldown).isAfter(_clock()))
           d,
     };
   }
 
-  Future<void> startCooldown(int habitId, Iterable<GoalDirection> directions) =>
-      Future.wait([
-        for (final d in directions)
-          _prefs.setString(
-            cooldownKey(habitId, d),
-            _clock().add(cooldown).toIso8601String(),
-          ),
-      ]);
+  void startCooldown(int habitId, Iterable<GoalDirection> directions) =>
+      _answer(habitId, directions, true);
 
-  Future<void> clearCooldown(
-    int habitId,
-    Iterable<GoalDirection> directions,
-  ) => Future.wait([
-    for (final d in directions) _prefs.remove(cooldownKey(habitId, d)),
-  ]);
+  /// Undo. Saved like an answer, so it reaches the other devices.
+  void clearCooldown(int habitId, Iterable<GoalDirection> directions) =>
+      _answer(habitId, directions, false);
+
+  void _answer(int habitId, Iterable<GoalDirection> directions, bool on) =>
+      _decisions.update(
+        (now) => now.copyWith(
+          goals: {
+            ...now.goals,
+            for (final d in directions)
+              _key(habitId, d): (
+                on: on,
+                at: DecisionStore.stamp(
+                  _clock(),
+                  now.goals[_key(habitId, d)]?.at,
+                ),
+              ),
+          },
+        ),
+      );
 
   String _lighterKey(int habitId) =>
       '${_lighterShownPrefix}_${habitId}_${dateKey(_clock())}';

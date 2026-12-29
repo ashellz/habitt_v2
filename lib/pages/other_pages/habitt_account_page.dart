@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/models/user_profile.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
@@ -15,25 +18,25 @@ import 'package:habitt/widgets/default/new_default_text_field.dart';
 import 'package:habitt/widgets/habitt_sync/bloom_route.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_frame.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 enum _Step { login, signUp, forgotPassword }
 
 /// Log in, sign up and forgot password for a Habitt account. Pops with true
 /// once the account can be used.
 class HabittAccountPage extends StatefulWidget {
-  const HabittAccountPage({super.key});
+  const HabittAccountPage({super.key, this.signUp = false});
 
-  /// Whether Habitt Sync has to go through this page first. An account that's
-  /// already signed in for Drive backup doesn't: Habitt Sync offers that one.
-  static bool isNeeded(HabittSyncProvider sync) =>
-      sync.stage == HabittSyncStage.signedOut && sync.existingAccount == null;
+  /// Starts on sign up instead of log in.
+  final bool signUp;
 
-  static Future<bool> open(BuildContext context) async =>
-      await Navigator.of(
-        context,
-        rootNavigator: true,
-      ).push<bool>(BloomRoute(builder: (_) => const HabittAccountPage())) ??
+  /// Whether nobody is logged in.
+  static bool isNeeded(HabittSyncProvider sync) => sync.account == null;
+
+  /// Only logs in: no sync option gets turned on. True when that worked.
+  static Future<bool> open(BuildContext context, {bool signUp = false}) async =>
+      await Navigator.of(context, rootNavigator: true).push<bool>(
+        BloomRoute(builder: (_) => HabittAccountPage(signUp: signUp)),
+      ) ??
       false;
 
   @override
@@ -46,7 +49,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   final _password = TextEditingController();
   late final HabittSyncProvider _sync = context.read<HabittSyncProvider>();
 
-  _Step _step = _Step.login;
+  late _Step _step = widget.signUp ? _Step.signUp : _Step.login;
   bool _resetSent = false;
   bool _done = false;
 
@@ -58,11 +61,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   void initState() {
     super.initState();
     _sync.addListener(_closeWhenSignedIn);
-    SharedPreferences.getInstance().then((prefs) {
-      if (mounted && _name.text.isEmpty) {
-        _name.text = prefs.getString('name') ?? '';
-      }
-    });
+    _name.text = context.read<ProfileProvider>().name ?? '';
   }
 
   @override
@@ -108,14 +107,14 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   void _signIn(
     HabittSignInMethod method,
     Future<void> Function(HabittAuthService auth) signIn,
-  ) => _run(method, () => _sync.signIn(signIn));
+  ) => _run(method, () => _sync.logIn(signIn));
 
   Future<void> _logIn() async {
     final language = Localizations.localeOf(context).languageCode;
     var linkSent = false;
     await _run(HabittSignInMethod.email, () async {
       try {
-        await _sync.signIn((auth) async {
+        await _sync.logIn((auth) async {
           await auth.setLanguage(language);
           await auth.signInWithEmail(_email.text, _password.text);
         });
@@ -131,16 +130,21 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
   /// its email address is confirmed.
   Future<void> _signUp() async {
     final language = Localizations.localeOf(context).languageCode;
-    final name = _name.text.trim();
+    final profile = context.read<ProfileProvider>();
+    final name = cleanProfileName(_name.text);
+    // with a backup on, the name already travels encrypted
+    final backedUp = context.read<BackupProvider>().isCloudConnected;
     var created = false;
     await _run(HabittSignInMethod.email, () async {
       await _sync.auth.setLanguage(language);
-      await _sync.auth.createEmailAccount(_email.text, _password.text);
+      await _sync.auth.createEmailAccount(
+        _email.text,
+        _password.text,
+        name: backedUp ? null : name,
+      );
       created = true;
       // an empty field never clears the name
-      if (name.isNotEmpty) {
-        await (await SharedPreferences.getInstance()).setString('name', name);
-      }
+      await profile.save(name: name);
     });
     if (!created || !mounted) return;
     _go(_Step.login);
@@ -347,6 +351,7 @@ class _HabittAccountPageState extends State<HabittAccountPage> {
             title: loc.name,
             hint: loc.name,
             controller: _name,
+            maxTextLength: kProfileNameLimit,
             autofillHints: const [AutofillHints.givenName],
             textInputAction: TextInputAction.next,
           ),

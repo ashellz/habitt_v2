@@ -36,7 +36,7 @@ class SegmentedControl extends StatelessWidget {
       }
     }
 
-    if (prefsProvider.glassFeel && isIOS) {
+    if (isIOS) {
       return CNSegmentedControl(
         labels: segments,
         selectedIndex: selectedIndex,

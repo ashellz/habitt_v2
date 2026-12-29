@@ -8,8 +8,8 @@ import 'package:habitt/util/time_ago.dart';
 import 'package:habitt/widgets/habitt_sync/habitt_sync_confirm_dialog.dart';
 import 'package:provider/provider.dart';
 
-/// The devices of the account with [footer] below them. Tapping another
-/// device offers to remove it.
+/// The devices of the account with [footer] below them. Every other device can
+/// be removed from here.
 class LinkedDevicesCard extends StatefulWidget {
   const LinkedDevicesCard({super.key, required this.footer});
 
@@ -91,7 +91,7 @@ class _LinkedDevicesCardState extends State<LinkedDevicesCard> {
       behavior: HitTestBehavior.opaque,
       onTap: device.isThisDevice ? null : () => _remove(device, name),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
+        constraints: const BoxConstraints(minHeight: 64),
         child: Row(
           spacing: 12,
           children: [
@@ -102,23 +102,48 @@ class _LinkedDevicesCardState extends State<LinkedDevicesCard> {
               colorFilter: ColorFilter.mode(cp.lightGreyText, BlendMode.srcIn),
             ),
             Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: cp.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: cp.text,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    device.isThisDevice
+                        ? loc.habittSyncThisPhone
+                        : timeAgo(device.lastSeen, loc),
+                    style: TextStyle(color: cp.greyText, fontSize: 14),
+                  ),
+                ],
               ),
             ),
-            Text(
-              device.isThisDevice
-                  ? loc.habittSyncThisPhone
-                  : timeAgo(device.lastSeen, loc),
-              style: TextStyle(color: cp.greyText, fontSize: 14),
-            ),
+            if (!device.isThisDevice)
+              Semantics(
+                button: true,
+                label: loc.habittSyncRemove,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: cp.fail.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/images/new-svg/close.svg',
+                    colorFilter: ColorFilter.mode(cp.fail, BlendMode.srcIn),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

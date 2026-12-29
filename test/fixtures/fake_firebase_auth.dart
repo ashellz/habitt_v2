@@ -75,6 +75,17 @@ class FakeFirebaseAuth extends Fake implements FirebaseAuth {
     return FakeUserCredential(user);
   }
 
+  /// Who the next Google credential belongs to.
+  FakeUser? googleUser;
+
+  @override
+  Future<UserCredential> signInWithCredential(AuthCredential credential) async {
+    _failIfAsked();
+    calls.add('signInWithCredential');
+    session(googleUser);
+    return FakeUserCredential(googleUser!);
+  }
+
   @override
   Future<UserCredential> signInWithProvider(AuthProvider provider) async {
     _failIfAsked();
@@ -119,6 +130,8 @@ class FakeUser extends Fake implements User {
     this.email,
     List<String> providers = const ['google.com'],
     this.emailVerified = true,
+    this.displayName,
+    this.photoURL,
   }) : providers = [...providers];
 
   late FakeFirebaseAuth _auth;
@@ -138,6 +151,32 @@ class FakeUser extends Fake implements User {
 
   @override
   final String? email;
+
+  @override
+  String? displayName;
+
+  @override
+  final String? photoURL;
+
+  @override
+  Future<void> updateDisplayName(String? displayName) async {
+    this.displayName = displayName;
+    _auth.calls.add('name $displayName');
+  }
+
+  /// Codes thrown by the next [delete] calls.
+  final List<String> deleteErrors = [];
+
+  @override
+  Future<void> delete() async {
+    if (deleteErrors.isNotEmpty) {
+      throw FirebaseAuthException(code: deleteErrors.removeAt(0));
+    }
+    deleted = true;
+    _auth
+      ..calls.add('delete')
+      ..session(null);
+  }
 
   @override
   bool emailVerified;
@@ -171,7 +210,11 @@ class FakeUser extends Fake implements User {
   Future<UserCredential> reauthenticateWithCredential(
     AuthCredential credential,
   ) async {
-    final password = (credential as EmailAuthCredential).password;
+    if (credential is! EmailAuthCredential) {
+      _auth.calls.add('reauth ${credential.providerId}');
+      return FakeUserCredential(this);
+    }
+    final password = credential.password;
     if (_auth.accounts[email]?.$1 != password) {
       throw FirebaseAuthException(code: 'wrong-password');
     }

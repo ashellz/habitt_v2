@@ -14,25 +14,32 @@ final _today = DateTime(2026, 12, 1);
 bool Function(DateTime) _pattern(String pattern) =>
     (d) => pattern[calendarDaysBetween(_from, d) % pattern.length] == 'x';
 
-BounceBack? _analyze(
+Map<int, HabitBreaks> _analyze(
   Map<Habit, bool Function(DateTime)> done, {
   bool Function(DateTime)? away,
 }) =>
     BounceBackAnalyzer.analyze(insightHistory(_from, _today, done, away: away));
 
 void main() {
-  test('splits misses by how long they lasted', () {
+  test('counts all breaks and the long ones, per habit', () {
     // 91 days, 9 rounds of ten: misses of 1, 2 and 3 days in each
-    final b = _analyze({insightHabit(1, 'Read'): _pattern('x.x..x...x')})!;
-    expect((b.next, b.second, b.later), (9, 9, 9));
-    expect(b.percents.reduce((x, y) => x + y), 100);
+    final b = _analyze({
+      insightHabit(1, 'Read'): _pattern('x.x..x...x'),
+      insightHabit(2, 'Walk'): _pattern('x.'),
+      insightHabit(3, 'Water'): (_) => true,
+    });
+    expect((b[1]!.total, b[1]!.long), (27, 9));
+    expect(b[2]!.long, 0);
+    expect(b.containsKey(3), isFalse);
   });
 
-  test('percentages add up to 100', () {
-    for (final (a, b, c) in [(1, 1, 1), (7, 3, 1), (64, 21, 14), (10, 0, 0)]) {
-      final p = BounceBack(next: a, second: b, later: c).percents;
-      expect(p.reduce((x, y) => x + y), 100, reason: '$a $b $c');
-    }
+  test('late from 5 breaks of which 40 % are long', () {
+    HabitBreaks breaks(int total, int long) =>
+        HabitBreaks(total: total, long: long);
+    expect(breaks(5, 2).comesBackLate, isTrue);
+    expect(breaks(4, 4).comesBackLate, isFalse);
+    expect(breaks(6, 2).comesBackLate, isFalse);
+    expect(breaks(6, 3).comesBackLate, isTrue);
   });
 
   test('counts planned days, not calendar days', () {
@@ -43,17 +50,8 @@ void main() {
       weekdays: [1, 3, 5],
     );
     // missed every Wednesday, done on Friday
-    final b = _analyze({workout: (d) => d.weekday != 3})!;
-    expect(b.next, b.total);
-  });
-
-  test('needs 10 misses', () {
-    bool Function(DateTime) misses(int n) => (d) {
-      final i = calendarDaysBetween(_from, d);
-      return i.isEven || i > n * 2;
-    };
-    expect(_analyze({insightHabit(1, 'Read'): misses(9)}), isNull);
-    expect(_analyze({insightHabit(1, 'Read'): misses(10)})!.total, 10);
+    final b = _analyze({workout: (d) => d.weekday != 3})[1]!;
+    expect((b.total, b.long), (13, 0));
   });
 
   test('a pause ends a miss without counting it', () {
@@ -64,10 +62,10 @@ void main() {
       ];
     final without = insightHabit(2, 'Read');
     bool done(DateTime d) => calendarDaysBetween(_from, d).isEven;
-    final b = _analyze({read: done})!, all = _analyze({without: done})!;
+    final b = _analyze({read: done})[1]!, all = _analyze({without: done})[2]!;
     // the miss on 2 September runs into the pause
     expect(b.total, lessThan(all.total));
-    expect(b.next, b.total);
+    expect(b.long, 0);
   });
 
   test('a running miss counts once it is long', () {
@@ -76,16 +74,16 @@ void main() {
             d.isBefore(DateTime(2026, 11, day)) &&
             calendarDaysBetween(_from, d).isEven;
     // the last completion before the 29th is on the 28th: 2 planned days
-    expect(_analyze({insightHabit(1, 'Read'): until(29)})!.later, 0);
-    expect(_analyze({insightHabit(1, 'Read'): until(27)})!.later, 1);
+    expect(_analyze({insightHabit(1, 'Read'): until(29)})[1]!.long, 0);
+    expect(_analyze({insightHabit(1, 'Read'): until(27)})[1]!.long, 1);
   });
 
   test('an unused month says nothing about coming back', () {
     final b =
         _analyze({
           insightHabit(1, 'Read'): _pattern('x.'),
-        }, away: (d) => d.month == 10)!;
-    expect(b.later, 0);
+        }, away: (d) => d.month == 10)[1]!;
+    expect(b.long, 0);
   });
 
   test('any-day habits are not counted', () {
@@ -98,29 +96,8 @@ void main() {
           weeklyTarget: 3,
         ): _pattern('x.'),
       }),
-      isNull,
+      isEmpty,
     );
-  });
-
-  group('slowest habit', () {
-    test('named when it is clearly slower', () {
-      final b =
-          _analyze({
-            insightHabit(1, 'Read'): _pattern('x.'),
-            insightHabit(2, 'Meditate'): _pattern('x....'),
-          })!;
-      expect(b.slowestId, 2);
-      expect(b.slowestAverage, greaterThan(3.5));
-    });
-
-    test('not named when all are alike', () {
-      final b =
-          _analyze({
-            insightHabit(1, 'Read'): _pattern('x.'),
-            insightHabit(2, 'Meditate'): _pattern('x.x..'),
-          })!;
-      expect(b.slowestId, isNull);
-    });
   });
 
   test('only the last 180 days', () {
@@ -131,7 +108,7 @@ void main() {
       habits: [insightHabit(1, 'Read')],
       today: _today,
     );
-    expect(BounceBackAnalyzer.analyze(h), isNull);
+    expect(BounceBackAnalyzer.analyze(h), isEmpty);
   });
 }
 

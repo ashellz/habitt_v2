@@ -8,6 +8,7 @@ import 'package:habitt/hive/hive_registrar.g.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/providers/calendar_provider.dart';
 import 'package:habitt/providers/category_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -29,9 +30,23 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Stands in for the OS permissions and Health.
+import 'fake_plus_store.dart';
+
+/// Stands in for the OS permissions, Health and the store.
 class FakeOnboardingServices extends OnboardingServices {
-  FakeOnboardingServices({this.allowNotifications = true});
+  FakeOnboardingServices({
+    this.allowNotifications = true,
+    this.plans = const [],
+  });
+
+  /// Nothing by default, then there is no paywall.
+  List<PlusPlan> plans;
+
+  @override
+  final FakePlusStore plusStore = FakePlusStore();
+
+  @override
+  Future<List<PlusPlan>> plusPlans() async => plans;
 
   bool allowNotifications;
   int reminderRequests = 0;
@@ -66,6 +81,16 @@ class FakeOnboardingServices extends OnboardingServices {
   void syncHealth(BuildContext context, List<Habit> habits) {}
 }
 
+/// The app's own font, so text takes the room it really does.
+Future<void> loadAppFonts() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final satoshi = FontLoader('Satoshi');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    satoshi.addFont(rootBundle.load('assets/new-fonts/Satoshi-$weight.otf'));
+  }
+  await satoshi.load();
+}
+
 /// Hive boxes and the providers the onboarding screens and the log dialog read.
 class OnboardingHarness {
   late Box<Habit> habitBox;
@@ -86,7 +111,7 @@ class OnboardingHarness {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannel(channel), (_) async => null);
     }
-    await _loadFonts();
+    await loadAppFonts();
     await initializeDateFormatting('en');
     Hive.registerAdapters();
     Hive.registerAdapter(ScheduleTypeAdapter());
@@ -97,15 +122,6 @@ class OnboardingHarness {
     // in memory: file writes started inside a widget test never finish
     habitBox = await Hive.openBox<Habit>('habits', bytes: Uint8List(0));
     daysBox = await Hive.openBox<Day>('days', bytes: Uint8List(0));
-  }
-
-  // the app's own font, so text takes the room it really does
-  Future<void> _loadFonts() async {
-    final satoshi = FontLoader('Satoshi');
-    for (final weight in ['Regular', 'Medium', 'Bold']) {
-      satoshi.addFont(rootBundle.load('assets/new-fonts/Satoshi-$weight.otf'));
-    }
-    await satoshi.load();
   }
 
   Future<void> tearDownAll() async {

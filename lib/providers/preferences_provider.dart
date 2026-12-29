@@ -44,7 +44,6 @@ class PreferencesProvider extends ChangeNotifier {
   static const String _kShowPlanViewKey = 'show_plan_view';
   static const String _kLastSeenVersionKey = 'last_seen_version';
 
-  bool _glassFeel = true;
   // colorful interface level
   Colorfulness _colorfulness = Colorfulness.standard;
   bool _americanTimeFormat = false;
@@ -60,7 +59,6 @@ class PreferencesProvider extends ChangeNotifier {
   // version whose "What's new" sheet the user last saw, null if never
   String? _lastSeenVersion;
 
-  bool get glassFeel => _glassFeel;
   Colorfulness get colorfulness => _colorfulness;
   bool get americanTimeFormat => _americanTimeFormat;
   bool get showUploadActivity => _showUploadActivity;
@@ -81,7 +79,6 @@ class PreferencesProvider extends ChangeNotifier {
   }
 
   void init() {
-    _glassFeel = _prefs?.getBool('glassFeel') ?? true;
     _americanTimeFormat = _prefs?.getBool('americanTimeFormat') ?? false;
     _showUploadActivity = _prefs?.getBool(_kShowUploadActivityKey) ?? true;
     _showCategoriesOnMainPage =
@@ -103,12 +100,6 @@ class PreferencesProvider extends ChangeNotifier {
   void toggleAmericanTimeFormat() {
     _americanTimeFormat = !_americanTimeFormat;
     _prefs?.setBool('americanTimeFormat', _americanTimeFormat);
-    notifyListeners();
-  }
-
-  void toggleGlassFeel() {
-    _glassFeel = !_glassFeel;
-    _prefs?.setBool('glassFeel', _glassFeel);
     notifyListeners();
   }
 

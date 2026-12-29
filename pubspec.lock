@@ -1021,7 +1021,7 @@ packages:
     source: path
     version: "2.2.0"
   image:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: image
       sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05

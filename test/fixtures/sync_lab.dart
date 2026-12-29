@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:habitt/hive/hive_adapters.dart';
 import 'package:habitt/hive/hive_registrar.g.dart';
 import 'package:habitt/models/backup_metadata.dart';
@@ -10,11 +11,17 @@ import 'package:habitt/models/habit.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
+import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/services/auto_backup_service.dart';
 import 'package:habitt/services/backup_service.dart';
+import 'package:habitt/services/decision_store.dart';
+import 'package:habitt/services/goal_check_in_store.dart';
 import 'package:habitt/services/habitt_auth_service.dart';
 import 'package:habitt/services/habitt_key_manager.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
+import 'package:habitt/services/habitt_sync/sync_access.dart';
+import 'package:habitt/services/insights/insights_store.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,6 +29,7 @@ import 'fake_firebase_auth.dart';
 import 'fake_habitt_sync_server.dart';
 import 'habit_factory.dart';
 import 'habitt_sync_fakes.dart';
+import 'memory_cloud.dart';
 
 /// Several devices of one account in one test. The app has one set of Hive
 /// boxes and preferences, so one device is in use at a time; [use] swaps what
@@ -73,8 +81,9 @@ class SyncLab {
   Future<SyncDevice> device(
     String name, {
     List<Habit> habits = const [],
+    bool knowsDecisions = true,
   }) async {
-    final device = SyncDevice._(this, name);
+    final device = SyncDevice._(this, name)..knowsDecisions = knowsDecisions;
     final today = DateTime.now().toIso8601String().split('T').first;
     device._prefs = {
       'lastNotificationSyncDate': today,
@@ -150,6 +159,11 @@ class SyncLab {
     AutoBackupService.debugDirectory = Directory(
       '${_root.path}/auto_${device.name}',
     );
+    // the devices share one SharedPreferences, so also its store
+    DecisionStore.of(prefs).onEdited =
+        device._insights == null || !device.knowsDecisions
+            ? null
+            : device.backup.scheduleAutoSync;
     device.store?.delivering = true;
     await device.settle();
   }
@@ -169,18 +183,47 @@ class SyncDevice {
   late BackupProvider backup;
   HabittSyncProvider? sync;
   FakeHabittSyncStore? store;
+
+  /// The Health device list, which other devices fill; set before [link].
+  SyncDevicesProvider? devices;
+  FakeSyncAccess access = FakeSyncAccess();
   final keychain = FakeKeyStorage();
 
   /// Google Drive is the chosen option.
   bool driveOn = false;
-  late FakeFirebaseAuth _firebase;
+  final firebase = FakeFirebaseAuth();
+
+  /// The files behind this device's Google Drive.
+  MemoryCloud drive = MemoryCloud();
+  late ProfileProvider profile;
+
+  /// False: an app version that knows no decisions.
+  bool knowsDecisions = true;
+  DecisionStore? decisions;
+  InsightsStore? _insights;
+
+  /// What the user taps in Insights, and in the goal check-in with [goals].
+  InsightsStore get insights => _insights!;
+  GoalCheckInStore get goals => insights.goals;
 
   void signInAgain() =>
-      _firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
+      firebase.session(FakeUser(SyncLab.uid, email: 'a@example.com'));
 
   Future<void> _open() async {
     habitProvider = HabitProvider();
     await habitProvider.firstLoadDone;
+    final folder = Directory('${lab._root.path}/files_$name');
+    await folder.create();
+    profile = ProfileProvider(
+      await SharedPreferences.getInstance(),
+      folder: () async => folder,
+      convert: (bytes) async => bytes,
+      isReadable: (_) async => true,
+    );
+    await profile.load();
+    final prefs = await SharedPreferences.getInstance();
+    _insights = InsightsStore(prefs);
+    decisions = knowsDecisions ? DecisionStore.of(prefs) : null;
     backup =
         _LabBackup(this)
           ..debugSkipInitialize()
@@ -203,14 +246,11 @@ class SyncDevice {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(HabittSyncProvider.uidPref, SyncLab.uid);
     final connection = store = lab.server.connect();
-    final user = FakeUser(SyncLab.uid, email: 'a@example.com');
+    signInAgain();
     final provider =
         sync = HabittSyncProvider(
           prefs: prefs,
-          auth: HabittAuthService(
-            auth: _firebase = FakeFirebaseAuth(user),
-            functions: FakeFunctions(),
-          ),
+          auth: HabittAuthService(auth: firebase, functions: FakeFunctions()),
           keys: HabittKeyManager(storage: keychain, vault: lab.vault),
           pairing: FakePairingStore(),
           openStore: (_) => connection,
@@ -223,6 +263,7 @@ class SyncDevice {
       await provider.keys.install(SyncLab.uid, bundle);
       await provider.refresh();
     }
+    await _firstSync();
     await settle();
   }
 
@@ -242,6 +283,17 @@ class SyncDevice {
         await idle();
         quiet = 0;
       }
+    }
+  }
+
+  /// Until the sync that linking starts is under way. On a busy computer that
+  /// takes longer than [settle] waits, and the next device would then swap the
+  /// data out from under it. A device that may not sync never starts one.
+  Future<void> _firstSync() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 1));
+    while ((backup as _LabBackup).syncs == 0 &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
     }
   }
 
@@ -308,13 +360,67 @@ class SyncDevice {
   ];
 }
 
+/// Habitt Plus as the store reports it, active unless [plus] is turned off.
+class FakeSyncAccess extends SyncAccess {
+  final ValueNotifier<bool> plus = ValueNotifier(true);
+  int serverRefreshes = 0;
+  void Function()? onServerRefresh;
+
+  @override
+  bool get isLocked => !plus.value;
+
+  @override
+  bool get hasPlus => plus.value;
+
+  @override
+  Listenable get changes => plus;
+
+  @override
+  Future<void> identify(String uid) async {}
+
+  @override
+  Future<void> refreshServer() async {
+    serverRefreshes++;
+    onServerRefresh?.call();
+  }
+}
+
+/// A computer: no store, so nothing is known about Plus.
+class NoStoreSyncAccess extends FakeSyncAccess {
+  @override
+  bool get isLocked => false;
+
+  @override
+  bool get hasPlus => false;
+}
+
 class _LabBackup extends BackupProvider {
-  _LabBackup(this._device);
+  _LabBackup(this._device)
+    : super(
+        syncAccess: _device.access,
+        profile: _device.profile,
+        decisions: _device.decisions,
+        syncDevices: _device.devices,
+        auth: _device.firebase,
+        openDrive: (_) => _device.drive,
+      );
 
   final SyncDevice _device;
 
+  /// Syncs started since the app was opened.
+  int syncs = 0;
+
   @override
-  bool get isLoggedIn => _device.driveOn || super.isLoggedIn;
+  Future<void> performSync([
+    bool force = false,
+    SyncMode mode = SyncMode.full,
+  ]) {
+    syncs++;
+    return super.performSync(force, mode);
+  }
+
+  @override
+  bool get isCloudConnected => _device.driveOn || super.isCloudConnected;
 }
 
 Habit testHabit(int id, String name, {DateTime? at}) {

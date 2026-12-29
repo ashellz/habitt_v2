@@ -9,6 +9,7 @@ import 'package:habitt/pages/other_pages/habit_details_page.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/services/habit_route_tracker.dart';
 import 'package:habitt/services/main_tab_controller.dart';
+import 'package:habitt/services/miss_nudges.dart';
 import 'package:habitt/services/notification_service.dart';
 import 'package:habitt/services/goal_check_in_notifications.dart';
 import 'package:habitt/services/pending_completion_queue.dart';
@@ -134,6 +135,9 @@ class NotificationActionHandler {
       }
       await PendingCompletionQueue.enqueue(habitId, day);
       debugPrint('[NOTIF_ACTION] enqueued completion habit=$habitId day=$day');
+      if (drainPending == null) {
+        await MissNudges.completedInBackground(habitId, day);
+      }
       // if user is in the app it will drain immediately
       await drainPending?.call();
       return;

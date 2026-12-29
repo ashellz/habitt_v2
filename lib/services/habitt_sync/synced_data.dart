@@ -46,6 +46,8 @@ BackupData combineData(BackupData base, List<BackupData> deltas) {
   final days = {for (final d in base.days) _dayKey(d): d};
   var dateJoined = base.dateJoined;
   var devices = base.devices;
+  var profile = base.profile;
+  var decisions = base.decisions;
 
   for (final delta in deltas) {
     for (final incoming in delta.habits) {
@@ -66,6 +68,14 @@ BackupData combineData(BackupData base, List<BackupData> deltas) {
     if (delta.dateJoined.isBefore(dateJoined)) dateJoined = delta.dateJoined;
     final theirs = delta.devices;
     if (theirs != null) devices = devices?.mergedWith(theirs) ?? theirs;
+    final theirProfile = delta.profile;
+    if (theirProfile != null) {
+      profile = profile?.merge(theirProfile) ?? theirProfile;
+    }
+    final theirDecisions = delta.decisions;
+    if (theirDecisions != null) {
+      decisions = decisions?.merge(theirDecisions) ?? theirDecisions;
+    }
   }
 
   return BackupData(
@@ -75,12 +85,15 @@ BackupData combineData(BackupData base, List<BackupData> deltas) {
     days: days.values.toList(),
     dateJoined: dateJoined,
     devices: devices,
+    profile: profile,
+    decisions: decisions,
   );
 }
 
 /// Whether both hold the same habits and the same history, so there is nothing
 /// to ask. Days without any progress are left out: every device fills those in
-/// on its own.
+/// on its own. The devices, the user's name and photo and their decisions
+/// don't count.
 bool sameData(BackupData a, BackupData b) => _content(a) == _content(b);
 
 // Change times and streaks are worked out per device, and a habit's progress

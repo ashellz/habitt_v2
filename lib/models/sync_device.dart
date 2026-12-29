@@ -41,7 +41,7 @@ class SyncDevice {
   // unknown device counts as able to read
   final bool? healthAvailable;
 
-  String get displayName => os.isEmpty ? model : '$model · $os';
+  String get displayName => os.isEmpty ? model : '$model, $os';
 
   bool get isIos => platform == 'ios';
 
@@ -192,6 +192,16 @@ class SyncDeviceList {
       healthSource: healthSource,
     );
   }
+
+  /// Only the devices in [ids]. The Health pick stays: it applies again when
+  /// its device comes back.
+  SyncDeviceList only(Set<String> ids) => SyncDeviceList(
+    devices: {
+      for (final e in devices.entries)
+        if (ids.contains(e.key)) e.key: e.value,
+    },
+    healthSource: healthSource,
+  );
 
   SyncDeviceList withHealthSource(HealthSourceChoice choice) =>
       SyncDeviceList(devices: devices, healthSource: choice);

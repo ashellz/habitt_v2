@@ -12,6 +12,7 @@ import 'package:habitt/services/alarm_kit_service.dart';
 import 'package:habitt/services/alarm_ring_service.dart';
 import 'package:habitt/services/alarm_screen_service.dart';
 import 'package:habitt/services/habit_notification_text_builder.dart';
+import 'package:habitt/services/miss_nudge.dart';
 import 'package:habitt/services/notification_sounds.dart';
 import 'package:habitt/services/notification_text/locale_resolver.dart';
 import 'package:habitt/util/custom_amount_label.dart';
@@ -77,6 +78,75 @@ class NotificationService {
       autoDismissible: true,
     ),
   ];
+
+  /// Payload of a reminder that carries a nudge: what it says without one, or
+  /// empty when it exists only for the nudge (see MissNudges).
+  static const String usualTextKey = 'usual_text';
+  static const String habitPayloadKey = _habitPayloadKey;
+
+  /// The nudge a habit's reminders carry, set by HabitProvider.
+  static MissNudge? Function(Habit habit)? missNudgeOf;
+
+  /// The slot that carries a nudge on [day]: the first reminder of the day.
+  /// None for an alarm, which only shows its title.
+  @visibleForTesting
+  static HabitNotificationTime? nudgeSlot(
+    Habit habit,
+    MissNudge? nudge,
+    DateTime day,
+  ) {
+    if (nudge == null || nudge.day != day || habit.isAlarm) return null;
+    HabitNotificationTime? first;
+    for (final slot in habit.notificationTimes) {
+      if (!slot.firesOnWeekday(day.weekday)) continue;
+      if (first == null || slot.minutesOfDay < first.minutesOfDay) first = slot;
+    }
+    return first;
+  }
+
+  /// A nudge for a habit without a reminder that day.
+  static Future<void> scheduleOwnNudge({
+    required int id,
+    required Habit habit,
+    required MissNudge nudge,
+    required DateTime at,
+    required bool Function(Habit habit, DateTime day) appearsOnDay,
+  }) async {
+    final localizations =
+        await HabitNotificationLocaleResolver.resolveFromPreferences();
+    final text = HabitNotificationTextBuilder.build(
+      HabitNotificationContext(
+        habit: habit,
+        scheduledAt: at,
+        appearsOnDay: appearsOnDay,
+        localizations: localizations,
+        now: DateTime.now(),
+      ),
+    );
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: id,
+        channelKey: NotificationSounds.channelForKeyOrDefault(
+          habit.soundKey ?? globalSoundKey,
+        ),
+        title: text.title,
+        body: nudge.text(localizations, own: true),
+        notificationLayout: NotificationLayout.Default,
+        category: NotificationCategory.Reminder,
+        payload: {
+          _habitPayloadKey: habit.id.toString(),
+          _habitPayloadTypeKey: _habitPayloadTypeValue,
+          _habitDayKey: _dayKeyString(nudge.day),
+          usualTextKey: '',
+        },
+      ),
+      actionButtons:
+          habit.healthMetric == null
+              ? _habitActionButtons(localizations)
+              : null,
+      schedule: NotificationCalendar.fromDate(date: at, allowWhileIdle: true),
+    );
+  }
 
   /// App-wide default notification sound key. Kept in sync by NotificationsProvider
   /// so the static scheduling methods can resolve the correct sound channel without
@@ -447,6 +517,7 @@ class NotificationService {
 
     final now = DateTime.now();
     final startDay = DateTime(now.year, now.month, now.day);
+    final nudge = missNudgeOf?.call(habit);
 
     for (
       int dayOffset = startDayOffset;
@@ -462,6 +533,7 @@ class NotificationService {
       if (dayOffset == 0 && isCompletedToday(habit, now)) {
         continue;
       }
+      final nudged = nudgeSlot(habit, nudge, day);
 
       for (final slot in habit.notificationTimes) {
         // skips notifications that shouldn't fire on the current day based on selected days
@@ -515,7 +587,8 @@ class NotificationService {
                       habit.soundKey ?? globalSoundKey,
                     ),
             title: text.title,
-            body: text.description,
+            body:
+                slot == nudged ? nudge!.text(localizations) : text.description,
             notificationLayout: NotificationLayout.Default,
             wakeUpScreen: true,
             category:
@@ -531,6 +604,7 @@ class NotificationService {
               _habitPayloadKey: habit.id.toString(),
               _habitPayloadTypeKey: _habitPayloadTypeValue,
               _habitDayKey: _dayKeyString(day),
+              if (slot == nudged) usualTextKey: text.description,
             },
           ),
           // Health-linked habits get no "Complete" button: completing from the

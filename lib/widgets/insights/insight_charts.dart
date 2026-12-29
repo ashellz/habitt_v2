@@ -258,7 +258,15 @@ class ConnectionMonthsChart extends StatelessWidget {
 
 /// The days of one month, coloured like the consistency calendar.
 class RecapMonthDays extends StatelessWidget {
-  const RecapMonthDays({super.key, required this.month, required this.rates});
+  const RecapMonthDays({
+    super.key,
+    required this.month,
+    required this.rates,
+    this.scale,
+  });
+
+  /// In place of the accent's, for a locked calendar.
+  final List<Color>? scale;
 
   final DateTime month;
 
@@ -270,7 +278,7 @@ class RecapMonthDays extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final locale = Localizations.localeOf(context).toString();
-    final scale = ConsistencyCalendar.progressScale(cp);
+    final scale = this.scale ?? ConsistencyCalendar.progressScale(cp);
     final lead = month.weekday - 1;
     final count = DateTime(month.year, month.month + 1, 0).day;
 
@@ -343,7 +351,15 @@ class RecapMonthDays extends StatelessWidget {
 
 /// Twelve small months, three in a row.
 class RecapYearDays extends StatelessWidget {
-  const RecapYearDays({super.key, required this.year, required this.rates});
+  const RecapYearDays({
+    super.key,
+    required this.year,
+    required this.rates,
+    this.scale,
+  });
+
+  /// In place of the accent's, for a locked calendar.
+  final List<Color>? scale;
 
   final int year;
   final Map<DateTime, double> rates;
@@ -352,7 +368,7 @@ class RecapYearDays extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final text = InsightText(context, context.watch<InsightsProvider>());
-    final scale = ConsistencyCalendar.progressScale(cp);
+    final scale = this.scale ?? ConsistencyCalendar.progressScale(cp);
 
     Widget month(int m) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

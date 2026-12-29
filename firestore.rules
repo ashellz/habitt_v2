@@ -23,14 +23,30 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Phase 5 (subscription) hook — the ONLY place access is decided.
-    // Today Habitt Sync is free, so this is always true. Phase 5 replaces the
-    // body with: before the server-set `freeUntil`, or users/{uid}/access is
-    // active. It gates creating/updating sync data (sync/*, devices, deltas,
-    // backups). Deletes, keys and pairing are never gated, so a user can always
-    // clean up and set up keys.
+    // Habitt Sync is part of Habitt Plus — the ONLY place access is decided
+    // (storage.rules mirrors it). It gates creating/updating sync data (sync/*,
+    // devices, deltas, backups). Reads, deletes, keys and pairing are never
+    // gated, so a user can always get and clean up their data.
     function hasSyncAccess(uid) {
-      return true;
+      return hasPlus(uid) || isFreePeriod();
+    }
+
+    // users/{uid}/meta/access is written by functions/src/access.ts only. The
+    // hour covers a renewal the server hasn't heard of yet.
+    function hasPlus(uid) {
+      let path = /databases/$(database)/documents/users/$(uid)/meta/access;
+      return exists(path)
+        && get(path).data.active == true
+        && (get(path).data.expiresAt == null
+          || get(path).data.expiresAt + duration.value(1, 'h') > request.time);
+    }
+
+    // Free for everyone while config/sync.freeUntil is missing or in the future.
+    function isFreePeriod() {
+      let path = /databases/$(database)/documents/config/sync;
+      return !exists(path)
+        || get(path).data.get('freeUntil', null) == null
+        || get(path).data.freeUntil > request.time;
     }
 
     function canWriteSyncData(uid) {
@@ -114,6 +130,17 @@ service cloud.firestore {
           && isStringOfSize(data().ciphertext, 1, 4096)
           && isStringOfSize(data().tag, 1, 64)
           && data().updatedAt == request.time;
+      }
+
+      // Habitt Plus status, server-written. The owner may see it.
+      match /meta/access {
+        allow read: if isOwner(uid);
+      }
+
+      // When synced data is deleted after access ended, and which emails were
+      // sent. Written by functions/src/retention.ts only.
+      match /meta/notices {
+        allow read: if isOwner(uid);
       }
 
       // Encrypted sync metadata (replaces Drive's metadata.meta).

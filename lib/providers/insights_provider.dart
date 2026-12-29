@@ -2,35 +2,84 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/providers/habit_provider.dart';
+import 'package:habitt/services/goal_check_in_analyzer.dart';
+import 'package:habitt/services/goal_suggestions.dart';
 import 'package:habitt/services/insights/insight_bounce_back.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
+import 'package:habitt/services/insights/insight_driver.dart';
+import 'package:habitt/services/insights/insight_focus.dart';
 import 'package:habitt/services/insights/insight_forecast.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
+import 'package:habitt/services/insights/insight_trends.dart';
 import 'package:habitt/services/insights/insights_store.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:hive_ce/hive.dart';
 
-/// Something new worth a card on Home. Exactly one of the two is set.
-class InsightNews {
-  const InsightNews.recap(Recap this.recap) : connection = null;
-  const InsightNews.connection(HabitConnection this.connection) : recap = null;
+/// Something new worth a card on Home.
+sealed class InsightNews {
+  const InsightNews();
 
-  final Recap? recap;
-  final HabitConnection? connection;
-
-  String get id =>
-      recap != null
-          ? 'recap:${recap!.period.key}'
-          : 'connection:${connection!.pairKey}';
+  /// What closing or ignoring its card is saved under.
+  String get id;
 }
 
-/// Advanced stats: calculates recaps, connections, forecast and bounce-back
-/// from the stored days when asked, and keeps the results until a past day or a
+class RecapNews extends InsightNews {
+  const RecapNews(this.recap);
+
+  final Recap recap;
+
+  @override
+  String get id => 'recap:${recap.period.key}';
+}
+
+/// A focus is over.
+class FocusResultNews extends InsightNews {
+  const FocusResultNews(this.result);
+
+  final FocusResult result;
+
+  @override
+  String get id => 'result:${result.key}';
+}
+
+/// This week's idea. The week is part of the id, so its card ends with it.
+class FocusNews extends InsightNews {
+  const FocusNews(this.suggestion, this.week);
+
+  final FocusSuggestion suggestion;
+  final DateTime week;
+
+  @override
+  String get id =>
+      'focus:${dateKey(week)}:${suggestion.habitId}:${suggestion.reason.name}';
+}
+
+class ConnectionNews extends InsightNews {
+  const ConnectionNews(this.connection);
+
+  final HabitConnection connection;
+
+  @override
+  String get id => 'connection:${connection.pairKey}';
+}
+
+/// A weekday that was just taken off, until its page is left.
+class DayOff {
+  const DayOff._(this.pattern, this._before);
+
+  final WeekdayPattern pattern;
+  final Habit _before;
+}
+
+/// Advanced stats: calculates recaps, trends, the driver, connections and the
+/// forecast from the stored days when asked, and keeps the results until a past day or a
 /// habit changes. See docs/advanced_stats.md.
 class InsightsProvider extends ChangeNotifier {
   InsightsProvider({
@@ -38,6 +87,7 @@ class InsightsProvider extends ChangeNotifier {
     required bool Function() readHasPlus,
     required this.canBuyPlus,
     this.accessChanges,
+    this.focusEnabled = kWeeklyFocusEnabled,
     Box<Day>? daysBox,
     DateTime Function()? clock,
   }) : _readHasPlus = readHasPlus,
@@ -45,6 +95,7 @@ class InsightsProvider extends ChangeNotifier {
        _daysBox = daysBox ?? Hive.box<Day>('days') {
     _hadPlus = hasPlus;
     accessChanges?.addListener(refreshAccess);
+    store.decisions.addListener(_onOtherDevice);
     _daySubscription = _daysBox.watch().listen((event) {
       // today never counts, and it is written on every tap
       if (event.key != dateKey(_clock())) _changed();
@@ -56,6 +107,9 @@ class InsightsProvider extends ChangeNotifier {
 
   /// Whether this platform has a store to buy Plus in.
   final bool canBuyPlus;
+
+  /// The weekly focus and the reminder after a miss.
+  final bool focusEnabled;
 
   /// Fires when Plus starts or ends.
   final Listenable? accessChanges;
@@ -86,6 +140,10 @@ class InsightsProvider extends ChangeNotifier {
     _habitProvider?.removeListener(_onHabitsChanged);
     _habitProvider = provider..addListener(_onHabitsChanged);
     _habitsStamp = _stampOf(provider.habits);
+    goalActions = _RefreshingActions(
+      GoalSuggestions(provider, store.goals),
+      this,
+    );
     _clear();
   }
 
@@ -109,6 +167,9 @@ class InsightsProvider extends ChangeNotifier {
         Object.hashAll(h.pausedRanges),
         h.createdAt,
         h.optional,
+        h.trackingType,
+        h.amount,
+        h.duration,
         h.scheduleType,
         h.weeklyTarget,
         h.monthlyTarget,
@@ -129,6 +190,14 @@ class InsightsProvider extends ChangeNotifier {
     });
   }
 
+  // A focus that arrived may be over already, which only a new calculation
+  // finds out.
+  void _onOtherDevice() {
+    _focusNumbers = null;
+    notifyListeners();
+    _changed();
+  }
+
   void _clear() {
     _history = null;
     _recaps = null;
@@ -136,7 +205,13 @@ class InsightsProvider extends ChangeNotifier {
     _sharedDays = null;
     _forecast = null;
     _milestone = null;
-    _bounceBack = null;
+    _breaks = null;
+    _driver = null;
+    _driverDays = null;
+    _trends = null;
+    _weekday = null;
+    _goalItems = null;
+    _focusNumbers = null;
   }
 
   @override
@@ -144,6 +219,7 @@ class InsightsProvider extends ChangeNotifier {
     _pending?.cancel();
     _daySubscription.cancel();
     accessChanges?.removeListener(refreshAccess);
+    store.decisions.removeListener(_onOtherDevice);
     _habitProvider?.removeListener(_onHabitsChanged);
     super.dispose();
   }
@@ -162,18 +238,28 @@ class InsightsProvider extends ChangeNotifier {
   Map<int, int>? _sharedDays;
   ({MonthForecast? value})? _forecast;
   ({MilestoneForecast? value})? _milestone;
-  ({BounceBack? value})? _bounceBack;
+  Map<int, HabitBreaks>? _breaks;
+  DriverReport? _driver;
+  int? _driverDays;
+  TrendReport? _trends;
+  ({WeekdayPattern? value})? _weekday;
+  Map<int, GoalCheckInItem>? _goalItems;
+  FocusNumbers? _focusNumbers;
 
   InsightHistory get history {
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     if (_history != null && _history!.today != today) _clear();
-    if (_history == null) builds++;
-    return _history ??= InsightHistory.build(
-      days: _daysBox.values,
-      habits: _habitProvider?.habits ?? const [],
-      today: today,
-    );
+    if (_history case final built?) return built;
+    builds++;
+    final built =
+        _history = InsightHistory.build(
+          days: _daysBox.values,
+          habits: _habitProvider?.habits ?? const [],
+          today: today,
+        );
+    _settleFocus(built);
+    return built;
   }
 
   RecapAnalyzer get recaps {
@@ -189,23 +275,13 @@ class InsightsProvider extends ChangeNotifier {
   /// Connections as they stand this month.
   ConnectionReport get connections => connectionsAt(history.today);
 
-  /// Connections as they stood when the month of [date] began, without the
-  /// hidden ones.
+  /// Connections as they stood when the month of [date] began.
   ConnectionReport connectionsAt(DateTime date) {
     final h = history;
     final end = monthStart(date);
-    final report = _connections.putIfAbsent(
+    return _connections.putIfAbsent(
       end,
       () => ConnectionAnalyzer.analyze(h, end),
-    );
-    final hidden = store.hiddenPairs;
-    if (hidden.isEmpty) return report;
-    return ConnectionReport(
-      from: report.from,
-      to: report.to,
-      connections:
-          report.connections.where((c) => !hidden.contains(c.pairKey)).toList(),
-      closestDays: report.closestDays,
     );
   }
 
@@ -217,13 +293,6 @@ class InsightsProvider extends ChangeNotifier {
     final shared = _sharedDays ??= ConnectionAnalyzer.sharedDays(h, h.today);
     if (habitId != null) return shared[habitId] ?? 0;
     return shared.values.fold(0, math.max);
-  }
-
-  /// Whether hiding a connection is why some of this month's don't show.
-  bool get hasHiddenConnections {
-    final shown = connections.connections.length;
-    return (_connections[monthStart(history.today)]?.connections.length ?? 0) >
-        shown;
   }
 
   /// Null for a habit that isn't there any more.
@@ -261,9 +330,259 @@ class InsightsProvider extends ChangeNotifier {
     return (_milestone ??= (value: ForecastAnalyzer.milestone(h))).value;
   }
 
-  BounceBack? get bounceBack {
+  /// How each habit comes back after a miss.
+  Map<int, HabitBreaks> get breaks {
     final h = history;
-    return (_bounceBack ??= (value: BounceBackAnalyzer.analyze(h))).value;
+    return _breaks ??= BounceBackAnalyzer.analyze(h);
+  }
+
+  /// Like connections, as it stands this month.
+  DriverReport get driver {
+    final h = history;
+    return _driver ??= DriverAnalyzer.analyze(h, monthStart(h.today));
+  }
+
+  /// Days towards the first driver, counted up to yesterday.
+  int get driverDays {
+    final h = history;
+    return _driverDays ??= DriverAnalyzer.daysSoFar(h, h.today);
+  }
+
+  /// Connections for their own section: the driver's are on its page.
+  List<HabitConnection> get shownConnections {
+    final id = driver.driver?.habitId;
+    return connections.connections
+        .where((c) => c.habitId != id && c.withId != id)
+        .take(maxShownConnections)
+        .toList();
+  }
+
+  /// Up to last Sunday.
+  TrendReport get trends {
+    final h = history;
+    return _trends ??= TrendAnalyzer.analyze(h, week);
+  }
+
+  /// The Monday of this week.
+  DateTime get week => TrendAnalyzer.weekStart(history.today);
+
+  // ─── A weekday that stands out ────────────────────────────
+
+  DayOff? _dayOff;
+
+  /// The day just taken off, while it can be undone.
+  DayOff? get dayOff => _dayOff;
+
+  WeekdayPattern? get weekdayPattern {
+    final h = history;
+    if (_dayOff case final off?) return off.pattern;
+    return (_weekday ??= (value: TrendAnalyzer.weekday(h, monthStart(h.today))))
+        .value;
+  }
+
+  /// From now on. Past days keep the schedule they were planned with.
+  void takeDayOff(WeekdayPattern pattern) {
+    final live = _live(pattern.habitId);
+    final left = pattern.daysLeft;
+    if (live == null || left == null) return;
+    _dayOff = DayOff._(pattern, live.copy());
+    _habitProvider!.updateHabit(
+      live.copy()
+        ..scheduleType = ScheduleType.weekly
+        ..selectedDaysAWeek = [...left],
+    );
+    notifyListeners();
+  }
+
+  void undoDayOff() {
+    final off = _dayOff;
+    if (off == null) return;
+    _dayOff = null;
+    final live = _live(off.pattern.habitId);
+    if (live != null) {
+      _habitProvider!.updateHabit(
+        live.copy()
+          ..scheduleType = off._before.scheduleType
+          ..selectedDaysAWeek = [...off._before.selectedDaysAWeek],
+      );
+    }
+    // back at once, not only after [settleTime]
+    history;
+    _weekday = (value: off.pattern);
+    notifyListeners();
+  }
+
+  /// Leaving Insights.
+  void forgetDayOff() => _dayOff = null;
+
+  Habit? _live(int id) {
+    for (final h in _habitProvider?.habits ?? const <Habit>[]) {
+      if (h.id == id) return h;
+    }
+    return null;
+  }
+
+  // ─── Goal suggestions ─────────────────────────────────────
+
+  /// Answers count for the weekly check-in too.
+  late GoalCheckInActions goalActions;
+
+  /// The open goal suggestion of [habitId], the one the weekly check-in has.
+  GoalCheckInItem? goalFor(int habitId) {
+    final today = history.today;
+    final items =
+        _goalItems ??= {
+          for (final i in GoalSuggestions.items(
+            habits: _habitProvider?.habits ?? const [],
+            days: _daysBox.values,
+            inactiveOnDay: _habitProvider!.inactiveOnPastDay,
+            // the weekly check-in changes these, so they aren't cached
+            blocked: (_) => const {},
+            now: today,
+          ))
+            i.habit.id: i,
+        };
+    final item = items[habitId];
+    if (item == null) return null;
+    final blocked = store.goals.blocked(habitId);
+    return blocked.contains(item.suggestion.direction) ? null : item;
+  }
+
+  void _answered() {
+    // a goal changed, and the habits' own change only counts after [settleTime]
+    _goalItems = null;
+    notifyListeners();
+  }
+
+  // ─── Focus ────────────────────────────────────────────────
+
+  bool get _focusShown => focusEnabled && hasPlus;
+
+  /// The running focus.
+  Focus? get focus {
+    final h = history; // ends one that is over
+    if (!_focusShown) return null;
+    final running = store.focus;
+    // from another device, before its habit
+    return h.habits.containsKey(running?.habitId) ? running : null;
+  }
+
+  FocusNumbers? get focusNumbers {
+    final running = focus;
+    if (running == null) return null;
+    return _focusNumbers ??= FocusAnalyzer.numbers(history, running);
+  }
+
+  /// Newest first.
+  List<FocusResult> get focusResults {
+    history;
+    return _focusShown ? store.focusResults : const [];
+  }
+
+  /// The last result until it was opened.
+  FocusResult? get newResult {
+    final last = focusResults.firstOrNull;
+    return last == null || last.seen ? null : last;
+  }
+
+  // Saves the numbers of a focus that is over, and stops one whose habit is
+  // deleted or paused. One that isn't here at all may still arrive.
+  void _settleFocus(InsightHistory h) {
+    // without the habits it would look deleted
+    if (!focusEnabled || _habitProvider?.isInitialized != true) return;
+    final running = store.focus;
+    if (running == null) return;
+    final habit = _live(running.habitId);
+    if (habit == null) return;
+    if (habit.isDeleted == true || habit.isPaused == true) {
+      store.stopFocus();
+      return;
+    }
+    // the clock was set back
+    if (running.start.isAfter(h.today)) return;
+    if (h.today.isBefore(running.end)) return;
+    store.concludeFocus(
+      FocusResult(
+        habitId: habit.id,
+        name: habit.name,
+        icon: habit.iconPath,
+        reason: running.reason,
+        start: running.start,
+        decidedAt: running.decidedAt,
+        numbers: FocusAnalyzer.numbers(h, running),
+      ),
+    );
+  }
+
+  /// This week's idea, only while there is no focus and no unopened result.
+  FocusSuggestion? get focusSuggestion {
+    if (!_focusShown || focus != null || newResult != null) return null;
+    return FocusAnalyzer.suggest(
+      history: history,
+      week: week,
+      driverId: driver.driver?.habitId,
+      slipping: trends.slipping,
+      directFix: _hasDirectFix,
+      hidden: store.focusHidden,
+    );
+  }
+
+  bool _hasDirectFix(int habitId) {
+    if (goalFor(habitId) != null) return true;
+    // both directions rest only after a goal was changed
+    if (store.goals.blocked(habitId).length == GoalDirection.values.length) {
+      return true;
+    }
+    final day = weekdayPattern;
+    return day != null && day.habitId == habitId && day.daysLeft != null;
+  }
+
+  /// Whether the driver can be picked on its own page.
+  bool get canFocusDriver =>
+      _focusShown &&
+      focus == null &&
+      driver.driver != null &&
+      history.habits[driver.driver!.habitId]?.isPaused != true;
+
+  void startFocus(int habitId, FocusReason reason) {
+    // a result that was never opened stays in the past results
+    if (newResult case final open?) store.markResultSeen(open.key);
+    store.startFocus(habitId, reason);
+    _focusNumbers = null;
+    notifyListeners();
+  }
+
+  void stopFocus() {
+    store.stopFocus();
+    _focusNumbers = null;
+    notifyListeners();
+  }
+
+  void focusNotNow(FocusSuggestion suggestion) {
+    store.focusNotNow(suggestion.habitId, suggestion.reason);
+    notifyListeners();
+  }
+
+  void markResultSeen(FocusResult result) {
+    if (result.seen) return;
+    store.markResultSeen(result.key);
+    notifyListeners();
+  }
+
+  // ─── Reminder after a miss ────────────────────────────────
+
+  bool nudgeOn(int habitId) => store.nudgedHabits.contains(habitId);
+
+  /// Offered where a miss often becomes a longer break. One that is on can
+  /// always be turned off here.
+  bool nudgeOffered(int habitId) =>
+      _focusShown &&
+      ((breaks[habitId]?.comesBackLate ?? false) || nudgeOn(habitId));
+
+  void setNudge(int habitId, bool on) {
+    store.setNudge(habitId, on);
+    _habitProvider?.refreshNudges();
+    notifyListeners();
   }
 
   // ─── Emojis that give nothing away ────────────────────────
@@ -326,6 +645,69 @@ class InsightsProvider extends ChangeNotifier {
 
   static const int _maxShuffled = 5;
 
+  /// Stand in for habits the user doesn't have, on locked screens.
+  static const List<String> fallbackIcons = [
+    '🧘',
+    '📖',
+    '💧',
+    '🚶',
+    '🏋️',
+    '🤸',
+    '🥗',
+    '😴',
+  ];
+
+  /// Three emojis to shuffle on a locked screen: the user's own habits, filled
+  /// up with [fallbackIcons]. The habits in [answers] are what the screen
+  /// hides, so they never come first, which is all that shows with reduced
+  /// motion. [slot] starts neighbours on different ones.
+  List<String> lockedIcons({Set<int> answers = const {}, int slot = 0}) {
+    final told = {
+      for (final id in answers)
+        if (history.habits[id] case final h?) TextIcon.shown(h.iconPath),
+    };
+    final mine = _emojis();
+    final chosen =
+        [
+          ...mine.where((e) => !told.contains(e)),
+          ...mine.where(told.contains),
+        ].take(3).toList();
+    final safe = [
+      ...chosen.where((e) => !told.contains(e)),
+      ...fallbackIcons.where((e) => !mine.contains(e)).take(3 - chosen.length),
+    ];
+    final turn = safe.isEmpty ? 0 : slot % safe.length;
+    return [
+      ...safe.skip(turn),
+      ...safe.take(turn),
+      ...chosen.where(told.contains),
+    ];
+  }
+
+  /// Eight different emojis for locked screens that show several at once:
+  /// the user's own habits, filled up with [fallbackIcons]. The habits in
+  /// [answers] go last.
+  List<String> lockedPool({Set<int> answers = const {}}) {
+    final told = {
+      for (final id in answers)
+        if (history.habits[id] case final h?) TextIcon.shown(h.iconPath),
+    };
+    final mine = _emojis();
+    final own = [
+      ...mine.where((e) => !told.contains(e)),
+      ...mine.where(told.contains),
+    ].take(_poolSize);
+    return {
+      ...own.where((e) => !told.contains(e)),
+      ...fallbackIcons
+          .where((e) => !mine.contains(e))
+          .take(math.max(0, _poolSize - own.length)),
+      ...own.where(told.contains),
+    }.toList();
+  }
+
+  static const int _poolSize = 8;
+
   // ─── News ─────────────────────────────────────────────────
 
   bool get _recapIsNew {
@@ -334,20 +716,19 @@ class InsightsProvider extends ChangeNotifier {
   }
 
   /// Unseen among the ones Insights shows.
-  Iterable<HabitConnection> get _newConnections => connections.connections
-      .take(maxShownConnections)
-      .where((c) => !store.connectionSeen(c.pairKey));
+  Iterable<HabitConnection> get _newConnections =>
+      shownConnections.where((c) => !store.connectionSeen(c.pairKey));
 
   static const int maxShownConnections = 3;
 
   /// How long changes have to stop before the results are dropped.
   static const Duration settleTime = Duration(milliseconds: 400);
 
-  /// The "New" tags on Calendar, for people with Plus: on the recap, and on
-  /// the way into Insights.
+  /// The "New" tags, for people with Plus: [hasNews] on the way into Insights
+  /// from Calendar, [hasNewRecap] on the recap inside it.
   bool get hasNewRecap => hasPlus && _recapIsNew;
   bool get hasNewConnections => hasPlus && _newConnections.isNotEmpty;
-  bool get hasNews => hasNewRecap || hasNewConnections;
+  bool get hasNews => hasNewRecap || hasNewConnections || newResult != null;
 
   /// Works out the news for Home after its first frame, so opening the app
   /// never waits for it.
@@ -366,32 +747,48 @@ class InsightsProvider extends ChangeNotifier {
     final plus = hasPlus;
     if (!plus && !freeCardAllowed) return null;
     if (_recapIsNew) {
-      final news = InsightNews.recap(latestRecap!);
+      final news = RecapNews(latestRecap!);
       if (store.cardAllowed(news.id)) return news;
     }
     if (!plus) return null;
+    if (newResult case final result?) {
+      final news = FocusResultNews(result);
+      if (store.cardAllowed(news.id)) return news;
+    }
+    if (focusSuggestion case final idea?) {
+      final news = FocusNews(idea, week);
+      if (store.focusOffersAllowed(week) && store.cardAllowed(news.id)) {
+        return news;
+      }
+    }
     for (final c in _newConnections) {
-      final news = InsightNews.connection(c);
+      final news = ConnectionNews(c);
       if (store.cardAllowed(news.id)) return news;
     }
     return null;
   }
 
-  void noteCardShown(InsightNews news) => store.noteCardShown(news.id);
+  void noteCardShown(InsightNews news) {
+    store.noteCardShown(news.id);
+    if (news is FocusNews) store.noteFocusOffer(news.week);
+  }
+
+  /// Opened from Home, which is what keeps suggestions coming.
+  void openCard(InsightNews news) {
+    if (news is FocusNews) store.noteFocusOffer(news.week, opened: true);
+    dismissCard(news);
+  }
 
   void dismissCard(InsightNews news) {
     store.closeCard(news.id);
     notifyListeners();
   }
 
-  /// Opening Insights: the current recap and connections are no longer new.
-  void markAllSeen() {
-    final hadNews = _recapIsNew || _newConnections.isNotEmpty;
-    final period = recaps.latest;
-    if (period != null) store.markRecapSeen(period.key);
-    store.markConnectionsSeen(
-      connections.connections.take(maxShownConnections).map((c) => c.pairKey),
-    );
+  /// Opening Insights: its connections are no longer new. The recap stays new
+  /// until it is opened itself ([markRecapSeen]).
+  void markConnectionsSeen() {
+    final hadNews = _newConnections.isNotEmpty;
+    store.markConnectionsSeen(shownConnections.map((c) => c.pairKey));
     if (hadNews) notifyListeners();
   }
 
@@ -406,14 +803,30 @@ class InsightsProvider extends ChangeNotifier {
     store.markConnectionsSeen([connection.pairKey]);
     notifyListeners();
   }
+}
 
-  void hideConnection(HabitConnection connection) {
-    store.hidePair(connection.pairKey);
-    notifyListeners();
+/// Redraws Insights after an answer.
+class _RefreshingActions implements GoalCheckInActions {
+  _RefreshingActions(this._actions, this._insights);
+
+  final GoalSuggestions _actions;
+  final InsightsProvider _insights;
+
+  @override
+  Future<void> apply(GoalCheckInItem item) async {
+    await _actions.apply(item);
+    _insights._answered();
   }
 
-  void showHiddenConnections() {
-    store.showAllPairs();
-    notifyListeners();
+  @override
+  Future<void> notNow(GoalCheckInItem item) async {
+    await _actions.notNow(item);
+    _insights._answered();
+  }
+
+  @override
+  Future<void> undo(GoalCheckInItem item, GoalCardStatus from) async {
+    await _actions.undo(item, from);
+    _insights._answered();
   }
 }

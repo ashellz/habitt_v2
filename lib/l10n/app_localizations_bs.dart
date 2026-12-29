@@ -237,9 +237,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Neka te podsjeti na tvoju naviku';
 
   @override
-  String get glassFeel => 'Stakleni interfejs';
-
-  @override
   String get goodAfternoon => 'Dobar dan';
 
   @override
@@ -1643,9 +1640,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Postaješ zaista dosljedan u ovoj navici. Razmisli o tome da ne činiš obavezno guranje sebe malo više. Želiš li sada ažurirati ovu naviku?';
 
   @override
-  String get getPremium => 'Podrži projekat';
-
-  @override
   String get enjoyAllBenefits => 'Uživajte u svim prednostima aplikacije';
 
   @override
@@ -1868,9 +1862,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get email => 'Email';
 
   @override
-  String get youDontHaveAnEmailYet => 'Još nemaš email';
-
-  @override
   String get yourUsername => 'Tvoje korisničko ime';
 
   @override
@@ -1878,10 +1869,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get getStarted => 'Počni';
-
-  @override
-  String get supportDeveloper =>
-      'Pomozi da aplikacija ostane besplatna i da raste';
 
   @override
   String get autoBackup => 'Automatska sinkronizacija i backup';
@@ -2071,41 +2058,13 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Podrži Habitt tako što ćeš postati supporter ili dati jednokratnu donaciju';
-
-  @override
-  String get paywallCustomScheduling => 'Prilagođeno raspoređivanje navika';
-
-  @override
-  String get paywallPerHabitNotifications => 'Obavijesti po navici';
-
-  @override
-  String get paywallImprovementSuggestions =>
-      'Prijedlozi za poboljšanje navika';
-
-  @override
-  String get paywallCloudBackupSync => 'Sigurnosna kopija i sinkronizacija';
+      'Bez reklama i praćenja. Jednokratna donacija pomaže da Habitt nastavi dalje.';
 
   @override
   String get paywallBestValue => 'Najbolja vrijednost';
 
   @override
-  String get paywallMostPopular => 'Najpopularnije';
-
-  @override
-  String get paywallUpgradeNow => 'Podrži sada';
-
-  @override
-  String get paywallManageSubscription => 'Upravljaj podrškom';
-
-  @override
-  String get paywallCancel => 'Prestani podržavati';
-
-  @override
-  String get paywallDowngrade => 'Smanji podršku';
-
-  @override
-  String get paywallUpgrade => 'Povećaj podršku';
+  String get paywallManageSubscription => 'Upravljaj';
 
   @override
   String get currentPlan => 'Trenutni plan';
@@ -2116,22 +2075,13 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get paywallYearly => 'Godišnji Supporter';
+  String get paywallYearly => 'Godišnje';
 
   @override
-  String get paywallMonthly => 'Mjesečni Supporter';
+  String get paywallMonthly => 'Mjesečno';
 
   @override
-  String get paywallLifetime => 'Doživotni Supporter';
-
-  @override
-  String get paywallSixMonths => 'Polugodišnji Supporter';
-
-  @override
-  String get paywallThreeMonths => 'Tromjesečni Supporter';
-
-  @override
-  String get paywallWeekly => 'Sedmični Supporter';
+  String get paywallLifetime => 'Doživotno';
 
   @override
   String get paywallPerYear => '/ godišnje';
@@ -2140,16 +2090,26 @@ class AppLocalizationsBs extends AppLocalizations {
   String get paywallPerMonth => '/ mjesečno';
 
   @override
-  String get paywallPerSixMonths => '/ svakih 6 mjeseci';
-
-  @override
-  String get paywallPerThreeMonths => '/ svaka 3 mjeseca';
-
-  @override
-  String get paywallPerWeek => '/ sedmično';
-
-  @override
   String get paywallOneTimePurchase => 'Jednokratna kupnja';
+
+  @override
+  String get onboardingNameTitle => 'Kako da te zovemo?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt te njime pozdravlja na početnom ekranu.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Tvoje ime ostaje na tvom uređaju. Mi ga nikad ne vidimo.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from do $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'Otkaži bilo kada';
 
   @override
   String get paywallProductsUnavailable =>
@@ -2247,10 +2207,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Obriši račun';
-
-  @override
-  String get logOutDesc =>
-      'Odjavom će biti onemogućena sigurnosna kopija i sinkronizacija, ali tvoji lokalni podaci ostaju na ovom uređaju.';
 
   @override
   String get deleteAccountDesc =>
@@ -2640,12 +2596,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get optional => 'Opcionalno';
-
-  @override
-  String get becomeASupporter => 'Postani supporter';
-
-  @override
-  String get or => 'ili';
 
   @override
   String get buyMeACoffee => 'Časti me kahvom';
@@ -3503,10 +3453,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get supporterThankYouTitle => 'Hvala ti što podržavaš Habitt';
 
   @override
-  String get supporterThankYouDesc =>
-      'Pomažeš da Habitt nastavi dalje, bez reklama.';
-
-  @override
   String get supportMilestoneText =>
       'Uživaš u svom nizu? Tvoja podrška pokreće Habitt.';
 
@@ -3536,7 +3482,11 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Boje i backup su besplatni za sve. Budi donator kako bi podržao razvoj Habitta.';
+      'Google Drive backup je besplatan za sve. Podržavaoci pomažu da Habitt nastavi dalje.';
+
+  @override
+  String get supportSheetDescApple =>
+      'Google Drive i iCloud sigurnosna kopija su besplatne za sve. Podržavaoci pomažu da Habitt nastavi dalje.';
 
   @override
   String get supportNotNow => 'Ne sada';
@@ -3633,7 +3583,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get whatsNewThemesDesc =>
-      'Učini Habitt svojim s novim bojama naglaska, besplatno za sve.';
+      'Učini Habitt svojim s novim bojama naglaska.';
 
   @override
   String get scheduleReminderTitle => 'Ažurirati podsjetnik?';
@@ -4361,7 +4311,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'Google Drive backup koristi isti račun i bit će isključen. Backup fajlovi na tvom Driveu ostaju.';
+      'I sigurnosna kopija na Google Driveu se isključuje. Datoteke sigurnosnih kopija na Driveu ostaju.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4445,6 +4395,13 @@ class AppLocalizationsBs extends AppLocalizations {
       'Ovaj uređaj je uklonjen iz Habitt Synca';
 
   @override
+  String get habittSyncOfferTitle => 'Uključiti Habitt Sync?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Tvoj račun ima sinhronizirane navike. Uključi Habitt Sync da ih dobiješ na ovom uređaju.';
+
+  @override
   String get habittSyncSwitch => 'Promijeni opciju sinhronizacije';
 
   @override
@@ -4471,10 +4428,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Navike na tvojim drugim Habitt Sync uređajima također će biti zamijenjene. Ako to ne želiš, prvo otkaži i isključi Habitt Sync.';
 
   @override
-  String get habittSyncDeletedToo =>
-      'Ako koristiš Habitt Sync, sve što je tamo sinhronizovano također se briše.';
-
-  @override
   String get soundPickerMore => 'Još zvukova';
 
   @override
@@ -4483,10 +4436,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get habittSyncEnded =>
-      'Habitt Sync je sada dio Habitt Plusa. Ažurirajte Habitt da biste ga nastavili koristiti.';
-
-  @override
-  String get habittSyncUpdate => 'Ažuriraj';
+      'Pauzirano. Sinhronizacija u stvarnom vremenu je sada dio Habitt Plusa.';
 
   @override
   String get supportAskTitle => 'Sviđa ti se Habitt?';
@@ -4501,7 +4451,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsNew => 'Novo';
 
   @override
-  String get insightsPlus => 'Podržavaoci';
+  String get insightsPlus => 'Plus';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4689,12 +4639,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Sakrij vezu';
-
-  @override
-  String get insightsShowHidden => 'Prikaži skrivene';
-
-  @override
   String get insightsYourDays => 'Tvoji dani';
 
   @override
@@ -4719,24 +4663,11 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String insightsBasedOn(String period) {
-    return 'Na osnovu perioda $period';
-  }
-
-  @override
-  String get insightsPastRecaps => 'Prošli pregledi';
-
-  @override
   String get insightsNothingLogged => 'Ništa nije zabilježeno';
 
   @override
   String insightsFirstRecap(String date) {
     return 'Tvoj prvi pregled stiže $date';
-  }
-
-  @override
-  String insightsNextRecap(String date) {
-    return 'Tvoj sljedeći pregled stiže $date';
   }
 
   @override
@@ -4802,37 +4733,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Ako nastaviš kao u posljednjih 8 sedmica';
 
   @override
-  String get insightsAfterMiss => 'Nakon propusta';
-
-  @override
-  String get insightsBackNext =>
-      'slučajeva se vraćaš sljedećeg planiranog dana';
-
-  @override
-  String get insightsMissNext => 'Sljedeći planirani dan';
-
-  @override
-  String get insightsMissTwo => 'Nakon 2 planirana dana';
-
-  @override
-  String get insightsMissLater => 'Nakon 3 ili više';
-
-  @override
-  String insightsSlowest(String habit, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planiranih dana',
-      few:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirana dana',
-      one:
-          'Nakon propusta za $habit, najduže se vraćaš: oko $count planirani dan',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get insightsWholePicture => 'Pogledaj cijelu sliku';
 
   @override
@@ -4848,30 +4748,39 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText => 'Pogledaj koje tvoje navike idu zajedno.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Pogledaj šta ide uz $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Prikazuje koje navike obično radiš istim danima, kad bude dovoljno za poređenje.';
+  String get insightsUnlock => 'Otključaj';
 
   @override
-  String get insightsFullRecaps => 'Puni pregledi';
+  String get insightsUnlockPlus => 'Otključaj uz Plus';
 
   @override
-  String get insightsFullRecapsText =>
-      'Navika mjeseca, najduži streak i šta se promijenilo, svakog mjeseca i godine.';
+  String get insightsLockedSubtitle =>
+      'Šta stoji iza ovih brojeva, iz tvojih navika';
 
   @override
-  String get insightsForecastText =>
-      'Kuda ide tvoj mjesec i koliko brzo se vraćaš nakon propusta.';
+  String get insightsLockedRecaps => 'Potpuni pregledi, mjesec i godina';
 
   @override
-  String get insightsUnlock => 'Podrži';
+  String get insightsLockedMonthSubtitle =>
+      'Navike iza tvog mjeseca, ne samo ukupan broj';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Navike iza tvoje godine, ne samo ukupan broj';
+
+  @override
+  String get insightsLockedChanges => 'Šta je poraslo ili palo';
+
+  @override
+  String get insightsLockedTogether => 'Navike koje idu zajedno';
+
+  @override
+  String get insightsLockedValue => 'Skriveno dok ne otključaš Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4904,9 +4813,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get insightsSeeAll => 'Vidi sve';
 
   @override
-  String get insightsHideText => 'Možeš je ponovo prikazati u Uvidima.';
-
-  @override
   String insightsSoFar(String period) {
     return '$period do sada';
   }
@@ -4930,18 +4836,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit može stići do toga $date';
   }
-
-  @override
-  String get insightsBestText => 'Ona koju si najbolje održao';
-
-  @override
-  String get insightsMostDoneText => 'Ona koju si najčešće završio';
-
-  @override
-  String get insightsStreakText => 'Tvoj najbolji niz i navika iza njega';
-
-  @override
-  String get insightsChangedText => 'Navike koje su porasle ili pale';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5179,5 +5073,670 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String logOfTarget(String target) {
     return 'od $target';
+  }
+
+  @override
+  String get plusUpgradeTo => 'Pređi na';
+
+  @override
+  String get plusTagline => 'Gradi jače navike uz više kontrole';
+
+  @override
+  String get plusOnboardingDesc => 'Habitt je besplatan. Plus ti daje više:';
+
+  @override
+  String get plusSyncEndedDesc =>
+      'Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, a sinhronizovani podaci se čuvaju najmanje 30 dana.';
+
+  @override
+  String get plusBenefitSync => 'Sinhronizacija na svim uređajima';
+
+  @override
+  String get plusBenefitInsights => 'Napredna statistika i uvidi';
+
+  @override
+  String get plusBenefitThemes => 'Sve teme';
+
+  @override
+  String get plusBenefitSounds => 'Svi zvukovi podsjetnika';
+
+  @override
+  String plusSave(int percent) {
+    return 'Uštedi $percent%';
+  }
+
+  @override
+  String plusTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana besplatno',
+      few: '$days dana besplatno',
+      one: '$days dan besplatno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plusTermsTrialYearly(String trial, String price) {
+    return '$trial, zatim $price godišnje. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsTrialMonthly(String trial, String price) {
+    return '$trial, zatim $price mjesečno. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsYearly(String price) {
+    return '$price godišnje. Otkaži bilo kada.';
+  }
+
+  @override
+  String plusTermsMonthly(String price) {
+    return '$price mjesečno. Otkaži bilo kada.';
+  }
+
+  @override
+  String get plusTermsLifetime => 'Plati jednom, koristi zauvijek.';
+
+  @override
+  String get plusTry => 'Isprobaj besplatno';
+
+  @override
+  String get plusSubscribe => 'Pretplati se';
+
+  @override
+  String get plusBuy => 'Kupi';
+
+  @override
+  String get plusLogIn => 'Već imaš pretplatu? Prijavi se';
+
+  @override
+  String get plusNotFound => 'Nije pronađena kupovina Habitt Plusa.';
+
+  @override
+  String get plusFailed => 'Nije uspjelo. Pokušaj ponovo.';
+
+  @override
+  String get plusPending =>
+      'Tvoja uplata se još obrađuje. Plus se otključava čim prođe.';
+
+  @override
+  String get plusWelcome => 'Dobro došao u Habitt Plus';
+
+  @override
+  String get plusGet => 'Uzmi Habitt Plus';
+
+  @override
+  String get plusCardDesc => 'Uživaj u svim prednostima aplikacije';
+
+  @override
+  String get plusActiveDesc => 'Sve je otključano. Hvala ti!';
+
+  @override
+  String plusEndsOn(String date) {
+    return 'Ističe $date';
+  }
+
+  @override
+  String get plusThanksDesc =>
+      'Tvoja podrška sada uključuje Habitt Plus: sinhronizaciju u stvarnom vremenu, naprednu statistiku, sve teme i sve zvukove podsjetnika.';
+
+  @override
+  String get plusOnPhone =>
+      'Pretplati se u Habittu na svom iPhoneu ili Android telefonu s istim nalogom i sinhronizacija se nastavlja ovdje.';
+
+  @override
+  String get plusNeeded => 'Potreban je Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'Sinhronizacija u stvarnom vremenu košta, pa je sada dio Habitt Plusa. Tvoje navike ostaju na ovom uređaju, ali se sinhronizovani podaci brišu s naših servera $date';
+  }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'Sinhronizacija u stvarnom vremenu košta, pa postaje dio Habitt Plusa $date Do tada radi kao i dosad. Tvoje navike uvijek ostaju na ovom uređaju.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Besplatno do $date';
+  }
+
+  @override
+  String get plusDevicesTitle => 'Plus na svim uređajima';
+
+  @override
+  String get plusDevicesDesc => 'Prijavite se istim računom na svakom od njih.';
+
+  @override
+  String get plusNotFoundAccount =>
+      'Na ovom računu nema Habitt Plusa. Prijavite se ovim računom na telefonu na kojem ste ga kupili.';
+
+  @override
+  String get createAccount => 'Napravi račun';
+
+  @override
+  String get logOutKeeps =>
+      'Tvoje navike, ime i fotografija ostaju na ovom uređaju.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync prestaje na ovom uređaju. Da ga ponovo uključiš ovdje, trebaš drugi povezani uređaj ili kod za oporavak.';
+
+  @override
+  String get logOutStopsDrive =>
+      'I sigurnosna kopija na Google Driveu prestaje. Sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Habitt Plus se isključuje na ovom uređaju. Prijavi se ponovo ili vrati kupovinu da ga ponovo dobiješ.';
+
+  @override
+  String get iCloudStillOnTitle => 'iCloud sinhronizacija je još uključena';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud ne koristi tvoj Habitt račun, pa se tvoje navike, ime i fotografija i dalje sinhroniziraju između Apple uređaja. Isključiti je i na ovom uređaju? Tvoje navike i sigurnosne kopije na iCloudu ostaju.';
+
+  @override
+  String get keepOn => 'Ostavi';
+
+  @override
+  String get turnOff => 'Isključi';
+
+  @override
+  String get nowLoggedInTitle => 'Sada si prijavljen';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive je povezan, a na Habitt si prijavljen kao $email. Za odjavu otvori svoj profil.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Ostaješ prijavljen.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'Sigurnosno kopiranje na Google Drive prestaje na ovom uređaju. Tvoje navike ovdje i sigurnosne kopije na Driveu ostaju.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'iCloud sinhronizacija prestaje na ovom uređaju. Tvoje navike ovdje i sigurnosne kopije na iCloudu ostaju.';
+
+  @override
+  String get disconnect => 'Odspoji';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Povezano s $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt više ne može pristupiti tvom Google Driveu. Poveži ga ponovo za sigurnosno kopiranje.';
+
+  @override
+  String get photoUnreadable =>
+      'Ova fotografija se ne može koristiti. Pokušaj drugu.';
+
+  @override
+  String get missNudgeYesterday =>
+      'Jučer si propustio/la. Danas je dobar dan za povratak.';
+
+  @override
+  String get missNudgeLastTime =>
+      'Prošli put si propustio/la. Danas je dobar dan za povratak.';
+
+  @override
+  String get missNudgeYesterdayOwn =>
+      'Jučer si propustio/la. Danas još ima vremena.';
+
+  @override
+  String get missNudgeLastTimeOwn =>
+      'Prošli put si propustio/la. Danas još ima vremena.';
+
+  @override
+  String get missNudgeTitle => 'Podsjeti me nakon propusta';
+
+  @override
+  String missNudgeBreaks(int long, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total pauza',
+      one: '$total pauze',
+    );
+    return '$long od $_temp0 trajalo je 3 dana ili duže';
+  }
+
+  @override
+  String get missNudgeSettingDesc =>
+      'Na sljedeći planirani dan, za navike kod kojih je uključeno u Uvidima';
+
+  @override
+  String get focusThisWeek => 'Ove sedmice';
+
+  @override
+  String get focusYours => 'Tvoj fokus';
+
+  @override
+  String focusOn(String habit) {
+    return 'Fokus na: $habit';
+  }
+
+  @override
+  String focusReasonDriver(int done, int total) {
+    return 'Ide uz tvoje bolje dane i još ima prostora za rast: završeno $done od zadnjih $total dana.';
+  }
+
+  @override
+  String focusReasonSlipping(int done, int total) {
+    return 'Završeno $done od zadnjih $total dana, rjeđe nego u 4 sedmice prije.';
+  }
+
+  @override
+  String get focusStart => 'Počni';
+
+  @override
+  String get focusStop => 'Prekini';
+
+  @override
+  String focusDayOf(int day, int total) {
+    return 'Dan $day od $total';
+  }
+
+  @override
+  String get focusDayDone => 'Završeno';
+
+  @override
+  String get focusDayPartly => 'Djelimično';
+
+  @override
+  String get focusDayMissed => 'Propušteno';
+
+  @override
+  String get focusDaysDone => 'Završeni dani';
+
+  @override
+  String focusCountOf(int done, int total) {
+    return '$done od $total';
+  }
+
+  @override
+  String focusBeforeDays(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prije: $countString dana sedmično',
+      one: 'Prije: 1 dan sedmično',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String focusBeforePercent(int percent) {
+    return 'Prije: $percent%';
+  }
+
+  @override
+  String get focusEverythingElse => 'Sve ostalo';
+
+  @override
+  String focusResultComes(String date) {
+    return 'Tvoj rezultat stiže $date.';
+  }
+
+  @override
+  String get focusCalmTitle => 'Ove sedmice ništa ne traži pažnju';
+
+  @override
+  String get focusCalmText => 'Tvoje navike su stabilne. Samo nastavi ovako.';
+
+  @override
+  String get focusFirstTitle => 'Tvoja prva ideja uskoro stiže';
+
+  @override
+  String get focusFirstText =>
+      'Habitt prvo treba vidjeti kako tvoje sedmice obično izgledaju.';
+
+  @override
+  String get trendsGoingWell => 'Ide dobro';
+
+  @override
+  String get trendsSlipping => 'Popušta';
+
+  @override
+  String get trendsNothingSlips => 'Trenutno ništa ne popušta';
+
+  @override
+  String get trendsLastWeeks => 'Zadnje 4 sedmice';
+
+  @override
+  String trendsUpFrom(int percent) {
+    return 'Rast sa $percent% u 4 sedmice prije';
+  }
+
+  @override
+  String trendsDownFrom(int percent) {
+    return 'Pad sa $percent% u 4 sedmice prije';
+  }
+
+  @override
+  String trendsOnDays(int done, int total) {
+    return '$done od $total dana';
+  }
+
+  @override
+  String get trendsWaitTitle => 'Poređenje tvojih sedmica';
+
+  @override
+  String get trendsWaitText =>
+      'Tvoje zadnje 4 sedmice porede se sa 4 prije njih.';
+
+  @override
+  String get trendsFewTitle => 'Premalo dana za poređenje';
+
+  @override
+  String get trendsFewText =>
+      'Tvoje sedmice se ponovo porede kad zabilježiš nešto u oko 10 dana.';
+
+  @override
+  String goalTooMuch(String goal) {
+    return 'Je li $goal trenutno previše?';
+  }
+
+  @override
+  String goalStopNear(String value) {
+    return 'Obično staneš oko $value.';
+  }
+
+  @override
+  String goalTooLittle(String goal) {
+    return 'Može i više od $goal?';
+  }
+
+  @override
+  String goalGetTo(String value) {
+    return 'Obično stigneš do $value.';
+  }
+
+  @override
+  String weekdayTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Tvoji ponedjeljci',
+      'tue': 'Tvoji utorci',
+      'wed': 'Tvoje srijede',
+      'thu': 'Tvoji četvrci',
+      'fri': 'Tvoji petci',
+      'sat': 'Tvoje subote',
+      'other': 'Tvoje nedjelje',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaySentence(String percent, String others, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'ponedjeljaka',
+      'tue': 'utoraka',
+      'wed': 'srijeda',
+      'thu': 'četvrtaka',
+      'fri': 'petaka',
+      'sat': 'subota',
+      'other': 'nedjelja',
+    });
+    return 'Završeno $percent $_temp0 i $others ostalih dana.';
+  }
+
+  @override
+  String weekdaySince(String month) {
+    return 'Od: $month';
+  }
+
+  @override
+  String weekdayOff(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Bez ponedjeljka',
+      'tue': 'Bez utorka',
+      'wed': 'Bez srijede',
+      'thu': 'Bez četvrtka',
+      'fri': 'Bez petka',
+      'sat': 'Bez subote',
+      'other': 'Bez nedjelje',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Izostaviti ponedjeljke?',
+      'tue': 'Izostaviti utorke?',
+      'wed': 'Izostaviti srijede?',
+      'thu': 'Izostaviti četvrtke?',
+      'fri': 'Izostaviti petke?',
+      'sat': 'Izostaviti subote?',
+      'other': 'Izostaviti nedjelje?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffText(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$habit će se od sada planirati $count dana sedmično.',
+      one: '$habit će se od sada planirati $count dan sedmično.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Ponedjeljci su sada slobodni',
+      'tue': 'Utorci su sada slobodni',
+      'wed': 'Srijede su sada slobodne',
+      'thu': 'Četvrci su sada slobodni',
+      'fri': 'Petci su sada slobodni',
+      'sat': 'Subote su sada slobodne',
+      'other': 'Nedjelje su sada slobodne',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdaysYours => 'Tvoji dani u sedmici';
+
+  @override
+  String get driverTitle => 'Uz tvoje bolje dane';
+
+  @override
+  String driverGoesWith(String habit) {
+    return '$habit ide uz bolje dane';
+  }
+
+  @override
+  String driverElseWith(String habit) {
+    return 'Sve ostalo, uz $habit';
+  }
+
+  @override
+  String get driverElseWithout => 'Sve ostalo, bez';
+
+  @override
+  String get driverTwice =>
+      'U dane s tom navikom završiš otprilike dvostruko više svega ostalog.';
+
+  @override
+  String driverMore(String percent, String others) {
+    return 'U dane s tom navikom završiš $percent svega ostalog, a $others u dane bez nje.';
+  }
+
+  @override
+  String get driverWithout => 'Bez';
+
+  @override
+  String get driverHabits => 'Navika po navika';
+
+  @override
+  String driverHabitsCaption(String habit) {
+    return 'Uz $habit i bez';
+  }
+
+  @override
+  String get driverFocus => 'Postavi kao fokus';
+
+  @override
+  String get driverWaitTitle => 'Tražimo šta ide zajedno';
+
+  @override
+  String get driverWaitText =>
+      'Za ovo treba najmanje 15 dana s navikom i 15 bez nje. Nema svako naviku koja se izdvaja.';
+
+  @override
+  String driverWaitDays(int count, int total) {
+    return '$count od najmanje $total dana';
+  }
+
+  @override
+  String get insightsRecaps => 'Pregledi';
+
+  @override
+  String get focusUp => 'Tvoje dvije sedmice su prošle';
+
+  @override
+  String focusSeeResult(String habit) {
+    return 'Pogledaj šta se promijenilo: $habit';
+  }
+
+  @override
+  String get focusIdea => 'Jedna ideja za ovu sedmicu';
+
+  @override
+  String get focusResultTitle => 'Tvoje dvije sedmice';
+
+  @override
+  String focusBothUp(String habit) {
+    return '$habit: češće, kao i ostalo';
+  }
+
+  @override
+  String focusHabitUp(String habit) {
+    return '$habit: češće nego prije';
+  }
+
+  @override
+  String focusHabitUpRestDown(String habit) {
+    return '$habit: češće, ostalo rjeđe';
+  }
+
+  @override
+  String focusRestUp(String habit) {
+    return '$habit: isto, ostalo češće';
+  }
+
+  @override
+  String focusRestDown(String habit) {
+    return '$habit: isto, ostalo rjeđe';
+  }
+
+  @override
+  String focusHabitDown(String habit) {
+    return '$habit: rjeđe nego prije';
+  }
+
+  @override
+  String get focusSame => 'Otprilike isto kao prije';
+
+  @override
+  String get focusSameText =>
+      'I to je dobro znati. Možda ti sada više odgovara nešto drugo.';
+
+  @override
+  String focusNoCompare(String habit) {
+    return '$habit, dvije sedmice kasnije';
+  }
+
+  @override
+  String get focusFew => 'Premalo dana za poređenje';
+
+  @override
+  String focusFewText(int logged) {
+    return 'Zabilježeno je nešto $logged od 14 dana.';
+  }
+
+  @override
+  String focusDaysAWeek(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dana sedmično',
+      one: 'dan sedmično',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusCompleted => 'završeno';
+
+  @override
+  String get focusYourDays => 'Tvojih 14 dana';
+
+  @override
+  String focusDoneOn(int done, int total) {
+    return 'Završeno $done od $total dana';
+  }
+
+  @override
+  String get focusGreat => 'Odlično';
+
+  @override
+  String get focusGotIt => 'U redu';
+
+  @override
+  String get focusCompared => 'U poređenju sa 4 sedmice prije.';
+
+  @override
+  String get focusComparedOther =>
+      'U poređenju sa 4 sedmice prije. U ove dvije sedmice su se mogle promijeniti i druge stvari.';
+
+  @override
+  String get focusPast => 'Prošli rezultati';
+
+  @override
+  String get recapAddsUp => 'Ukupno';
+
+  @override
+  String recapCountIn(String amount, String period) {
+    return '$amount ($period)';
+  }
+
+  @override
+  String recapStillGoing(String habit) {
+    return '$habit, još traje';
+  }
+
+  @override
+  String get lockedFocus => 'Jedna stvar za rad svake sedmice';
+
+  @override
+  String get lockedTrends => 'Šta ide dobro, a šta popušta';
+
+  @override
+  String focusBeforeValue(String value) {
+    return 'Prije: $value';
   }
 }

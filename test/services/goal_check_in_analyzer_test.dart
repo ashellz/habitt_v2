@@ -6,17 +6,23 @@ import 'package:habitt/services/goal_check_in_analyzer.dart';
 import '../fixtures/goal_history_factory.dart';
 import '../fixtures/habit_factory.dart';
 
-GoalSuggestion? _duration(List<GoalDayRecord> days, int goalMinutes,
-        {Set<GoalDirection> blocked = const {}}) =>
-    GoalCheckInAnalyzer.analyze(
-      currentGoal: goalMinutes * 60,
-      isDuration: true,
-      days: days,
-      blocked: blocked,
-    );
+GoalSuggestion? _duration(
+  List<GoalDayRecord> days,
+  int goalMinutes, {
+  Set<GoalDirection> blocked = const {},
+}) => GoalCheckInAnalyzer.analyze(
+  currentGoal: goalMinutes * 60,
+  isDuration: true,
+  days: days,
+  blocked: blocked,
+);
 
 GoalSuggestion? _amount(List<GoalDayRecord> days, int goal) =>
-    GoalCheckInAnalyzer.analyze(currentGoal: goal, isDuration: false, days: days);
+    GoalCheckInAnalyzer.analyze(
+      currentGoal: goal,
+      isDuration: false,
+      days: days,
+    );
 
 void main() {
   group('lower', () {
@@ -31,10 +37,8 @@ void main() {
       expect(s.suggestedValue, 20 * 60);
       expect(s.daysMet, 2);
       expect(s.daysUsed, 14);
-      expect(s.marks.length, 14);
-      expect(s.marks[2], GoalDayMark.missed);
-      expect(s.marks[3], GoalDayMark.met);
-      expect(s.marks[0], GoalDayMark.partial);
+      expect(s.values.length, 14);
+      expect(s.values.take(4), [18 * 60, 22 * 60, 0, 30 * 60]);
     });
 
     test('repeated lighter days trigger lower even with a fair hit rate', () {
@@ -56,10 +60,22 @@ void main() {
 
   group('raise', () {
     test('regularly goes past the goal: raise to the median', () {
-      final days = goalHistory(
-        [8, 7, 9, 6, 8, 8, 7, 9, 8, 6, 8, 9, 7, 8],
-        goal: 6,
-      );
+      final days = goalHistory([
+        8,
+        7,
+        9,
+        6,
+        8,
+        8,
+        7,
+        9,
+        8,
+        6,
+        8,
+        9,
+        7,
+        8,
+      ], goal: 6);
       final s = _amount(days, 6)!;
       expect(s.direction, GoalDirection.raise);
       expect(s.suggestedValue, 8);
@@ -69,10 +85,22 @@ void main() {
     test('a fully missed day does not block the raise', () {
       // one day with nothing logged: the below-goal days are all zeros, which
       // is all-or-nothing, but that only rules out lowering
-      final days = goalHistory(
-        [30, 32, 28, 30, 35, 30, 25, 30, 0, 31, 30, 28, 30, 33],
-        goal: 20,
-      );
+      final days = goalHistory([
+        30,
+        32,
+        28,
+        30,
+        35,
+        30,
+        25,
+        30,
+        0,
+        31,
+        30,
+        28,
+        30,
+        33,
+      ], goal: 20);
       expect(GoalCheckInAnalyzer.isAllOrNothing(days), isTrue);
       final s = _amount(days, 20)!;
       expect(s.direction, GoalDirection.raise);
@@ -119,10 +147,22 @@ void main() {
     });
 
     test('one bad week after a good one: the recent week must agree', () {
-      final days = goalHistory(
-        [2, 3, 2, 3, 2, 3, 2, 10, 10, 10, 10, 10, 10, 4],
-        goal: 10,
-      );
+      final days = goalHistory([
+        2,
+        3,
+        2,
+        3,
+        2,
+        3,
+        2,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        4,
+      ], goal: 10);
       expect(_amount(days, 10), isNull);
     });
   });
@@ -139,7 +179,10 @@ void main() {
     });
 
     test('long durations use 15 min steps', () {
-      expect(GoalSteps.roundDown(2 * 3600 + 20 * 60, isDuration: true), 2 * 3600 + 15 * 60);
+      expect(
+        GoalSteps.roundDown(2 * 3600 + 20 * 60, isDuration: true),
+        2 * 3600 + 15 * 60,
+      );
     });
   });
 
@@ -147,9 +190,10 @@ void main() {
     test('reads the 14 days before today from day snapshots', () {
       final today = DateTime(2026, 11, 25);
       Day day(int daysAgo, int done, {int dayGoal = 0}) {
-        final h = buildTestHabit(amount: 30, amountCompleted: done)
-          ..dayGoal = dayGoal
-          ..completed = done >= (dayGoal > 0 ? dayGoal : 30);
+        final h =
+            buildTestHabit(amount: 30, amountCompleted: done)
+              ..dayGoal = dayGoal
+              ..completed = done >= (dayGoal > 0 ? dayGoal : 30);
         return Day(
           date: today.subtract(Duration(days: daysAgo)),
           habits: [h],
@@ -181,7 +225,10 @@ void main() {
 
   test('supports only required amount and duration habits', () {
     expect(GoalCheckInAnalyzer.supports(buildTestHabit()), isTrue);
-    expect(GoalCheckInAnalyzer.supports(buildTestHabit(optional: true)), isFalse);
+    expect(
+      GoalCheckInAnalyzer.supports(buildTestHabit(optional: true)),
+      isFalse,
+    );
     expect(
       GoalCheckInAnalyzer.supports(
         buildTestHabit(trackingType: HabitTrackingType.timeOfDay),

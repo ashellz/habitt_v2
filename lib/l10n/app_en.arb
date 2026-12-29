@@ -74,7 +74,6 @@
   "fri": "Fri",
   "from": "From",
   "getRemindedAboutYourHabit": "Get reminded about your habit",
-  "glassFeel": "Glass Feel",
   "goodAfternoon": "Good afternoon",
   "goodEvening": "Good evening",
   "goodMorning": "Good morning",
@@ -654,7 +653,6 @@
       "toValue": {}
     }
   },
-  "getPremium": "Support the project",
   "enjoyAllBenefits": "Enjoy all the benefits of the app",
   "rateUs": "Rate us",
   "reportBug": "Report a bug",
@@ -662,6 +660,9 @@
   "termsOfService": "Terms of Service",
   "privacyPolicy": "Privacy Policy",
   "logOut": "Log out",
+  "@logOut": {
+    "description": "Button label, half width: one word, at most 12 characters"
+  },
   "backupAndSync": "Backup & Sync",
   "lastSynced": "Last synced: {lastSynced}",
   "changeHabitTimesInPeriodWarning": "Changing the amount of times habit appears in a {period} will clear selected days",
@@ -725,11 +726,9 @@
   "uploadPhoto": "Upload photo",
   "profileDetails": "Profile details",
   "email": "Email",
-  "youDontHaveAnEmailYet": "You don't have an email yet",
   "yourUsername": "Your username",
   "youreDoingGreat": "You're doing really great!",
   "getStarted": "Get started",
-  "supportDeveloper": "Help keep the app free and growing",
   "autoBackup": "Auto sync and backup",
   "backUpNow": "Back up now",
   "restoreFromBackup": "Restore from backup",
@@ -804,18 +803,9 @@
   "discardOldBackupDesc": "Your old encrypted backup will be permanently deleted from Google Drive and replaced with a fresh one. Your current local data is safe.",
   "discardOldBackupConfirm": "Discard",
   "paywallUpgradeTo": "Support the project",
-  "paywallSupportUs": "Support Habitt by becoming a supporter or making a one-time donation",
-  "paywallCustomScheduling": "Custom habit scheduling",
-  "paywallPerHabitNotifications": "Per habit notifications",
-  "paywallImprovementSuggestions": "Habit improvement suggestions",
-  "paywallCloudBackupSync": "Cloud backup and sync",
+  "paywallSupportUs": "No ads and no tracking. A one-time donation helps keep Habitt going.",
   "paywallBestValue": "Best value",
-  "paywallMostPopular": "Most popular",
-  "paywallUpgradeNow": "Support Now",
-  "paywallManageSubscription": "Manage Support",
-  "paywallCancel": "Stop Supporting",
-  "paywallDowngrade": "Support Less",
-  "paywallUpgrade": "Increase Support",
+  "paywallManageSubscription": "Manage",
   "currentPlan": "Current plan",
   "renewsOn": "Renews {date}",
   "@renewsOn": {
@@ -825,18 +815,31 @@
       }
     }
   },
-  "paywallYearly": "Yearly Supporter",
-  "paywallMonthly": "Monthly Supporter",
-  "paywallLifetime": "Lifetime Supporter",
-  "paywallSixMonths": "6-Month Supporter",
-  "paywallThreeMonths": "3-Month Supporter",
-  "paywallWeekly": "Weekly Supporter",
+  "paywallYearly": "Yearly",
+  "paywallMonthly": "Monthly",
+  "paywallLifetime": "Lifetime",
   "paywallPerYear": "/ year",
   "paywallPerMonth": "/ month",
-  "paywallPerSixMonths": "/ 6 months",
-  "paywallPerThreeMonths": "/ 3 months",
-  "paywallPerWeek": "/ week",
   "paywallOneTimePurchase": "One-time purchase",
+  "onboardingNameTitle": "What should we call you?",
+  "onboardingNameSubtitle": "Habitt greets you with it on your home screen.",
+  "onboardingNamePrivacy": "Your name stays on your device. We never see it.",
+  "insightsRange": "{from} to {to}",
+  "@insightsRange": {
+    "description": "A span of months, e.g. 'June to November'",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "plusMonthlyDesc": "Cancel anytime",
+  "@plusMonthlyDesc": {
+    "description": "Short line under the price on the monthly plan card, next to the lifetime card's 'One-time purchase'"
+  },
   "paywallProductsUnavailable": "Couldn't load plans. Please try again later.",
   "paywallRestorePurchases": "Restore purchases",
   "premadeSectionWellnessSelfCare": "Wellness / Self-care",
@@ -868,7 +871,6 @@
   "overrideCurrentConfigKeepCurrent": "Keep current",
   "apply": "Apply",
   "deleteAccount": "Delete account",
-  "logOutDesc": "Logging out will disable backup and sync, but your local data will remain on this device.",
   "deleteAccountDesc": "Deletes your account from our servers. Encrypted backups in your Google Drive's habitt_backups folder will remain — delete them manually if needed.",
   "accountDeletedSuccessfully": "Account deleted successfully",
   "accountDeletionFailed": "Account deletion failed: {errorMessage}",
@@ -1027,8 +1029,6 @@
   "notificationSoundAppDefault": "App Default",
   "notificationSoundSystemDefault": "System Default",
   "optional": "Optional",
-  "becomeASupporter": "Become a supporter",
-  "or": "or",
   "buyMeACoffee": "Buy me a coffee",
   "makeOneTimeDonationOfAnyAmount": "Make a one-time donation of any amount",
   "donate": "Donate",
@@ -1296,7 +1296,6 @@
   "supportAlreadyDonated": "I already donated",
   "supportBannerDismiss": "Dismiss",
   "supporterThankYouTitle": "Thank you for supporting Habitt",
-  "supporterThankYouDesc": "You help keep Habitt going, without ads.",
   "supportMilestoneText": "Enjoying your streak? Your support keeps Habitt going.",
   "themeSettingTitle": "Theme",
   "themeNameHabitt": "Habitt",
@@ -1306,7 +1305,8 @@
   "themeNameViolet": "Violet",
   "themeNameOrchid": "Orchid",
   "supportSheetTitle": "Support Habitt",
-  "supportSheetDesc": "Themes and cloud backup are free for everyone. Supporters help keep Habitt going.",
+  "supportSheetDesc": "Google Drive backup is free for everyone. Supporters help keep Habitt going.",
+  "supportSheetDescApple": "Google Drive and iCloud backup are free for everyone. Supporters help keep Habitt going.",
   "supportNotNow": "Not now",
   "supportHabittRow": "Support Habitt",
   "notificationsOffInSystemTitle": "Notifications are turned off",
@@ -1371,7 +1371,7 @@
   "whatsNewStrengthTitle": "Strength over time",
   "whatsNewStrengthDesc": "Watch each habit grow stronger with a chart right in its details.",
   "whatsNewThemesTitle": "New theme colors",
-  "whatsNewThemesDesc": "Make Habitt yours with new accent colors, free for everyone.",
+  "whatsNewThemesDesc": "Make Habitt yours with new accent colors.",
   "scheduleReminderTitle": "Update your reminder?",
   "scheduleReminderDescReplace": "Your current reminders will be replaced by a single reminder at the time you choose.",
   "scheduleReminderDescAdd": "Pick when you want to be reminded about this habit.",
@@ -1870,7 +1870,7 @@
   "habittSyncDisconnect": "Disconnect Habitt Sync",
   "habittSyncDisconnectDesc": "Habits on this device stay. To turn it on again here, you need another linked device or your Recovery Code.",
   "habittSyncDeleteDesc": "Deletes your account and everything synced from our servers for good. Habits on this device stay.",
-  "habittSyncDeleteDescDrive": "Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.",
+  "habittSyncDeleteDescDrive": "Google Drive backup gets disconnected too. The backup files in your Drive stay.",
   "habittSyncSignInAgain": "You'll be asked to sign in once more to confirm.",
   "@habittSyncTitle": {
     "description": "Name of the sync feature, keep as is"
@@ -2141,6 +2141,8 @@
   "habittSyncRemoveTitle": "Remove {device}?",
   "habittSyncRemoveDesc": "It stops syncing. The habits on it stay.",
   "habittSyncRemovedNotice": "This device was removed from Habitt Sync",
+  "habittSyncOfferTitle": "Turn on Habitt Sync?",
+  "habittSyncOfferDesc": "Your account has synced habits. Turn on Habitt Sync to get them on this device.",
   "habittSyncSwitch": "Switch sync option",
   "habittSyncSwitchDesc": "Only one can be on. Habitt Sync turns off on this device when you connect another one.",
   "habittSyncSwitchTitle": "Switch to Habitt Sync?",
@@ -2228,25 +2230,17 @@
     "description": "Title of a list of backup files the app saved by itself"
   },
   "habittSyncImportReplaces": "The habits on your other Habitt Sync devices get replaced too. If you don't want that, cancel and disconnect Habitt Sync first.",
-  "habittSyncDeletedToo": "If you use Habitt Sync, everything synced there is deleted too.",
   "@habittSyncImportReplaces": {
     "description": "Warning before importing a backup file"
   },
-  "@habittSyncDeletedToo": {
-    "description": "Warning before deleting the account used for Google Drive backup"
-  },
   "soundPickerMore": "More sounds",
   "soundPickerHint": "Tap a sound to select and hear it. Tap again to replay.",
-  "habittSyncEnded": "Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.",
-  "habittSyncUpdate": "Update",
-  "@habittSyncUpdate": {
-    "description": "Button label (opens the store page), keep it to one short verb"
-  },
+  "habittSyncEnded": "Paused. Real-time sync is now part of Habitt Plus.",
   "supportAskTitle": "Enjoying Habitt?",
   "insightsTitle": "Insights",
   "insightsHubText": "Connections, forecast and past recaps",
   "insightsNew": "New",
-  "insightsPlus": "Supporters",
+  "insightsPlus": "Plus",
   "insightsRecapTitle": "Your {period} recap",
   "insightsRecapShort": "{period} recap",
   "insightsMonthlyRecap": "Monthly recap",
@@ -2284,19 +2278,14 @@
   "insightsMonthByMonth": "Month by month",
   "insightsOtherWay": "The other way round",
   "insightsConnectionNote": "This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).",
-  "insightsHide": "Hide connection",
-  "insightsShowHidden": "Show hidden",
   "insightsYourDays": "Your days",
   "insightsYourYear": "Your year",
   "insightsLoggedDays": "You logged something on {logged} of {total} days",
   "insightsUnusedMonths": "Nothing logged in {months}, so it isn't counted against you",
   "insightsQuietTitle": "A quiet month",
   "insightsQuietText": "You logged {logged} of {total} days. That's too few to compare, so here's just what you did.",
-  "insightsBasedOn": "Based on {period}",
-  "insightsPastRecaps": "Past recaps",
   "insightsNothingLogged": "Nothing logged",
   "insightsFirstRecap": "Your first recap comes on {date}",
-  "insightsNextRecap": "Your next recap comes on {date}",
   "insightsFirstRecapText": "It sums up {period}: your habit of the month, longest streak, perfect days and more.",
   "insightsNoRecap": "No recap for {period}",
   "insightsNoRecapText": "Nothing was logged, so there's nothing to sum up. The next one comes on {date}.",
@@ -2312,21 +2301,21 @@
   "insightsFlexText": "{habit} can be done on any day, so its days can't be compared.",
   "insightsForecast": "Forecast",
   "insightsForecastBasis": "If you keep going like the last 8 weeks",
-  "insightsAfterMiss": "After a miss",
-  "insightsBackNext": "of the time you're back the next planned day",
-  "insightsMissNext": "Next planned day",
-  "insightsMissTwo": "After 2 planned days",
-  "insightsMissLater": "After 3 or more",
-  "insightsSlowest": "{count, plural, =1{After missing {habit}, you take longest to come back: about 1 planned day} other{After missing {habit}, you take longest to come back: about {count} planned days}}",
   "insightsWholePicture": "See the whole picture",
   "insightsFoundCount": "{count, plural, =1{1 connection found} other{{count} connections found}}",
-  "insightsFoundText": "See which of your habits go together.",
   "insightsFoundHabitText": "See what goes with {habit}.",
-  "insightsConnectionsText": "Shows which habits you tend to do on the same days, once there's enough to compare.",
-  "insightsFullRecaps": "Full recaps",
-  "insightsFullRecapsText": "Habit of the month, longest streak and what changed, every month and year.",
-  "insightsForecastText": "Where your month is heading, and how fast you're back after a miss.",
-  "insightsUnlock": "Support",
+  "insightsUnlock": "Unlock",
+  "insightsUnlockPlus": "Unlock with Plus",
+  "insightsLockedSubtitle": "What’s behind these numbers, from your own habits",
+  "insightsLockedRecaps": "Full recaps, month and year",
+  "insightsLockedMonthSubtitle": "The habits behind your month, not just the total",
+  "insightsLockedYearSubtitle": "The habits behind your year, not just the total",
+  "insightsLockedChanges": "What went up or down",
+  "insightsLockedTogether": "Habits that go together",
+  "insightsLockedValue": "Hidden until you unlock Plus",
+  "@insightsUnlockPlus": {
+    "description": "button label on the locked Insights sheet, keep it short"
+  },
   "insightsStaysFree": "Your calendar, streaks and charts stay free.",
   "insightsMoreFrom": "More from {period}",
   "insightsOfWhatPlanned": "{percent}% of what you planned",
@@ -2334,16 +2323,11 @@
   "insightsDoneCount": "{count} done",
   "insightsSince": "from {period}",
   "insightsSeeAll": "See all",
-  "insightsHideText": "You can show it again in Insights.",
   "insightsSoFar": "{period} so far",
   "insightsHeadingFor": "Heading for about {count} of {total} days",
   "insightsAboutMore": "About {count} more",
   "insightsStreakInSight": "{count}-day streak in sight",
   "insightsStreakOn": "{habit} can get there on {date}",
-  "insightsBestText": "The one you kept up best",
-  "insightsMostDoneText": "The one you completed most often",
-  "insightsStreakText": "Your best run, and the habit behind it",
-  "insightsChangedText": "Habits that went up or down",
   "@insightsTitle": {
     "description": "Page title: statistics that explain a user's habits. Keep it to one word"
   },
@@ -2351,7 +2335,7 @@
     "description": "Small tag: there is something the user hasn't seen"
   },
   "@insightsPlus": {
-    "description": "Small tag with a lock on Insights content that is for people who support the app. Keep it short"
+    "description": "Small tag with a lock on content that is part of Habitt Plus. Keep the name Plus"
   },
   "@insightsRecapTitle": {
     "description": "period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -2591,12 +2575,6 @@
       }
     }
   },
-  "@insightsHide": {
-    "description": "Button label on a wide button: stop showing this connection between two habits. Two words at most if possible"
-  },
-  "@insightsShowHidden": {
-    "description": "Button label: show the hidden connections again. Keep it short"
-  },
   "@insightsYourDays": {
     "description": "Section title above a calendar of the month"
   },
@@ -2632,28 +2610,10 @@
       }
     }
   },
-  "@insightsBasedOn": {
-    "description": "period is a range like 'June – November'",
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "@insightsPastRecaps": {
-    "description": "Section title"
-  },
   "@insightsNothingLogged": {
     "description": "Under the name of a month in which the app wasn't used"
   },
   "@insightsFirstRecap": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@insightsNextRecap": {
     "placeholders": {
       "date": {
         "type": "String"
@@ -2722,32 +2682,6 @@
   "@insightsForecast": {
     "description": "Section title"
   },
-  "@insightsAfterMiss": {
-    "description": "Section title. A miss is a planned day on which the habit was not done, not a break or pause"
-  },
-  "@insightsBackNext": {
-    "description": "Follows a large percentage: '64%' of the time"
-  },
-  "@insightsMissNext": {
-    "description": "Row label"
-  },
-  "@insightsMissTwo": {
-    "description": "Row label"
-  },
-  "@insightsMissLater": {
-    "description": "Row label: planned days"
-  },
-  "@insightsSlowest": {
-    "description": "Of all habits, this is the one the user resumes slowest after not doing it on a planned day",
-    "placeholders": {
-      "habit": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@insightsWholePicture": {
     "description": "Title above what the paid version adds"
   },
@@ -2765,11 +2699,8 @@
       }
     }
   },
-  "@insightsForecastText": {
-    "description": "A miss is a planned day on which the habit was not done, not a break or pause"
-  },
   "@insightsUnlock": {
-    "description": "Button label (opens the page for supporting the app), keep it to one short verb"
+    "description": "Button label (opens the page for buying Habitt Plus), keep it to one short verb"
   },
   "@insightsMoreFrom": {
     "description": "Title above what else the recap shows. period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case",
@@ -2807,9 +2738,6 @@
   },
   "@insightsSeeAll": {
     "description": "Button label next to a title, keep it very short"
-  },
-  "@insightsHideText": {
-    "description": "Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)"
   },
   "@insightsSoFar": {
     "description": "Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case",
@@ -2856,18 +2784,6 @@
         "type": "String"
       }
     }
-  },
-  "@insightsBestText": {
-    "description": "Under the title: Habit of the month"
-  },
-  "@insightsMostDoneText": {
-    "description": "Under the title: Most done, about a habit"
-  },
-  "@insightsStreakText": {
-    "description": "Under the title: Longest streak"
-  },
-  "@insightsChangedText": {
-    "description": "Under the title: What changed"
   },
   "onboardingWelcomeTitle": "No account.\nNo ads.\nYour habits stay on your phone.",
   "@onboardingWelcomeTitle": {
@@ -3055,5 +2971,886 @@
   },
   "@insightsHubText": {
     "description": "Line under the title Insights on the card that opens it"
+  },
+  "plusUpgradeTo": "Upgrade to",
+  "@plusUpgradeTo": {
+    "description": "Paywall title, followed by a badge with the word Plus"
+  },
+  "plusTagline": "Build stronger habits with more control",
+  "plusOnboardingDesc": "Habitt is free to use. Plus gives you more:",
+  "@plusOnboardingDesc": {
+    "description": "Paywall subtitle at the end of onboarding"
+  },
+  "plusSyncEndedDesc": "Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, and your synced data is kept for at least 30 days.",
+  "@plusSyncEndedDesc": {
+    "description": "Why real-time sync stopped, on the paywall and in a dialog"
+  },
+  "plusBenefitSync": "Real-time sync on all your devices",
+  "plusBenefitInsights": "Advanced stats and insights",
+  "plusBenefitThemes": "All themes",
+  "plusBenefitSounds": "All reminder sounds",
+  "plusSave": "Save {percent}%",
+  "@plusSave": {
+    "description": "Small badge on the yearly plan, compared with paying monthly for a year",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plusTrialDays": "{days, plural, =1{1 day free} other{{days} days free}}",
+  "@plusTrialDays": {
+    "description": "On a plan card: length of the free trial",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plusTermsTrialYearly": "{trial}, then {price} per year. Cancel anytime.",
+  "@plusTermsTrialYearly": {
+    "description": "Under the plans. trial is \"7 days free\", price has its currency",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsTrialMonthly": "{trial}, then {price} per month. Cancel anytime.",
+  "@plusTermsTrialMonthly": {
+    "description": "Under the plans. trial is \"7 days free\", price has its currency",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsYearly": "{price} per year. Cancel anytime.",
+  "@plusTermsYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsMonthly": "{price} per month. Cancel anytime.",
+  "@plusTermsMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusTermsLifetime": "Pay once, keep it forever.",
+  "plusTry": "Try for free",
+  "@plusTry": {
+    "description": "Button label: start the free trial of the selected plan"
+  },
+  "plusSubscribe": "Subscribe",
+  "@plusSubscribe": {
+    "description": "Button label: buy the selected subscription"
+  },
+  "plusBuy": "Buy",
+  "@plusBuy": {
+    "description": "Button label: buy the one-time plan"
+  },
+  "plusLogIn": "Already subscribed? Log in",
+  "@plusLogIn": {
+    "description": "Link on the paywall for people who subscribed on another device"
+  },
+  "plusNotFound": "No Habitt Plus purchase was found.",
+  "@plusNotFound": {
+    "description": "After Restore purchases or logging in found nothing"
+  },
+  "plusFailed": "That didn’t work. Please try again.",
+  "plusPending": "Your payment is still being processed. Plus unlocks as soon as it goes through.",
+  "plusWelcome": "Welcome to Habitt Plus",
+  "@plusWelcome": {
+    "description": "Toast after buying"
+  },
+  "plusGet": "Get Habitt Plus",
+  "@plusGet": {
+    "description": "Title of the card that opens the paywall, and a button label"
+  },
+  "plusCardDesc": "Enjoy all the benefits of the app",
+  "plusActiveDesc": "Everything is unlocked. Thank you!",
+  "@plusActiveDesc": {
+    "description": "Under \"Habitt Plus\" on the profile when the user has it"
+  },
+  "plusEndsOn": "Ends {date}",
+  "@plusEndsOn": {
+    "description": "Subscription was cancelled and runs out on this date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusThanksDesc": "Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.",
+  "@plusThanksDesc": {
+    "description": "Shown once to people who already supported Habitt with a subscription"
+  },
+  "plusOnPhone": "Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.",
+  "@plusOnPhone": {
+    "description": "On computers, where Habitt Plus cannot be bought"
+  },
+  "plusNeeded": "Needs Habitt Plus",
+  "@plusNeeded": {
+    "description": "Read aloud for a locked theme or sound"
+  },
+  "plusSyncEndedDescDate": "Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.",
+  "@plusSyncEndedDescDate": {
+    "description": "Like plusSyncEndedDesc, once the day the synced data is deleted is known",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusSyncFreeUntilDesc": "Real-time sync costs money to run, so it becomes part of Habitt Plus on {date}. Until then it keeps working as before. Your habits always stay on this device.",
+  "@plusSyncFreeUntilDesc": {
+    "description": "Notice for people who sync without Habitt Plus, shown once",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habittSyncFreeUntil": "Free until {date}",
+  "@habittSyncFreeUntil": {
+    "description": "Short line on the Habitt Sync card, the last day of syncing without Habitt Plus",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusDevicesTitle": "Use Plus on all devices",
+  "@plusDevicesTitle": {
+    "description": "Title: how to get Habitt Plus on the user's other devices. Short"
+  },
+  "plusDevicesDesc": "Log in with the same account on each one.",
+  "@plusDevicesDesc": {
+    "description": "Under plusDevicesTitle"
+  },
+  "plusNotFoundAccount": "No Habitt Plus on this account. Log in with this account on the phone you bought it on.",
+  "@plusNotFoundAccount": {
+    "description": "After logging in on the paywall, when the account has no purchase"
+  },
+  "createAccount": "Create account",
+  "@createAccount": {
+    "description": "Button label on the profile page while logged out. Short"
+  },
+  "logOutKeeps": "Your habits, name and photo stay on this device.",
+  "@logOutKeeps": {
+    "description": "Last sentence before logging out"
+  },
+  "logOutStopsHabittSync": "Habitt Sync stops on this device. To turn it on again here, you need another linked device or your Recovery Code.",
+  "@logOutStopsHabittSync": {
+    "description": "Warning before logging out while Habitt Sync is on"
+  },
+  "logOutStopsDrive": "Google Drive backup stops too. The backups in your Drive stay.",
+  "logOutStopsPlus": "Habitt Plus turns off on this device. Log in again or restore your purchase to get it back.",
+  "@logOutStopsDrive": {
+    "description": "Warning before logging out while Google Drive backup is on"
+  },
+  "iCloudStillOnTitle": "iCloud sync is still on",
+  "@iCloudStillOnTitle": {
+    "description": "Title of a question right after logging out or deleting the account"
+  },
+  "iCloudStillOnDesc": "iCloud doesn't use your Habitt account, so your habits, name and photo keep syncing between your Apple devices. Turn it off on this device too? Your habits and the backups in iCloud stay.",
+  "@iCloudStillOnDesc": {
+    "description": "Under iCloudStillOnTitle"
+  },
+  "keepOn": "Keep on",
+  "@keepOn": {
+    "description": "Button label: leave iCloud sync on. A half-width button: one word where possible, at most 11 characters"
+  },
+  "turnOff": "Turn off",
+  "@turnOff": {
+    "description": "Button label: turn iCloud sync off. Short, a half-width button"
+  },
+  "nowLoggedInTitle": "You're now logged in",
+  "@nowLoggedInTitle": {
+    "description": "Title of a dialog after connecting Google Drive, which also logged the user in"
+  },
+  "nowLoggedInDesc": "Google Drive is connected, and you're logged in to Habitt as {email}. To log out, open your profile.",
+  "@nowLoggedInDesc": {
+    "description": "Under nowLoggedInTitle. {email} is an email address",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "staysLoggedIn": "You stay logged in.",
+  "@staysLoggedIn": {
+    "description": "Added when turning off Google Drive, iCloud or Habitt Sync"
+  },
+  "disconnectDriveDesc": "Backup to Google Drive stops on this device. Your habits here and the backups in your Drive stay.",
+  "@disconnectDriveDesc": {
+    "description": "Question before disconnecting Google Drive"
+  },
+  "disconnectICloudDesc": "iCloud sync stops on this device. Your habits here and the backups in iCloud stay.",
+  "@disconnectICloudDesc": {
+    "description": "Question before disconnecting iCloud"
+  },
+  "disconnect": "Disconnect",
+  "@disconnect": {
+    "description": "Button label. Short, a half-width button"
+  },
+  "driveConnectedAs": "Connected to {email}",
+  "@driveConnectedAs": {
+    "description": "Which Google account the Google Drive backup uses. {email} is an email address",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "driveAccessRevoked": "Habitt can't access your Google Drive any more. Connect it again to back up.",
+  "@driveAccessRevoked": {
+    "description": "Short notice when the user removed Habitt's access in their Google account"
+  },
+  "photoUnreadable": "This photo can't be used. Try another one.",
+  "@photoUnreadable": {
+    "description": "Error after choosing a profile photo"
+  },
+  "missNudgeYesterday": "You missed it yesterday. Today is a good day to come back.",
+  "@missNudgeYesterday": {
+    "description": "Reminder text for a habit on the day after it was missed"
+  },
+  "missNudgeLastTime": "You missed it last time. Today is a good day to come back.",
+  "@missNudgeLastTime": {
+    "description": "Reminder text for a habit whose last planned day was missed, but that day wasn't yesterday"
+  },
+  "missNudgeYesterdayOwn": "You missed it yesterday. There is still time today.",
+  "@missNudgeYesterdayOwn": {
+    "description": "Notification later in the day for a habit that was missed yesterday"
+  },
+  "missNudgeLastTimeOwn": "You missed it last time. There is still time today.",
+  "@missNudgeLastTimeOwn": {
+    "description": "Notification later in the day for a habit whose last planned day was missed, but that day wasn't yesterday"
+  },
+  "missNudgeTitle": "Remind me after a miss",
+  "@missNudgeTitle": {
+    "description": "Title of a switch: a reminder on the next planned day after a habit was missed"
+  },
+  "missNudgeBreaks": "{long} of {total, plural, =1{1 break} other{{total} breaks}} lasted 3 days or more",
+  "@missNudgeBreaks": {
+    "description": "Explains why the reminder after a miss is offered. A break is planned days missed in a row",
+    "placeholders": {
+      "long": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "missNudgeSettingDesc": "On the next planned day, for the habits you turned it on for in Insights",
+  "@missNudgeSettingDesc": {
+    "description": "Description of the notification setting \"Remind me after a miss\""
+  },
+  "focusThisWeek": "This week",
+  "@focusThisWeek": {
+    "description": "Section title: the one thing to work on this week"
+  },
+  "focusYours": "Your focus",
+  "@focusYours": {
+    "description": "Section title: the habit the user picked to work on for two weeks"
+  },
+  "focusOn": "Focus on {habit}",
+  "@focusOn": {
+    "description": "Suggestion to give a habit extra attention for two weeks",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusReasonDriver": "Your better days go with it, and it still has room to grow: you did it on {done} of the last {total} days.",
+  "@focusReasonDriver": {
+    "description": "Why a habit is suggested. Must not say or imply that one causes the other.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "focusReasonSlipping": "You did it on {done} of the last {total} days, less often than in the 4 weeks before.",
+  "@focusReasonSlipping": {
+    "description": "Why a habit is suggested",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "focusStart": "Focus",
+  "@focusStart": {
+    "description": "Button label: pick this habit as the focus. Short, a half-width button"
+  },
+  "focusStop": "Stop",
+  "@focusStop": {
+    "description": "Button label: end the focus early. Short"
+  },
+  "focusDayOf": "Day {day} of {total}",
+  "@focusDayOf": {
+    "description": "How far the two weeks are",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "focusDayDone": "Done",
+  "@focusDayDone": {
+    "description": "Legend: a day on which the habit was done"
+  },
+  "focusDayPartly": "Partly done",
+  "@focusDayPartly": {
+    "description": "Legend: a day on which the habit was started but not finished"
+  },
+  "focusDayMissed": "Missed",
+  "@focusDayMissed": {
+    "description": "Legend: a day on which the habit was missed"
+  },
+  "focusDaysDone": "Days done",
+  "@focusDaysDone": {
+    "description": "Label above \"4 of 5\""
+  },
+  "focusCountOf": "{done} of {total}",
+  "@focusCountOf": {
+    "description": "For example 4 of 5 days",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "focusBeforeDays": "{count, plural, =1{Before: 1 day a week} other{Before: {count} days a week}}",
+  "@focusBeforeDays": {
+    "description": "How often the habit was done before the focus. {count} can be a half, such as 4.5",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "focusBeforePercent": "Before: {percent}%",
+  "@focusBeforePercent": {
+    "description": "Completion before the focus",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "focusEverythingElse": "Everything else",
+  "@focusEverythingElse": {
+    "description": "All other habits together"
+  },
+  "focusResultComes": "Your result comes on {date}.",
+  "@focusResultComes": {
+    "description": "{date} is a day such as 21 December",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCalmTitle": "Nothing needs work this week",
+  "@focusCalmTitle": {
+    "description": "Good news, no advice this week"
+  },
+  "focusCalmText": "Your habits are steady. Keep going like this.",
+  "@focusCalmText": {
+    "description": "Good news, no advice this week"
+  },
+  "focusFirstTitle": "Your first idea is on its way",
+  "@focusFirstTitle": {
+    "description": "For new users, before there is enough data for advice"
+  },
+  "focusFirstText": "Habitt first needs to see what your weeks usually look like.",
+  "@focusFirstText": {
+    "description": "For new users, before there is enough data for advice"
+  },
+  "trendsGoingWell": "Going well",
+  "@trendsGoingWell": {
+    "description": "Section title: habits that go well"
+  },
+  "trendsSlipping": "Slipping",
+  "@trendsSlipping": {
+    "description": "Section title: habits done clearly less often than before. Kind, not blaming"
+  },
+  "trendsNothingSlips": "Nothing is slipping right now",
+  "@trendsNothingSlips": {
+    "description": "No habit is done clearly less often than before"
+  },
+  "trendsLastWeeks": "Last 4 weeks",
+  "@trendsLastWeeks": {
+    "description": "Period of the numbers below"
+  },
+  "trendsUpFrom": "Up from {percent}% the 4 weeks before",
+  "@trendsUpFrom": {
+    "description": "Completion rose",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsDownFrom": "Down from {percent}% the 4 weeks before",
+  "@trendsDownFrom": {
+    "description": "Completion fell",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsOnDays": "On {done} of {total} days",
+  "@trendsOnDays": {
+    "description": "How many of the planned days a habit was done on",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsWaitTitle": "Comparing your weeks",
+  "@trendsWaitTitle": {
+    "description": "For new users"
+  },
+  "trendsWaitText": "Your last 4 weeks are compared with the 4 before.",
+  "@trendsWaitText": {
+    "description": "For new users, above a progress bar"
+  },
+  "trendsFewTitle": "Too few days to compare",
+  "@trendsFewTitle": {
+    "description": "The app was hardly used lately. No blame"
+  },
+  "trendsFewText": "Your weeks are compared again once you've logged something on about 10 days.",
+  "@trendsFewText": {
+    "description": "The app was hardly used lately. No blame"
+  },
+  "goalTooMuch": "Is {goal} too much right now?",
+  "@goalTooMuch": {
+    "description": "Question above a suggestion to lower a goal, for example 20 min",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "goalStopNear": "You usually stop near {value}.",
+  "@goalStopNear": {
+    "description": "Reason to lower a goal, for example 10 min",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalTooLittle": "Ready for more than {goal}?",
+  "@goalTooLittle": {
+    "description": "Question above a suggestion to raise a goal, for example 20 min",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "goalGetTo": "You usually get to {value}.",
+  "@goalGetTo": {
+    "description": "Reason to raise a goal, for example 30 min",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayTitle": "{day, select, mon{Your Mondays} tue{Your Tuesdays} wed{Your Wednesdays} thu{Your Thursdays} fri{Your Fridays} sat{Your Saturdays} other{Your Sundays}}",
+  "@weekdayTitle": {
+    "description": "Section title: a weekday on which a habit is done clearly less often",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdaySentence": "You do it on {percent} of {day, select, mon{Mondays} tue{Tuesdays} wed{Wednesdays} thu{Thursdays} fri{Fridays} sat{Saturdays} other{Sundays}} and {others} of other days.",
+  "@weekdaySentence": {
+    "description": "How often a habit is done on a weekday. {percent} and {others} are numbers with a percent sign",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdaySince": "Since {month}",
+  "@weekdaySince": {
+    "description": "{month} is the name of a month",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayOff": "{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} other{Sundays off}}",
+  "@weekdayOff": {
+    "description": "Button label: stop planning the habit on this weekday",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayOffTitle": "{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} other{Take Sundays off?}}",
+  "@weekdayOffTitle": {
+    "description": "Title of a question: stop planning the habit on this weekday",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayOffText": "{count, plural, =1{{habit} will be planned on 1 day a week from now on.} other{{habit} will be planned on {count} days a week from now on.}}",
+  "@weekdayOffText": {
+    "description": "What happens after confirming",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdayOffDone": "{day, select, mon{Mondays are off now} tue{Tuesdays are off now} wed{Wednesdays are off now} thu{Thursdays are off now} fri{Fridays are off now} sat{Saturdays are off now} other{Sundays are off now}}",
+  "@weekdayOffDone": {
+    "description": "Shown after a weekday was taken off, next to an Undo button",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdaysYours": "Your weekdays",
+  "@weekdaysYours": {
+    "description": "Title of a locked section: which weekdays are harder"
+  },
+  "driverTitle": "What drives your days",
+  "@driverTitle": {
+    "description": "Section title: the habit that goes with clearly better days. Must not say or imply that one causes the other."
+  },
+  "driverGoesWith": "Better days go with {habit}",
+  "@driverGoesWith": {
+    "description": "On days with this habit the others are done more often too. Must not say or imply that one causes the other.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "driverElseWith": "Everything else, with {habit}",
+  "@driverElseWith": {
+    "description": "Label of a bar: how much of all other habits is done on days with this one",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "driverElseWithout": "Everything else, without",
+  "@driverElseWithout": {
+    "description": "Label of a bar: how much of all other habits is done on days without the habit named above"
+  },
+  "driverTwice": "On days with it, you finish about twice as much of everything else.",
+  "@driverTwice": {
+    "description": "About the habit named above. Must not say or imply that one causes the other."
+  },
+  "driverMore": "On days with it, you finish {percent} of everything else, and {others} on days without.",
+  "@driverMore": {
+    "description": "About the habit named above. Both are numbers with a percent sign. Must not say or imply that one causes the other.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "driverWithout": "Without",
+  "@driverWithout": {
+    "description": "Label of a bar: days without the habit named above"
+  },
+  "driverHabits": "Habit by habit",
+  "@driverHabits": {
+    "description": "Section title: each other habit on its own"
+  },
+  "driverHabitsCaption": "With {habit}, and without",
+  "@driverHabitsCaption": {
+    "description": "Explains two bars per habit",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "driverFocus": "Make it my focus",
+  "@driverFocus": {
+    "description": "Button label"
+  },
+  "driverWaitTitle": "Looking for what goes together",
+  "@driverWaitTitle": {
+    "description": "For new users"
+  },
+  "driverWaitText": "This takes at least 15 days with a habit and 15 without. Not everyone has a habit that stands out.",
+  "@driverWaitText": {
+    "description": "For new users"
+  },
+  "driverWaitDays": "{count} of at least {total} days",
+  "@driverWaitDays": {
+    "description": "Under a progress bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsRecaps": "Recaps",
+  "@insightsRecaps": {
+    "description": "Section title: monthly and yearly recaps"
+  },
+  "focusUp": "Your two weeks are up",
+  "@focusUp": {
+    "description": "The two weeks of the focus are over"
+  },
+  "focusSeeResult": "See what changed with {habit}",
+  "@focusSeeResult": {
+    "description": "Card that opens the result of a focus",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusIdea": "One idea for this week",
+  "@focusIdea": {
+    "description": "Card with the suggestion of a habit to focus on"
+  },
+  "focusResultTitle": "Your two weeks",
+  "@focusResultTitle": {
+    "description": "Title of the page with the result of a focus"
+  },
+  "focusBothUp": "{habit} moved up, and so did the rest",
+  "@focusBothUp": {
+    "description": "Result: the habit and all others were done more often. Names no cause",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusHabitUp": "{habit} moved up",
+  "@focusHabitUp": {
+    "description": "Result: the habit was done more often",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusHabitUpRestDown": "{habit} moved up, the rest fell",
+  "@focusHabitUpRestDown": {
+    "description": "Result: the habit was done more often, all others less. Names no cause",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusRestUp": "{habit} stayed the same, the rest moved up",
+  "@focusRestUp": {
+    "description": "Result: the habit was done about as often as before, all others more. Names no cause",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusRestDown": "{habit} stayed the same, the rest fell",
+  "@focusRestDown": {
+    "description": "Result: the habit was done about as often as before, all others less. Names no cause",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusHabitDown": "{habit} was done less often",
+  "@focusHabitDown": {
+    "description": "Result, neutral, no blame",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusSame": "About the same as before",
+  "@focusSame": {
+    "description": "Result: nothing changed much"
+  },
+  "focusSameText": "That is worth knowing too. Something else may suit you better right now.",
+  "@focusSameText": {
+    "description": "Result: nothing got better"
+  },
+  "focusNoCompare": "{habit}, two weeks on",
+  "@focusNoCompare": {
+    "description": "Result without a comparison, because there was too little data before",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focusFew": "Too few days to compare",
+  "@focusFew": {
+    "description": "Result: the app was hardly used in the two weeks. No blame"
+  },
+  "focusFewText": "You logged something on {logged} of 14 days.",
+  "@focusFewText": {
+    "description": "Result: the app was hardly used in the two weeks. No blame",
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      }
+    }
+  },
+  "focusDaysAWeek": "{count, plural, =1{day a week} other{days a week}}",
+  "@focusDaysAWeek": {
+    "description": "Unit after a number, which can be a half such as 4.5",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "focusCompleted": "completed",
+  "@focusCompleted": {
+    "description": "After a percentage: that much of all other habits was completed"
+  },
+  "focusYourDays": "Your 14 days",
+  "@focusYourDays": {
+    "description": "Section title"
+  },
+  "focusDoneOn": "Done on {done} of {total} days",
+  "@focusDoneOn": {
+    "description": "How often the habit was done in the two weeks",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "focusGreat": "Great",
+  "@focusGreat": {
+    "description": "Button label: closes a good result"
+  },
+  "focusGotIt": "Got it",
+  "@focusGotIt": {
+    "description": "Button label: closes a neutral result"
+  },
+  "focusCompared": "Compared with the 4 weeks before.",
+  "@focusCompared": {
+    "description": "Footnote"
+  },
+  "focusComparedOther": "Compared with the 4 weeks before. Other things may have changed in these two weeks too.",
+  "@focusComparedOther": {
+    "description": "Footnote: the focus isn't said to be the cause"
+  },
+  "focusPast": "Past results",
+  "@focusPast": {
+    "description": "Section title: results of earlier focuses"
+  },
+  "recapAddsUp": "What it adds up to",
+  "@recapAddsUp": {
+    "description": "Section title: totals such as 1,032 push-ups in the month"
+  },
+  "recapCountIn": "{amount} in {period}",
+  "@recapCountIn": {
+    "description": "A total in the period before, for example 860 in October",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStillGoing": "{habit}, still going",
+  "@recapStillGoing": {
+    "description": "The habit with the longest streak, which hasn't ended",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "lockedFocus": "One thing to work on each week",
+  "@lockedFocus": {
+    "description": "What Habitt Plus adds. At most two short lines"
+  },
+  "lockedTrends": "What goes well and what slips",
+  "@lockedTrends": {
+    "description": "What Habitt Plus adds. At most two short lines"
+  },
+  "focusBeforeValue": "Before: {value}",
+  "@focusBeforeValue": {
+    "description": "Read out after the new value, for example Before: 4",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

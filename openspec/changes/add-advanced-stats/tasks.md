@@ -44,7 +44,7 @@ Build one group at a time, each on its own branch, and stop for review after eac
 - [x] 5.1 Build the Insights page: latest recap, connections, past recaps; verify with widget tests for order and for unused months not opening
 - [x] 5.2 Add the states for the first weeks, a month away, too few days and nothing found; verify with a widget test each, and that no text promises a connection
 - [x] 5.3 Build the connection page with both rates, months, the other direction and the note; verify with widget tests for a negative connection and an unused month
-- [x] 5.4 Add Hide on the connection page and "Show hidden" on Insights; verify with a test that the pair leaves Insights, details and recaps, and comes back
+- [x] 5.4 Add Hide on the connection page and "Show hidden" on Insights; verify with a test that the pair leaves Insights, details and recaps, and comes back (removed again later)
 - [x] 5.5 Add the Connections section to `habit_details_page.dart` between completion ratio and strength over time; verify a widget test for each of its states
 - [x] 5.6 Add the strings in all 8 languages; verify the sentences read naturally with long and with English habit names
 - [x] 5.7 Compare with the mockups in light and dark; verify with screenshots for the owner's review
@@ -62,11 +62,11 @@ Build one group at a time, each on its own branch, and stop for review after eac
 Needs `add-habitt-sync` 5.1 (`plus` entitlement) and 5.4 (paywall).
 
 - [x] 7.1 Add `hasPlus` and the locked versions of Insights, recap, details section, Calendar card and Home card; verify with widget tests that they show real headlines, never name the other habit and never hint at a connection that doesn't exist
-- [ ] 7.2 Open the paywall only from a tap and unlock the page when it closes with Plus; verify with a widget test, and with a sandbox purchase on iOS and Android (built and tested with a changing entitlement; the sandbox purchases need the `plus` products)
+- [ ] 7.2 Open the paywall only from a tap and unlock the page when it closes with Plus; verify with a widget test, and with a sandbox purchase on iOS and Android (built and tested with a changing entitlement; the real paywall is in since 2026-12-23; the sandbox purchases need the `plus` products)
 - [x] 7.3 Limit the locked Home card (recap only, once a month, yields to the ask budget, hidden with `asksHidden`); verify with unit tests like those of the support banner
 - [x] 7.4 Hide all entry points where Plus can't be bought and the user doesn't have it; verify in the web build (verified with a widget test; Home itself does not start on web, also before this change)
 - [x] 7.5 Check that all current stats look and work the same without Plus; verify by comparing the Calendar and details pages before and after
-- [ ] 7.6 Update `docs/support_asks.md`, `docs/advanced_stats.md`, the Plus feature list on the paywall, "What's new" and the store texts; verify the feature list names only what this release has (docs done; the paywall list, "What's new" and store texts come with the Plus release)
+- [ ] 7.6 Update `docs/support_asks.md`, `docs/advanced_stats.md`, the Plus feature list on the paywall, "What's new" and the store texts; verify the feature list names only what this release has (docs and paywall list done; "What's new" and store texts come with the Plus release)
 - [ ] 7.7 Full check on an iPhone and an Android phone with real history, with and without Plus, light and dark; then turn the flag on in the version that ships Habitt Plus and tick `add-habitt-sync` 5.9
 
 ## 8. Forecast (second release)

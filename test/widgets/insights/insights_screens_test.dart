@@ -4,14 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/pages/insights/connection_page.dart';
+import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/pages/insights/focus_result_page.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
-import 'package:habitt/services/insights/insight_connections.dart';
-import 'package:habitt/services/insights/insight_history.dart';
+import 'package:habitt/providers/insights_provider.dart';
+import 'package:habitt/widgets/insights/insight_charts.dart';
+import 'package:habitt/widgets/insights/insight_parts.dart';
+import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
-import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
+import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
+import 'package:habitt/widgets/habit_widget/text_icon.dart';
 
 import '../../fixtures/insights_app.dart';
 import '../../fixtures/insights_factory.dart';
@@ -139,9 +145,12 @@ void main() {
     testWidgets('opening the latest one marks it as seen', (tester) async {
       final app = await InsightsApp.create();
       app.insights.warmUp();
-      expect(app.insights.homeNews(freeCardAllowed: true)?.recap, isNotNull);
+      expect(app.insights.homeNews(freeCardAllowed: true), isA<RecapNews>());
       await app.pump(tester, const RecapPage(period: _november));
-      expect(app.insights.homeNews(freeCardAllowed: true)?.recap, isNull);
+      expect(
+        app.insights.homeNews(freeCardAllowed: true),
+        isNot(isA<RecapNews>()),
+      );
     });
   });
 
@@ -152,14 +161,14 @@ void main() {
 
       final tops = [
         'November recap',
-        'Connections',
+        'Going well',
         'December so far',
-        'After a miss',
-        'Past recaps',
+        'Recaps',
       ].map((t) => _top(tester, t));
       expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.text('Based on June – November'), findsOneWidget);
-      expect(app.insights.hasNews, isFalse);
+      expect(find.text('June to November'), findsOneWidget);
+      expect(app.insights.hasNewConnections, isFalse);
+      expect(app.insights.hasNewRecap, isTrue);
     });
 
     testWidgets('an unused month does not open, a used one does', (
@@ -171,7 +180,7 @@ void main() {
       expect(find.text('Nothing logged'), findsOneWidget);
       await tester.tap(find.text('August'));
       await tester.pumpAndSettle();
-      expect(find.text('Past recaps'), findsOneWidget);
+      expect(find.text('Recaps'), findsOneWidget);
 
       await tester.tap(find.text('July'));
       await tester.pumpAndSettle();
@@ -203,11 +212,14 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       expect(find.text('Your first recap comes on January 1'), findsOneWidget);
-      expect(find.text('Finding out what goes together'), findsOneWidget);
-      expect(find.text('11 of 28 days'), findsOneWidget);
-      expect(find.textContaining('last 8 weeks'), findsNothing);
-      expect(find.text('Past recaps'), findsNothing);
-      expect(find.text('After a miss'), findsNothing);
+      expect(find.text('Your first idea is on its way'), findsOneWidget);
+      expect(find.text('Comparing your weeks'), findsOneWidget);
+      expect(find.text('12 of 56 days'), findsOneWidget);
+      expect(find.text('Looking for what goes together'), findsOneWidget);
+      expect(find.text('11 of at least 30 days'), findsOneWidget);
+      // one note about waiting for this is enough
+      expect(find.text('Finding out what goes together'), findsNothing);
+      expect(find.text('Slipping'), findsNothing);
     });
 
     testWidgets('enough days before the 1st: says when they are compared', (
@@ -215,7 +227,7 @@ void main() {
     ) async {
       final app = await InsightsApp.create(
         from: DateTime(2026, 11, 20),
-        today: DateTime(2026, 12, 23),
+        today: DateTime(2026, 12, 28),
       );
       await app.pump(tester, const InsightsPage());
 
@@ -226,7 +238,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('of 28 days'), findsNothing);
+      expect(find.textContaining('at least'), findsNothing);
     });
 
     testWidgets('a month away: no recap, the older ones stay', (tester) async {
@@ -234,7 +246,7 @@ void main() {
       await app.pump(tester, const InsightsPage());
 
       expect(find.text('No recap for November'), findsOneWidget);
-      expect(find.text('Past recaps'), findsOneWidget);
+      expect(find.text('Recaps'), findsOneWidget);
       expect(find.text('October'), findsOneWidget);
     });
 
@@ -250,8 +262,8 @@ void main() {
       expect(find.text('No clear connections'), findsOneWidget);
       expect(find.byType(ConnectionCard), findsNothing);
       expect(find.textContaining('Based on'), findsNothing);
-      // never missed, so there is nothing to come back from
-      expect(find.text('After a miss'), findsNothing);
+      // two habits are too few to look for one that drives the rest
+      expect(find.text('What drives your days'), findsNothing);
     });
 
     testWidgets('no forecast without a fixed-day habit', (tester) async {
@@ -302,61 +314,14 @@ void main() {
         findsNothing,
       );
     });
-
-    testWidgets('the button hides it and leaves the page', (tester) async {
-      final app = await InsightsApp.create();
-      final c = app.insights.connections.connections.first;
-      await app.pump(
-        tester,
-        Builder(
-          builder:
-              (context) => TextButton(
-                onPressed: () => openConnection(context, c),
-                child: const Text('open'),
-              ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Hide connection'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConnectionPage), findsNothing);
-      expect(app.insights.hasHiddenConnections, isTrue);
-    });
-
-    testWidgets('hiding takes it out everywhere until shown again', (
-      tester,
-    ) async {
-      final app = await InsightsApp.create();
-      final c = app.insights.connections.connections.first;
-      app.insights.hideConnection(c);
-      await app.pump(tester, const InsightsPage());
-
-      expect(find.byType(ConnectionCard), findsNothing);
-      // hidden isn't the same as not found
-      expect(find.text('No clear connections'), findsNothing);
-      expect(
-        app.insights
-            .connectionsAt(monthStart(DateTime(2026, 12)))
-            .connections
-            .any((x) => x.pairKey == c.pairKey),
-        isFalse,
-      );
-      expect(app.insights.statusFor(c.habitId), isNot(ConnectionStatus.found));
-
-      await tester.tap(find.text('Show hidden'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConnectionCard), findsOneWidget);
-      expect(find.text('Show hidden'), findsNothing);
-    });
   });
 
   group('Without Plus', () {
-    testWidgets('Insights shows the real headline and what Plus adds', (
+    testWidgets('Insights shows the real headline and the locked sheet', (
       tester,
     ) async {
       final app = await InsightsApp.create(plus: false);
-      await app.pump(tester, const InsightsPage());
+      await app.pump(tester, const InsightsPage(), still: true);
 
       final recap = app.insights.latestRecap!;
       expect(find.text('${recap.completed} done'), findsOneWidget);
@@ -364,40 +329,103 @@ void main() {
         find.text('${recap.percent}% of what you planned'),
         findsOneWidget,
       );
-      expect(find.text('1 connection found'), findsOneWidget);
-      expect(find.text('Support'), findsOneWidget);
+      expect(find.text('See the whole picture'), findsOneWidget);
+      expect(find.text('Unlock with Plus'), findsOneWidget);
+      expect(find.text('Not now'), findsNothing);
+      for (final title in [
+        'This week',
+        'Going well',
+        'Slipping',
+        'Your weekdays',
+        'What drives your days',
+        'December so far',
+      ]) {
+        expect(find.widgetWithText(InsightSection, title), findsOneWidget);
+      }
       for (final name in ['Walk', 'Read', 'Drink water']) {
         expect(find.textContaining(name, findRichText: true), findsNothing);
       }
-      expect(find.text('Past recaps'), findsNothing);
+      // two placeholder connections, with nothing to open
+      expect(find.text('Connections'), findsOneWidget);
+      expect(find.byType(LinkedHabits), findsNWidgets(2));
+      expect(
+        find.ancestor(
+          of: find.byType(LinkedHabits),
+          matching: find.byType(TapCard),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InsightSection, 'Connections'),
+          matching: find.byType(CardChevron),
+        ),
+        findsNothing,
+      );
+      expect(find.text('Recaps'), findsNothing);
+      // nothing else on the page is a number
+      final numbers = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data ?? '')
+          .where((t) => t.contains(RegExp(r'\d')));
+      expect(numbers.toSet(), {
+        '${recap.completed} done',
+        '${recap.percent}% of what you planned',
+      });
     });
 
-    testWidgets('no hint at connections that are not there', (tester) async {
+    testWidgets('every section stands there before it has a result', (
+      tester,
+    ) async {
       final app = await InsightsApp.create(
         plus: false,
         done: {insightHabit(1, 'Read'): everyTen(3)},
       );
-      await app.pump(tester, const InsightsPage());
-      expect(find.textContaining('found'), findsNothing);
-
-      await app.pump(tester, const RecapPage(period: _november));
-      expect(find.text('Most done'), findsOneWidget);
-      expect(find.text('Connections'), findsNothing);
-      expect(find.text('Habit of the month'), findsNothing);
+      await app.pump(
+        tester,
+        const RecapPage(period: _november),
+        still: true,
+        size: const Size(400, 3000),
+      );
+      for (final title in [
+        'Habit of the month',
+        'Most done',
+        'What changed',
+        'Connection',
+        'Your days',
+      ]) {
+        expect(find.text(title), findsWidgets, reason: title);
+      }
     });
 
     testWidgets('the page behind the lock has no result on it', (tester) async {
       final app = await InsightsApp.create(plus: false);
-      await app.pump(tester, const RecapPage(period: _november));
+      await app.pump(
+        tester,
+        const RecapPage(period: _november),
+        still: true,
+        size: const Size(400, 3000),
+      );
 
       final card = tester.widget<HabitRecapCard>(find.byType(HabitRecapCard));
       expect(card.placeholder, isTrue);
       expect(card.locked, isTrue);
-      // the real completed count and rate are the only numbers
+      // the real completed count and rate are the only numbers, apart from
+      // the dates in the calendar
       final recap = app.insights.latestRecap!;
+      final dates =
+          tester
+              .widgetList<Text>(
+                find.descendant(
+                  of: find.byType(RecapMonthDays),
+                  matching: find.byType(Text),
+                ),
+              )
+              .toSet();
       final numbers =
           tester
               .widgetList<Text>(find.byType(Text))
+              .where((t) => !dates.contains(t))
               .map((t) => t.data ?? '')
               .where((t) => t.contains(RegExp(r'\d')))
               .toSet();
@@ -406,6 +434,151 @@ void main() {
         '${recap.percent}%',
         'November 2026',
       });
+    });
+
+    testWidgets('screen readers hear the hidden values as locked', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(
+        tester,
+        const RecapPage(period: _november),
+        still: true,
+        size: const Size(400, 3000),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Hidden until you unlock Plus')),
+        findsAtLeastNWidgets(8),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the recap card opens the locked recap', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(tester, const InsightsPage(), still: true);
+      await tester.tap(find.byType(HabitRecapCard));
+      await tester.pumpAndSettle();
+      expect(find.text('More from November'), findsOneWidget);
+    });
+
+    testWidgets('the end of the page can be scrolled above the sheet', (
+      tester,
+    ) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(
+        tester,
+        const RecapPage(period: _november),
+        still: true,
+        size: const Size(390, 844),
+      );
+      // from above the sheet
+      await tester.dragFrom(const Offset(195, 200), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.byType(RecapMonthDays)).dy,
+        lessThan(tester.getTopLeft(find.byType(LockedSheet)).dy),
+      );
+    });
+
+    testWidgets('three emojis to shuffle, whatever the habits', (tester) async {
+      for (final names in [
+        <String>[],
+        ['Read'],
+        ['Read', 'Walk'],
+      ]) {
+        final app = await InsightsApp.create(
+          plus: false,
+          done: {
+            for (final (n, name) in names.indexed)
+              insightHabit(n + 1, name): everyTen(3),
+          },
+        );
+        for (var slot = 0; slot < 3; slot++) {
+          final icons = app.insights.lockedIcons(slot: slot);
+          expect(icons.toSet(), hasLength(3), reason: '$names');
+        }
+        if (names.isNotEmpty) {
+          // the hidden habit is never the one that shows without motion
+          final answer = app.insights.history.habits[1]!.iconPath;
+          for (var slot = 0; slot < 3; slot++) {
+            final icons = app.insights.lockedIcons(answers: {1}, slot: slot);
+            expect(icons.first, isNot(answer));
+            expect(icons, contains(answer));
+          }
+        }
+      }
+    });
+
+    testWidgets('habits that shuffle never show the same emoji', (
+      tester,
+    ) async {
+      for (final names in [
+        <String>[],
+        ['Read', 'Walk'],
+      ]) {
+        final app = await InsightsApp.create(
+          plus: false,
+          done: {
+            for (final (n, name) in names.indexed)
+              insightHabit(n + 1, name): everyTen(3),
+          },
+        );
+        await app.pump(tester, const SizedBox(), still: true);
+        final pool = app.insights.lockedPool();
+        expect(pool.toSet(), hasLength(8), reason: '$names');
+      }
+
+      // the three on the sheet, over many turns. The glow never settles, so the
+      // page is pushed and pumped by hand.
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(
+        tester,
+        Builder(
+          builder:
+              (context) => TextButton(
+                onPressed: () => openInsights(context),
+                child: const Text('open'),
+              ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      // past the page transition
+      await tester.pump(const Duration(seconds: 1));
+      final switchers = find.descendant(
+        of: find.byType(LockedSheet),
+        matching: find.byType(AnimatedSwitcher),
+      );
+      expect(switchers, findsNWidgets(3));
+      final seen = <String>{};
+      for (var turn = 0; turn < 30; turn++) {
+        await tester.pump(const Duration(seconds: 1));
+        // what each habit shows now, not the one still fading out
+        final shown = [
+          for (var i = 0; i < 3; i++)
+            tester
+                .widgetList<TextIcon>(
+                  find.descendant(
+                    of: switchers.at(i),
+                    matching: find.byType(TextIcon),
+                  ),
+                )
+                .last
+                .text,
+        ];
+        expect(shown, hasLength(3));
+        expect(shown.toSet(), hasLength(3), reason: 'turn $turn');
+        seen.addAll(shown);
+      }
+      expect(seen.length, greaterThan(3));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the sheet moves only with animations on', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(tester, const InsightsPage(), still: true);
+      expect(tester.hasRunningAnimations, isFalse);
     });
 
     testWidgets('shuffled emojis never start on the answer', (tester) async {
@@ -433,14 +606,13 @@ void main() {
       tester,
     ) async {
       final app = await InsightsApp.create(plus: false);
-      await app.pump(tester, const RecapPage(period: _november));
-      expect(find.text('Support'), findsOneWidget);
-      expect(find.text('Your days'), findsNothing);
+      await app.pump(tester, const RecapPage(period: _november), still: true);
+      expect(find.text('Unlock with Plus'), findsOneWidget);
       expect(find.textContaining('Drink water'), findsNothing);
 
       app.plus = true;
       await tester.pumpAndSettle();
-      expect(find.text('Support'), findsNothing);
+      expect(find.text('Unlock with Plus'), findsNothing);
       expect(find.text('Your days'), findsOneWidget);
     });
   });
@@ -454,6 +626,34 @@ void main() {
       }
       await loader.load();
     });
+
+    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+      testWidgets('all advice, 320 px, large text: $lang', (tester) async {
+        for (final page in <Widget Function(InsightsApp)>[
+          (_) => const InsightsPage(),
+          (_) => const DriverPage(),
+          (_) => const RecapPage(period: _november),
+          (a) => FocusResultPage(result: a.insights.focusResults.first),
+        ]) {
+          final app = await InsightsApp.advice(
+            prefsValues: {
+              'insights_focus':
+                  '{"habit":1,"reason":"driver","start":"2026-11-20",'
+                  '"at":"2026-11-20T08:00:00.000Z"}',
+            },
+          );
+          await app.pump(
+            tester,
+            page(app),
+            size: const Size(320, 9000),
+            locale: Locale(lang),
+            textScale: 1.3,
+            fontFamily: 'Satoshi',
+          );
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
 
     final pages = <String, Widget Function(InsightsApp)>{
       'Insights': (_) => const InsightsPage(),
@@ -486,6 +686,7 @@ void main() {
               size: const Size(320, 7000),
               locale: Locale(lang),
               textScale: 1.3,
+              still: !plus,
               fontFamily: 'Satoshi',
             );
             // an overflow fails here

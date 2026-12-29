@@ -73,7 +73,7 @@ Quick-start habits: wake up early, go to bed early, brush teeth, skin care, show
 - End-to-end encrypted: your habits are encrypted on your device (AES-256-GCM) before upload, so neither Habitt nor Google can read them
 - Sign in with Google, Apple or email, add a new device by scanning a QR code or typing a short pairing code
 - A Recovery Code lets you restore your keys if you lose all your devices
-- Free until April 30, 2027, afterwards a subscription that only covers the costs of running it
+- Part of Habitt Plus
 - Works alongside Google Drive / iCloud backup, which stay as they are
 
 **Appearance**
@@ -274,6 +274,6 @@ This project is licensed under the **[Business Source License 1.1](LICENSE)** (B
 
 **Privacy at a glance:** Habitt does not collect your habit data. Everything stays on your device. If you enable Google Drive backup or Habitt Sync, data is encrypted on-device before transfer — we cannot read it. No analytics, no ads. See the full [Privacy Policy](https://ashellz.github.io/habitt_v2/privacy) for details.
 
-**Terms at a glance:** You own your data; we own the app code. Habitt Sync is free until April 30, 2027; after that it needs a subscription that only covers the costs of running it. The app is provided "as is" — always maintain your own backups. See the full [Terms of Service](https://ashellz.github.io/habitt_v2/tos) for details.
+**Terms at a glance:** You own your data; we own the app code. Habitt is free to use; Habitt Plus is an optional paid upgrade that adds Habitt Sync, more themes, more notification sounds and Insights. The app is provided "as is" — always maintain your own backups. See the full [Terms of Service](https://ashellz.github.io/habitt_v2/tos) for details.
 
 For inquiries: [ibrsboy32@proton.me](mailto:ibrsboy32@proton.me)

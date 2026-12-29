@@ -204,7 +204,7 @@ class _CompletionDisplayState extends State<CompletionDisplay> {
                 ),
               ),
 
-              GlassBlurContainer(forceBlur: true),
+              GlassBlurContainer(),
 
               Padding(
                 padding: const EdgeInsets.all(4.0),

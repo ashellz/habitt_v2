@@ -10,8 +10,9 @@ import 'cloud_storage_adapter.dart';
 class _GoogleAuthClient extends http.BaseClient {
   final Map<String, String> _headers;
   // every Drive request gets time limits (see StallGuardClient)
-  final http.Client _client = StallGuardClient(http.Client());
-  _GoogleAuthClient(this._headers);
+  final http.Client _client;
+  _GoogleAuthClient(this._headers, http.Client inner)
+    : _client = StallGuardClient(inner);
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
@@ -56,9 +57,15 @@ const Duration driveTokenLimit = Duration(seconds: 20);
 /// Google Drive implementation of [CloudStorageAdapter].
 /// All files live inside a single `habitt_backups/` folder in Drive root.
 class DriveStorageAdapter implements CloudStorageAdapter {
-  DriveStorageAdapter({required GoogleIdentity account}) : _account = account;
+  /// [openClient] makes the HTTP client for each request; tests pass a fake.
+  DriveStorageAdapter({
+    required GoogleIdentity account,
+    http.Client Function() openClient = http.Client.new,
+  }) : _account = account,
+       _openClient = openClient;
 
   final GoogleIdentity _account;
+  final http.Client Function() _openClient;
 
   // Cached after first lookup to avoid repeated Drive API round-trips.
   String? _cachedFolderId;
@@ -66,59 +73,47 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   static const _folderName = 'habitt_backups';
   static const _folderMime = 'application/vnd.google-apps.folder';
 
-  Future<drive_api.DriveApi?> _getDrive() async {
-    try {
-      final token = await driveAccessToken(_account);
-      if (token == null) return null;
-      return drive_api.DriveApi(
-        _GoogleAuthClient({
-          'Authorization': 'Bearer $token',
-          'X-Goog-AuthUser': '0',
-        }),
-      );
-    } on CloudStallException {
-      // ends the sync rather than every following call waiting out its own
-      rethrow;
-    } catch (e) {
-      debugPrint('[Drive] _getDrive error: $e');
-      return null;
-    }
+  // Failures are thrown, never answered with "nothing there": a sync that takes
+  // a failed lookup for an empty Drive uploads this device's data and key over
+  // what is there.
+
+  Future<drive_api.DriveApi> _getDrive() async {
+    final token = await driveAccessToken(_account);
+    if (token == null) throw StateError('Drive access not granted');
+    return drive_api.DriveApi(
+      _GoogleAuthClient({
+        'Authorization': 'Bearer $token',
+        'X-Goog-AuthUser': '0',
+      }, _openClient()),
+    );
   }
 
-  Future<String?> _getFolderIdInternal(
-    drive_api.DriveApi drive, {
-    bool create = true,
-  }) async {
+  /// The backup folder's id, or null when there is none.
+  Future<String?> _findFolder(drive_api.DriveApi drive) async {
     if (_cachedFolderId != null) return _cachedFolderId;
-    try {
-      final found = await drive.files.list(
-        q:
-            "mimeType = '$_folderMime' and name = '$_folderName'"
-            " and trashed = false and 'root' in parents",
-        $fields: 'files(id,name)',
-        spaces: 'drive',
-      );
-      final files = found.files;
-      if (files == null) return null;
-      if (files.isNotEmpty) {
-        _cachedFolderId = files.first.id;
-        return _cachedFolderId;
-      }
-      if (!create) return null;
-      final folder =
-          drive_api.File()
-            ..name = _folderName
-            ..mimeType = _folderMime
-            ..parents = ['root'];
-      final created = await drive.files.create(folder, $fields: 'id');
-      _cachedFolderId = created.id;
-      return _cachedFolderId;
-    } on CloudStallException {
-      rethrow;
-    } catch (e) {
-      debugPrint('[Drive] _getFolderIdInternal error: $e');
-      return null;
-    }
+    final found = await drive.files.list(
+      q:
+          "mimeType = '$_folderMime' and name = '$_folderName'"
+          " and trashed = false and 'root' in parents",
+      $fields: 'files(id,name)',
+      spaces: 'drive',
+    );
+    final files = found.files;
+    if (files == null) throw StateError('Drive folder lookup gave no list');
+    return _cachedFolderId = files.firstOrNull?.id;
+  }
+
+  Future<String> _findOrCreateFolder(drive_api.DriveApi drive) async {
+    final existing = await _findFolder(drive);
+    if (existing != null) return existing;
+    final created = await drive.files.create(
+      drive_api.File()
+        ..name = _folderName
+        ..mimeType = _folderMime
+        ..parents = ['root'],
+      $fields: 'id',
+    );
+    return _cachedFolderId = created.id!;
   }
 
   Future<Uint8List?> _downloadFileId(
@@ -140,18 +135,8 @@ class DriveStorageAdapter implements CloudStorageAdapter {
 
   @override
   Future<void> upload(String filename, Uint8List bytes) async {
-    // a failed upload throws: returning quietly let the sync count it as done
-    // and move its cursor past changes that never went up
     final drive = await _getDrive();
-    if (drive == null) {
-      throw StateError('Drive unavailable, $filename not uploaded');
-    }
-    final folderId = await _getFolderIdInternal(drive);
-    if (folderId == null) {
-      throw StateError(
-        'Drive backup folder unavailable, $filename not uploaded',
-      );
-    }
+    final folderId = await _findOrCreateFolder(drive);
 
     final media = drive_api.Media(Stream.value(bytes.toList()), bytes.length);
     final file =
@@ -164,8 +149,7 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   @override
   Future<Uint8List?> download(String filename) async {
     final drive = await _getDrive();
-    if (drive == null) return null;
-    final folderId = await _getFolderIdInternal(drive, create: false);
+    final folderId = await _findFolder(drive);
     if (folderId == null) return null;
 
     final found = await drive.files.list(
@@ -181,15 +165,13 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   @override
   Future<Uint8List?> downloadById(String id) async {
     final drive = await _getDrive();
-    if (drive == null) return null;
     return _downloadFileId(drive, id);
   }
 
   @override
   Future<void> delete(String id) async {
-    final drive = await _getDrive();
-    if (drive == null) return;
     try {
+      final drive = await _getDrive();
       await drive.files.delete(id);
     } on CloudStallException {
       rethrow;
@@ -201,20 +183,19 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   @override
   Future<void> deleteAll() async {
     final drive = await _getDrive();
-    if (drive == null) return;
-    final folderId = await _getFolderIdInternal(drive, create: false);
+    final folderId = await _findFolder(drive);
     if (folderId == null) return;
     final found = await drive.files.list(
       q: "'$folderId' in parents and trashed = false",
+      pageSize: 1000,
       $fields: 'files(id)',
     );
-    for (final f in (found.files ?? [])) {
-      if (f.id != null) {
-        try {
-          await drive.files.delete(f.id!);
-        } on CloudStallException {
-          rethrow;
-        } catch (_) {}
+    for (final f in found.files ?? const <drive_api.File>[]) {
+      if (f.id == null) continue;
+      try {
+        await drive.files.delete(f.id!);
+      } on drive_api.DetailedApiRequestError catch (e) {
+        if (e.status != 404) rethrow; // 404: gone already
       }
     }
   }
@@ -226,8 +207,7 @@ class DriveStorageAdapter implements CloudStorageAdapter {
     DateTime? createdBefore,
   }) async {
     final drive = await _getDrive();
-    if (drive == null) return [];
-    final folderId = await _getFolderIdInternal(drive, create: false);
+    final folderId = await _findFolder(drive);
     if (folderId == null) return [];
 
     var q =
@@ -242,6 +222,7 @@ class DriveStorageAdapter implements CloudStorageAdapter {
 
     final res = await drive.files.list(
       q: q,
+      pageSize: 1000,
       $fields: 'files(id,name,createdTime,modifiedTime)',
     );
 
@@ -270,8 +251,7 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   @override
   Future<void> deleteKeyFile() async {
     final drive = await _getDrive();
-    if (drive == null) return;
-    final folderId = await _getFolderIdInternal(drive, create: false);
+    final folderId = await _findFolder(drive);
     if (folderId == null) return;
     final found = await drive.files.list(
       q: "name = 'key.key' and '$folderId' in parents and trashed = false",
@@ -285,8 +265,9 @@ class DriveStorageAdapter implements CloudStorageAdapter {
   @override
   Future<bool> get isAvailable async {
     try {
-      return await _getDrive() != null;
-    } on CloudStallException {
+      await _getDrive();
+      return true;
+    } catch (_) {
       return false;
     }
   }

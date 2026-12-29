@@ -10,7 +10,6 @@ import 'package:habitt/widgets/main_page/downward_drag_gesture_recognizer.dart';
 import 'package:habitt/widgets/main_page/last_week_progress.dart';
 import 'package:habitt/widgets/main_page/new_perfect_days_streak.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MainPageTopSection extends StatefulWidget {
   const MainPageTopSection({super.key, this.expansionController});
@@ -23,22 +22,8 @@ class MainPageTopSection extends StatefulWidget {
 
 class _MainPageTopSectionState extends State<MainPageTopSection>
     with AutomaticKeepAliveClientMixin<MainPageTopSection> {
-  String? name;
-
   @override
   bool get wantKeepAlive => true;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Loading name
-    SharedPreferences.getInstance().then((prefs) {
-      setState(() {
-        name = prefs.getString('name');
-      });
-    });
-  }
 
   @override
   Widget build(BuildContext context) {

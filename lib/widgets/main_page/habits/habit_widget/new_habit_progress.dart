@@ -25,6 +25,7 @@ class NewHabitProgress extends StatefulWidget {
     this.extraTapArea = true,
     this.secondaryCheckmarks = false,
     this.isDemo = false,
+    this.onDemoChanged,
   });
 
   final Habit habit;
@@ -33,13 +34,19 @@ class NewHabitProgress extends StatefulWidget {
   final bool secondaryCheckmarks;
   final bool isDemo;
 
+  /// Makes a demo habit respond like a real one: taps change [habit] in
+  /// memory and report it here. A demo without it ignores taps.
+  final VoidCallback? onDemoChanged;
+
   @override
   State<NewHabitProgress> createState() => _NewHabitProgressState();
 }
 
 class _NewHabitProgressState extends State<NewHabitProgress> {
-  double getProgressValue({int? liveDurationSeconds}) =>
-      habitProgressValue(widget.habit, liveDurationSeconds: liveDurationSeconds);
+  double getProgressValue({int? liveDurationSeconds}) => habitProgressValue(
+    widget.habit,
+    liveDurationSeconds: liveDurationSeconds,
+  );
 
   double _scale = 1.0;
 
@@ -84,6 +91,37 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
     _confettiArmed = false;
   }
 
+  // ─── Demo ─────────────────────────────────────────────
+
+  Future<void> _logDemoProgress() async {
+    final habit = widget.habit;
+    final wasCompleted = habit.completed;
+    await showDialogSheet(
+      context: context,
+      builder:
+          (_) => LogProgressDialog(
+            progressType:
+                habit.tracksAmount
+                    ? ProgressType.amount
+                    : ProgressType.duration,
+            habit: habit,
+            onDemoSave: (value) {
+              habit.tracksAmount
+                  ? habit.updateHabitAmountCompleted(value)
+                  : habit.updateHabitDurationCompleted(value);
+              widget.onDemoChanged!();
+            },
+          ),
+    );
+    if (mounted && !wasCompleted && habit.completed) _burstConfetti();
+  }
+
+  Future<void> _toggleDemo() async {
+    _confettiArmed = !widget.habit.completed;
+    await widget.habit.completeHabit();
+    widget.onDemoChanged!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final habitProvider = context.watch<HabitProvider>();
@@ -104,9 +142,11 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
     // completed with a lighter goal for the day: a dashed check
     final lighterDay = widget.habit.completed && widget.habit.hasDayGoal;
 
+    final inert = widget.isDemo && widget.onDemoChanged == null;
+
     return GestureDetector(
       onTap:
-          widget.isDemo
+          inert
               ? null
               : () {
                 setState(() {
@@ -118,7 +158,11 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
                   });
                 });
 
-                if (!widget.habit.hasTrackingType) {
+                if (widget.isDemo) {
+                  widget.habit.hasTrackingType
+                      ? _logDemoProgress()
+                      : _toggleDemo();
+                } else if (!widget.habit.hasTrackingType) {
                   _confettiArmed = !widget.habit.completed;
                   habitProvider.completeHabit(
                     widget.habit.id,
@@ -167,7 +211,7 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
                 }
               },
       onTapDown:
-          widget.isDemo
+          inert
               ? null
               : (context) {
                 HapticFeedback.selectionClick();
@@ -176,7 +220,7 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
                 });
               },
       onTapCancel:
-          widget.isDemo
+          inert
               ? null
               : () {
                 setState(() {
@@ -184,7 +228,7 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
                 });
               },
       onTapUp:
-          widget.isDemo
+          inert
               ? null
               : (context) {
                 HapticFeedback.selectionClick();
@@ -193,9 +237,13 @@ class _NewHabitProgressState extends State<NewHabitProgress> {
                 });
               },
       onLongPress:
-          widget.isDemo
+          inert
               ? null
               : () {
+                if (widget.isDemo) {
+                  _toggleDemo();
+                  return;
+                }
                 _confettiArmed = !widget.habit.completed;
                 habitProvider.completeHabit(
                   widget.habit.id,

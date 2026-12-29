@@ -527,12 +527,6 @@ abstract class AppLocalizations {
   /// **'Get reminded about your habit'**
   String get getRemindedAboutYourHabit;
 
-  /// No description provided for @glassFeel.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass Feel'**
-  String get glassFeel;
-
   /// No description provided for @goodAfternoon.
   ///
   /// In en, this message translates to:
@@ -2617,12 +2611,6 @@ abstract class AppLocalizations {
   /// **'You\'re getting really consistent with this habit. Consider not making it optional to push yourself a bit more. Do you want to update this habit now?'**
   String get gettingConsistantMakeNonOptional;
 
-  /// No description provided for @getPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Support the project'**
-  String get getPremium;
-
   /// No description provided for @enjoyAllBenefits.
   ///
   /// In en, this message translates to:
@@ -2659,7 +2647,7 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
-  /// No description provided for @logOut.
+  /// Button label, half width: one word, at most 12 characters
   ///
   /// In en, this message translates to:
   /// **'Log out'**
@@ -3043,12 +3031,6 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get email;
 
-  /// No description provided for @youDontHaveAnEmailYet.
-  ///
-  /// In en, this message translates to:
-  /// **'You don\'t have an email yet'**
-  String get youDontHaveAnEmailYet;
-
   /// No description provided for @yourUsername.
   ///
   /// In en, this message translates to:
@@ -3066,12 +3048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get started'**
   String get getStarted;
-
-  /// No description provided for @supportDeveloper.
-  ///
-  /// In en, this message translates to:
-  /// **'Help keep the app free and growing'**
-  String get supportDeveloper;
 
   /// No description provided for @autoBackup.
   ///
@@ -3418,32 +3394,8 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSupportUs.
   ///
   /// In en, this message translates to:
-  /// **'Support Habitt by becoming a supporter or making a one-time donation'**
+  /// **'No ads and no tracking. A one-time donation helps keep Habitt going.'**
   String get paywallSupportUs;
-
-  /// No description provided for @paywallCustomScheduling.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom habit scheduling'**
-  String get paywallCustomScheduling;
-
-  /// No description provided for @paywallPerHabitNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Per habit notifications'**
-  String get paywallPerHabitNotifications;
-
-  /// No description provided for @paywallImprovementSuggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit improvement suggestions'**
-  String get paywallImprovementSuggestions;
-
-  /// No description provided for @paywallCloudBackupSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud backup and sync'**
-  String get paywallCloudBackupSync;
 
   /// No description provided for @paywallBestValue.
   ///
@@ -3451,41 +3403,11 @@ abstract class AppLocalizations {
   /// **'Best value'**
   String get paywallBestValue;
 
-  /// No description provided for @paywallMostPopular.
-  ///
-  /// In en, this message translates to:
-  /// **'Most popular'**
-  String get paywallMostPopular;
-
-  /// No description provided for @paywallUpgradeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Support Now'**
-  String get paywallUpgradeNow;
-
   /// No description provided for @paywallManageSubscription.
   ///
   /// In en, this message translates to:
-  /// **'Manage Support'**
+  /// **'Manage'**
   String get paywallManageSubscription;
-
-  /// No description provided for @paywallCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop Supporting'**
-  String get paywallCancel;
-
-  /// No description provided for @paywallDowngrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Support Less'**
-  String get paywallDowngrade;
-
-  /// No description provided for @paywallUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Increase Support'**
-  String get paywallUpgrade;
 
   /// No description provided for @currentPlan.
   ///
@@ -3502,38 +3424,20 @@ abstract class AppLocalizations {
   /// No description provided for @paywallYearly.
   ///
   /// In en, this message translates to:
-  /// **'Yearly Supporter'**
+  /// **'Yearly'**
   String get paywallYearly;
 
   /// No description provided for @paywallMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Monthly Supporter'**
+  /// **'Monthly'**
   String get paywallMonthly;
 
   /// No description provided for @paywallLifetime.
   ///
   /// In en, this message translates to:
-  /// **'Lifetime Supporter'**
+  /// **'Lifetime'**
   String get paywallLifetime;
-
-  /// No description provided for @paywallSixMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'6-Month Supporter'**
-  String get paywallSixMonths;
-
-  /// No description provided for @paywallThreeMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'3-Month Supporter'**
-  String get paywallThreeMonths;
-
-  /// No description provided for @paywallWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly Supporter'**
-  String get paywallWeekly;
 
   /// No description provided for @paywallPerYear.
   ///
@@ -3547,29 +3451,41 @@ abstract class AppLocalizations {
   /// **'/ month'**
   String get paywallPerMonth;
 
-  /// No description provided for @paywallPerSixMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'/ 6 months'**
-  String get paywallPerSixMonths;
-
-  /// No description provided for @paywallPerThreeMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'/ 3 months'**
-  String get paywallPerThreeMonths;
-
-  /// No description provided for @paywallPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'/ week'**
-  String get paywallPerWeek;
-
   /// No description provided for @paywallOneTimePurchase.
   ///
   /// In en, this message translates to:
   /// **'One-time purchase'**
   String get paywallOneTimePurchase;
+
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt greets you with it on your home screen.'**
+  String get onboardingNameSubtitle;
+
+  /// No description provided for @onboardingNamePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name stays on your device. We never see it.'**
+  String get onboardingNamePrivacy;
+
+  /// A span of months, e.g. 'June to November'
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String insightsRange(String from, String to);
+
+  /// Short line under the price on the monthly plan card, next to the lifetime card's 'One-time purchase'
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel anytime'**
+  String get plusMonthlyDesc;
 
   /// No description provided for @paywallProductsUnavailable.
   ///
@@ -3756,12 +3672,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get deleteAccount;
-
-  /// No description provided for @logOutDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Logging out will disable backup and sync, but your local data will remain on this device.'**
-  String get logOutDesc;
 
   /// No description provided for @deleteAccountDesc.
   ///
@@ -4470,18 +4380,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional'**
   String get optional;
-
-  /// No description provided for @becomeASupporter.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a supporter'**
-  String get becomeASupporter;
-
-  /// No description provided for @or.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get or;
 
   /// No description provided for @buyMeACoffee.
   ///
@@ -5930,12 +5828,6 @@ abstract class AppLocalizations {
   /// **'Thank you for supporting Habitt'**
   String get supporterThankYouTitle;
 
-  /// No description provided for @supporterThankYouDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'You help keep Habitt going, without ads.'**
-  String get supporterThankYouDesc;
-
   /// No description provided for @supportMilestoneText.
   ///
   /// In en, this message translates to:
@@ -5993,8 +5885,14 @@ abstract class AppLocalizations {
   /// No description provided for @supportSheetDesc.
   ///
   /// In en, this message translates to:
-  /// **'Themes and cloud backup are free for everyone. Supporters help keep Habitt going.'**
+  /// **'Google Drive backup is free for everyone. Supporters help keep Habitt going.'**
   String get supportSheetDesc;
+
+  /// No description provided for @supportSheetDescApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive and iCloud backup are free for everyone. Supporters help keep Habitt going.'**
+  String get supportSheetDescApple;
 
   /// No description provided for @supportNotNow.
   ///
@@ -6154,7 +6052,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatsNewThemesDesc.
   ///
   /// In en, this message translates to:
-  /// **'Make Habitt yours with new accent colors, free for everyone.'**
+  /// **'Make Habitt yours with new accent colors.'**
   String get whatsNewThemesDesc;
 
   /// No description provided for @scheduleReminderTitle.
@@ -7336,7 +7234,7 @@ abstract class AppLocalizations {
   /// Added to habittSyncDeleteDesc when Google Drive backup uses the same account
   ///
   /// In en, this message translates to:
-  /// **'Google Drive backup uses the same account and gets disconnected. The backup files in your Drive stay.'**
+  /// **'Google Drive backup gets disconnected too. The backup files in your Drive stay.'**
   String get habittSyncDeleteDescDrive;
 
   /// Added to the delete-account dialog when the user confirms with Google or Apple
@@ -7459,6 +7357,18 @@ abstract class AppLocalizations {
   /// **'This device was removed from Habitt Sync'**
   String get habittSyncRemovedNotice;
 
+  /// No description provided for @habittSyncOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Habitt Sync?'**
+  String get habittSyncOfferTitle;
+
+  /// No description provided for @habittSyncOfferDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has synced habits. Turn on Habitt Sync to get them on this device.'**
+  String get habittSyncOfferDesc;
+
   /// Button and title: choose between Habitt Sync, Google Drive and iCloud
   ///
   /// In en, this message translates to:
@@ -7501,12 +7411,6 @@ abstract class AppLocalizations {
   /// **'The habits on your other Habitt Sync devices get replaced too. If you don\'t want that, cancel and disconnect Habitt Sync first.'**
   String get habittSyncImportReplaces;
 
-  /// Warning before deleting the account used for Google Drive backup
-  ///
-  /// In en, this message translates to:
-  /// **'If you use Habitt Sync, everything synced there is deleted too.'**
-  String get habittSyncDeletedToo;
-
   /// No description provided for @soundPickerMore.
   ///
   /// In en, this message translates to:
@@ -7522,14 +7426,8 @@ abstract class AppLocalizations {
   /// No description provided for @habittSyncEnded.
   ///
   /// In en, this message translates to:
-  /// **'Habitt Sync is now part of Habitt Plus. Update Habitt to continue using it.'**
+  /// **'Paused. Real-time sync is now part of Habitt Plus.'**
   String get habittSyncEnded;
-
-  /// Button label (opens the store page), keep it to one short verb
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get habittSyncUpdate;
 
   /// No description provided for @supportAskTitle.
   ///
@@ -7555,10 +7453,10 @@ abstract class AppLocalizations {
   /// **'New'**
   String get insightsNew;
 
-  /// Small tag with a lock on Insights content that is for people who support the app. Keep it short
+  /// Small tag with a lock on content that is part of Habitt Plus. Keep the name Plus
   ///
   /// In en, this message translates to:
-  /// **'Supporters'**
+  /// **'Plus'**
   String get insightsPlus;
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
@@ -7783,18 +7681,6 @@ abstract class AppLocalizations {
   /// **'This shows what happens together, not why. It counts {count} days when both habits were planned ({period}).'**
   String insightsConnectionNote(int count, String period);
 
-  /// Button label on a wide button: stop showing this connection between two habits. Two words at most if possible
-  ///
-  /// In en, this message translates to:
-  /// **'Hide connection'**
-  String get insightsHide;
-
-  /// Button label: show the hidden connections again. Keep it short
-  ///
-  /// In en, this message translates to:
-  /// **'Show hidden'**
-  String get insightsShowHidden;
-
   /// Section title above a calendar of the month
   ///
   /// In en, this message translates to:
@@ -7831,18 +7717,6 @@ abstract class AppLocalizations {
   /// **'You logged {logged} of {total} days. That\'s too few to compare, so here\'s just what you did.'**
   String insightsQuietText(int logged, int total);
 
-  /// period is a range like 'June – November'
-  ///
-  /// In en, this message translates to:
-  /// **'Based on {period}'**
-  String insightsBasedOn(String period);
-
-  /// Section title
-  ///
-  /// In en, this message translates to:
-  /// **'Past recaps'**
-  String get insightsPastRecaps;
-
   /// Under the name of a month in which the app wasn't used
   ///
   /// In en, this message translates to:
@@ -7854,12 +7728,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your first recap comes on {date}'**
   String insightsFirstRecap(String date);
-
-  /// No description provided for @insightsNextRecap.
-  ///
-  /// In en, this message translates to:
-  /// **'Your next recap comes on {date}'**
-  String insightsNextRecap(String date);
 
   /// period is a month name like 'November' or a year like '2026', in its basic form; phrase the sentence so it needs no other case
   ///
@@ -7951,42 +7819,6 @@ abstract class AppLocalizations {
   /// **'If you keep going like the last 8 weeks'**
   String get insightsForecastBasis;
 
-  /// Section title. A miss is a planned day on which the habit was not done, not a break or pause
-  ///
-  /// In en, this message translates to:
-  /// **'After a miss'**
-  String get insightsAfterMiss;
-
-  /// Follows a large percentage: '64%' of the time
-  ///
-  /// In en, this message translates to:
-  /// **'of the time you\'re back the next planned day'**
-  String get insightsBackNext;
-
-  /// Row label
-  ///
-  /// In en, this message translates to:
-  /// **'Next planned day'**
-  String get insightsMissNext;
-
-  /// Row label
-  ///
-  /// In en, this message translates to:
-  /// **'After 2 planned days'**
-  String get insightsMissTwo;
-
-  /// Row label: planned days
-  ///
-  /// In en, this message translates to:
-  /// **'After 3 or more'**
-  String get insightsMissLater;
-
-  /// Of all habits, this is the one the user resumes slowest after not doing it on a planned day
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{After missing {habit}, you take longest to come back: about 1 planned day} other{After missing {habit}, you take longest to come back: about {count} planned days}}'**
-  String insightsSlowest(String habit, int count);
-
   /// Title above what the paid version adds
   ///
   /// In en, this message translates to:
@@ -7999,47 +7831,65 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 connection found} other{{count} connections found}}'**
   String insightsFoundCount(int count);
 
-  /// No description provided for @insightsFoundText.
-  ///
-  /// In en, this message translates to:
-  /// **'See which of your habits go together.'**
-  String get insightsFoundText;
-
   /// No description provided for @insightsFoundHabitText.
   ///
   /// In en, this message translates to:
   /// **'See what goes with {habit}.'**
   String insightsFoundHabitText(String habit);
 
-  /// No description provided for @insightsConnectionsText.
+  /// Button label (opens the page for buying Habitt Plus), keep it to one short verb
   ///
   /// In en, this message translates to:
-  /// **'Shows which habits you tend to do on the same days, once there\'s enough to compare.'**
-  String get insightsConnectionsText;
-
-  /// No description provided for @insightsFullRecaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Full recaps'**
-  String get insightsFullRecaps;
-
-  /// No description provided for @insightsFullRecapsText.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit of the month, longest streak and what changed, every month and year.'**
-  String get insightsFullRecapsText;
-
-  /// A miss is a planned day on which the habit was not done, not a break or pause
-  ///
-  /// In en, this message translates to:
-  /// **'Where your month is heading, and how fast you\'re back after a miss.'**
-  String get insightsForecastText;
-
-  /// Button label (opens the page for supporting the app), keep it to one short verb
-  ///
-  /// In en, this message translates to:
-  /// **'Support'**
+  /// **'Unlock'**
   String get insightsUnlock;
+
+  /// button label on the locked Insights sheet, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Plus'**
+  String get insightsUnlockPlus;
+
+  /// No description provided for @insightsLockedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s behind these numbers, from your own habits'**
+  String get insightsLockedSubtitle;
+
+  /// No description provided for @insightsLockedRecaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Full recaps, month and year'**
+  String get insightsLockedRecaps;
+
+  /// No description provided for @insightsLockedMonthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The habits behind your month, not just the total'**
+  String get insightsLockedMonthSubtitle;
+
+  /// No description provided for @insightsLockedYearSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The habits behind your year, not just the total'**
+  String get insightsLockedYearSubtitle;
+
+  /// No description provided for @insightsLockedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What went up or down'**
+  String get insightsLockedChanges;
+
+  /// No description provided for @insightsLockedTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits that go together'**
+  String get insightsLockedTogether;
+
+  /// No description provided for @insightsLockedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until you unlock Plus'**
+  String get insightsLockedValue;
 
   /// No description provided for @insightsStaysFree.
   ///
@@ -8083,12 +7933,6 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get insightsSeeAll;
 
-  /// Under the button that hides a connection between two habits; it is the connection. Insights is a page in the app, use its translated name: Einblicke (de), Analyses (fr), Analisi (it)
-  ///
-  /// In en, this message translates to:
-  /// **'You can show it again in Insights.'**
-  String get insightsHideText;
-
   /// Section title: how the current month is going. period is a month name like 'November', in its basic form; phrase it so it needs no other case
   ///
   /// In en, this message translates to:
@@ -8118,30 +7962,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{habit} can get there on {date}'**
   String insightsStreakOn(String habit, String date);
-
-  /// Under the title: Habit of the month
-  ///
-  /// In en, this message translates to:
-  /// **'The one you kept up best'**
-  String get insightsBestText;
-
-  /// Under the title: Most done, about a habit
-  ///
-  /// In en, this message translates to:
-  /// **'The one you completed most often'**
-  String get insightsMostDoneText;
-
-  /// Under the title: Longest streak
-  ///
-  /// In en, this message translates to:
-  /// **'Your best run, and the habit behind it'**
-  String get insightsStreakText;
-
-  /// Under the title: What changed
-  ///
-  /// In en, this message translates to:
-  /// **'Habits that went up or down'**
-  String get insightsChangedText;
 
   /// Welcome headline on first launch, three short lines separated by line breaks
   ///
@@ -8544,6 +8364,900 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of {target}'**
   String logOfTarget(String target);
+
+  /// Paywall title, followed by a badge with the word Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to'**
+  String get plusUpgradeTo;
+
+  /// No description provided for @plusTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Build stronger habits with more control'**
+  String get plusTagline;
+
+  /// Paywall subtitle at the end of onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt is free to use. Plus gives you more:'**
+  String get plusOnboardingDesc;
+
+  /// Why real-time sync stopped, on the paywall and in a dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, and your synced data is kept for at least 30 days.'**
+  String get plusSyncEndedDesc;
+
+  /// No description provided for @plusBenefitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync on all your devices'**
+  String get plusBenefitSync;
+
+  /// No description provided for @plusBenefitInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced stats and insights'**
+  String get plusBenefitInsights;
+
+  /// No description provided for @plusBenefitThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'All themes'**
+  String get plusBenefitThemes;
+
+  /// No description provided for @plusBenefitSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'All reminder sounds'**
+  String get plusBenefitSounds;
+
+  /// Small badge on the yearly plan, compared with paying monthly for a year
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String plusSave(int percent);
+
+  /// On a plan card: length of the free trial
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day free} other{{days} days free}}'**
+  String plusTrialDays(int days);
+
+  /// Under the plans. trial is "7 days free", price has its currency
+  ///
+  /// In en, this message translates to:
+  /// **'{trial}, then {price} per year. Cancel anytime.'**
+  String plusTermsTrialYearly(String trial, String price);
+
+  /// Under the plans. trial is "7 days free", price has its currency
+  ///
+  /// In en, this message translates to:
+  /// **'{trial}, then {price} per month. Cancel anytime.'**
+  String plusTermsTrialMonthly(String trial, String price);
+
+  /// No description provided for @plusTermsYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per year. Cancel anytime.'**
+  String plusTermsYearly(String price);
+
+  /// No description provided for @plusTermsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month. Cancel anytime.'**
+  String plusTermsMonthly(String price);
+
+  /// No description provided for @plusTermsLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once, keep it forever.'**
+  String get plusTermsLifetime;
+
+  /// Button label: start the free trial of the selected plan
+  ///
+  /// In en, this message translates to:
+  /// **'Try for free'**
+  String get plusTry;
+
+  /// Button label: buy the selected subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plusSubscribe;
+
+  /// Button label: buy the one-time plan
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get plusBuy;
+
+  /// Link on the paywall for people who subscribed on another device
+  ///
+  /// In en, this message translates to:
+  /// **'Already subscribed? Log in'**
+  String get plusLogIn;
+
+  /// After Restore purchases or logging in found nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No Habitt Plus purchase was found.'**
+  String get plusNotFound;
+
+  /// No description provided for @plusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t work. Please try again.'**
+  String get plusFailed;
+
+  /// No description provided for @plusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still being processed. Plus unlocks as soon as it goes through.'**
+  String get plusPending;
+
+  /// Toast after buying
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Habitt Plus'**
+  String get plusWelcome;
+
+  /// Title of the card that opens the paywall, and a button label
+  ///
+  /// In en, this message translates to:
+  /// **'Get Habitt Plus'**
+  String get plusGet;
+
+  /// No description provided for @plusCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy all the benefits of the app'**
+  String get plusCardDesc;
+
+  /// Under "Habitt Plus" on the profile when the user has it
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is unlocked. Thank you!'**
+  String get plusActiveDesc;
+
+  /// Subscription was cancelled and runs out on this date
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String plusEndsOn(String date);
+
+  /// Shown once to people who already supported Habitt with a subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.'**
+  String get plusThanksDesc;
+
+  /// On computers, where Habitt Plus cannot be bought
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.'**
+  String get plusOnPhone;
+
+  /// Read aloud for a locked theme or sound
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Habitt Plus'**
+  String get plusNeeded;
+
+  /// Like plusSyncEndedDesc, once the day the synced data is deleted is known
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.'**
+  String plusSyncEndedDescDate(String date);
+
+  /// Notice for people who sync without Habitt Plus, shown once
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time sync costs money to run, so it becomes part of Habitt Plus on {date}. Until then it keeps working as before. Your habits always stay on this device.'**
+  String plusSyncFreeUntilDesc(String date);
+
+  /// Short line on the Habitt Sync card, the last day of syncing without Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}'**
+  String habittSyncFreeUntil(String date);
+
+  /// Title: how to get Habitt Plus on the user's other devices. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Use Plus on all devices'**
+  String get plusDevicesTitle;
+
+  /// Under plusDevicesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with the same account on each one.'**
+  String get plusDevicesDesc;
+
+  /// After logging in on the paywall, when the account has no purchase
+  ///
+  /// In en, this message translates to:
+  /// **'No Habitt Plus on this account. Log in with this account on the phone you bought it on.'**
+  String get plusNotFoundAccount;
+
+  /// Button label on the profile page while logged out. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// Last sentence before logging out
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits, name and photo stay on this device.'**
+  String get logOutKeeps;
+
+  /// Warning before logging out while Habitt Sync is on
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Sync stops on this device. To turn it on again here, you need another linked device or your Recovery Code.'**
+  String get logOutStopsHabittSync;
+
+  /// Warning before logging out while Google Drive backup is on
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup stops too. The backups in your Drive stay.'**
+  String get logOutStopsDrive;
+
+  /// No description provided for @logOutStopsPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt Plus turns off on this device. Log in again or restore your purchase to get it back.'**
+  String get logOutStopsPlus;
+
+  /// Title of a question right after logging out or deleting the account
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud sync is still on'**
+  String get iCloudStillOnTitle;
+
+  /// Under iCloudStillOnTitle
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud doesn\'t use your Habitt account, so your habits, name and photo keep syncing between your Apple devices. Turn it off on this device too? Your habits and the backups in iCloud stay.'**
+  String get iCloudStillOnDesc;
+
+  /// Button label: leave iCloud sync on. A half-width button: one word where possible, at most 11 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on'**
+  String get keepOn;
+
+  /// Button label: turn iCloud sync off. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// Title of a dialog after connecting Google Drive, which also logged the user in
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now logged in'**
+  String get nowLoggedInTitle;
+
+  /// Under nowLoggedInTitle. {email} is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive is connected, and you\'re logged in to Habitt as {email}. To log out, open your profile.'**
+  String nowLoggedInDesc(String email);
+
+  /// Added when turning off Google Drive, iCloud or Habitt Sync
+  ///
+  /// In en, this message translates to:
+  /// **'You stay logged in.'**
+  String get staysLoggedIn;
+
+  /// Question before disconnecting Google Drive
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to Google Drive stops on this device. Your habits here and the backups in your Drive stay.'**
+  String get disconnectDriveDesc;
+
+  /// Question before disconnecting iCloud
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud sync stops on this device. Your habits here and the backups in iCloud stay.'**
+  String get disconnectICloudDesc;
+
+  /// Button label. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// Which Google account the Google Drive backup uses. {email} is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {email}'**
+  String driveConnectedAs(String email);
+
+  /// Short notice when the user removed Habitt's access in their Google account
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt can\'t access your Google Drive any more. Connect it again to back up.'**
+  String get driveAccessRevoked;
+
+  /// Error after choosing a profile photo
+  ///
+  /// In en, this message translates to:
+  /// **'This photo can\'t be used. Try another one.'**
+  String get photoUnreadable;
+
+  /// Reminder text for a habit on the day after it was missed
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it yesterday. Today is a good day to come back.'**
+  String get missNudgeYesterday;
+
+  /// Reminder text for a habit whose last planned day was missed, but that day wasn't yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it last time. Today is a good day to come back.'**
+  String get missNudgeLastTime;
+
+  /// Notification later in the day for a habit that was missed yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it yesterday. There is still time today.'**
+  String get missNudgeYesterdayOwn;
+
+  /// Notification later in the day for a habit whose last planned day was missed, but that day wasn't yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'You missed it last time. There is still time today.'**
+  String get missNudgeLastTimeOwn;
+
+  /// Title of a switch: a reminder on the next planned day after a habit was missed
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me after a miss'**
+  String get missNudgeTitle;
+
+  /// Explains why the reminder after a miss is offered. A break is planned days missed in a row
+  ///
+  /// In en, this message translates to:
+  /// **'{long} of {total, plural, =1{1 break} other{{total} breaks}} lasted 3 days or more'**
+  String missNudgeBreaks(int long, int total);
+
+  /// Description of the notification setting "Remind me after a miss"
+  ///
+  /// In en, this message translates to:
+  /// **'On the next planned day, for the habits you turned it on for in Insights'**
+  String get missNudgeSettingDesc;
+
+  /// Section title: the one thing to work on this week
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get focusThisWeek;
+
+  /// Section title: the habit the user picked to work on for two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Your focus'**
+  String get focusYours;
+
+  /// Suggestion to give a habit extra attention for two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on {habit}'**
+  String focusOn(String habit);
+
+  /// Why a habit is suggested. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'Your better days go with it, and it still has room to grow: you did it on {done} of the last {total} days.'**
+  String focusReasonDriver(int done, int total);
+
+  /// Why a habit is suggested
+  ///
+  /// In en, this message translates to:
+  /// **'You did it on {done} of the last {total} days, less often than in the 4 weeks before.'**
+  String focusReasonSlipping(int done, int total);
+
+  /// Button label: pick this habit as the focus. Short, a half-width button
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusStart;
+
+  /// Button label: end the focus early. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get focusStop;
+
+  /// How far the two weeks are
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String focusDayOf(int day, int total);
+
+  /// Legend: a day on which the habit was done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get focusDayDone;
+
+  /// Legend: a day on which the habit was started but not finished
+  ///
+  /// In en, this message translates to:
+  /// **'Partly done'**
+  String get focusDayPartly;
+
+  /// Legend: a day on which the habit was missed
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get focusDayMissed;
+
+  /// Label above "4 of 5"
+  ///
+  /// In en, this message translates to:
+  /// **'Days done'**
+  String get focusDaysDone;
+
+  /// For example 4 of 5 days
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String focusCountOf(int done, int total);
+
+  /// How often the habit was done before the focus. {count} can be a half, such as 4.5
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Before: 1 day a week} other{Before: {count} days a week}}'**
+  String focusBeforeDays(num count);
+
+  /// Completion before the focus
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {percent}%'**
+  String focusBeforePercent(int percent);
+
+  /// All other habits together
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else'**
+  String get focusEverythingElse;
+
+  /// {date} is a day such as 21 December
+  ///
+  /// In en, this message translates to:
+  /// **'Your result comes on {date}.'**
+  String focusResultComes(String date);
+
+  /// Good news, no advice this week
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs work this week'**
+  String get focusCalmTitle;
+
+  /// Good news, no advice this week
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits are steady. Keep going like this.'**
+  String get focusCalmText;
+
+  /// For new users, before there is enough data for advice
+  ///
+  /// In en, this message translates to:
+  /// **'Your first idea is on its way'**
+  String get focusFirstTitle;
+
+  /// For new users, before there is enough data for advice
+  ///
+  /// In en, this message translates to:
+  /// **'Habitt first needs to see what your weeks usually look like.'**
+  String get focusFirstText;
+
+  /// Section title: habits that go well
+  ///
+  /// In en, this message translates to:
+  /// **'Going well'**
+  String get trendsGoingWell;
+
+  /// Section title: habits done clearly less often than before. Kind, not blaming
+  ///
+  /// In en, this message translates to:
+  /// **'Slipping'**
+  String get trendsSlipping;
+
+  /// No habit is done clearly less often than before
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is slipping right now'**
+  String get trendsNothingSlips;
+
+  /// Period of the numbers below
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 weeks'**
+  String get trendsLastWeeks;
+
+  /// Completion rose
+  ///
+  /// In en, this message translates to:
+  /// **'Up from {percent}% the 4 weeks before'**
+  String trendsUpFrom(int percent);
+
+  /// Completion fell
+  ///
+  /// In en, this message translates to:
+  /// **'Down from {percent}% the 4 weeks before'**
+  String trendsDownFrom(int percent);
+
+  /// How many of the planned days a habit was done on
+  ///
+  /// In en, this message translates to:
+  /// **'On {done} of {total} days'**
+  String trendsOnDays(int done, int total);
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing your weeks'**
+  String get trendsWaitTitle;
+
+  /// For new users, above a progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Your last 4 weeks are compared with the 4 before.'**
+  String get trendsWaitText;
+
+  /// The app was hardly used lately. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Too few days to compare'**
+  String get trendsFewTitle;
+
+  /// The app was hardly used lately. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Your weeks are compared again once you\'ve logged something on about 10 days.'**
+  String get trendsFewText;
+
+  /// Question above a suggestion to lower a goal, for example 20 min
+  ///
+  /// In en, this message translates to:
+  /// **'Is {goal} too much right now?'**
+  String goalTooMuch(String goal);
+
+  /// Reason to lower a goal, for example 10 min
+  ///
+  /// In en, this message translates to:
+  /// **'You usually stop near {value}.'**
+  String goalStopNear(String value);
+
+  /// Question above a suggestion to raise a goal, for example 20 min
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for more than {goal}?'**
+  String goalTooLittle(String goal);
+
+  /// Reason to raise a goal, for example 30 min
+  ///
+  /// In en, this message translates to:
+  /// **'You usually get to {value}.'**
+  String goalGetTo(String value);
+
+  /// Section title: a weekday on which a habit is done clearly less often
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Your Mondays} tue{Your Tuesdays} wed{Your Wednesdays} thu{Your Thursdays} fri{Your Fridays} sat{Your Saturdays} other{Your Sundays}}'**
+  String weekdayTitle(String day);
+
+  /// How often a habit is done on a weekday. {percent} and {others} are numbers with a percent sign
+  ///
+  /// In en, this message translates to:
+  /// **'You do it on {percent} of {day, select, mon{Mondays} tue{Tuesdays} wed{Wednesdays} thu{Thursdays} fri{Fridays} sat{Saturdays} other{Sundays}} and {others} of other days.'**
+  String weekdaySentence(String percent, String others, String day);
+
+  /// {month} is the name of a month
+  ///
+  /// In en, this message translates to:
+  /// **'Since {month}'**
+  String weekdaySince(String month);
+
+  /// Button label: stop planning the habit on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} other{Sundays off}}'**
+  String weekdayOff(String day);
+
+  /// Title of a question: stop planning the habit on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} other{Take Sundays off?}}'**
+  String weekdayOffTitle(String day);
+
+  /// What happens after confirming
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{habit} will be planned on 1 day a week from now on.} other{{habit} will be planned on {count} days a week from now on.}}'**
+  String weekdayOffText(String habit, int count);
+
+  /// Shown after a weekday was taken off, next to an Undo button
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mondays are off now} tue{Tuesdays are off now} wed{Wednesdays are off now} thu{Thursdays are off now} fri{Fridays are off now} sat{Saturdays are off now} other{Sundays are off now}}'**
+  String weekdayOffDone(String day);
+
+  /// Title of a locked section: which weekdays are harder
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekdays'**
+  String get weekdaysYours;
+
+  /// Section title: the habit that goes with clearly better days. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'What drives your days'**
+  String get driverTitle;
+
+  /// On days with this habit the others are done more often too. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'Better days go with {habit}'**
+  String driverGoesWith(String habit);
+
+  /// Label of a bar: how much of all other habits is done on days with this one
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else, with {habit}'**
+  String driverElseWith(String habit);
+
+  /// Label of a bar: how much of all other habits is done on days without the habit named above
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else, without'**
+  String get driverElseWithout;
+
+  /// About the habit named above. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with it, you finish about twice as much of everything else.'**
+  String get driverTwice;
+
+  /// About the habit named above. Both are numbers with a percent sign. Must not say or imply that one causes the other.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with it, you finish {percent} of everything else, and {others} on days without.'**
+  String driverMore(String percent, String others);
+
+  /// Label of a bar: days without the habit named above
+  ///
+  /// In en, this message translates to:
+  /// **'Without'**
+  String get driverWithout;
+
+  /// Section title: each other habit on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Habit by habit'**
+  String get driverHabits;
+
+  /// Explains two bars per habit
+  ///
+  /// In en, this message translates to:
+  /// **'With {habit}, and without'**
+  String driverHabitsCaption(String habit);
+
+  /// Button label
+  ///
+  /// In en, this message translates to:
+  /// **'Make it my focus'**
+  String get driverFocus;
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for what goes together'**
+  String get driverWaitTitle;
+
+  /// For new users
+  ///
+  /// In en, this message translates to:
+  /// **'This takes at least 15 days with a habit and 15 without. Not everyone has a habit that stands out.'**
+  String get driverWaitText;
+
+  /// Under a progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of at least {total} days'**
+  String driverWaitDays(int count, int total);
+
+  /// Section title: monthly and yearly recaps
+  ///
+  /// In en, this message translates to:
+  /// **'Recaps'**
+  String get insightsRecaps;
+
+  /// The two weeks of the focus are over
+  ///
+  /// In en, this message translates to:
+  /// **'Your two weeks are up'**
+  String get focusUp;
+
+  /// Card that opens the result of a focus
+  ///
+  /// In en, this message translates to:
+  /// **'See what changed with {habit}'**
+  String focusSeeResult(String habit);
+
+  /// Card with the suggestion of a habit to focus on
+  ///
+  /// In en, this message translates to:
+  /// **'One idea for this week'**
+  String get focusIdea;
+
+  /// Title of the page with the result of a focus
+  ///
+  /// In en, this message translates to:
+  /// **'Your two weeks'**
+  String get focusResultTitle;
+
+  /// Result: the habit and all others were done more often. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up, and so did the rest'**
+  String focusBothUp(String habit);
+
+  /// Result: the habit was done more often
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up'**
+  String focusHabitUp(String habit);
+
+  /// Result: the habit was done more often, all others less. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} moved up, the rest fell'**
+  String focusHabitUpRestDown(String habit);
+
+  /// Result: the habit was done about as often as before, all others more. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} stayed the same, the rest moved up'**
+  String focusRestUp(String habit);
+
+  /// Result: the habit was done about as often as before, all others less. Names no cause
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} stayed the same, the rest fell'**
+  String focusRestDown(String habit);
+
+  /// Result, neutral, no blame
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} was done less often'**
+  String focusHabitDown(String habit);
+
+  /// Result: nothing changed much
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as before'**
+  String get focusSame;
+
+  /// Result: nothing got better
+  ///
+  /// In en, this message translates to:
+  /// **'That is worth knowing too. Something else may suit you better right now.'**
+  String get focusSameText;
+
+  /// Result without a comparison, because there was too little data before
+  ///
+  /// In en, this message translates to:
+  /// **'{habit}, two weeks on'**
+  String focusNoCompare(String habit);
+
+  /// Result: the app was hardly used in the two weeks. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Too few days to compare'**
+  String get focusFew;
+
+  /// Result: the app was hardly used in the two weeks. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'You logged something on {logged} of 14 days.'**
+  String focusFewText(int logged);
+
+  /// Unit after a number, which can be a half such as 4.5
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day a week} other{days a week}}'**
+  String focusDaysAWeek(num count);
+
+  /// After a percentage: that much of all other habits was completed
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get focusCompleted;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Your 14 days'**
+  String get focusYourDays;
+
+  /// How often the habit was done in the two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {done} of {total} days'**
+  String focusDoneOn(int done, int total);
+
+  /// Button label: closes a good result
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get focusGreat;
+
+  /// Button label: closes a neutral result
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get focusGotIt;
+
+  /// Footnote
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the 4 weeks before.'**
+  String get focusCompared;
+
+  /// Footnote: the focus isn't said to be the cause
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the 4 weeks before. Other things may have changed in these two weeks too.'**
+  String get focusComparedOther;
+
+  /// Section title: results of earlier focuses
+  ///
+  /// In en, this message translates to:
+  /// **'Past results'**
+  String get focusPast;
+
+  /// Section title: totals such as 1,032 push-ups in the month
+  ///
+  /// In en, this message translates to:
+  /// **'What it adds up to'**
+  String get recapAddsUp;
+
+  /// A total in the period before, for example 860 in October
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {period}'**
+  String recapCountIn(String amount, String period);
+
+  /// The habit with the longest streak, which hasn't ended
+  ///
+  /// In en, this message translates to:
+  /// **'{habit}, still going'**
+  String recapStillGoing(String habit);
+
+  /// What Habitt Plus adds. At most two short lines
+  ///
+  /// In en, this message translates to:
+  /// **'One thing to work on each week'**
+  String get lockedFocus;
+
+  /// What Habitt Plus adds. At most two short lines
+  ///
+  /// In en, this message translates to:
+  /// **'What goes well and what slips'**
+  String get lockedTrends;
+
+  /// Read out after the new value, for example Before: 4
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {value}'**
+  String focusBeforeValue(String value);
 }
 
 class _AppLocalizationsDelegate

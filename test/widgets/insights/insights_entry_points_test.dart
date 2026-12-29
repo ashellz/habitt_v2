@@ -17,7 +17,7 @@ void main() {
     const card = InsightsHomeCard();
     const recapTitle = 'Your November recap';
     const linkTitle = 'New connection';
-    const arrow = ValueKey('home card arrow');
+    const chevron = ValueKey('home card chevron');
 
     testWidgets('recap first, then the connection, then nothing', (
       tester,
@@ -27,12 +27,18 @@ void main() {
       expect(find.text(recapTitle), findsOneWidget);
       expect(find.text(linkTitle), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      // no dismiss button: opening is what takes a card away
+      expect(find.bySemanticsLabel('Dismiss'), findsNothing);
+      await tester.tap(find.text(recapTitle));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(recapTitle), findsNothing);
       expect(find.text(linkTitle), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(linkTitle));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(linkTitle), findsNothing);
     });
@@ -53,32 +59,29 @@ void main() {
       expect(find.byType(ConnectionPage), findsOneWidget);
     });
 
-    testWidgets('goes down while pressed, without moving what is below', (
-      tester,
-    ) async {
+    testWidgets('stays in place while pressed', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
       final top = tester.getTopLeft(find.text(recapTitle)).dy;
       final height = tester.getSize(find.byType(InsightsHomeCard)).height;
 
       final press = await tester.startGesture(
-        tester.getCenter(find.byKey(arrow)),
+        tester.getCenter(find.byKey(chevron)),
       );
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.getTopLeft(find.text(recapTitle)).dy, top + 5);
+      expect(tester.getTopLeft(find.text(recapTitle)).dy, top);
       expect(tester.getSize(find.byType(InsightsHomeCard)).height, height);
 
       await press.cancel();
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.text(recapTitle)).dy, top);
       expect(find.byType(RecapPage), findsNothing);
     });
 
-    testWidgets('the arrow opens it', (tester) async {
+    testWidgets('the chevron opens it', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
-      await tester.tap(find.byKey(arrow));
+      await tester.tap(find.byKey(chevron));
       await tester.pumpAndSettle();
       expect(find.byType(RecapPage), findsOneWidget);
     });
@@ -132,13 +135,13 @@ void main() {
       final app = await InsightsApp.create();
       Map<String, Object?> support() => {
         for (final k in app.prefs.getKeys().where(
-          (k) => !k.startsWith('insights_'),
+          (k) => !k.startsWith('insights_') && !k.startsWith('user_decisions'),
         ))
           k: app.prefs.get(k),
       };
       final before = support();
       await app.pump(tester, _in(card));
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(recapTitle));
       await tester.pumpAndSettle();
       expect(support(), before);
     });
@@ -152,7 +155,11 @@ void main() {
       expect(find.textContaining('habits completed'), findsOneWidget);
       expect(find.textContaining('Habit of the month'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Dismiss'));
+      await tester.tap(find.text(recapTitle));
+      // the locked recap's glow never settles
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(linkTitle), findsNothing);
     });
@@ -168,66 +175,41 @@ void main() {
   group('Calendar card', () {
     const card = InsightsCalendarCard();
 
-    testWidgets('has the New tag until Insights was opened', (tester) async {
+    testWidgets('has the New tag until both were seen', (tester) async {
       final app = await InsightsApp.create();
       await app.pump(tester, _in(card));
-      // on the recap, and on Insights for the connection
-      expect(find.text('New'), findsNWidgets(2));
+      // one tag for both, and never the recap itself
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('November recap'), findsNothing);
 
-      // the habit is the headline, not a sentence about it
-      expect(find.text('Habit of the month'), findsOneWidget);
-      expect(find.text('Drink water'), findsOneWidget);
-
-      // the recap opens itself, not Insights first
-      await tester.tap(find.text('November recap'));
+      await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
-      expect(find.byType(RecapPage), findsOneWidget);
-      expect(find.byType(InsightsPage), findsNothing);
+      // the recap says it is new there until it is opened
+      expect(find.byType(InsightsPage), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      // the connection is still unseen
       expect(find.text('New'), findsOneWidget);
 
       await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
-      expect(find.byType(InsightsPage), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('New'), findsNothing);
-      expect(find.text('November recap'), findsOneWidget);
-    });
-
-    testWidgets('says when the first recap comes', (tester) async {
-      final app = await InsightsApp.create(
-        from: DateTime(2026, 12),
-        today: DateTime(2026, 12, 13),
-      );
-      await app.pump(tester, _in(card));
-      expect(find.text('Your first recap comes on January 1'), findsOneWidget);
-      expect(find.text('New'), findsNothing);
-    });
-
-    testWidgets('says when the next one comes after a month away', (
-      tester,
-    ) async {
-      final app = await InsightsApp.create(away: (d) => d.month == 11);
-      await app.pump(tester, _in(card));
-      expect(find.text('Your next recap comes on January 1'), findsOneWidget);
-    });
-
-    testWidgets('has no tag without Plus, and opens the recap', (
-      tester,
-    ) async {
-      final app = await InsightsApp.create(plus: false);
-      await app.pump(tester, _in(card));
-      expect(find.text('Supporters'), findsNothing);
-      expect(find.text('New'), findsNothing);
-      expect(find.text('Habit of the month'), findsNothing);
-      expect(find.text('Drink water'), findsNothing);
-
       await tester.tap(find.text('November recap'));
       await tester.pumpAndSettle();
       expect(find.byType(RecapPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+    });
+
+    testWidgets('has no tag without Plus', (tester) async {
+      final app = await InsightsApp.create(plus: false);
+      await app.pump(tester, _in(card));
+      expect(find.text('Insights'), findsOneWidget);
+      expect(find.text('New'), findsNothing);
+      expect(find.text('Drink water'), findsNothing);
     });
   });
 
@@ -281,12 +263,12 @@ void main() {
     ) async {
       await pump(tester, 2, plus: false);
       expect(find.text('1 connection found'), findsOneWidget);
-      expect(find.text('Support'), findsOneWidget);
+      expect(find.text('Unlock'), findsOneWidget);
       expect(find.textContaining('Walk', findRichText: true), findsNothing);
 
       await pump(tester, 4, plus: false);
       expect(find.text('No clear connections'), findsOneWidget);
-      expect(find.text('Support'), findsNothing);
+      expect(find.text('Unlock'), findsNothing);
     });
   });
 

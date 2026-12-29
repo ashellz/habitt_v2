@@ -5,6 +5,7 @@ import 'package:habitt/hive/hive_adapters.dart';
 import 'package:habitt/hive/hive_registrar.g.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
@@ -13,6 +14,7 @@ import 'package:habitt/util/date_key.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../fixtures/habit_factory.dart';
 import '../fixtures/insights_factory.dart';
 
 void main() {
@@ -80,6 +82,7 @@ void main() {
       store: InsightsStore(prefs),
       readHasPlus: () => hasPlus,
       canBuyPlus: canBuy,
+      focusEnabled: true,
     )..attachHabitProvider(habits);
     addTearDown(p.dispose);
     return p;
@@ -94,7 +97,10 @@ void main() {
     p.latestRecap;
     p.connections;
     p.forecast;
-    p.bounceBack;
+    p.breaks;
+    p.driver;
+    p.trends;
+    p.weekdayPattern;
     expect(p.builds, 1);
   });
 
@@ -127,6 +133,62 @@ void main() {
     expect(p.builds, 2);
   });
 
+  group('a focus from another device', () {
+    UserDecisions pick(int habit) => UserDecisions(
+      focus: FocusPick(
+        habitId: habit,
+        reason: 'driver',
+        start: today,
+        at: DateTime.now().toUtc(),
+      ),
+    );
+
+    test('shows at once', () async {
+      final p = await boot();
+      p.warmUp();
+      expect(p.focus, isNull);
+      var notified = 0;
+      p.addListener(() => notified++);
+      p.store.decisions.merge(pick(1), full: false);
+      expect(notified, greaterThan(0));
+      expect(p.focus?.habitId, 1);
+    });
+
+    test('waits for a habit that comes later', () async {
+      final p = await boot();
+      p.warmUp();
+      p.store.decisions.merge(pick(99), full: false);
+      expect(p.focus, isNull);
+      expect(p.store.focus?.habitId, 99, reason: 'hidden, not stopped');
+
+      final other = habits.habits.first;
+      await habitBox.put(
+        99,
+        buildTestHabit(id: 99, name: 'late', createdAt: other.createdAt),
+      );
+      await habits.init();
+      await settle();
+      expect(p.focus?.habitId, 99);
+    });
+
+    for (final (what, change) in <(String, void Function(Habit))>[
+      ('deleted', (h) => h.isDeleted = true),
+      ('paused', (h) => h.isPaused = true),
+    ]) {
+      test('ends for a $what habit', () async {
+        final p = await boot();
+        p.warmUp();
+        p.store.decisions.merge(pick(1), full: false);
+        change(habits.habits.firstWhere((h) => h.id == 1));
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        habits.notifyListeners();
+        await settle();
+        expect(p.focus, isNull);
+        expect(p.store.focus, isNull);
+      });
+    }
+  });
+
   test('deleting a habit drops its connections', () async {
     final p = await boot();
     expect(p.connections.connections.map((c) => c.pairKey), contains('1-2'));
@@ -140,33 +202,23 @@ void main() {
     expect(p.statusFor(1), isNull);
   });
 
-  test('hiding a connection, and bringing it back', () async {
-    final p = await boot();
-    final c = p.connections.connections.firstWhere((c) => c.pairKey == '1-2');
-    p.hideConnection(c);
-    expect(
-      p.connections.connections.map((c) => c.pairKey),
-      isNot(contains('1-2')),
-    );
-    expect(p.hasHiddenConnections, isTrue);
-    p.showHiddenConnections();
-    expect(p.connections.connections.map((c) => c.pairKey), contains('1-2'));
-    expect(p.hasHiddenConnections, isFalse);
-  });
-
   group('Home card', () {
     test('recap first, then a connection, then nothing', () async {
       final p = await boot();
       p.warmUp();
       final recap = p.homeNews(freeCardAllowed: true)!;
-      expect(recap.recap, isNotNull);
+      expect(recap, isA<RecapNews>());
       p.dismissCard(recap);
       final connection = p.homeNews(freeCardAllowed: true)!;
-      expect(connection.connection, isNotNull);
+      expect(connection, isA<ConnectionNews>());
       // dismissing is not reading: the Calendar still calls it new
       expect(p.hasNews, isTrue);
-      p.markAllSeen();
+      p.markConnectionsSeen();
       expect(p.homeNews(freeCardAllowed: true), isNull);
+      // visiting Insights doesn't open the recap
+      expect(p.hasNewRecap, isTrue);
+      expect(p.hasNewConnections, isFalse);
+      p.markRecapSeen((recap as RecapNews).recap.period);
       expect(p.hasNews, isFalse);
     });
 
@@ -177,7 +229,7 @@ void main() {
       expect(p.hasNews, isFalse);
       expect(p.homeNews(freeCardAllowed: false), isNull);
       final card = p.homeNews(freeCardAllowed: true)!;
-      expect(card.recap, isNotNull);
+      expect(card, isA<RecapNews>());
       p.dismissCard(card);
       expect(p.homeNews(freeCardAllowed: true), isNull);
     });
@@ -204,6 +256,9 @@ void main() {
     expect(p.connections.enoughDays, isFalse);
     expect(p.statusFor(1), ConnectionStatus.tooFewDays);
     expect(p.forecast, isNull);
-    expect(p.bounceBack, isNull);
+    expect(p.breaks.values.any((b) => b.comesBackLate), isFalse);
+    expect(p.driver.driver, isNull);
+    expect(p.trends.comparable, isFalse);
+    expect(p.weekdayPattern, isNull);
   });
 }

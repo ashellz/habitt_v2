@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -19,7 +20,11 @@ class SupportSheet extends StatelessWidget {
     return NewDefaultDialog(
       titleIconPath: 'assets/images/icons/gift.png',
       title: loc.supportSheetTitle,
-      desc: loc.supportSheetDesc,
+      // iCloud only exists on Apple devices
+      desc:
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? loc.supportSheetDescApple
+              : loc.supportSheetDesc,
       // the actions are stacked in the body instead of the side-by-side footer
       overrideDefaultButtons: true,
       child: Column(

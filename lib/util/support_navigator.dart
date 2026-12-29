@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:habitt/pages/other_pages/paywall_page.dart';
+import 'package:habitt/pages/other_pages/support_page.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +14,6 @@ Future<void> openSupportPage(
   final navigator = Navigator.of(context);
   final support = context.read<SupportProvider>();
   if (popFirst) navigator.pop();
-  await navigator.push(MaterialPageRoute(builder: (_) => const PaywallPage()));
+  await navigator.push(MaterialPageRoute(builder: (_) => const SupportPage()));
   await support.refreshSupporter();
 }

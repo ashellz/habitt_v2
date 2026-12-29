@@ -264,6 +264,7 @@ class WidgetSnapshotBuilder {
       final d = day.subtract(Duration(days: i));
       final isDay = i == 0;
       final status = input.statuses[d];
+      final progress = input.dayProgress[d] ?? 0;
       final String s;
       if (isDay) {
         s = perfectToday ? 'perfect' : 'today';
@@ -271,14 +272,16 @@ class WidgetSnapshotBuilder {
         s = switch (status) {
           DayCompletionStatus.perfect => 'perfect',
           DayCompletionStatus.partial => 'partial',
-          DayCompletionStatus.miss => 'miss',
+          // a miss for the streak (some habit untouched) still draws the
+          // day's progress; the dot is only for a day with none
+          DayCompletionStatus.miss => progress > 0 ? 'partial' : 'miss',
           _ => 'none',
         };
       }
       week.add({
         'label': letter.format(d),
         's': s,
-        'p': double.parse((input.dayProgress[d] ?? 0).toStringAsFixed(3)),
+        'p': double.parse(progress.toStringAsFixed(3)),
       });
     }
 

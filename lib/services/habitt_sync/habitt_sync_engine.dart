@@ -21,6 +21,10 @@ abstract interface class HabittSyncLocal {
   /// What changed here after [since], null when nothing did.
   Future<Map<String, dynamic>?> deltaPayload(DateTime since);
 
+  /// When the user last decided something in Insights or the goal check-in, as
+  /// far as this device knows. Habits and days don't show it.
+  DateTime? get decisionsChangedAt;
+
   Future<void> merge(BackupData data);
 
   /// Replaces all habits and days on this device with [data].
@@ -568,7 +572,10 @@ class HabittSyncEngine {
       if (count == 0) {
         // Every delta since may have expired before all devices got it. Only
         // a device that has newer changes than the backup can tell.
-        final last = summarize((await _readLocal()).data).lastChange;
+        final last = _later(
+          summarize((await _readLocal()).data).lastChange,
+          _local.decisionsChangedAt,
+        );
         if (last == null || last.isBefore(head.serverTime)) return;
       }
     }

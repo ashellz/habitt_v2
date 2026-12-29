@@ -27,10 +27,15 @@ class LogProgressDialog extends StatefulWidget {
     super.key,
     required this.progressType,
     required this.habit,
+    this.onDemoSave,
   });
 
   final ProgressType progressType;
   final Habit habit;
+
+  /// For a demo habit that isn't stored: gets the amount, or the duration in
+  /// seconds, and nothing is saved.
+  final ValueChanged<int>? onDemoSave;
 
   @override
   State<LogProgressDialog> createState() => _LogProgressDialogState();
@@ -89,6 +94,16 @@ class _LogProgressDialogState extends State<LogProgressDialog> {
       onPrimaryButtonPressed: () {
         final habitProvider = context.read<HabitProvider>();
         final stateProvider = context.read<StateProvider>();
+
+        if (widget.onDemoSave case final save?) {
+          final value =
+              progressType == ProgressType.duration
+                  ? stateProvider.habitDuration.inSeconds
+                  : _amount;
+          Navigator.pop(context);
+          save(value);
+          return;
+        }
 
         // this dialog's own context is gone once it pops, the root
         // navigator's is not

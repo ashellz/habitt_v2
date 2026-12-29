@@ -42,12 +42,8 @@ class _StreakCalendarState extends State<StreakCalendar> {
   DateTime? _cachedToday;
   Map<DateTime, double>? _cachedAllStatsReference;
   Map<DateTime, DayCompletionStatus>? _cachedDayStatusesReference;
-  int? _activeMonthKey;
-  bool _isMonthMetadataReady = false;
   bool _streakCacheReady = false;
   bool _streakCacheScheduled = false;
-  int _monthLoadToken = 0;
-  int? _scheduledMonthKey;
   // the calendar was restored from [_lastShown], so it starts sharp
   bool _restoredFromSnapshot = false;
   // bumped when shown data changes, replays the fade in
@@ -95,23 +91,6 @@ class _StreakCalendarState extends State<StreakCalendar> {
     _cachedDayStatusesReference = widget.dayStatuses;
     _monthMetadataCache = snapshot.monthMetadata;
 
-    final focusedDay = _clampFocusedDay(
-      _focusedDay,
-      _monthStart(snapshot.selectableFirstDay),
-      today,
-    );
-    final key = _monthKey(focusedDay);
-    _monthMetadataCache.putIfAbsent(
-      key,
-      () => _buildStreakVisualMetadata(
-        runs: _cachedRuns,
-        selectableFirstDay: snapshot.selectableFirstDay,
-        today: today,
-        focusedDay: focusedDay,
-      ),
-    );
-    _activeMonthKey = key;
-    _isMonthMetadataReady = true;
     _streakCacheReady = true;
     _restoredFromSnapshot = true;
     return true;
@@ -166,37 +145,11 @@ class _StreakCalendarState extends State<StreakCalendar> {
       final wasShowingData = _streakCacheReady;
       final dataChanged = _ensureStreakCachesUpToDate(today);
 
-      final selectableFirstDay = _cachedSelectableFirstDay ?? today;
-      final focusedDay = _clampFocusedDay(
-        _focusedDay,
-        _monthStart(selectableFirstDay),
-        today,
-      );
-      final key = _monthKey(focusedDay);
-
-      // the focused month right away, so its connectors never blink out
       setState(() {
-        _monthMetadataCache.putIfAbsent(
-          key,
-          () => _buildStreakVisualMetadata(
-            runs: _cachedRuns,
-            selectableFirstDay: selectableFirstDay,
-            today: today,
-            focusedDay: focusedDay,
-          ),
-        );
-        _activeMonthKey = key;
-        _isMonthMetadataReady = true;
         _streakCacheReady = true;
         if (wasShowingData && dataChanged) _dataChangeCount++;
       });
       _saveSnapshot();
-
-      _prefetchAdjacentMonthMetadata(
-        focusedDay: focusedDay,
-        selectableFirstDay: selectableFirstDay,
-        today: today,
-      );
     });
   }
 
@@ -261,140 +214,23 @@ class _StreakCalendarState extends State<StreakCalendar> {
     _cachedAllStatsReference = widget.allStats;
     _cachedDayStatusesReference = widget.dayStatuses;
     _monthMetadataCache = {};
-    _activeMonthKey = null;
-    _isMonthMetadataReady = false;
-    _scheduledMonthKey = null;
-    _monthLoadToken++;
     return true;
   }
 
   int _monthKey(DateTime day) => day.year * 100 + day.month;
 
-  bool _isMonthInRange({
-    required DateTime month,
-    required DateTime selectableFirstDay,
-    required DateTime today,
-  }) {
-    final normalizedMonth = _monthStart(month);
-    final minMonth = _monthStart(selectableFirstDay);
-    final maxMonth = _monthStart(today);
-    return !normalizedMonth.isBefore(minMonth) &&
-        !normalizedMonth.isAfter(maxMonth);
-  }
-
-  void _scheduleMonthMetadataLoad({
-    required DateTime focusedDay,
-    required DateTime selectableFirstDay,
-    required DateTime today,
-  }) {
-    final month = _monthStart(focusedDay);
-    final key = _monthKey(month);
-    if (_scheduledMonthKey == key) {
-      return;
-    }
-
-    final hasMetadata = _monthMetadataCache.containsKey(key);
-    if (hasMetadata && _activeMonthKey == key && _isMonthMetadataReady) {
-      return;
-    }
-
-    _scheduledMonthKey = key;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      _scheduledMonthKey = null;
-      _loadMonthMetadata(
-        focusedDay: month,
-        selectableFirstDay: selectableFirstDay,
-        today: today,
-      );
-    });
-  }
-
-  Future<void> _loadMonthMetadata({
-    required DateTime focusedDay,
-    required DateTime selectableFirstDay,
-    required DateTime today,
-  }) async {
-    final month = _monthStart(focusedDay);
-    final key = _monthKey(month);
-
-    final cached = _monthMetadataCache[key];
-    if (cached != null) {
-      if (!mounted) return;
-      setState(() {
-        _activeMonthKey = key;
-        _isMonthMetadataReady = true;
-      });
-      return;
-    }
-
-    final token = ++_monthLoadToken;
-    if (mounted) {
-      setState(() {
-        _activeMonthKey = key;
-        _isMonthMetadataReady = false;
-      });
-    }
-
-    await Future<void>.delayed(Duration.zero);
-
-    final metadata = _buildStreakVisualMetadata(
-      runs: _cachedRuns,
-      selectableFirstDay: selectableFirstDay,
-      today: today,
-      focusedDay: month,
-    );
-
-    if (!mounted || token != _monthLoadToken) {
-      return;
-    }
-
-    setState(() {
-      _monthMetadataCache[key] = metadata;
-      _activeMonthKey = key;
-      _isMonthMetadataReady = true;
-    });
-
-    _prefetchAdjacentMonthMetadata(
-      focusedDay: month,
-      selectableFirstDay: selectableFirstDay,
-      today: today,
-    );
-  }
-
-  void _prefetchAdjacentMonthMetadata({
-    required DateTime focusedDay,
-    required DateTime selectableFirstDay,
-    required DateTime today,
-  }) {
-    final candidates = [
-      DateTime(focusedDay.year, focusedDay.month - 1, 1),
-      DateTime(focusedDay.year, focusedDay.month + 1, 1),
-    ];
-
-    for (final candidate in candidates) {
-      if (!_isMonthInRange(
-        month: candidate,
-        selectableFirstDay: selectableFirstDay,
-        today: today,
-      )) {
-        continue;
-      }
-
-      final key = _monthKey(candidate);
-      if (_monthMetadataCache.containsKey(key)) {
-        continue;
-      }
-
-      _monthMetadataCache[key] = _buildStreakVisualMetadata(
+  /// The streak decorations of [month]'s page, built the first time the page
+  /// is drawn. Every page reads its own, so a swipe shows both months whole.
+  Map<DateTime, _StreakVisualDayData> _monthMetadata(DateTime month) {
+    return _monthMetadataCache.putIfAbsent(
+      _monthKey(month),
+      () => _buildStreakVisualMetadata(
         runs: _cachedRuns,
-        selectableFirstDay: selectableFirstDay,
-        today: today,
-        focusedDay: candidate,
-      );
-    }
+        selectableFirstDay: _cachedSelectableFirstDay!,
+        today: _cachedToday!,
+        focusedDay: _monthStart(month),
+      ),
+    );
   }
 
   @override
@@ -417,32 +253,17 @@ class _StreakCalendarState extends State<StreakCalendar> {
       });
     }
 
-    if (_streakCacheReady) {
-      _scheduleMonthMetadataLoad(
-        focusedDay: focusedDay,
-        selectableFirstDay: selectableFirstDay,
-        today: today,
-      );
-    }
-    final currentMonthKey = _monthKey(focusedDay);
-    final streakVisualMetadata =
-        _monthMetadataCache[currentMonthKey] ??
-        const <DateTime, _StreakVisualDayData>{};
-    final streakDecorationsOpacity =
-        (_isMonthMetadataReady && _activeMonthKey == currentMonthKey)
-            ? 1.0
-            : 0.0;
-
     Widget buildDayCell({
       required BuildContext context,
       required DateTime day,
-      required bool isOutside,
+      required DateTime month,
       required bool isToday,
       bool forceDisabled = false,
     }) {
       final normalizedDay = _normalize(day);
       final metadata =
-          streakVisualMetadata[normalizedDay] ?? const _StreakVisualDayData();
+          (_streakCacheReady ? _monthMetadata(month)[normalizedDay] : null) ??
+          const _StreakVisualDayData();
       final isPerfectDay =
           widget.dayStatuses[normalizedDay] == DayCompletionStatus.perfect;
       return _dayCell(
@@ -450,7 +271,7 @@ class _StreakCalendarState extends State<StreakCalendar> {
         day: day,
         createdAt: selectableFirstDay,
         today: today,
-        isOutside: isOutside,
+        isOutside: _isOutsideMonth(day, month),
         isToday: isToday,
         isPerfectDay: isPerfectDay,
         forceDisabled: forceDisabled,
@@ -458,7 +279,7 @@ class _StreakCalendarState extends State<StreakCalendar> {
         hasRightConnector: metadata.hasRightConnector,
         isOngoingStreakStartCompletedDay:
             metadata.isOngoingStreakStartCompletedDay,
-        streakDecorationsOpacity: streakDecorationsOpacity,
+        streakDecorationsOpacity: _streakCacheReady ? 1 : 0,
       );
     }
 
@@ -482,34 +303,36 @@ class _StreakCalendarState extends State<StreakCalendar> {
           daysOfWeekHeight: 30,
           enabledDayPredicate:
               (day) => _isEnabledDay(day, selectableFirstDay, today),
+          // a builder's month is its own page's, not the focused one, so the
+          // neighbouring month is already coloured while swiping
           calendarBuilders: CalendarBuilders(
             defaultBuilder:
-                (context, day, _) => buildDayCell(
+                (context, day, month) => buildDayCell(
                   context: context,
                   day: day,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  month: month,
                   isToday: _normalize(day) == today,
                 ),
             todayBuilder:
-                (context, day, _) => buildDayCell(
+                (context, day, month) => buildDayCell(
                   context: context,
                   day: day,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  month: month,
                   isToday: _normalize(day) == today,
                 ),
             outsideBuilder:
-                (context, day, _) => buildDayCell(
+                (context, day, month) => buildDayCell(
                   context: context,
                   day: day,
-                  isOutside: true,
+                  month: month,
                   isToday: false,
                   forceDisabled: true,
                 ),
             disabledBuilder:
-                (context, day, _) => buildDayCell(
+                (context, day, month) => buildDayCell(
                   context: context,
                   day: day,
-                  isOutside: _isOutsideMonth(day, focusedDay),
+                  month: month,
                   isToday: false,
                   forceDisabled: true,
                 ),

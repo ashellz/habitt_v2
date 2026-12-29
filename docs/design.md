@@ -12,8 +12,8 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
 1. **The habit is the hero.** Colour is spent on what the user did. Everything around
    it is black, white and grey.
 2. **Flat and quiet.** No shadows, no decoration. Depth comes from two backgrounds and
-   a 1px border. The only exceptions are the liquid glass nav bar, the round settings
-   button and raised cards (the news card on Home, the recap and Insights cards).
+   a 1px border. The only exceptions are the liquid glass nav bar and the round settings
+   button.
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
    at a time (streak card, recap card, Plus card, Habitt Sync card).
 4. **Say it in one line.** A number, a short label, and at most one sentence.
@@ -115,12 +115,23 @@ Reuse these before drawing something new.
 | Days of a month | Consistency calendar: 38 circles, `main` in five strengths |
 | Card that asks or offers | `SupportBanner`: 42 icon circle, title 16, text 14, one button, dismiss |
 | Habit | `NewHabitWidget`: 42 emoji circle, name 16, meta 13 |
+| A suggestion's answers | `AnswerButtons`: 44, "Not now" and one short verb, side by side; Undo small on the right afterwards |
+| Two rates to compare | `RatePair`: a bar in `main`, the one below faded |
+| Days of a focus | `FocusDays`: rounded cells, `main` done, orange partly, grey missed, outlined ahead, always with a legend |
+| Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new |
+| A total to be proud of | `CountUp`: counts up once, stands still with reduced motion |
 
 - **Habits are shown with their emoji** in a circle, everywhere. Don't replace it with
   a colour or an initial.
 - Icons are thin line SVGs from `assets/images/new-svg/`, 16, 20, 24 or 28, tinted from
   `cp`. Streak and stat icons are full colour.
 - **One primary button per view.** The rest are secondary or plain text.
+- **Log out and Delete account** are in the profile sheet and nowhere else, below the
+  fields. Every confirmation says what stops and what stays; turning off a sync option
+  says that you stay logged in.
+- The user's photo, or without one the first letter of their name, is `ProfileAvatar`.
+- Pages about the account open with the bloom from the button that was tapped
+  (`BloomRoute`).
 - Button labels are one short verb and must fit in German (see `CLAUDE.md`).
 
 ### Loud surfaces
@@ -130,9 +141,9 @@ Plus or Habitt Sync (blue to green, white text, one large faint icon cut off at 
 edge). They look the same in light and dark. White text needs a dark enough part of
 the gradient behind it. New features don't get a gradient of their own.
 
-The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) is the one
-exception: it belongs to the habit of the month, so its gradient is made from that
-habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neighbouring
+The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) and the Home
+insight card are the exceptions: they belong to a habit, so their gradient is made from
+that habit's emoji. `EmojiColors` reads the strongest colour of the emoji and a neighbouring
 one, and picks how dark they are by contrast, so white text is readable on every colour.
 Yellow and orange go from red orange to gold (dark yellow is brown), and a black, white
 or grey emoji gets the usual blue to green. The name is 32 / 500 (26 or 22 when long) and
@@ -140,18 +151,18 @@ the emoji 96 (116 on the recap page), without its circle. How the habit improved
 white chip ("21 → 26 days") with the period it is compared with after it. Without Plus the
 card is blue to green and several emojis take turns.
 
-### Raised cards
+### Cards that open something
 
-A card that opens a recap or Insights is raised (`RaisedCard`), so people see that it can be
-pressed: it stands on a 5 high edge in a stronger or darker shade of its own colours (no
-shadow), goes down onto it while pressed, and carries a 34 circle with an arrow
-(`RaisedArrow`). On a gradient the circle is white, on a plain or tinted card it is the text
-colour.
+Flat, like everything else: no edge, no shadow, no press movement, and the app's usual
+chevron (`CardChevron`, in a `TapCard`), never an arrow. White on a gradient, the text
+colour on a plain card. It sits top right on the recap card, at the end of the plain
+**Insights** row on Calendar and centred on the right on Home.
 
-The card about something new on Home (`InsightsHomeCard`) is the quiet version: the same
-colours as a light tint, no border, normal text colours, the arrow bottom right and the X
-above it in the corner. On Calendar the recap card has the arrow top right, and the plain
-**Insights** row under it has it at the end.
+The card about something new on Home (`InsightsHomeCard`) takes the deep shades of the
+habit's emoji (`EmojiColors.start` and `middle`; one habit only, for a connection the one
+it is about, since two blended turn grey where they meet; blue without a colour), the same in light and dark, with white text and see-through white emoji
+circles. It may stand on Home together with the streak card, the one exception to one loud
+thing per screen. There is no X: opening it is what takes it away.
 
 ### Two habits together
 
@@ -167,7 +178,8 @@ first one stays, so it must never be the answer.
 - Highlight one thing (today, this month), fade the rest.
 - Grid lines at 0, 50 and 100 at most. Bars have round tops.
 - Give the amount behind a percentage ("18 of 21 days") when it is small enough to matter.
-- A smaller number than before is neutral grey text, not red.
+- A smaller number than before is neutral grey text, not red. The one exception is the
+  falling arrow next to a habit (**What changed** in the recap, **Slipping** in Insights).
 
 ## States
 
@@ -183,10 +195,17 @@ Every screen that shows data needs all of these designed:
 ### Locked (Plus) features
 
 - Things that are free today stay free, and free things are never called premium.
-- Show what the feature is with the user's own real headline, then what Plus adds.
-  Never blur invented numbers, or hint at a result that doesn't exist. Empty bars in place
-  of the results may be blurred, fading into the background.
-- One lock per section, not one per row. The paywall opens only on a tap.
+- Show what the feature is with the user's own real headline, then what Plus adds. Never
+  blur invented numbers.
+- A locked screen (Insights, recap) is the unlocked layout with grey placeholder bars of
+  fixed shapes, and one `LockedSheet` pinned to the bottom: title, one line, three features (or four, two by two),
+  unlock (open padlock). No "Not now": the back button leaves. It is frosted glass with a slow blue and green glow and three habits
+  linked on its top edge, and the page blurs more the closer it gets. This is the one
+  exception to flat surfaces besides the nav bar and the round button.
+- A card that opens something has a chevron; a locked placeholder opens nothing and has none.
+- One lock per section, not one per row. The paywall opens only on a tap (and once at the end
+  of onboarding). In a picker each locked choice carries a small lock instead, and what is in
+  use is never locked.
 - An offer that comes to the user counts as an ask: see [`support_asks.md`](support_asks.md).
 
 ## Motion

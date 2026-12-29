@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -33,13 +35,15 @@ import 'package:habitt/providers/stats_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
 import 'package:habitt/providers/sync_devices_provider.dart';
 import 'package:habitt/providers/timer_provider.dart';
+import 'package:habitt/services/account_actions.dart';
+import 'package:habitt/services/decision_store.dart';
 import 'package:habitt/services/insights/insights_store.dart';
 import 'package:habitt/services/widget_launch_handler.dart';
 import 'package:habitt/services/widget_snapshot_service.dart';
 import 'package:habitt/services/watch_sync_service.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/providers/color_provider.dart';
-import 'package:habitt/providers/profile_image_provider.dart';
+import 'package:habitt/providers/profile_provider.dart';
 import 'package:habitt/services/notification_service.dart';
 import 'package:habitt/services/notification_action_handler.dart';
 import 'package:habitt/services/notification_sounds.dart';
@@ -179,22 +183,31 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   if (kHabittSyncEnabled) await HabittSyncBootstrap.init();
+  // also reports a reload, which is how an email address gets confirmed
+  BillingService.followAccount(FirebaseAuth.instance.userChanges());
 
   // init backup provider, not awaited so it doesn't freeze splash
   // homepage makes sure its initalized before performing sync
   // devices syncing through Drive and which one reads Health, shared by the
   // backup (fills it) and Health (follows it) providers
   final syncDevicesProvider = SyncDevicesProvider()..ensureLoaded();
-  final backupProvider = BackupProvider(syncDevices: syncDevicesProvider);
+  // loaded first: the backup sends it along
+  final profileProvider = ProfileProvider(prefs);
+  await profileProvider.load();
+  final backupProvider = BackupProvider(
+    syncDevices: syncDevicesProvider,
+    profile: profileProvider,
+    decisions: DecisionStore.of(prefs),
+  );
   backupProvider.initialize();
+
+  if (!kHabittSyncEnabled) {
+    unawaited(logOutIfDeletedElsewhere(sync: null, backup: backupProvider));
+  }
 
   final notificationsProvider = NotificationsProvider(prefs);
   // sync service with provider (user prefs)
   NotificationService.globalSoundKey = notificationsProvider.globalSoundKey;
-
-  // init ProfileImageProvider and load cached image once, needs more work // TODO
-  final profileImageProvider = ProfileImageProvider();
-  await profileImageProvider.load();
 
   runApp(
     MultiProvider(
@@ -247,12 +260,9 @@ Future<void> main() async {
             create:
                 (_) => InsightsProvider(
                   store: InsightsStore(prefs),
-                  readHasPlus: () => kPreviewPlus || BillingService.hasPlus,
+                  readHasPlus: () => BillingService.hasPlus,
                   accessChanges: BillingService.plus,
-                  canBuyPlus:
-                      !kIsWeb &&
-                      (defaultTargetPlatform == TargetPlatform.iOS ||
-                          defaultTargetPlatform == TargetPlatform.android),
+                  canBuyPlus: BillingService.canBuyPlus,
                 ),
             update:
                 (_, habitProvider, previous) =>
@@ -279,12 +289,9 @@ Future<void> main() async {
           create:
               (_) => SupportProvider(
                 prefs,
-                readSupporter: () => BillingService.hasPro,
-                checkSupporter: () async {
-                  final hasPro = await BillingService.checkHasPro();
-                  BillingService.hasPro = hasPro;
-                  return hasPro;
-                },
+                readSupporter: () => BillingService.hasPlus,
+                checkSupporter: BillingService.refresh,
+                accessChanges: BillingService.plus,
               ),
           lazy: false,
         ),
@@ -316,10 +323,8 @@ Future<void> main() async {
           },
         ),
 
-        // Profile image provider (loads image once at startup)
-        ChangeNotifierProvider<ProfileImageProvider>.value(
-          value: profileImageProvider,
-        ),
+        // Name and photo. BackupProvider sends them along with the habits.
+        ChangeNotifierProvider<ProfileProvider>.value(value: profileProvider),
 
         // HabittSyncProvider: no dependencies. BackupProvider syncs with it
         // once this device is linked.
@@ -328,6 +333,9 @@ Future<void> main() async {
             create: (_) {
               final sync = HabittSyncProvider(prefs: prefs);
               backupProvider.attachHabittSync(sync);
+              unawaited(
+                logOutIfDeletedElsewhere(sync: sync, backup: backupProvider),
+              );
               return sync;
             },
             lazy: false,

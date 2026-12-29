@@ -81,6 +81,23 @@ describe("deleteUserAccount", () => {
   });
 });
 
+describe("Habitt Plus endpoints", () => {
+  it("refreshPlusAccess rejects signed-out callers", async () => {
+    await getAuth(client).signOut();
+    const fn = httpsCallable(getFunctions(client, "europe-west1"), "refreshPlusAccess");
+    await assert.rejects(fn({}), (err: { code?: string }) => err.code === "functions/unauthenticated");
+  });
+
+  it("the webhook never answers 200 to a stranger", async () => {
+    const response = await fetch(`http://127.0.0.1:5001/${PROJECT_ID}/europe-west1/revenueCatWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "guess" },
+      body: JSON.stringify({ event: { app_user_id: "someone" } }),
+    });
+    assert.ok([401, 500].includes(response.status), `answered ${response.status}`);
+  });
+});
+
 describe("storage cleanup triggers", () => {
   it("onDeltaDeleted removes the spilled blob", async () => {
     const uid = "trigger-user";

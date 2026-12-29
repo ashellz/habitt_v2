@@ -16,18 +16,13 @@ void main() {
 
   late FakeFirebaseAuth firebase;
   late FakeFunctions functions;
-  var drive = false;
 
-  HabittAuthService service() => HabittAuthService(
-    auth: firebase,
-    functions: functions,
-    isDriveConnected: () async => drive,
-  );
+  HabittAuthService service() =>
+      HabittAuthService(auth: firebase, functions: functions);
 
   setUp(() {
     firebase = FakeFirebaseAuth();
     functions = FakeFunctions();
-    drive = false;
   });
 
   group('email', () {
@@ -154,14 +149,23 @@ void main() {
     });
   });
 
-  test('signing out keeps the session while Drive uses it', () async {
+  test('signing out always ends the session', () async {
     firebase.session(FakeUser('u'));
-    drive = true;
-    await service().signOut();
-    expect(firebase.currentUser, isNotNull);
-    drive = false;
     await service().signOut();
     expect(firebase.currentUser, isNull);
+  });
+
+  test('a new account gets the name', () async {
+    await service().createEmailAccount('a@b.c', 'secret1', name: 'Ana');
+    expect(firebase.accounts['a@b.c']!.$2.displayName, 'Ana');
+  });
+
+  test('notices an account that was deleted on another device', () async {
+    final user = FakeUser('u');
+    firebase.session(user);
+    expect(await service().isDeletedElsewhere(), isFalse);
+    user.deleted = true;
+    expect(await service().isDeletedElsewhere(), isTrue);
   });
 
   group('deleting the account', () {

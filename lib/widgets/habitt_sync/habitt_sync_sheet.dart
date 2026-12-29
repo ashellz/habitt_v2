@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/habitt_account_page.dart';
+import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/habitt_sync_provider.dart';
+import 'package:habitt/services/account_actions.dart';
 import 'package:habitt/services/habitt_sync/habitt_key_bundle.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
@@ -15,16 +18,30 @@ import 'package:habitt/widgets/habitt_sync/recovery_code_sheet.dart';
 import 'package:habitt/widgets/profile/profile_options.dart';
 import 'package:provider/provider.dart';
 
-/// Opens Habitt Sync: the login page first when nobody is signed in.
+/// Opens Habitt Sync: Habitt Plus and the login page first where they are
+/// missing. Only starting with it needs Plus: a linked device stays reachable,
+/// to turn it off.
 Future<void> openHabittSync(BuildContext context) async {
-  final wasNeeded = HabittAccountPage.isNeeded(
-    context.read<HabittSyncProvider>(),
-  );
-  if (wasNeeded && !await HabittAccountPage.open(context)) return;
+  final sync = context.read<HabittSyncProvider>();
+  final wasSignedOut = sync.stage == HabittSyncStage.signedOut;
+  final hadAccount = sync.account != null;
+  if ((wasSignedOut || sync.stage == HabittSyncStage.noVault) &&
+      !await openPaywall(context, PaywallReason.sync)) {
+    return;
+  }
+  if (!context.mounted) return;
+  // the paywall can log in as well
+  if (HabittAccountPage.isNeeded(sync) &&
+      !await HabittAccountPage.open(context)) {
+    return;
+  }
+  // someone who logged in just now for this isn't asked with which account
+  if (!hadAccount && sync.stage == HabittSyncStage.signedOut) {
+    sync.turnOn().ignore();
+  }
   if (!context.mounted) return;
   // a second iPhone gets the key from iCloud and is ready right away
-  final sync = context.read<HabittSyncProvider>();
-  if (wasNeeded && sync.stage == HabittSyncStage.ready) return;
+  if (wasSignedOut && sync.stage == HabittSyncStage.ready) return;
   await showHabittSyncSheet<void>(context, const HabittSyncSheet());
 }
 
@@ -118,12 +135,12 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     Navigator.pop(context);
   }
 
-  /// After deleting the account there is nobody to log in as: back to the
-  /// Backup & Sync screen instead of this sheet's login prompt.
-  void _closeAfterDelete() {
-    if (!mounted) return;
-    _closing = true;
-    Navigator.pop(context);
+  /// Logs out, to log in with another account.
+  Future<void> _useOtherAccount() =>
+      logOut(sync: _sync, backup: context.read<BackupProvider>());
+
+  Future<void> _logIn() async {
+    if (await HabittAccountPage.open(context)) await _run(_sync.turnOn);
   }
 
   Future<void> _startOver() async {
@@ -188,10 +205,7 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
             : switch (sync.stage) {
               HabittSyncStage.signedOut => _signedOut(loc, sync),
               HabittSyncStage.ready => [
-                HabittSyncLinkedOptions(
-                  overlay: _overlay,
-                  onAccountDeleted: _closeAfterDelete,
-                ),
+                HabittSyncLinkedOptions(overlay: _overlay),
               ],
               HabittSyncStage.error => [
                 HabittSyncError(loc.habittSyncErrorNetwork),
@@ -209,25 +223,15 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
                 ),
               ],
             },
-        if (needsKey) ...[
+        // logging out would disconnect Drive as well
+        if (needsKey && !sync.driveConnected) ...[
           const SizedBox(height: 24),
           HabittSyncCard(
             rows: [
               ProfileOption(
                 cp: cp,
                 text: loc.habittSyncUseOtherAccount,
-                onTap: () => _run(sync.disconnect),
-              ),
-              ProfileOption(
-                cp: cp,
-                text: loc.deleteAccount,
-                onTap: () async {
-                  if (await deleteHabittAccount(context, _overlay)) {
-                    _closeAfterDelete();
-                  }
-                },
-                textColor: cp.fail,
-                arrowColor: cp.fail,
+                onTap: () => _run(_useOtherAccount),
               ),
             ],
           ),
@@ -236,24 +240,21 @@ class _HabittSyncSheetState extends State<HabittSyncSheet>
     );
   }
 
-  /// The account already signed in for Drive backup, or the way to the login
-  /// page after signing out with this sheet open.
+  /// The account the user is logged in with, or the way to the login page
+  /// after logging out with this sheet open.
   List<Widget> _signedOut(AppLocalizations loc, HabittSyncProvider sync) => [
-    if (sync.existingAccount == null)
-      NewDefaultButton.primary(
-        label: loc.habittSyncLogIn,
-        onPressed: () => HabittAccountPage.open(context),
-      )
+    if (sync.account == null)
+      NewDefaultButton.primary(label: loc.habittSyncLogIn, onPressed: _logIn)
     else ...[
       NewDefaultButton.primary(
         label: loc.habittSyncContinueAs(sync.email ?? ''),
         isLoading: _busy,
-        onPressed: () => _run(sync.continueWithExistingAccount),
+        onPressed: () => _run(sync.turnOn),
       ),
       if (!sync.driveConnected)
         HabittSyncLink(
           label: loc.habittSyncUseOtherAccount,
-          onTap: () => _run(sync.auth.signOut),
+          onTap: () => _run(_useOtherAccount),
         ),
     ],
   ];

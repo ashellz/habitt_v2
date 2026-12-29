@@ -16,7 +16,7 @@ class SyncSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final isLoggedIn = context.select<BackupProvider, bool>(
-      (bp) => bp.isLoggedIn || bp.isHabittSyncActive,
+      (bp) => bp.isCloudConnected || bp.isHabittSyncActive,
     );
     final visible =
         isLoggedIn &&

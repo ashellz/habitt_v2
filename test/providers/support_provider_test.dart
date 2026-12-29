@@ -10,7 +10,7 @@ void main() {
   late DateTime now;
   var supporter = false;
   // what the billing check will find; applying it updates `supporter` the way
-  // BillingService.checkHasPro does for BillingService.hasPro
+  // BillingService.refresh does for BillingService.hasPlus
   var subscriptionActive = false;
 
   SupportProvider build({bool platformSupportsAsks = true}) => SupportProvider(

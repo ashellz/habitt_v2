@@ -3,8 +3,8 @@ import WidgetKit
 
 // Streak week: a plain card with a soft mood glow, a small flame, the count
 // and "days", the line, then the last 7 days as embers (flame for a perfect
-// day, Habitt green arc for partial days and today, grey dot for a miss).
-// Opens home.
+// day, Habitt green arc for days with some progress and today, grey dot for a
+// day with none). Opens home.
 
 struct StreakWeekWidget: Widget {
   let kind = "HabittStreakWeekWidget"

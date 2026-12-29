@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:habitt/services/google_sign_in_setup.dart';
 import 'package:habitt/services/habitt_sync/habitt_crypto.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// The ways to sign in to a Habitt account.
@@ -73,34 +72,24 @@ class _AppleProof {
   final String? accessToken;
 }
 
-/// Sign-in for Habitt Sync. Uses the app's one Firebase user, the same one
-/// Drive backup signs in with, but never asks for Drive access.
+/// The Habitt account: logging in and out, and deleting it. It's the app's one
+/// Firebase user, which connecting Drive while logged out creates as well.
+/// Never asks for Drive access.
 ///
 /// Nothing here runs on its own: the session is the one Firebase restored, and
 /// sign-in windows only open from the methods the user's taps call.
 class HabittAuthService {
-  HabittAuthService({
-    FirebaseAuth? auth,
-    FirebaseFunctions? functions,
-    Future<bool> Function()? isDriveConnected,
-  }) : _authOverride = auth,
-       _functionsOverride = functions,
-       _isDriveConnected = isDriveConnected ?? _driveConnectedFromPrefs;
+  HabittAuthService({FirebaseAuth? auth, FirebaseFunctions? functions})
+    : _authOverride = auth,
+      _functionsOverride = functions;
 
   final FirebaseAuth? _authOverride;
   final FirebaseFunctions? _functionsOverride;
-  final Future<bool> Function() _isDriveConnected;
 
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
   FirebaseFunctions get _functions =>
       _functionsOverride ??
       FirebaseFunctions.instanceFor(region: 'europe-west1');
-
-  static Future<bool> _driveConnectedFromPrefs() async =>
-      (await SharedPreferences.getInstance()).getString(
-        kDriveAccountEmailPref,
-      ) !=
-      null;
 
   /// Apple's own sign-in sheet; elsewhere Apple opens as a web page.
   static bool get _nativeApple =>
@@ -119,10 +108,6 @@ class HabittAuthService {
   /// The signed-in user now, and after each sign-in or sign-out.
   Stream<User?> get authChanges => _auth.authStateChanges();
 
-  /// Whether Drive backup is using the Firebase session too. Then Habitt Sync
-  /// uses that account, and must not end or replace its session.
-  Future<bool> get sharedWithDrive => _isDriveConnected();
-
   Set<HabittSignInMethod> get linkedMethods {
     final ids = {...?currentUser?.providerData.map((p) => p.providerId)};
     return {
@@ -135,9 +120,20 @@ class HabittAuthService {
   /// already did.
   bool get needsEmailVerification {
     final user = currentUser;
-    if (user == null || user.emailVerified) return false;
-    return setEquals(linkedMethods, {HabittSignInMethod.email});
+    return user != null && !isConfirmed(user);
   }
+
+  /// An unconfirmed email address may belong to someone else.
+  static bool isConfirmed(User user) =>
+      user.emailVerified ||
+      user.providerData.any(
+        (p) => p.providerId != HabittSignInMethod.email.providerId,
+      );
+
+  /// The name of the account, readable on our servers. Only for accounts
+  /// without sync, which has no other way to carry it.
+  Future<void> setName(String name) =>
+      _guard(() async => currentUser?.updateDisplayName(name));
 
   /// Matches the language of verification and reset emails to the app's.
   /// Firebase has no Bosnian templates; Croatian is the closest.
@@ -178,13 +174,25 @@ class HabittAuthService {
   /// Creates an email account and sends the link to confirm it. Nobody is
   /// signed in afterwards: that takes [signInWithEmail] once it's confirmed,
   /// which also sends a new link, so a failure here doesn't undo the sign-up.
-  Future<void> createEmailAccount(String email, String password) async {
+  /// [name] is stored with the account.
+  Future<void> createEmailAccount(
+    String email,
+    String password, {
+    String? name,
+  }) async {
     await _signIn(
       () => _auth.createUserWithEmailAndPassword(
         email: _filled(email.trim(), HabittAuthError.invalidEmail),
         password: _filled(password, HabittAuthError.weakPassword),
       ),
     );
+    if (name != null) {
+      try {
+        await setName(name);
+      } on HabittAuthException catch (_) {
+        // already logged; the account works without it
+      }
+    }
     await _sendConfirmationAndSignOut();
   }
 
@@ -214,8 +222,7 @@ class HabittAuthService {
 
   Future<void> _signIn(Future<UserCredential> Function() attempt) =>
       _guard(() async {
-        // Signing in over an existing session would swap the account under
-        // Drive backup. The sheet offers the current account instead.
+        // Changing accounts takes logging out first.
         // An unconfirmed one is only left over from an interrupted sign-up.
         if (needsEmailVerification) await _auth.signOut();
         if (currentUser != null) throw StateError('already signed in');
@@ -308,10 +315,10 @@ class HabittAuthService {
 
   // --- Sign-out and deletion -----------------------------------------------
 
-  /// Ends the session, unless Drive backup still uses it.
+  /// Only ends the session. Logging out is more than that: see `logOut` in
+  /// account_actions.dart.
   Future<void> signOut() => _guard(() async {
     _pendingLink = null;
-    if (await sharedWithDrive) return;
     await _signOutOfEverything();
   });
 
@@ -361,6 +368,27 @@ class HabittAuthService {
     }
     await _signOutOfEverything();
   });
+
+  /// The account was deleted (or blocked) while this device was logged in.
+  /// False when it can't be found out.
+  Future<bool> isDeletedElsewhere() async {
+    if (currentUser == null) {
+      // the session may still be loading this early after the app start
+      try {
+        await authChanges.first.timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // nobody logged in
+      }
+    }
+    try {
+      await currentUser?.reload();
+      return false;
+    } on FirebaseAuthException catch (e) {
+      return const {'user-not-found', 'user-disabled'}.contains(e.code);
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<bool> _accountIsGone() async {
     try {

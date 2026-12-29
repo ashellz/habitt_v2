@@ -47,6 +47,7 @@ class NewDefaultTextField extends StatefulWidget {
     this.keyboardType,
     this.autofillHints,
     this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final String? title;
@@ -86,6 +87,7 @@ class NewDefaultTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
 
   @override
   State<NewDefaultTextField> createState() => _NewDefaultTextFieldState();
@@ -174,6 +176,7 @@ class _NewDefaultTextFieldState extends State<NewDefaultTextField> {
             keyboardType: widget.keyboardType,
             autofillHints: widget.autofillHints,
             textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
             autocorrect: widget.keyboardType != TextInputType.emailAddress,
 
             // Main input text style

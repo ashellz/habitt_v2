@@ -18,22 +18,26 @@ class CloudFileInfo {
 
 /// All sync/conflict/encryption logic lives in BackupProvider — this
 /// interface covers only raw file operations.
+///
+/// A lookup that fails throws. "Nothing there" (null, an empty list) is only for
+/// when that is known: a sync answers an empty cloud with a first upload.
 abstract class CloudStorageAdapter {
   /// Upload [bytes] as a new file named [filename] in the backup folder.
   Future<void> upload(String filename, Uint8List bytes);
 
   /// Download the (first) file named exactly [filename] from the backup
-  /// folder. Returns null when the file does not exist.
+  /// folder. Returns null when the file does not exist; on iCloud also when the
+  /// download fails.
   Future<Uint8List?> download(String filename);
 
   /// Download a file by its opaque [id] (Drive file ID or iCloud relative
-  /// path). Returns null on any error.
+  /// path). A failed download throws on Drive and returns null on iCloud.
   Future<Uint8List?> downloadById(String id);
 
-  /// Delete the file identified by [id].
+  /// Delete the file identified by [id]. A failure is only logged.
   Future<void> delete(String id);
 
-  /// Delete every file in the backup folder.
+  /// Delete every file in the backup folder. On Drive it throws when one stays.
   Future<void> deleteAll();
 
   /// List files whose name contains [nameContains].

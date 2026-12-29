@@ -11,10 +11,25 @@ service firebase.storage {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Phase 5 (subscription) hook, mirrors hasSyncAccess() in firestore.rules.
-    // Always true while Habitt Sync is free. Only uploads are gated.
+    // Mirrors hasSyncAccess() in firestore.rules. Only uploads are gated.
+    // Storage rules may read two documents per request, which is all of them.
     function hasSyncAccess(uid) {
-      return true;
+      return hasPlus(uid) || isFreePeriod();
+    }
+
+    function hasPlus(uid) {
+      let path = /databases/(default)/documents/users/$(uid)/meta/access;
+      return firestore.exists(path)
+        && firestore.get(path).data.active == true
+        && (firestore.get(path).data.expiresAt == null
+          || firestore.get(path).data.expiresAt + duration.value(1, 'h') > request.time);
+    }
+
+    function isFreePeriod() {
+      let path = /databases/(default)/documents/config/sync;
+      return !firestore.exists(path)
+        || firestore.get(path).data.get('freeUntil', null) == null
+        || firestore.get(path).data.freeUntil > request.time;
     }
 
     function canUpload(uid, maxBytes) {

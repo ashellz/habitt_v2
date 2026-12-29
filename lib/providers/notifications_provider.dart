@@ -25,6 +25,7 @@ class NotificationsProvider extends ChangeNotifier {
       'notifications_alarm_ring_during_dnd';
   static const String _alarmDndAskedKey = 'notifications_alarm_dnd_asked';
   static const String _goalCheckInKey = 'notifications_goal_check_in_enabled';
+  static const String _missNudgeKey = 'notifications_miss_nudge_enabled';
 
   // Android only: whether habit alarms ring during Do Not Disturb (silent mode
   // always rings). See docs/habit_alarms.md.
@@ -34,6 +35,10 @@ class NotificationsProvider extends ChangeNotifier {
 
   // the 20:25 goal check-in notification, see docs/goal_check_in.md
   bool _goalCheckInEnabled = true;
+
+  // the reminder after a miss for all habits it is on for, see
+  // docs/advanced_stats.md
+  bool _missNudgeEnabled = true;
 
   // App-wide default notification sound. Applies to any notification (period or
   // habit) that does not specify its own sound. Habits with a non-null soundKey
@@ -142,6 +147,7 @@ class NotificationsProvider extends ChangeNotifier {
     _alarmRingDuringDnd = _prefs?.getBool(_alarmRingDuringDndKey) ?? false;
     _alarmDndAsked = _prefs?.getBool(_alarmDndAskedKey) ?? false;
     _goalCheckInEnabled = _prefs?.getBool(_goalCheckInKey) ?? true;
+    _missNudgeEnabled = _prefs?.getBool(_missNudgeKey) ?? true;
     // the native alarm reads its own copy when it fires
     unawaited(AlarmRingService.setRingDuringDnd(_alarmRingDuringDnd));
 
@@ -379,6 +385,22 @@ class NotificationsProvider extends ChangeNotifier {
     if (_goalCheckInEnabled == enabled) return;
     _goalCheckInEnabled = enabled;
     await _prefs?.setBool(_goalCheckInKey, enabled);
+    notifyListeners();
+  }
+
+  // --- Reminder after a miss ---
+
+  /// The stored toggle, on its own (for the settings draft).
+  bool get missNudgeSetting => _missNudgeEnabled;
+
+  /// It is part of the habit reminders, so it stops with them.
+  bool get isMissNudgeEnabled =>
+      _missNudgeEnabled && areHabitNotificationsEnabled;
+
+  Future<void> setMissNudgeEnabled(bool enabled) async {
+    if (_missNudgeEnabled == enabled) return;
+    _missNudgeEnabled = enabled;
+    await _prefs?.setBool(_missNudgeKey, enabled);
     notifyListeners();
   }
 

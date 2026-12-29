@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/notification_sound_waveforms.dart';
 import 'package:habitt/services/notification_sounds.dart';
 import 'package:habitt/services/sound_preview_player.dart';
+import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/fixed_top_sheet_body.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/notification/sound_pad.dart';
@@ -81,7 +83,17 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet>
     super.dispose();
   }
 
-  void _onPick(String key) {
+  /// The numbered sounds need Plus, except the one that was in use already.
+  bool _isLocked(String key) =>
+      BillingService.plusLocked &&
+      NotificationSounds.numberFor(key) != null &&
+      key != widget.selectedKey;
+
+  Future<void> _onPick(String key) async {
+    if (_isLocked(key)) {
+      SoundPreviewPlayer.instance.stop();
+      if (!await openPaywall(context, PaywallReason.sounds) || !mounted) return;
+    }
     setState(() => _selected = key);
     widget.onSelected(key);
     if (NotificationSounds.isPreviewable(key)) {
@@ -169,6 +181,7 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet>
       isSelected: key == _selected,
       playback: _playback,
       isWide: wide,
+      isLocked: _isLocked(key),
       onTap: () => _onPick(key),
     );
   }

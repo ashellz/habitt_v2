@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:habitt/config/feature_flags.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -8,8 +7,8 @@ import 'package:habitt/util/format_backup_date.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/util/status_overlay_popup.dart';
 import 'package:habitt/widgets/backup/backup_local_options.dart';
+import 'package:habitt/widgets/backup/disconnect_cloud.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/new_default_switch.dart';
 import 'package:habitt/widgets/dialogs/pin_dialog.dart';
 import 'package:habitt/widgets/dialogs/restore_choice_dialog.dart';
@@ -70,53 +69,9 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
     );
   }
 
-  Future<void> _confirmSignOut(
-    BuildContext context,
-    BackupProvider bp,
-    AppLocalizations loc,
-  ) async {
-    final cp = context.read<ColorProvider>();
-    final confirmed = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (ctx) => NewDefaultDialog(
-            title: loc.logOut,
-            desc: loc.logOutDesc,
-            primaryButtonLabel: loc.logOut,
-            primaryButtonColor: cp.error,
-            onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),
-            secondaryButtonLabel: loc.cancel,
-            onSecondaryButtonPressed: () => Navigator.of(ctx).pop(false),
-          ),
-    );
-    if (confirmed == true && context.mounted) {
-      await bp.signOut();
-      if (context.mounted) Navigator.of(context).pop();
-    }
-  }
-
-  Future<void> _confirmDisconnectICloud(
-    BuildContext context,
-    BackupProvider bp,
-    AppLocalizations loc,
-  ) async {
-    final cp = context.read<ColorProvider>();
-    final confirmed = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (ctx) => NewDefaultDialog(
-            title: loc.disconnectICloud,
-            desc: loc.logOutDesc,
-            primaryButtonLabel: loc.disconnectICloud,
-            primaryButtonColor: cp.error,
-            onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),
-            secondaryButtonLabel: loc.cancel,
-            onSecondaryButtonPressed: () => Navigator.of(ctx).pop(false),
-          ),
-    );
-    if (confirmed == true && context.mounted) {
-      await bp.deactivateICloud();
-      if (context.mounted) Navigator.of(context).pop();
+  Future<void> _confirmDisconnect(BackupProvider bp) async {
+    if (await confirmDisconnectCloud(context, bp) && mounted) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -139,50 +94,6 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
             onConfirm: onConfirm,
           ),
     );
-  }
-
-  Future<void> _confirmDeleteAccount(
-    BuildContext context,
-    BackupProvider bp,
-    AppLocalizations loc,
-    ColorProvider cp,
-  ) async {
-    final confirmed = await showDialogSheet<bool>(
-      context: context,
-      builder:
-          (ctx) => NewDefaultDialog(
-            title: loc.deleteAccount,
-            desc: [
-              loc.deleteAccountDesc,
-              if (kHabittSyncEnabled) loc.habittSyncDeletedToo,
-            ].join('\n\n'),
-            primaryButtonLabel: loc.delete,
-            primaryButtonColor: cp.error,
-            onPrimaryButtonPressed: () => Navigator.of(ctx).pop(true),
-            secondaryButtonLabel: loc.cancel,
-            onSecondaryButtonPressed: () => Navigator.of(ctx).pop(false),
-          ),
-    );
-    if (confirmed == true && context.mounted) {
-      final success = await bp.deleteAccount();
-      if (!context.mounted) return;
-      if (success) {
-        widget.statusOverlay.show(
-          context: context,
-          cp: cp,
-          title: loc.accountDeletedSuccessfully,
-          isError: false,
-        );
-        Navigator.of(context).pop();
-      } else {
-        widget.statusOverlay.show(
-          context: context,
-          cp: cp,
-          title: loc.accountDeletionFailed(bp.lastError ?? ''),
-          isError: true,
-        );
-      }
-    }
   }
 
   @override
@@ -258,6 +169,15 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
               ),
             ),
           ),
+          // it can be another one than the account they're logged in with
+          if (bp.driveAccount?.email case final email? when !widget.isICloud)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 4),
+              child: Text(
+                loc.driveConnectedAs(email),
+                style: TextStyle(color: cp.greyText, fontSize: 13),
+              ),
+            ),
           if (_localizedSyncError(bp, loc) case final errorMsg?)
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 4),
@@ -383,10 +303,7 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
                 child: Column(
                   children: [
                     GestureDetector(
-                      onTap:
-                          widget.isICloud
-                              ? () => _confirmDisconnectICloud(context, bp, loc)
-                              : () => _confirmSignOut(context, bp, loc),
+                      onTap: () => _confirmDisconnect(bp),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         color: Colors.transparent,
@@ -418,41 +335,6 @@ class _BackupSignedInSectionState extends State<BackupSignedInSection> {
                         ),
                       ),
                     ),
-                    // ─── Delete account (Google Drive only) ────────────────
-                    if (!widget.isICloud) ...[
-                      Divider(color: cp.border, height: 1),
-                      GestureDetector(
-                        onTap:
-                            () => _confirmDeleteAccount(context, bp, loc, cp),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          color: Colors.transparent,
-                          child: Row(
-                            spacing: 12,
-                            children: [
-                              Text(
-                                loc.deleteAccount,
-                                style: TextStyle(
-                                  color: cp.error,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const Spacer(),
-                              SvgPicture.asset(
-                                'assets/images/new-svg/trash.svg',
-                                width: 19,
-                                height: 20,
-                                colorFilter: ColorFilter.mode(
-                                  cp.error,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

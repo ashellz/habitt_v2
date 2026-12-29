@@ -27,13 +27,15 @@ All files live inside a single `habitt_backups/` folder — in Drive root for Go
 
 ```
 habitt_backups/
-├── DD-MM-YY-HHMM-habitt-backup.habitt          ← full backups (max 3 kept)
-├── DD-MM-YY-HHMM-SHORTID-habitt-delta.habittd  ← delta files (7-day TTL)
-├── metadata.meta                                ← encrypted device metadata
-└── key.key                                      ← Drive only; encryption key (plain or PIN-wrapped)
+├── DD-MM-YY-HHMM-RANDOM-habitt-backup.habitt          ← full backups (max 3 kept)
+├── DD-MM-YY-HHMM-SHORTID-RANDOM-habitt-delta.habittd  ← delta files (until a full backup has them)
+├── metadata.meta                                       ← encrypted device metadata
+└── key.key                                             ← Drive only; encryption key (plain or PIN-wrapped)
 ```
 
 The `SHORTID` in delta filenames is the first 8 chars of the device UUID — used to identify the source device and skip re-applying your own deltas.
+
+`RANDOM` is 6 hex digits (`_cloudNamePrefix`), shorter than a `SHORTID` so it can't be taken for one. Names used to go down to the minute only, and on iCloud the name is the file's id: the plugin's `upload` removes a file already at that path. A second delta from a device within the same minute replaced the first, whose changes were gone, and devices that had applied the first skipped the second as already applied. Two devices' full backups made in the same minute replaced each other the same way; on Drive both stayed, but the shared name could make `_rotateOldBackups` record the other device's backup as this device's own. Files with the old names are read as before: only `habitt-delta`, `habitt-backup` and the `SHORTID` are looked for in a name.
 
 `key.key` is **not used on iCloud** — `flutter_secure_storage` with `IOSOptions(synchronizable: true)` syncs all keychain slots (encryption key, PIN data, stored PIN) via iCloud Keychain automatically.
 
@@ -108,7 +110,7 @@ Old passphrase-encrypted local backups are detected by `version: 1`. The user is
 - A habit is included if: created after `fromTime` OR any per-field timestamp is newer than `fromTime`
 - A day is included if its `timestamp` is after `fromTime`
 - Returns `null` (no upload) when nothing changed — unless this device changed the device list (see § Device List), which uploads a delta on its own
-- Deleted 7 days after creation; max 20 before compaction triggers
+- Deleted once a full backup contains it, never by age alone. Compaction makes that full backup at 20 deltas, or when one is 5 days old (see § When deltas go into a full backup)
 
 ### Sync Cursor (`_lastSyncTime`)
 The cursor is when the last successful sync **started** (`_syncCycleStartedAt`, set when `syncState` turns to `syncing`, saved by `_onSyncSuccess`), not when it finished. It used to be the end, which lost changes in two ways:
@@ -117,7 +119,7 @@ The cursor is when the last successful sync **started** (`_syncCycleStartedAt`, 
 
 The delta export uses the cursor as is (local timestamps against the local clock). Cloud listings, the delta listing and the newer-full-backup check, use `_remoteListingCursor`. On Drive that is `_cloudListingCursor`: the cursor less `_kCloudClockSlack` (2 min), because cloud modified times come from the server's clock. Already-applied deltas are skipped by id and own deltas by device id, so the overlap costs nothing.
 
-**No cursor on iCloud.** An iCloud file carries the content change date of the device that wrote it, not the time it reached this device. When iCloud delivered another device's delta later than the 2-minute slack, after this device had already synced past its date, the cursor filtered it out of every later listing, and the change only arrived with the next full backup. So on iCloud `_remoteListingCursor` is null: the delta listing returns every delta in the folder and skips the ones already applied by id (deltas expire after 7 days and compaction clears them, so the list stays short; iCloud filters on the device anyway, so this costs no extra requests). The newer-full-backup check relies on `_kLastAppliedBackupIdKey` alone: the latest backup is merged unless it is the one last applied (or this device's own upload, recorded by `_rotateOldBackups`). Merging is per-field newest-wins, so merging a backup again changes nothing.
+**No cursor on iCloud.** An iCloud file carries the content change date of the device that wrote it, not the time it reached this device. When iCloud delivered another device's delta later than the 2-minute slack, after this device had already synced past its date, the cursor filtered it out of every later listing, and the change only arrived with the next full backup. So on iCloud `_remoteListingCursor` is null: the delta listing returns every delta in the folder and skips the ones already applied by id (compaction clears them, so the list stays short; iCloud filters on the device anyway, so this costs no extra requests). The newer-full-backup check relies on `_kLastAppliedBackupIdKey` alone: the latest backup is merged unless it is the one last applied (or this device's own upload, recorded by `_rotateOldBackups`). Merging is per-field newest-wins, so merging a backup again changes nothing.
 
 Because the cursor is earlier than this device's own full-backup upload, `_uploadBackupToCloud` records the backup it just uploaded as the last applied one (`_rotateOldBackups(uploadedName:)` → `_kLastAppliedBackupIdKey`), so the next sync's `_checkAndApplyNewerBackup` doesn't download this device's own data back.
 
@@ -298,7 +300,44 @@ Every Drive backup and delta also carries `devices`: the phones syncing this acc
 - **Merge:** `_mergeBackupData` calls `mergeIncoming` before the habits. Union by id; per device the entry with the later `lastSeen` gives name/OS/platform/`healthAvailable` and the earliest `firstSeen` is kept; when the later entry has no `healthAvailable` (an older app version), the known value from the other side is kept. The Health pick (`healthSource: {deviceId, changedAt}`) goes to the latest `changedAt`. A payload without `devices` (older app version) lists its sender from `metadata` instead, iOS / Android only.
 - **Pruning:** devices not seen for `kSyncDeviceActiveDays` (60) are dropped on every merge/refresh, except the picked Health device.
 - **Restore hook:** every successful restore (Drive / iCloud auto-restore into an empty app, Merge / Start fresh, restore or replace from a backup file incl. the passphrase retry, the first sync after an interrupted sign-in, and `BackupService.importLocalData`) calls `BackupProvider.markRestored()`. `HomePage` takes it once (`takeHealthRestoreNotice`) and compares the restored Health habits with this phone (`health_sync.md` § "After a restore"). It changes no backup data.
-- **Cleared** (`SyncDevicesProvider.clear()`) on sign-out, `_clearLocalAuthState` (account deletion, revoked scope) and `activateICloud`: off Drive the device is on its own again. iCloud never carries or merges the list — iCloud devices share one Apple ID, so one Apple Health.
+- **Cleared** (`SyncDevicesProvider.clear()`) on `disconnectDrive`, `_clearLocalAuthState` (account deletion, revoked scope) and `activateICloud`: off Drive the device is on its own again. iCloud never carries or merges the list — iCloud devices share one Apple ID, so one Apple Health.
+
+### Name and Photo
+Drive, iCloud and Habitt Sync payloads carry an optional `profile` (`UserProfile`, [`lib/models/user_profile.dart`](../lib/models/user_profile.dart)): the name and the photo (JPEG, 384 px, at most 100 KB, no location data), each with the time it was last changed. It is encrypted with the rest of the payload. `ProfileProvider` owns it on the device.
+
+- **Upload:** always in full backups; in deltas only when it changed after the cursor. A changed name alone uploads a delta. After the first sync with a full backup that has none (an older app version wrote it), this device sends it again.
+- **Merge:** name and photo separately, the later change wins, a removal counts as a change, a tie gives the same result on every device. A missing field changes nothing; a photo that is broken or too large is ignored.
+- **First sync:** the synced name and photo win over what is on this device (`startJoining`), whatever their times, for *Merge both* and *Use Google Drive / iCloud*. *Use this device* sends this device's own as the newest (`finishJoining`). They never cause the "which data" question on their own.
+- **Left alone** by restoring an older backup and by importing. Local files (export and the automatic backups) don't contain them.
+
+### Decisions
+All payloads and local files carry an optional `decisions` (`UserDecisions`, [`lib/models/user_decisions.dart`](../lib/models/user_decisions.dart)): what the user decided in Insights and the goal check-in. It is encrypted with the rest of the payload. `DecisionStore` ([`lib/services/decision_store.dart`](../lib/services/decision_store.dart)) owns it on the device, under one key. "New" on recaps and connections is not in it.
+
+- **Upload:** always in full backups; in deltas all of it, but only when something was decided here after the cursor (`changedSince`). A decision alone uploads a delta, and calls `scheduleAutoSync`.
+- **Merge** (`UserDecisions.merge`, after the habits and days): order and repetition make no difference.
+
+| What | Two devices differ |
+|---|---|
+| Focus | the one picked later. Stopped on one is stopped, also after another was picked (`stopped`, the last 12) |
+| Results | all, newest 12. The same focus finished on both: the one with more logged days. Hidden when that focus was stopped before its last day or another was picked during it |
+| Not now, Remind me after a miss, goal answers, weekly sheet | the later one |
+| Ideas in a week | opened if opened on any device |
+| Home cards, result seen | closed or seen if so on any device |
+
+- **Which data to keep:**
+
+| Situation | Decisions |
+|---|---|
+| Normal sync, *Merge both*, *Keep both*, same data | merged |
+| *Use Google Drive / iCloud*, *Use Habitt Sync*, another device chose *This phone* | the incoming ones replace those here, once the backup was read (`_KeptDecisions`) |
+| The same, but the backup has none (older app version) | those here stay, for habits that exist |
+| *Use this device*, *This phone* | those here are uploaded |
+| An older cloud backup or a local file restored by hand | merged: an old file never undoes a newer decision |
+
+- **Sent again:** when a full backup was merged that lacks something of this device's, and after every restore, because that moves the cursor.
+- **They never** cause the "which data" question, and reading them never throws: a broken entry is left out, the habits next to it still arrive. An unknown reason or a newer format is passed on.
+- **Clean-up** at app start (`tidy`): answers and *Not now* after 60 days, and what belongs to a habit that is gone. Times more than a day ahead are ignored when they arrive, and set to now when this device wrote them with a wrong clock.
+- **Older app versions** ignore `decisions` and sync habits as before.
 
 ---
 
@@ -323,7 +362,7 @@ Changes upload 5 s after the last one, and other devices' changes are checked ev
 
 **Only one sync runs at a time.** `performSync` sets `_activeRun` (a `_SyncRun`) before its first `await` and clears it when the run ends. `syncState` only becomes `syncing` after `NewDayGate.readyForSync()`, `_ensureKeySync()` (a network call) and `_getKey()`, so on its own it left a gap: two syncs asked for together (launch / resume plus the periodic timer or a debounced upload) both got through and ran the whole cycle twice: double merges, each one's `_onSyncSuccess` flipping the state to `success` while the other still ran, one clearing the applied-delta tracking under the other, and both optimizing over the one shared counter (which went negative). A `performSync` called while another runs (`_isSyncBusy`: `_activeRun` set or `syncState == syncing`) is dropped; nothing is lost, since the running sync's cursor is its own start time, so the next sync still picks up anything changed after it started. A dropped `uploadOnly` sets `_uploadRequestedDuringSync`, and `scheduleAutoSync()` is called once the running sync ends, so a change made mid-sync goes up within the debounce delay rather than at the next periodic sync. The periodic timer and the user-started cloud replace paths (`replaceFromBackupFile`, `confirmReplace`, `confirmUploadMine`) check `_isSyncBusy` too. `confirmReplace` also takes `_activeRun` itself before its key sync: it only turns `syncing` after that network call, and a sync starting in between would have run alongside the replace (wiping local data while the sync merged into it or uploaded from it). The other two turn `syncing` right after the check.
 
-**Abandoning a sync.** `_abandonRun` (called by the new-day check, see Day Merge) marks the run abandoned, releases `_activeRun`, and fails the sync (`error`, `lastError` "Sync stopped: no progress", backoff, progress reset). The stuck call may still return later, so the sync body runs in a zone carrying its `_SyncRun` (`runZoned` in `performSync`), and `_ensureRunActive()` throws `_SyncAbandoned` from an abandoned run at its checkpoints: every `_adapter` access, the start of `_mergeBackupData` and `_onSyncSuccess`, after the key sync and key read in `_performSync`, and before `_clearAllDeltaFiles` clears the applied-delta tracking. `_performSync`'s catch returns quietly for it. So an abandoned sync can't merge, touch the cloud, move the cursor or change the sync state; `performSync` itself returns as soon as its run is abandoned (`_SyncRun.gaveUp`), so a caller awaiting it (the **Back up now** spinner, the resume handler) isn't left waiting on the stuck call, and its `finally` only releases the lock when it still holds it.
+**Abandoning a sync.** `_abandonRun` (called by the new-day check, see Day Merge) marks the run abandoned, releases `_activeRun`, and fails the sync (`error`, `lastError` "Sync stopped: no progress", backoff, progress reset). The stuck call may still return later, so the sync body runs in a zone carrying its `_SyncRun` (`runZoned` in `performSync`), and `_ensureRunActive()` throws `_SyncAbandoned` from an abandoned run at its checkpoints: every `_adapter` access, the start of `_mergeBackupData` and `_onSyncSuccess`, after the key sync and key read in `_performSync`, and before `_deleteMergedDeltas` updates the applied-delta tracking. `_performSync`'s catch returns quietly for it. So an abandoned sync can't merge, touch the cloud, move the cursor or change the sync state; `performSync` itself returns as soon as its run is abandoned (`_SyncRun.gaveUp`), so a caller awaiting it (the **Back up now** spinner, the resume handler) isn't left waiting on the stuck call, and its `finally` only releases the lock when it still holds it.
 
 Every `performSync` goes through `NewDayGate.readyForSync()` first (see Day Merge): it waits for, or runs, a due new-day check, and is skipped if the check is due and nothing has registered it yet.
 
@@ -334,20 +373,20 @@ Every cloud call has a time limit (`lib/services/cloud_stall.dart`); a call over
 - **The Drive token** (`driveAccessToken`) gets 20 s.
 - **iCloud** plugin calls (`gather`, `delete`, starting a transfer) get 60 s, and a transfer whose progress stream stays quiet for 60 s stalls (`ProgressWatch`); an offline iCloud transfer used to wait on that stream forever.
 
-`_performSync` treats a stall like any failure (error state, backoff) but without the "sync failed" popup: it is usually a connection the OS dropped while the app sat in the background. Startup's cloud data check (`_checkDataExistsAtStartup`) counts a stall as "no data", so the periodic sync still gets started.
+`_performSync` treats a stall like any failure (error state, backoff) but without the "sync failed" popup: it is usually a connection the OS dropped while the app sat in the background. Startup's cloud data check (`_checkDataExistsAtStartup`) counts a stall or any other error as "no data", so the periodic sync still gets started.
 
 Errors that end a sync instead of being skipped:
-- the Drive adapter's `_getDrive`, folder lookup, `delete` and `deleteAll` used to catch every error and carry on, so with a dead connection each following call (23 deletes when optimizing) waited out its own limit; they rethrow stalls now (other errors are still only logged).
+- the Drive adapter's `_getDrive`, folder lookup, `delete` and `deleteAll` used to catch every error and carry on, so with a dead connection each following call (23 deletes when optimizing) waited out its own limit; they rethrow now (see § Failed lookups); only `delete` still logs errors other than stalls.
 - `DriveStorageAdapter.upload` throws when Drive or the backup folder can't be reached. It used to return quietly: the sync then counted the upload as done and moved its cursor past changes that never went up, so other devices only got them with the next full backup.
 
 ### 1. App Launch (`initialize()`)
-1. Restore the Google Drive account from local state, **never by authenticating again**: email + id from prefs (`backup_user_email` / `backup_user_id`), name + photo from Firebase's persisted user (`_SavedGoogleIdentity`). The account and Drive adapter are published (`notifyListeners`) before any network call, so `isLoggedIn` — and the settings page's sync section — is true almost immediately.
+1. Restore the Google Drive account from local state, **never by authenticating again**: email + id from prefs (`backup_user_email` / `backup_user_id`). The account and Drive adapter are published (`notifyListeners`) before any network call, so `isDriveConnected` — and the settings page's sync section — is true almost immediately.
    - Why: on Android `attemptLightweightAuthentication()` goes through Credential Manager, which falls back to a "sign in with Google" account sheet whenever it can't auto-select; dismissing it left the app signed out. Drive tokens don't need authentication — `driveAccessToken()` (`drive_storage_adapter.dart`) calls the platform interface's `clientAuthorizationTokensForScopes` with the saved email (Android's `AuthorizationClient` + `setAccount`), with no UI.
    - iOS / web still run `attemptLightweightAuthentication()` (silent there; their token APIs need an authenticated session) and swap in the real account when it matches.
-   - No persisted Firebase user → nothing is restored this launch, saved state is kept.
-2. Check if Drive scope was revoked (`driveAccessToken` returns null) → sign-out + notification. Errors (offline etc.) keep the account; sync retries later. The Firebase `reload()` check only signs out on `user-not-found` / `user-disabled`, not on network errors.
+   - It doesn't depend on being logged in (see § Drive and the Account).
+2. Check if Drive scope was revoked (`driveAccessToken` returns null) → Drive is disconnected and `driveRevokedNotice` tells the user once; the login stays. Errors (offline etc.) keep Drive; sync retries later.
 3. Call `_syncKeyWithDrive()` to ensure encryption key is consistent
-4. If signed in: `performSync(force: true)` → forced full sync
+4. If connected: `performSync(force: true)` → forced full sync
 5. Start periodic timer (30 s) and, on iCloud, the file watcher (below)
 
 ### 2. User Makes a Change (`scheduleAutoSync()`)
@@ -358,7 +397,7 @@ Errors that end a sync instead of being skipped:
 ### 3. Periodic Timer
 - Fires every 30 s when there are no failures
 - Backs off exponentially on consecutive `performSync` failures (doubles each time, max 30 min), resets to normal interval on next success
-- Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, not signed in
+- Skipped if: a sync is running (`_isSyncBusy`), pending upload in queue, nothing connected
 - Calls `performSync(false, SyncMode.full)`
 
 ### 4. App Resume (`didChangeAppLifecycleState(resumed)`)
@@ -384,17 +423,21 @@ performSync(force, mode)
 │
 ├─ force=true OR _lastSyncTime=null
 │   └─ _fullSyncPath()
-│       ├─ Download latest full backup from Drive
-│       ├─ Merge into local Hive DB
+│       ├─ List all delta files
+│       ├─ Not forced, last backup from this device, no deltas → stop
+│       ├─ Download latest full backup, merge into local Hive DB
+│       │   └─ There is one but it can't be read → the sync fails (see below)
+│       ├─ Download and merge every listed delta
 │       ├─ Re-upload entire DB as new full backup
-│       └─ Delete all delta files, reset applied-delta set
+│       └─ Delete the deltas merged above, nothing else
 │
 └─ Incremental path
     ├─ _ensureKeySync()
     ├─ Check if Drive has a newer full backup (compaction recovery)
-    │   └─ If yes → _fullSyncPath()
+    │   └─ If yes → download and merge it
     ├─ _downloadAndApplyPendingDeltas()
-    │   ├─ Drive query filtered by modifiedTime > _lastSyncTime − 2 min slack (server-side)
+    │   ├─ Drive query filtered by modifiedTime > _lastSyncTime − 2 min slack (server-side),
+    │   │   plus the deltas whose download failed before, however old
     │   ├─ If returned IDs == cached IDs → early return (nothing new)
     │   ├─ Skip already-applied (SharedPrefs set)
     │   ├─ Skip own device's deltas (SHORTID in filename)
@@ -403,36 +446,81 @@ performSync(force, mode)
     ├─ _uploadDeltaToCloud()
     │   ├─ exportDeltaForGoogleDrive(fromTime: _lastSyncTime = start of last sync)
     │   ├─ Skip if null (no changes)
-    │   └─ _rotateDeltaFiles() — throttled to once per 24 h; Drive query
-    │       pre-filtered by createdTime < 7-days-ago
-    └─ If delta count ≥ 20 → _compactDeltas()
-        ├─ Upload new full backup
-        ├─ Delete all delta files
-        └─ Reset applied-delta tracking
+    │   └─ _rotateDeltaFiles() — only deltas this device can't read, 30 days old;
+    │       at most once per 24 h
+    └─ If ≥ 20 deltas or one is ≥ 5 days old (unread ones not counted) → _fullSyncPath(force: true), as above
 ```
 
-Deleting the delta files after a full sync (`_clearAllDeltaFiles`) is what the pill shows as **Optimizing** with "N remaining": `_syncOptimizingRemaining` is set from that call's own file list and count of deleted files (clamped at 0), so it only ever counts down to 0.
+### Which deltas a full sync deletes
+`_fullSyncPath` only deletes deltas whose changes are in the full backup it just uploaded. It used to merge the latest full backup alone and then delete every delta, so another device's change this device hadn't applied yet disappeared from the cloud. The device that made it only sent it again when the change was newer than the start of its last sync, when that same habit or day changed again, or with its own next full backup; otherwise no other device ever got it, and it was gone if that device was lost first.
+
+- **Every listed delta is read again** (`_mergeDeltas`), including this device's own (a reinstalled app doesn't have them) and those applied before. Merging twice changes nothing, and it is the only proof a delta is in the new backup. The path runs rarely: first sync, "Back Up Now", joining, compaction.
+- **The deltas are listed before the full backup is downloaded.** If another device compacts in between, its new backup is the one downloaded, and it contains them.
+- **A delta that can't be downloaded or decrypted stays**, and its id is kept in `backup_unread_delta_ids`. A failed download is retried on every sync, also when the file is older than the cursor. One that can't be decrypted also counts as applied, so only the next full sync reads it again. Unread deltas don't count towards the 20 for compaction, which would otherwise start every cycle. They are deleted when they are 30 days old.
+- **A delta uploaded meanwhile stays**, and the next sync applies it. `_deleteMergedDeltas` lists the folder again and deletes only files with the id *and* modified time that were merged: on iCloud a file's id is its path, older app versions name files down to the minute, and there a second upload within the minute replaces the first.
+- **Nothing is deleted when the upload fails** or the export returned nothing.
+
+Deleting the delta files after a full sync (`_deleteMergedDeltas`) is what the pill shows as **Optimizing** with "N remaining": `_syncOptimizingRemaining` is set from that call's own file list and count of deleted files (clamped at 0), so it only ever counts down to 0.
+
+### When deltas go into a full backup
+Deltas used to be deleted 7 days after they were made, whether or not a full backup had their changes. With fewer than 20 deltas in a week nothing made a new full backup (it takes 20 deltas, "Back Up Now" or a first sync), so the cloud lost those changes: a new or reinstalled phone, or one offline for over a week, never got them.
+
+- **`_shouldCompact`** (every full cycle) also compacts when a delta is 5 days old (`_kDeltaCompactionAge`). That is before the 7 days after which older app versions still delete any delta. For age it is tried at most once per 24 h (`backup_last_age_compaction_time`), in case the old delta can't be deleted or the compaction is put off. In normal use this uploads one full backup every 5 days at most.
+- **`_rotateDeltaFiles`** deletes only deltas this device can't read (`backup_unread_delta_ids`), after 30 days (`_kUnreadDeltaExpiry`): another device may still read them, or the right key may arrive. Every other delta only goes through `_deleteMergedDeltas`. While the latest full backup can't be read, compaction is put off and the deltas stay.
+
+### When the full backup can't be read
+A new full backup becomes the one every other device reads, so uploading one without the contents of the latest hides those. `_fullSyncPath` used to do that whenever the download failed (the iCloud adapter returns null on errors) or the file didn't decrypt, so a joining device could put its own few habits in front of the whole history. Now `_readBackup` throws `_UnreadableBackup` and nothing is uploaded or deleted:
+
+- **Can't be downloaded:** the sync fails and is retried with backoff.
+- **Can't be decrypted** (another key, or a damaged file): fails too. The usual reason is that the right key hasn't arrived yet (`key.key` could not be read, or iCloud Keychain is late), and then a later sync works. The exception is a backup this device uploaded or merged itself (`_kLastAppliedBackupIdKey`, with a sync cursor): its data is here, so a new full backup replaces it and a damaged file heals itself. If neither happens, turning the option off and on again and choosing **Use this device** replaces the cloud backup.
+- **No backup in the listing** is an empty cloud: this device's data is the first upload. Only the listing decides that, so a listing that fails has to throw (see § Failed lookups). `metadata.meta` just says which device uploaded last; when it is missing or unreadable the backup is still merged. It used to make the backup look absent.
+- **Until the first full sync succeeds** (`_lastSyncTime` null) every sync is a full one, also `uploadOnly` and `syncOnly`. They used to upload nothing and still set the cursor, after which the full sync was never retried.
+- **Compaction** is put off instead of failing the sync: the changes are already uploaded as deltas, and a failed sync would upload them again every cycle.
+- **`_checkAndApplyNewerBackup`** skips it and the deltas still sync. On iCloud it is tried again every sync. On Drive a failed download fails the sync, or the cursor would move past the backup.
+- **Replacing local data with the cloud's** (`_replaceFromCloud`) reads the backup before it clears anything. When that fails, local data stays and the restore choice is asked again. It used to clear first and report success.
+- **`migrateFromLegacy`** fails when the old backup can't be downloaded, and keeps the passphrase.
+
+`confirmUploadMine()` never reads the backup, so it works in all of these cases.
+
+### Failed lookups
+The adapters throw when a lookup fails; null or an empty list means nothing is there. `DriveStorageAdapter` used to log a failed token or folder lookup and answer as if Drive were empty. When the connection came back a moment later, `_fullSyncPath` uploaded this device's data in front of the existing backup, and `_syncKey` took `key.key` as missing and uploaded the local key over the account's.
+
+- `DriveStorageAdapter`: every call throws on a failed lookup or missing Drive access, except `delete`, which logs. `deleteAll` also throws when a file can't be deleted. iCloud's `listFiles` throws too; its downloads still return null, which `_readBackup` turns into an error.
+- **Startup's data check** counts a failure as no data; the periodic sync takes over.
+- **`connectDrive()`** disconnects again when it can't check for a backup, as there may be one to ask about. The user connects again.
+- **`confirmUploadMine()`** asks the restore choice again when the old files can't be deleted. Otherwise the next sync would merge what was to be replaced.
 
 ---
 
 ## Initial Connection Behavior
 
-When the user connects an account for the first time (no prior sync history) or after signing out, `performSync(force: true)` is always called. `force=true` sets `useDelta = false` regardless of `_lastSyncTime`, so the full-backup path is guaranteed:
+When the user connects Drive or iCloud for the first time (no prior sync history) or again after disconnecting, `performSync(force: true)` is always called. `force=true` sets `useDelta = false` regardless of `_lastSyncTime`, so the full-backup path is guaranteed:
 
-- **Cloud empty + local data** — full backup uploaded immediately (else branch in `signIn()`).
-- **Cloud has data + local data** — `RestoreChoiceDialog` is shown (`pendingRestoreDecision`), for **both** Google Drive (`signIn()`) and iCloud (`activateICloud()`); with an empty local DB, or an empty cloud, the dialog is skipped and `performSync(true)` runs straight away. Three choices, shown as option cards (`ChoiceOption`, shared with the Habitt Sync "Which data do you want to keep?" dialog) with **Continue** below; **Merge both** is preselected. The two that overwrite something ask for confirmation first:
-  - **Use this device** (`confirmUploadMine()`, behind `ReplaceCloudBackupDialog`, which warns the existing cloud backup is permanently deleted): the found backup is never downloaded or decrypted. `adapter.deleteAll()` removes everything in `habitt_backups/` (full backups, deltas, `metadata.meta`, Drive `key.key`), the applied-delta / last-applied-backup / last-sync cursors are cleared, `_ensureKeySync()` re-uploads the local key (Drive; iCloud's key already lives in the synced keychain), and this device's data is uploaded as a new full backup. Local data is untouched. If the upload fails after the delete, the cloud is simply empty and the next sync cycle uploads the local DB (cursor is null → full path).
+- **Cloud empty + local data** — full backup uploaded immediately (else branch in `connectDrive()`).
+- **Cloud has data + local data** — `RestoreChoiceDialog` is shown (`pendingRestoreDecision`), for **both** Google Drive (`connectDrive()`) and iCloud (`activateICloud()`); with an empty local DB, or an empty cloud, the dialog is skipped and `performSync(true)` runs straight away. Three choices, shown as option cards (`ChoiceOption`, shared with the Habitt Sync "Which data do you want to keep?" dialog) with **Continue** below; **Merge both** is preselected. The two that overwrite something ask for confirmation first:
+  - **Use this device** (`confirmUploadMine()`, behind `ReplaceCloudBackupDialog`, which warns the existing cloud backup is permanently deleted): the found backup is never downloaded or decrypted. `adapter.deleteAll()` removes everything in `habitt_backups/` (full backups, deltas, `metadata.meta`, Drive `key.key`), the applied-delta / unread-delta / last-applied-backup / last-sync cursors are cleared, `_ensureKeySync()` re-uploads the local key (Drive; iCloud's key already lives in the synced keychain), and this device's data is uploaded as a new full backup. Local data is untouched. If the delete fails, nothing is uploaded and the choice is asked again. If the upload fails after the delete, the cloud is simply empty and the next sync cycle uploads the local DB (cursor is null → full path).
   - **Use Google Drive / iCloud** (`confirmReplace()`, behind `OverwriteLocalDataDialog`): wipes local data and restores from the cloud (`_replaceFromCloud`). The confirmation names how recent that backup is: when the decision is raised, `_latestCloudChangeTime()` stores the newest modified time across `habitt-backup*` and `habitt-delta*` files in `restoreDecisionBackupTime` (falls back to the undated text if the listing fails).
-  - **Merge both** (`confirmMerge()`): `performSync(true)` downloads, merges, and re-uploads the entire DB, then starts the periodic sync timer so future cross-device changes are polled.
+  - **Merge both** (`confirmMerge()`): `performSync(true)` downloads and merges the full backup and every delta, re-uploads the entire DB, then starts the periodic sync timer so future cross-device changes are polled.
   - Other devices that were syncing against the replaced backup pick up the new full backup via the normal compaction-recovery check (`_checkAndApplyNewerBackup`) and merge it by timestamp.
   - iCloud previously merged silently on connect; it now asks, same as Drive.
-  - **Dismissing the dialog** (it stays dismissible) leaves the choice pending: `_pendingRestoreDecision` is persisted under `backup_pending_restore_decision` (via `_setPendingRestoreDecision`), and while it is set **nothing syncs** — `performSync`, `scheduleAutoSync` and `_startPeriodicSync` all return early, and `initialize()` skips its first-sync auto-merge and the periodic timer. The dialog text says so. It is asked again on every app open (`HomePage`, after `initializationDone`, with a refreshed backup date) and whenever the user taps **Backup now** / **Sync now**. The flag is cleared by any of the three choices, by sign-out / account deletion / `_clearLocalAuthState`, and by switching off iCloud (`deactivateICloud`, `_silentlyDeactivateICloud`); `signIn()` / `activateICloud()` set or clear it for the new backend.
+  - **Dismissing the dialog** (it stays dismissible) leaves the choice pending: `_pendingRestoreDecision` is persisted under `backup_pending_restore_decision` (via `_setPendingRestoreDecision`), and while it is set **nothing syncs** — `performSync`, `scheduleAutoSync` and `_startPeriodicSync` all return early, and `initialize()` skips its first-sync auto-merge and the periodic timer. The dialog text says so. It is asked again on every app open (`HomePage`, after `initializationDone`, with a refreshed backup date) and whenever the user taps **Backup now** / **Sync now**. The flag is cleared by any of the three choices, by `disconnectDrive()` / `_clearLocalAuthState`, and by switching off iCloud (`deactivateICloud`, `_silentlyDeactivateICloud`); `connectDrive()` / `activateICloud()` set or clear it for the new backend.
 
-This guarantees Device B can always download a complete snapshot containing all changes made before and after the account was connected.
+This guarantees Device B can always download a complete snapshot containing all changes made before and after it was connected.
 
-`signOut()` and `deleteAccount()` clear `_lastSyncTime` from both memory and SharedPreferences so that re-connection always starts from a clean cursor. Both also cancel all pending timers and reset `_hasPendingSync`.
+`disconnectDrive()` clears `_lastSyncTime` from both memory and SharedPreferences so that re-connection always starts from a clean cursor. It also cancels all pending timers and resets `_hasPendingSync`. While iCloud is the active option it only forgets the saved Google account and leaves iCloud's sync alone.
 
-**In-flight sync safety:** if a periodic or auto-sync is already in progress when the user disconnects, `_adapter` is set to `null` by `signOut()`. `_onSyncSuccess()` checks for a null adapter at its entry point and aborts without persisting a sync timestamp or broadcasting `SyncState.success`, so no stale state is left behind. The sync overlay dismisses as soon as it observes `SyncState.idle` with no active backend.
+**In-flight sync safety:** if a periodic or auto-sync is already in progress when the user disconnects, `_adapter` is set to `null` by `disconnectDrive()`. `_onSyncSuccess()` checks for a null adapter at its entry point and aborts without persisting a sync timestamp or broadcasting `SyncState.success`, so no stale state is left behind. The sync overlay dismisses as soon as it observes `SyncState.idle` with no active backend.
+
+---
+
+## Drive and the Account
+
+Google Drive and the account (the Firebase session) are two things:
+
+- **Connecting** (`connectDrive()`) logs in with the Google account only when nobody is logged in; then it returns true and `showNowLoggedIn` says so, after the restore choice. Someone already logged in keeps their account, also when Drive uses another Google address (`driveAccount`, shown as "Connected as").
+- **Turning off** Drive, iCloud or Habitt Sync never logs out. The confirmation says so.
+- **Logging out** (`logOut` in `account_actions.dart`, the only one) turns off Habitt Sync, disconnects Drive and ends the session. Each step runs even if another fails or the phone is offline. iCloud needs no account and stays on, so the app asks afterwards whether to turn it off too.
+- **Deleting the account** goes through the server (`HabittSyncProvider.deleteAccount`), then disconnects Drive. Only without Habitt accounts (flag off) `deleteAccountFromDrive()` deletes the Firebase user itself. Backup files in Drive and iCloud stay. An account deleted on another device is logged out at the next start (`logOutIfDeletedElsewhere`).
 
 ---
 
@@ -452,8 +540,9 @@ This guarantees Device B can always download a complete snapshot containing all 
 
 | Failure | Behavior |
 |---|---|
-| Network error during download | Not marked applied → retried next cycle |
-| Decryption failure | Marked applied → skipped permanently (corrupted) |
+| Network error during download | Not marked applied, kept as unread → retried next cycle, never deleted by a full sync |
+| Full backup can't be downloaded or decrypted | Sync fails and is retried, nothing uploaded over it (see § When the full backup can't be read) |
+| Decryption failure (delta) | Marked applied and unread → skipped by ordinary syncs, never deleted by a full sync |
 | Scope revoked | Silent sign-out + user notification |
 | Transient errors during upload | Silent failure → retried on next timer tick |
 | User disconnects mid-sync | `_onSyncSuccess` aborts (adapter null); no sync cursor persisted; overlay dismisses immediately |
@@ -503,6 +592,8 @@ List<Habit> habits
 List<Day> days
 DateTime? dateJoined
 SyncDeviceList? devices   // Drive only; null from older app versions
+UserProfile? profile      // name and photo; null from older app versions and in local files
+UserDecisions? decisions  // Insights and goal check-in; null from older app versions and in most deltas
 ```
 
 ### `BackupMetadata`
@@ -529,9 +620,9 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 - **`SyncMode.realtimeDelta`:** started by a listener or 1.5 s after a local change, shows no sync pill. `pauseRealtime()` / `resumeRealtime()` detach and attach the listeners with the app's lifecycle. The timing under "Timing" doesn't apply.
 - **Last seen:** every finished sync, live ones included, sets the device's `lastSeenAt` (`touchDevice`, at most once a minute, nothing waits for it). It only updates an existing entry, so a removed device stays removed. The name and app version are written on a full sync, at most once an hour.
 - **Payloads** are the same full (v2) and delta (v3) maps, gzipped before encryption (`BackupService.sealPayload` / `openPayload`, `compressed: true` in the envelope). Drive and iCloud files are still written uncompressed.
-- **One option at a time:** `signIn()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
+- **One option at a time:** `connectDrive()` and `activateICloud()` turn Habitt Sync off once authorised; `switchToHabittSync()` turns Drive or iCloud off once the device is linked.
 - **Replacing local data:** always after a local backup in `auto_backups` (`AutoBackupService`, newest 5). A restore or import runs inside `BackupProvider.importingData(action, replaced:)`; when it replaced the data, that data then replaces the synced data on every device (`KeepChoice.thisDevice`, set only once `action` is through: one that throws leads to "Which data do you want to keep?"). `ConfirmRestoreBackupDialog` and `ImportFromAppChoiceDialog` warn about it. Without Habitt Sync `importingData` only runs the action.
-- **Drive's "Delete account"** deletes the Firebase account both share, so the server also deletes everything in Habitt Sync. With the flag on the dialog says so.
+- **Log out and Delete account** are only in the profile sheet (`lib/services/account_actions.dart`), see § Drive and the Account. Backup & Sync only turns options off.
 
 ---
 
@@ -540,5 +631,5 @@ Realtime sync between linked devices through Firestore and Cloud Storage, end-to
 The system achieves low-bandwidth multi-device sync by:
 1. Uploading only changed fields (delta files) rather than the full DB on every change
 2. Resolving conflicts at the per-field level using modification timestamps
-3. Compacting automatically when deltas accumulate (≥20 files → new full backup + wipe)
+3. Compacting automatically when deltas accumulate (≥20 files → new full backup, then the deltas it contains are deleted)
 4. Skipping redundant uploads (null delta when nothing changed) and redundant downloads (skipping own device's deltas)

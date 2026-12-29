@@ -58,6 +58,10 @@ abstract class HabittSyncStore {
   /// set.
   Future<DateTime?> readFreeUntil();
 
+  /// When the server deletes this account's synced data because Habitt Plus is
+  /// missing. Null when that isn't planned (yet).
+  Future<DateTime?> readDeleteAt();
+
   // ── Head ────────────────────────────────────────────────────────────────
 
   Future<RemoteHead?> readHead();
@@ -114,8 +118,9 @@ abstract class HabittSyncStore {
 
   // ── Devices ─────────────────────────────────────────────────────────────
 
-  /// The account's devices, again on every change.
-  Stream<List<RemoteDevice>> watchDevices();
+  /// The account's devices, again on every change. With [confirmedOnly] a
+  /// list from the local cache, which can miss devices, is left out.
+  Stream<List<RemoteDevice>> watchDevices({bool confirmedOnly = false});
 
   Future<bool> deviceExists(String id);
 
@@ -239,11 +244,14 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
 
   @override
   Future<DateTime?> readFreeUntil() async {
-    final doc = await _call(
-      'read config',
-      _db.doc('config/sync').get(_server),
-    );
+    final doc = await _call('read config', _db.doc('config/sync').get(_server));
     return (doc.data()?['freeUntil'] as Timestamp?)?.toDate();
+  }
+
+  @override
+  Future<DateTime?> readDeleteAt() async {
+    final doc = await _call('read notices', _doc('meta/notices').get(_server));
+    return (doc.data()?['deleteAt'] as Timestamp?)?.toDate();
   }
 
   // ── Head ────────────────────────────────────────────────────────────────
@@ -479,21 +487,26 @@ class FirestoreHabittSyncStore implements HabittSyncStore {
   // ── Devices ─────────────────────────────────────────────────────────────
 
   @override
-  Stream<List<RemoteDevice>> watchDevices() =>
-      _collection('devices').snapshots().map(
-        (snapshot) => [
-          for (final doc in snapshot.docs)
-            RemoteDevice(
-              id: doc.id,
-              platform: doc.data()['platform'] as String? ?? '',
-              lastSeenAt: switch (doc.data()['lastSeenAt']) {
-                final Timestamp time => time.toDate(),
-                _ => DateTime.now(),
-              },
-              encryptedLabel: (doc.data()['encryptedLabel'] as Blob?)?.bytes,
-            ),
-        ],
-      );
+  Stream<List<RemoteDevice>> watchDevices({bool confirmedOnly = false}) =>
+      _collection('devices')
+          // also the change from "from memory" to "confirmed"
+          .snapshots(includeMetadataChanges: confirmedOnly)
+          .where((s) => !confirmedOnly || !s.metadata.isFromCache)
+          .map(
+            (snapshot) => [
+              for (final doc in snapshot.docs)
+                RemoteDevice(
+                  id: doc.id,
+                  platform: doc.data()['platform'] as String? ?? '',
+                  lastSeenAt: switch (doc.data()['lastSeenAt']) {
+                    final Timestamp time => time.toDate(),
+                    _ => DateTime.now(),
+                  },
+                  encryptedLabel:
+                      (doc.data()['encryptedLabel'] as Blob?)?.bytes,
+                ),
+            ],
+          );
 
   @override
   Future<bool> deviceExists(String id) async =>

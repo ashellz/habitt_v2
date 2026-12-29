@@ -12,6 +12,8 @@ import 'package:habitt/models/backup_metadata.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/sync_device.dart';
+import 'package:habitt/models/user_decisions.dart';
+import 'package:habitt/models/user_profile.dart';
 import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/habit_provider.dart';
 import 'package:habitt/util/duration_seconds_migration.dart';
@@ -346,6 +348,7 @@ class BackupService {
       final habitsBox = Hive.box<Habit>('habits');
       final daysBox = Hive.box<Day>('days');
       final dateJoined = context.read<HabitProvider>().dateJoined;
+      final decisions = context.read<BackupProvider>().decisionsForUpload;
       final metadata = await buildMetadata();
 
       final payload = <String, dynamic>{
@@ -355,6 +358,7 @@ class BackupService {
         'habits': habitsBox.values.map((h) => h.toMap()).toList(),
         'days': daysBox.values.map((d) => d.toMap()).toList(),
         'dateJoined': dateJoined.toIso8601String(),
+        if (decisions != null) 'decisions': decisions.toMap(),
       };
 
       final Map<String, dynamic> backupWrapper;
@@ -421,7 +425,7 @@ class BackupService {
 
         return await backup.importingData(
           // ignore: use_build_context_synchronously
-          () => _replaceWithImport(context, payload),
+          () => _replaceWithImport(context, backup, payload),
           replaced: true,
         );
       } on SecretBoxAuthenticationError {
@@ -436,6 +440,7 @@ class BackupService {
 
   static Future<BackupOperationResult> _replaceWithImport(
     BuildContext context,
+    BackupProvider backup,
     BackupData payload,
   ) async {
     final habitsBox = Hive.box<Habit>('habits');
@@ -469,10 +474,10 @@ class BackupService {
 
     await rehydrateTodayFromSnapshot();
 
+    backup.importDecisions(payload.decisions);
+
     if (context.mounted) {
-      await context.read<HabitProvider>().importDateJoined(
-        payload.dateJoined,
-      );
+      await context.read<HabitProvider>().importDateJoined(payload.dateJoined);
     }
 
     if (!context.mounted) {
@@ -662,27 +667,35 @@ class BackupService {
     );
   }
 
-  /// Everything on this device, not encrypted yet.
+  /// Everything on this device, not encrypted yet. [profile] is the user's
+  /// name and photo, left out of files the user keeps.
   static Future<Map<String, dynamic>> buildFullPayload({
     required DateTime dateJoined,
     SyncDeviceList? devices,
+    UserProfile? profile,
+    UserDecisions? decisions,
   }) async => <String, dynamic>{
     'version': 2,
     'durationSchemaVersion': kDurationSecondsDataVersion,
     'metadata': (await buildMetadata()).toMap(),
-    'habits':
-        Hive.box<Habit>('habits').values.map((h) => h.toMap()).toList(),
+    'habits': Hive.box<Habit>('habits').values.map((h) => h.toMap()).toList(),
     'days': Hive.box<Day>('days').values.map((d) => d.toMap()).toList(),
     'dateJoined': dateJoined.toIso8601String(),
     if (devices != null) 'devices': devices.toMap(),
+    if (profile != null) 'profile': profile.toMap(),
+    if (decisions != null) 'decisions': decisions.toMap(),
   };
 
   /// What changed on this device since [fromTime], null when nothing did.
+  /// [profile] only when that changed too: a photo is large for a delta.
+  /// [decisions] the same way, all of them.
   static Future<Map<String, dynamic>?> buildDeltaPayload({
     required DateTime fromTime,
     required DateTime dateJoined,
     SyncDeviceList? devices,
     bool devicesChanged = false,
+    UserProfile? profile,
+    UserDecisions? decisions,
   }) async {
     final habits = Hive.box<Habit>('habits').values.toList();
     final days = Hive.box<Day>('days').values.toList();
@@ -699,9 +712,7 @@ class BackupService {
     // A day is changed if its single modification timestamp is after fromTime.
     final changedDays =
         days
-            .where(
-              (d) => d.timestamp != null && d.timestamp!.isAfter(fromTime),
-            )
+            .where((d) => d.timestamp != null && d.timestamp!.isAfter(fromTime))
             .toList();
 
     debugPrint(
@@ -718,7 +729,11 @@ class BackupService {
       );
     }
 
-    if (changedHabits.isEmpty && changedDays.isEmpty && !devicesChanged) {
+    if (changedHabits.isEmpty &&
+        changedDays.isEmpty &&
+        !devicesChanged &&
+        profile == null &&
+        decisions == null) {
       return null;
     }
 
@@ -733,6 +748,8 @@ class BackupService {
       'days': changedDays.map((d) => d.toMap()).toList(),
       'dateJoined': dateJoined.toIso8601String(),
       if (devices != null) 'devices': devices.toMap(),
+      if (profile != null) 'profile': profile.toMap(),
+      if (decisions != null) 'decisions': decisions.toMap(),
     };
   }
 
@@ -746,11 +763,15 @@ class BackupService {
     required SecretKey secretKey,
     required HabitProvider habitProvider,
     SyncDeviceList? devices,
+    UserProfile? profile,
+    UserDecisions? decisions,
   }) async {
     try {
       final payload = await buildFullPayload(
         dateJoined: habitProvider.dateJoined,
         devices: devices,
+        profile: profile,
+        decisions: decisions,
       );
 
       final backupWrapper = await _encryptWithKey(payload, secretKey);
@@ -773,6 +794,8 @@ class BackupService {
     required DateTime fromTime,
     SyncDeviceList? devices,
     bool devicesChanged = false,
+    UserProfile? profile,
+    UserDecisions? decisions,
   }) async {
     try {
       final payload = await buildDeltaPayload(
@@ -780,6 +803,8 @@ class BackupService {
         dateJoined: habitProvider.dateJoined,
         devices: devices,
         devicesChanged: devicesChanged,
+        profile: profile,
+        decisions: decisions,
       );
       if (payload == null) return null;
 

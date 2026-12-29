@@ -16,10 +16,14 @@ class NewHabitWidget extends StatefulWidget {
     required this.habit,
     this.isDemo = false,
     this.isCurrent = false,
+    this.onDemoChanged,
   });
 
   final Habit habit;
   final bool isDemo;
+
+  /// See [NewHabitProgress.onDemoChanged].
+  final VoidCallback? onDemoChanged;
 
   /// The habit's time interval contains the current time (plan view). Shown
   /// with the completed style in yellow; completed still wins.
@@ -254,10 +258,7 @@ class _NewHabitWidgetState extends State<NewHabitWidget>
           builder: (context, child) {
             final colors = <Color>[];
             final stops = <double>[];
-            final baseColor =
-                widget.isCurrent
-                    ? cp.currentTint
-                    : cp.widget;
+            final baseColor = widget.isCurrent ? cp.currentTint : cp.widget;
 
             for (int i = 0; i < _segmentCount; i++) {
               final t = _segmentAnimations[i].value;
@@ -302,7 +303,11 @@ class _NewHabitWidgetState extends State<NewHabitWidget>
                   habitsPage: false,
                 ),
               ),
-              NewHabitProgress(habit: widget.habit, isDemo: widget.isDemo),
+              NewHabitProgress(
+                habit: widget.habit,
+                isDemo: widget.isDemo,
+                onDemoChanged: widget.onDemoChanged,
+              ),
             ],
           ),
         ),

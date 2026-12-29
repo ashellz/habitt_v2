@@ -238,9 +238,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get getRemindedAboutYourHabit => 'Reçois un rappel pour ton habitude';
 
   @override
-  String get glassFeel => 'Effet verre';
-
-  @override
   String get goodAfternoon => 'Bon après-midi';
 
   @override
@@ -1655,9 +1652,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tu deviens vraiment régulier avec cette habitude. Pense à ne plus la rendre facultative pour te pousser un peu plus. Veux-tu mettre cette habitude à jour maintenant ?';
 
   @override
-  String get getPremium => 'Soutenir le projet';
-
-  @override
   String get enjoyAllBenefits =>
       'Profite de tous les avantages de l\'application';
 
@@ -1677,7 +1671,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get privacyPolicy => 'Politique de confidentialité';
 
   @override
-  String get logOut => 'Se déconnecter';
+  String get logOut => 'Déconnexion';
 
   @override
   String get backupAndSync => 'Sauvegarde et synchronisation';
@@ -1881,9 +1875,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get email => 'E-mail';
 
   @override
-  String get youDontHaveAnEmailYet => 'Tu n\'as pas encore d\'e-mail';
-
-  @override
   String get yourUsername => 'Ton nom d\'utilisateur';
 
   @override
@@ -1891,10 +1882,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get getStarted => 'Commencer';
-
-  @override
-  String get supportDeveloper =>
-      'Aide à garder l\'application gratuite et à la faire grandir';
 
   @override
   String get autoBackup => 'Synchronisation et sauvegarde automatiques';
@@ -2086,42 +2073,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paywallSupportUs =>
-      'Soutiens Habitt en devenant supporter ou en faisant un don unique';
-
-  @override
-  String get paywallCustomScheduling =>
-      'Planification personnalisée des habitudes';
-
-  @override
-  String get paywallPerHabitNotifications => 'Notifications par habitude';
-
-  @override
-  String get paywallImprovementSuggestions =>
-      'Suggestions pour améliorer tes habitudes';
-
-  @override
-  String get paywallCloudBackupSync => 'Sauvegarde et synchronisation cloud';
+      'Ni publicité ni suivi. Un don unique aide Habitt à continuer.';
 
   @override
   String get paywallBestValue => 'Meilleur rapport qualité-prix';
 
   @override
-  String get paywallMostPopular => 'Le plus populaire';
-
-  @override
-  String get paywallUpgradeNow => 'Soutenir maintenant';
-
-  @override
-  String get paywallManageSubscription => 'Gérer mon soutien';
-
-  @override
-  String get paywallCancel => 'Arrêter de soutenir';
-
-  @override
-  String get paywallDowngrade => 'Soutenir moins';
-
-  @override
-  String get paywallUpgrade => 'Soutenir davantage';
+  String get paywallManageSubscription => 'Gérer';
 
   @override
   String get currentPlan => 'Formule actuelle';
@@ -2132,22 +2090,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get paywallYearly => 'Supporter annuel';
+  String get paywallYearly => 'Annuel';
 
   @override
-  String get paywallMonthly => 'Supporter mensuel';
+  String get paywallMonthly => 'Mensuel';
 
   @override
-  String get paywallLifetime => 'Supporter à vie';
-
-  @override
-  String get paywallSixMonths => 'Supporter 6 mois';
-
-  @override
-  String get paywallThreeMonths => 'Supporter 3 mois';
-
-  @override
-  String get paywallWeekly => 'Supporter hebdomadaire';
+  String get paywallLifetime => 'À vie';
 
   @override
   String get paywallPerYear => '/ an';
@@ -2156,16 +2105,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallPerMonth => '/ mois';
 
   @override
-  String get paywallPerSixMonths => '/ 6 mois';
-
-  @override
-  String get paywallPerThreeMonths => '/ 3 mois';
-
-  @override
-  String get paywallPerWeek => '/ semaine';
-
-  @override
   String get paywallOneTimePurchase => 'Achat unique';
+
+  @override
+  String get onboardingNameTitle => 'Comment doit-on t\'appeler ?';
+
+  @override
+  String get onboardingNameSubtitle =>
+      'Habitt l\'utilise pour te saluer sur l\'écran d\'accueil.';
+
+  @override
+  String get onboardingNamePrivacy =>
+      'Ton prénom reste sur ton appareil. Nous ne le voyons jamais.';
+
+  @override
+  String insightsRange(String from, String to) {
+    return '$from à $to';
+  }
+
+  @override
+  String get plusMonthlyDesc => 'Annule quand tu veux';
 
   @override
   String get paywallProductsUnavailable =>
@@ -2265,10 +2224,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccount => 'Supprimer le compte';
-
-  @override
-  String get logOutDesc =>
-      'Te déconnecter désactivera la sauvegarde et la synchronisation, mais tes données locales resteront sur cet appareil.';
 
   @override
   String get deleteAccountDesc =>
@@ -2666,12 +2621,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get optional => 'Facultatif';
-
-  @override
-  String get becomeASupporter => 'Devenir supporter';
-
-  @override
-  String get or => 'ou';
 
   @override
   String get buyMeACoffee => 'Offre-moi un café';
@@ -3537,10 +3486,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supporterThankYouTitle => 'Merci de soutenir Habitt';
 
   @override
-  String get supporterThankYouDesc =>
-      'Tu aides Habitt à continuer, sans publicité.';
-
-  @override
   String get supportMilestoneText =>
       'Fier de ta série ? Ton soutien fait avancer Habitt.';
 
@@ -3570,7 +3515,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportSheetDesc =>
-      'Les thèmes et la sauvegarde cloud sont gratuits pour tout le monde. Les donateurs aident Habitt à continuer.';
+      'La sauvegarde Google Drive est gratuite pour tous. Les soutiens font avancer Habitt.';
+
+  @override
+  String get supportSheetDescApple =>
+      'La sauvegarde Google Drive et iCloud est gratuite pour tous. Les contributeurs aident Habitt à continuer.';
 
   @override
   String get supportNotNow => 'Pas maintenant';
@@ -3668,7 +3617,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNewThemesDesc =>
-      'Personnalise Habitt avec de nouvelles couleurs d\'accent, gratuites pour tout le monde.';
+      'Personnalise Habitt avec de nouvelles couleurs d\'accent.';
 
   @override
   String get scheduleReminderTitle => 'Mettre à jour ton rappel ?';
@@ -4403,7 +4352,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get habittSyncDeleteDescDrive =>
-      'La sauvegarde Google Drive utilise le même compte et sera déconnectée. Les fichiers de sauvegarde dans ton Drive restent.';
+      'La sauvegarde Google Drive est aussi déconnectée. Les fichiers de sauvegarde dans ton Drive restent conservés.';
 
   @override
   String get habittSyncSignInAgain =>
@@ -4487,6 +4436,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet appareil a été retiré de Habitt Sync';
 
   @override
+  String get habittSyncOfferTitle => 'Activer Habitt Sync ?';
+
+  @override
+  String get habittSyncOfferDesc =>
+      'Ton compte contient des habitudes synchronisées. Active Habitt Sync pour les récupérer sur cet appareil.';
+
+  @override
   String get habittSyncSwitch => 'Changer d\'option de synchro';
 
   @override
@@ -4513,10 +4469,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les habitudes sur tes autres appareils Habitt Sync sont aussi remplacées. Si tu ne veux pas cela, annule et déconnecte d\'abord Habitt Sync.';
 
   @override
-  String get habittSyncDeletedToo =>
-      'Si tu utilises Habitt Sync, tout ce qui y est synchronisé est aussi supprimé.';
-
-  @override
   String get soundPickerMore => 'Plus de sons';
 
   @override
@@ -4525,10 +4477,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get habittSyncEnded =>
-      'Habitt Sync fait désormais partie de Habitt Plus. Mettez Habitt à jour pour continuer à l’utiliser.';
-
-  @override
-  String get habittSyncUpdate => 'Mettre à jour';
+      'En pause. La synchronisation en temps réel fait désormais partie de Habitt Plus.';
 
   @override
   String get supportAskTitle => 'Tu aimes Habitt ?';
@@ -4543,7 +4492,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insightsNew => 'Nouveau';
 
   @override
-  String get insightsPlus => 'Supporters';
+  String get insightsPlus => 'Plus';
 
   @override
   String insightsRecapTitle(String period) {
@@ -4727,12 +4676,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get insightsHide => 'Masquer';
-
-  @override
-  String get insightsShowHidden => 'Afficher masquées';
-
-  @override
   String get insightsYourDays => 'Tes jours';
 
   @override
@@ -4757,24 +4700,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String insightsBasedOn(String period) {
-    return 'Basé sur $period';
-  }
-
-  @override
-  String get insightsPastRecaps => 'Bilans passés';
-
-  @override
   String get insightsNothingLogged => 'Rien de noté';
 
   @override
   String insightsFirstRecap(String date) {
     return 'Ton premier bilan arrive le $date';
-  }
-
-  @override
-  String insightsNextRecap(String date) {
-    return 'Ton prochain bilan arrive le $date';
   }
 
   @override
@@ -4840,35 +4770,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Si tu continues comme ces 8 dernières semaines';
 
   @override
-  String get insightsAfterMiss => 'Après un jour manqué';
-
-  @override
-  String get insightsBackNext =>
-      'du temps, tu reprends dès le prochain jour prévu';
-
-  @override
-  String get insightsMissNext => 'Jour prévu suivant';
-
-  @override
-  String get insightsMissTwo => 'Après 2 jours prévus';
-
-  @override
-  String get insightsMissLater => 'Après 3 ou plus';
-
-  @override
-  String insightsSlowest(String habit, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Après avoir manqué $habit, c\'est là que tu mets le plus de temps à reprendre : environ $count jours prévus',
-      one:
-          'Après avoir manqué $habit, c\'est là que tu mets le plus de temps à reprendre : environ $count jour prévu',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get insightsWholePicture => 'Voir l\'ensemble';
 
   @override
@@ -4883,31 +4784,39 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get insightsFoundText =>
-      'Vois lesquelles de tes habitudes vont ensemble.';
-
-  @override
   String insightsFoundHabitText(String habit) {
     return 'Vois ce qui va avec $habit.';
   }
 
   @override
-  String get insightsConnectionsText =>
-      'Montre les habitudes que tu fais souvent les mêmes jours, dès qu\'il y a assez de données.';
+  String get insightsUnlock => 'Débloquer';
 
   @override
-  String get insightsFullRecaps => 'Bilans complets';
+  String get insightsUnlockPlus => 'Débloquer avec Plus';
 
   @override
-  String get insightsFullRecapsText =>
-      'Habitude du mois, plus longue série et changements, chaque mois et chaque année.';
+  String get insightsLockedSubtitle =>
+      'Ce qui se cache derrière ces chiffres, selon tes habitudes';
 
   @override
-  String get insightsForecastText =>
-      'Où va ton mois, et à quelle vitesse tu reprends après un jour manqué.';
+  String get insightsLockedRecaps => 'Bilans complets, mois et année';
 
   @override
-  String get insightsUnlock => 'Soutenir';
+  String get insightsLockedMonthSubtitle =>
+      'Les habitudes derrière ton mois, pas juste le total';
+
+  @override
+  String get insightsLockedYearSubtitle =>
+      'Les habitudes derrière ton année, pas juste le total';
+
+  @override
+  String get insightsLockedChanges => 'Ce qui a monté ou baissé';
+
+  @override
+  String get insightsLockedTogether => 'Les habitudes qui vont ensemble';
+
+  @override
+  String get insightsLockedValue => 'Masqué jusqu’au déblocage de Plus';
 
   @override
   String get insightsStaysFree =>
@@ -4940,9 +4849,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insightsSeeAll => 'Tout voir';
 
   @override
-  String get insightsHideText => 'Tu peux la réafficher dans Analyses.';
-
-  @override
   String insightsSoFar(String period) {
     return '$period jusqu\'ici';
   }
@@ -4966,19 +4872,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String insightsStreakOn(String habit, String date) {
     return '$habit peut y arriver le $date';
   }
-
-  @override
-  String get insightsBestText => 'Celle que tu as le mieux tenue';
-
-  @override
-  String get insightsMostDoneText => 'Celle que tu as le plus souvent terminée';
-
-  @override
-  String get insightsStreakText =>
-      'Ta meilleure série, et l\'habitude associée';
-
-  @override
-  String get insightsChangedText => 'Habitudes en hausse ou en baisse';
 
   @override
   String get onboardingWelcomeTitle =>
@@ -5218,5 +5111,673 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String logOfTarget(String target) {
     return 'sur $target';
+  }
+
+  @override
+  String get plusUpgradeTo => 'Passe à';
+
+  @override
+  String get plusTagline =>
+      'Construis de meilleures habitudes avec plus de contrôle';
+
+  @override
+  String get plusOnboardingDesc =>
+      'Habitt est gratuit. Plus t’offre davantage :';
+
+  @override
+  String get plusSyncEndedDesc =>
+      'La synchronisation en temps réel a un coût, elle fait donc désormais partie de Habitt Plus. Tes habitudes restent sur cet appareil et tes données synchronisées sont conservées au moins 30 jours.';
+
+  @override
+  String get plusBenefitSync => 'Synchronisation en temps réel';
+
+  @override
+  String get plusBenefitInsights => 'Statistiques avancées';
+
+  @override
+  String get plusBenefitThemes => 'Tous les thèmes';
+
+  @override
+  String get plusBenefitSounds => 'Tous les sons de rappel';
+
+  @override
+  String plusSave(int percent) {
+    return 'Économise $percent %';
+  }
+
+  @override
+  String plusTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours gratuits',
+      one: '1 jour gratuit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String plusTermsTrialYearly(String trial, String price) {
+    return '$trial, puis $price par an. Annule quand tu veux.';
+  }
+
+  @override
+  String plusTermsTrialMonthly(String trial, String price) {
+    return '$trial, puis $price par mois. Annule quand tu veux.';
+  }
+
+  @override
+  String plusTermsYearly(String price) {
+    return '$price par an. Annule quand tu veux.';
+  }
+
+  @override
+  String plusTermsMonthly(String price) {
+    return '$price par mois. Annule quand tu veux.';
+  }
+
+  @override
+  String get plusTermsLifetime => 'Paie une fois, garde-le pour toujours.';
+
+  @override
+  String get plusTry => 'Essai gratuit';
+
+  @override
+  String get plusSubscribe => 'S’abonner';
+
+  @override
+  String get plusBuy => 'Acheter';
+
+  @override
+  String get plusLogIn => 'Déjà abonné ? Connecte-toi';
+
+  @override
+  String get plusNotFound => 'Aucun achat de Habitt Plus trouvé.';
+
+  @override
+  String get plusFailed => 'Ça n’a pas marché. Réessaie.';
+
+  @override
+  String get plusPending =>
+      'Ton paiement est en cours de traitement. Plus se débloque dès qu’il est validé.';
+
+  @override
+  String get plusWelcome => 'Bienvenue dans Habitt Plus';
+
+  @override
+  String get plusGet => 'Obtenir Habitt Plus';
+
+  @override
+  String get plusCardDesc => 'Profite de tous les avantages de l’app';
+
+  @override
+  String get plusActiveDesc => 'Tout est débloqué. Merci !';
+
+  @override
+  String plusEndsOn(String date) {
+    return 'Se termine le $date';
+  }
+
+  @override
+  String get plusThanksDesc =>
+      'Ton soutien inclut désormais Habitt Plus : synchronisation en temps réel, statistiques avancées, tous les thèmes et tous les sons de rappel.';
+
+  @override
+  String get plusOnPhone =>
+      'Abonne-toi dans Habitt sur ton iPhone ou ton téléphone Android avec le même compte, et la synchronisation reprendra ici.';
+
+  @override
+  String get plusNeeded => 'Nécessite Habitt Plus';
+
+  @override
+  String plusSyncEndedDescDate(String date) {
+    return 'La synchronisation en temps réel a un coût, elle fait donc désormais partie de Habitt Plus. Tes habitudes restent sur cet appareil, mais tes données synchronisées seront supprimées de nos serveurs le $date.';
+  }
+
+  @override
+  String plusSyncFreeUntilDesc(String date) {
+    return 'La synchronisation en temps réel a un coût, elle fera donc partie de Habitt Plus à partir du $date. D’ici là, elle fonctionne comme avant. Tes habitudes restent toujours sur cet appareil.';
+  }
+
+  @override
+  String habittSyncFreeUntil(String date) {
+    return 'Gratuit jusqu’au $date';
+  }
+
+  @override
+  String get plusDevicesTitle => 'Plus sur tous vos appareils';
+
+  @override
+  String get plusDevicesDesc =>
+      'Connectez-vous avec le même compte sur chacun.';
+
+  @override
+  String get plusNotFoundAccount =>
+      'Ce compte n’a pas Habitt Plus. Connectez-vous avec ce compte sur le téléphone où vous l’avez acheté.';
+
+  @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get logOutKeeps =>
+      'Tes habitudes, ton nom et ta photo restent sur cet appareil.';
+
+  @override
+  String get logOutStopsHabittSync =>
+      'Habitt Sync s\'arrête sur cet appareil. Pour le réactiver ici, il te faudra un autre appareil associé ou ton code de récupération.';
+
+  @override
+  String get logOutStopsDrive =>
+      'La sauvegarde Google Drive s\'arrête aussi. Les sauvegardes dans ton Drive restent conservées.';
+
+  @override
+  String get logOutStopsPlus =>
+      'Habitt Plus se désactive sur cet appareil. Reconnecte-toi ou restaure ton achat pour le récupérer.';
+
+  @override
+  String get iCloudStillOnTitle =>
+      'La synchronisation iCloud est toujours activée';
+
+  @override
+  String get iCloudStillOnDesc =>
+      'iCloud n\'utilise pas ton compte Habitt, donc tes habitudes, ton nom et ta photo continuent de se synchroniser entre tes appareils Apple. La désactiver aussi sur cet appareil ? Tes habitudes et les sauvegardes iCloud restent conservées.';
+
+  @override
+  String get keepOn => 'Garder';
+
+  @override
+  String get turnOff => 'Désactiver';
+
+  @override
+  String get nowLoggedInTitle => 'Tu es maintenant connecté';
+
+  @override
+  String nowLoggedInDesc(String email) {
+    return 'Google Drive est connecté et tu es connecté à Habitt en tant que $email. Pour te déconnecter, ouvre ton profil.';
+  }
+
+  @override
+  String get staysLoggedIn => 'Tu restes connecté.';
+
+  @override
+  String get disconnectDriveDesc =>
+      'La sauvegarde vers Google Drive s\'arrête sur cet appareil. Tes habitudes ici et les sauvegardes dans ton Drive restent conservées.';
+
+  @override
+  String get disconnectICloudDesc =>
+      'La synchronisation iCloud s\'arrête sur cet appareil. Tes habitudes ici et les sauvegardes dans iCloud restent conservées.';
+
+  @override
+  String get disconnect => 'Déconnecter';
+
+  @override
+  String driveConnectedAs(String email) {
+    return 'Connecté à $email';
+  }
+
+  @override
+  String get driveAccessRevoked =>
+      'Habitt n\'a plus accès à ton Google Drive. Reconnecte-le pour sauvegarder.';
+
+  @override
+  String get photoUnreadable =>
+      'Cette photo ne peut pas être utilisée. Essaie une autre.';
+
+  @override
+  String get missNudgeYesterday =>
+      'Tu l\'as manquée hier. Aujourd\'hui est un bon jour pour reprendre.';
+
+  @override
+  String get missNudgeLastTime =>
+      'Tu l\'as manquée la dernière fois. Aujourd\'hui est un bon jour pour reprendre.';
+
+  @override
+  String get missNudgeYesterdayOwn =>
+      'Tu l\'as manquée hier. Il est encore temps aujourd\'hui.';
+
+  @override
+  String get missNudgeLastTimeOwn =>
+      'Tu l\'as manquée la dernière fois. Il est encore temps aujourd\'hui.';
+
+  @override
+  String get missNudgeTitle => 'Me le rappeler après un jour manqué';
+
+  @override
+  String missNudgeBreaks(int long, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total pauses',
+      one: '1 pause',
+    );
+    return '$long sur $_temp0 : 3 jours ou plus';
+  }
+
+  @override
+  String get missNudgeSettingDesc =>
+      'Le jour prévu suivant, pour les habitudes où tu l\'as activé dans Analyses';
+
+  @override
+  String get focusThisWeek => 'Cette semaine';
+
+  @override
+  String get focusYours => 'Ta priorité';
+
+  @override
+  String focusOn(String habit) {
+    return 'Priorité à $habit';
+  }
+
+  @override
+  String focusReasonDriver(int done, int total) {
+    return 'Elle va avec tes meilleurs jours et peut encore progresser : faite $done des $total derniers jours.';
+  }
+
+  @override
+  String focusReasonSlipping(int done, int total) {
+    return 'Faite $done des $total derniers jours, moins souvent que les 4 semaines d\'avant.';
+  }
+
+  @override
+  String get focusStart => 'Commencer';
+
+  @override
+  String get focusStop => 'Arrêter';
+
+  @override
+  String focusDayOf(int day, int total) {
+    return 'Jour $day sur $total';
+  }
+
+  @override
+  String get focusDayDone => 'Fait';
+
+  @override
+  String get focusDayPartly => 'Fait en partie';
+
+  @override
+  String get focusDayMissed => 'Manqué';
+
+  @override
+  String get focusDaysDone => 'Jours faits';
+
+  @override
+  String focusCountOf(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String focusBeforeDays(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Avant : $countString jours par semaine',
+      one: 'Avant : 1 jour par semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String focusBeforePercent(int percent) {
+    return 'Avant : $percent%';
+  }
+
+  @override
+  String get focusEverythingElse => 'Tout le reste';
+
+  @override
+  String focusResultComes(String date) {
+    return 'Ton résultat arrive le $date.';
+  }
+
+  @override
+  String get focusCalmTitle => 'Rien à travailler cette semaine';
+
+  @override
+  String get focusCalmText => 'Tes habitudes sont stables. Continue comme ça.';
+
+  @override
+  String get focusFirstTitle => 'Ta première idée arrive bientôt';
+
+  @override
+  String get focusFirstText =>
+      'Habitt doit d\'abord voir à quoi ressemblent tes semaines.';
+
+  @override
+  String get trendsGoingWell => 'Ça va bien';
+
+  @override
+  String get trendsSlipping => 'En baisse';
+
+  @override
+  String get trendsNothingSlips => 'Rien n\'est en baisse en ce moment';
+
+  @override
+  String get trendsLastWeeks => '4 dernières semaines';
+
+  @override
+  String trendsUpFrom(int percent) {
+    return 'Contre $percent% les 4 semaines d\'avant';
+  }
+
+  @override
+  String trendsDownFrom(int percent) {
+    return 'Contre $percent% les 4 semaines d\'avant';
+  }
+
+  @override
+  String trendsOnDays(int done, int total) {
+    return '$done jours sur $total';
+  }
+
+  @override
+  String get trendsWaitTitle => 'Comparaison de tes semaines';
+
+  @override
+  String get trendsWaitText =>
+      'Tes 4 dernières semaines sont comparées aux 4 précédentes.';
+
+  @override
+  String get trendsFewTitle => 'Trop peu de jours pour comparer';
+
+  @override
+  String get trendsFewText =>
+      'Tes semaines seront à nouveau comparées quand tu auras noté quelque chose environ 10 jours.';
+
+  @override
+  String goalTooMuch(String goal) {
+    return '$goal, c\'est trop en ce moment ?';
+  }
+
+  @override
+  String goalStopNear(String value) {
+    return 'Tu t\'arrêtes souvent vers $value.';
+  }
+
+  @override
+  String goalTooLittle(String goal) {
+    return 'Envie de plus que $goal ?';
+  }
+
+  @override
+  String goalGetTo(String value) {
+    return 'Tu vas souvent jusqu\'à $value.';
+  }
+
+  @override
+  String weekdayTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Tes lundis',
+      'tue': 'Tes mardis',
+      'wed': 'Tes mercredis',
+      'thu': 'Tes jeudis',
+      'fri': 'Tes vendredis',
+      'sat': 'Tes samedis',
+      'other': 'Tes dimanches',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaySentence(String percent, String others, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'lundis',
+      'tue': 'mardis',
+      'wed': 'mercredis',
+      'thu': 'jeudis',
+      'fri': 'vendredis',
+      'sat': 'samedis',
+      'other': 'dimanches',
+    });
+    return 'Tu la fais $percent des $_temp0 et $others des autres jours.';
+  }
+
+  @override
+  String weekdaySince(String month) {
+    return 'Depuis $month';
+  }
+
+  @override
+  String weekdayOff(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Sans les lundis',
+      'tue': 'Sans les mardis',
+      'wed': 'Sans les mercredis',
+      'thu': 'Sans les jeudis',
+      'fri': 'Sans les vendredis',
+      'sat': 'Sans les samedis',
+      'other': 'Sans les dimanches',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Retirer les lundis ?',
+      'tue': 'Retirer les mardis ?',
+      'wed': 'Retirer les mercredis ?',
+      'thu': 'Retirer les jeudis ?',
+      'fri': 'Retirer les vendredis ?',
+      'sat': 'Retirer les samedis ?',
+      'other': 'Retirer les dimanches ?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffText(String habit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$habit sera désormais prévue $count jours par semaine.',
+      one: '$habit sera désormais prévue 1 jour par semaine.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOffDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Les lundis sont maintenant libres',
+      'tue': 'Les mardis sont maintenant libres',
+      'wed': 'Les mercredis sont maintenant libres',
+      'thu': 'Les jeudis sont maintenant libres',
+      'fri': 'Les vendredis sont maintenant libres',
+      'sat': 'Les samedis sont maintenant libres',
+      'other': 'Les dimanches sont maintenant libres',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get weekdaysYours => 'Tes jours de la semaine';
+
+  @override
+  String get driverTitle => 'Avec tes meilleurs jours';
+
+  @override
+  String driverGoesWith(String habit) {
+    return 'Les meilleurs jours vont avec $habit';
+  }
+
+  @override
+  String driverElseWith(String habit) {
+    return 'Tout le reste, avec $habit';
+  }
+
+  @override
+  String get driverElseWithout => 'Tout le reste, sans';
+
+  @override
+  String get driverTwice =>
+      'Les jours avec, tu termines environ deux fois plus de tout le reste.';
+
+  @override
+  String driverMore(String percent, String others) {
+    return 'Les jours avec, tu termines $percent de tout le reste, et $others les jours sans.';
+  }
+
+  @override
+  String get driverWithout => 'Sans';
+
+  @override
+  String get driverHabits => 'Habitude par habitude';
+
+  @override
+  String driverHabitsCaption(String habit) {
+    return 'Avec $habit, et sans';
+  }
+
+  @override
+  String get driverFocus => 'En faire ma priorité';
+
+  @override
+  String get driverWaitTitle => 'On cherche ce qui va ensemble';
+
+  @override
+  String get driverWaitText =>
+      'Il faut au moins 15 jours avec une habitude et 15 sans. Tout le monde n\'a pas une habitude qui ressort.';
+
+  @override
+  String driverWaitDays(int count, int total) {
+    return '$count jours sur au moins $total';
+  }
+
+  @override
+  String get insightsRecaps => 'Bilans';
+
+  @override
+  String get focusUp => 'Tes deux semaines sont terminées';
+
+  @override
+  String focusSeeResult(String habit) {
+    return 'Vois ce qui a changé avec $habit';
+  }
+
+  @override
+  String get focusIdea => 'Une idée pour cette semaine';
+
+  @override
+  String get focusResultTitle => 'Tes deux semaines';
+
+  @override
+  String focusBothUp(String habit) {
+    return '$habit progresse, le reste aussi';
+  }
+
+  @override
+  String focusHabitUp(String habit) {
+    return '$habit progresse';
+  }
+
+  @override
+  String focusHabitUpRestDown(String habit) {
+    return '$habit progresse, le reste baisse';
+  }
+
+  @override
+  String focusRestUp(String habit) {
+    return '$habit reste stable, le reste progresse';
+  }
+
+  @override
+  String focusRestDown(String habit) {
+    return '$habit reste stable, le reste baisse';
+  }
+
+  @override
+  String focusHabitDown(String habit) {
+    return '$habit : moins souvent qu\'avant';
+  }
+
+  @override
+  String get focusSame => 'À peu près comme avant';
+
+  @override
+  String get focusSameText =>
+      'C\'est bon à savoir aussi. Autre chose te convient peut-être mieux en ce moment.';
+
+  @override
+  String focusNoCompare(String habit) {
+    return '$habit, deux semaines après';
+  }
+
+  @override
+  String get focusFew => 'Trop peu de jours pour comparer';
+
+  @override
+  String focusFewText(int logged) {
+    return 'Tu as noté quelque chose $logged jours sur 14.';
+  }
+
+  @override
+  String focusDaysAWeek(num count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'jours par semaine',
+      one: 'jour par semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusCompleted => 'terminé';
+
+  @override
+  String get focusYourDays => 'Tes 14 jours';
+
+  @override
+  String focusDoneOn(int done, int total) {
+    return 'Fait $done jours sur $total';
+  }
+
+  @override
+  String get focusGreat => 'Super';
+
+  @override
+  String get focusGotIt => 'Compris';
+
+  @override
+  String get focusCompared => 'Par rapport aux 4 semaines d\'avant.';
+
+  @override
+  String get focusComparedOther =>
+      'Par rapport aux 4 semaines d\'avant. D\'autres choses ont pu changer pendant ces deux semaines.';
+
+  @override
+  String get focusPast => 'Résultats passés';
+
+  @override
+  String get recapAddsUp => 'Au total';
+
+  @override
+  String recapCountIn(String amount, String period) {
+    return '$amount en $period';
+  }
+
+  @override
+  String recapStillGoing(String habit) {
+    return '$habit, en cours';
+  }
+
+  @override
+  String get lockedFocus => 'Une chose à travailler chaque semaine';
+
+  @override
+  String get lockedTrends => 'Ce qui va bien et ce qui baisse';
+
+  @override
+  String focusBeforeValue(String value) {
+    return 'Avant : $value';
   }
 }

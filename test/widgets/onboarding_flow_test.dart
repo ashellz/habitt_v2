@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/health_metric_type.dart';
+import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/pages/onboarding/onboarding_pages.dart';
+import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_progress.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_widget.dart';
 
+import '../fixtures/fake_plus_store.dart';
 import '../fixtures/onboarding_harness.dart';
 
 void main() {
@@ -17,8 +20,12 @@ void main() {
   late FakeOnboardingServices services;
   late int finished;
 
-  Future<void> start(WidgetTester tester, {bool allow = true}) async {
-    services = FakeOnboardingServices(allowNotifications: allow);
+  Future<void> start(
+    WidgetTester tester, {
+    bool allow = true,
+    List<PlusPlan> plans = const [],
+  }) async {
+    services = FakeOnboardingServices(allowNotifications: allow, plans: plans);
     finished = 0;
     await harness.pump(
       tester,
@@ -50,6 +57,34 @@ void main() {
     await text(tester, 'Next');
     await text(tester, 'Remind me');
   }
+
+  testWidgets('the welcome cards can be tried, and nothing is saved', (
+    tester,
+  ) async {
+    await start(tester);
+    await text(tester, 'Next');
+    final controls = find.byType(NewHabitProgress);
+    Habit demo(int i) => tester.widget<NewHabitProgress>(controls.at(i)).habit;
+
+    // complete and take back
+    await tester.longPress(controls.at(2));
+    await harness.settle(tester);
+    expect(demo(2).completed, isTrue);
+    expect(find.text('3'), findsOneWidget, reason: 'the streak counts today');
+    await tester.longPress(controls.at(2));
+    await harness.settle(tester);
+    expect(demo(2).completed, isFalse);
+    expect(find.text('2'), findsOneWidget);
+
+    // log progress
+    await tap(tester, controls.at(1));
+    await tap(tester, find.byKey(const Key('stepperValue')));
+    await tester.enterText(find.byType(EditableText), '10');
+    await text(tester, 'Log');
+    expect(demo(1).amountCompleted, 10);
+    expect(demo(1).completed, isTrue);
+    expect(harness.habitBox.values, isEmpty);
+  });
 
   testWidgets('the steps slide while the progress bar stays put', (
     tester,
@@ -93,11 +128,54 @@ void main() {
     await start(tester);
     await toPick(tester);
     await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
 
     expect(finished, 1);
     expect(harness.liveHabits, isEmpty);
     expect(harness.prefs.getBool('didOnboard'), isTrue);
     expect(services.reminderRequests, 0);
+  });
+
+  testWidgets('Habitt Plus comes once at the end and can be skipped', (
+    tester,
+  ) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
+
+    expect(find.byType(PaywallPage), findsOneWidget);
+    expect(finished, 0);
+    // closing the app here must not start onboarding again
+    expect(harness.prefs.getBool('didOnboard'), isTrue);
+    expect(find.text('Already subscribed? Log in'), findsNothing);
+
+    await text(tester, 'Not now');
+    expect(finished, 1);
+  });
+
+  testWidgets('the system back skips Habitt Plus too', (tester) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
+    await tester.binding.handlePopRoute();
+    await harness.settle(tester);
+    expect(finished, 1);
+  });
+
+  testWidgets('buying Habitt Plus opens the app', (tester) async {
+    await start(tester, plans: allPlans);
+    await toPick(tester);
+    await text(tester, 'Just exploring');
+    await text(tester, 'Skip');
+    await text(tester, 'Try for free');
+    expect(services.plusStore.bought, [yearlyPlan]);
+    // the thank-you first, then the app
+    expect(finished, 0);
+    await text(tester, 'Got it');
+    expect(finished, 1);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('picking, setting up and logging the first habit', (
@@ -161,6 +239,12 @@ void main() {
     expect(find.text('First one done!'), findsOneWidget);
     expect(find.text('Day 1 of your Drink water streak.'), findsOneWidget);
     await text(tester, 'Start');
+    expect(find.text('What should we call you?'), findsOneWidget);
+    expect(finished, 0);
+    await tester.enterText(find.byType(TextFormField), '  Amra ');
+    await harness.settle(tester);
+    await text(tester, 'Next');
+    expect(harness.prefs.getString('name'), 'Amra');
     expect(finished, 1);
   });
 
@@ -181,6 +265,9 @@ void main() {
     await text(tester, 'None of these');
     expect(harness.liveHabits, hasLength(2));
     await text(tester, 'Not yet');
+    // left empty, the app calls the user "Guest"
+    await text(tester, 'Next');
+    expect(harness.prefs.getString('name'), isNull);
     expect(finished, 1);
   });
 

@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:habitt/models/day.dart';
 import 'package:habitt/models/habit.dart';
+import 'package:habitt/models/health_metric_type.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/providers/stats_provider.dart'
-    show DayCompletionStatus, computeCurrentStreak, computeLongestStreak;
+    show DayCompletionStatus, computeCurrentStreak, kStreakMissTolerance;
+import 'package:habitt/util/amount_label_preset.dart';
 import 'package:habitt/util/date_key.dart';
 
 /// How a habit is planned. Only [fixed] habits have days that can be compared.
@@ -18,6 +20,9 @@ class InsightRecord {
     required this.hasProgress,
     required this.optional,
     required this.target,
+    this.logged = 0,
+    this.goal = 0,
+    this.unit,
   });
 
   final InsightSchedule schedule;
@@ -31,6 +36,16 @@ class InsightRecord {
 
   /// Times a week or month, any-day habits only.
   final int target;
+
+  /// How much was logged, in [unit]: a count, or seconds.
+  final int logged;
+
+  /// The usual goal that day, in [unit].
+  final int goal;
+
+  /// The amount's label or [InsightHistory.timeUnit]. Null when the habit
+  /// tracks nothing that can be added up.
+  final String? unit;
 
   /// Planned on fixed days and due.
   bool get plannedFixed => planned && schedule == InsightSchedule.fixed;
@@ -124,6 +139,15 @@ class InsightHistory {
           hasProgress: progress,
           optional: copy.optional,
           target: targetOf(copy),
+          logged:
+              copy.trackingType == HabitTrackingType.duration
+                  ? copy.durationCompleted
+                  : copy.amountCompleted,
+          goal:
+              copy.trackingType == HabitTrackingType.duration
+                  ? copy.duration
+                  : copy.amount,
+          unit: unitOf(copy),
         );
       }
       byDate[date] = InsightDay(date: date, logged: logged, records: records);
@@ -168,6 +192,18 @@ class InsightHistory {
     InsightSchedule.fixed => 0,
     InsightSchedule.anyDayWeekly => h.weeklyTarget,
     InsightSchedule.anyDayMonthly => h.monthlyTarget,
+  };
+
+  /// [InsightRecord.unit] of a habit that tracks time.
+  static const String timeUnit = '#time';
+
+  /// What [h]'s logged values count. Sleep and times of day hold minutes in
+  /// their amount, which can't be added up to anything useful.
+  static String? unitOf(Habit h) => switch (h.trackingType) {
+    HabitTrackingType.duration => timeUnit,
+    HabitTrackingType.amount when h.healthMetric != HealthMetricType.sleep =>
+      AmountLabelPreset.canonicalize(h.amountLabel),
+    _ => null,
   };
 
   /// Reads the schedule from that day's copy, so changing a schedule leaves the
@@ -234,6 +270,30 @@ class InsightHistory {
     return a >= b ? const [] : days.sublist(a, b);
   }
 
+  /// This many days in a row without anything logged are time away.
+  static const int awayDays = 3;
+
+  late final Set<DateTime> _away = () {
+    final away = <DateTime>{};
+    var empty = <DateTime>[];
+    for (final d in [...days, null]) {
+      if (d != null && !d.logged) {
+        empty.add(d.date);
+        continue;
+      }
+      if (empty.length >= awayDays) away.addAll(empty);
+      empty = [];
+    }
+    return away;
+  }();
+
+  /// [between] without time away. A single day with nothing logged stays: it
+  /// was missed.
+  List<InsightDay> usedDays(DateTime from, DateTime to) => [
+    for (final d in between(from, to))
+      if (!_away.contains(d.date)) d,
+  ];
+
   int loggedDays(DateTime from, DateTime to) =>
       between(from, to).where((d) => d.logged).length;
 
@@ -261,10 +321,53 @@ class InsightHistory {
     ];
   }
 
-  /// Best streak of the habit inside [range], by the rule the app's streaks use
-  /// (two misses in a row are forgiven).
-  int longestStreak(int habitId, Iterable<InsightDay> range) =>
-      computeLongestStreak(_statuses(habitId, range));
+  final Map<int, List<int>> _runs = {};
+
+  /// The habit's streak as it stood after each of [days], 0 without one. Same
+  /// rule as [computeCurrentStreak].
+  List<int> _runsOf(int habitId) => _runs.putIfAbsent(habitId, () {
+    var run = 0, missesLeft = kStreakMissTolerance;
+    return [
+      for (final status in _statuses(habitId, days))
+        switch (status) {
+          DayCompletionStatus.perfect => () {
+            missesLeft = kStreakMissTolerance;
+            return ++run;
+          }(),
+          DayCompletionStatus.miss => () {
+            if (run > 0 && missesLeft-- == 0) {
+              run = 0;
+              missesLeft = kStreakMissTolerance;
+            }
+            return run;
+          }(),
+          _ => run,
+        },
+    ];
+  });
+
+  /// The longest streak the habit reached on a day it was done from [from] up
+  /// to [to], counted from its first day even when that is earlier, and
+  /// whether that streak was still going at the end.
+  ({int days, bool stillGoing}) bestStreak(
+    int habitId,
+    DateTime from,
+    DateTime to,
+  ) {
+    final range = between(from, to);
+    if (range.isEmpty) return (days: 0, stillGoing: false);
+    final runs = _runsOf(habitId);
+    final first = _index[range.first.date]!;
+    var best = 0;
+    for (var i = 0; i < range.length; i++) {
+      final done = range[i].records[habitId]?.completed ?? false;
+      if (done && runs[first + i] > best) best = runs[first + i];
+    }
+    return (
+      days: best,
+      stillGoing: best > 0 && runs[first + range.length - 1] == best,
+    );
+  }
 
   /// The streak running up to yesterday.
   int currentStreak(int habitId) =>

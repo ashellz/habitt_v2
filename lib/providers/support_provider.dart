@@ -30,6 +30,7 @@ class SupportProvider extends ChangeNotifier {
     this._prefs, {
     required bool Function() readSupporter,
     required Future<bool> Function() checkSupporter,
+    this.accessChanges,
     bool? platformSupportsAsks,
     DateTime Function()? clock,
   }) : _readSupporter = readSupporter,
@@ -39,6 +40,7 @@ class SupportProvider extends ChangeNotifier {
     if (!_prefs.containsKey(_kFirstSeenKey)) {
       _prefs.setInt(_kFirstSeenKey, _clock().millisecondsSinceEpoch);
     }
+    accessChanges?.addListener(notifyListeners);
     _budget = AskBudget(
       claimedDay: _prefs.getString(_kAskDayKey),
       claimedKind: AskKind.values.asNameMap()[_prefs.getString(_kAskKindKey)],
@@ -53,6 +55,9 @@ class SupportProvider extends ChangeNotifier {
   final SharedPreferences _prefs;
   final bool Function() _readSupporter;
   final Future<bool> Function() _checkSupporter;
+
+  /// Fires when a subscription starts or ends.
+  final Listenable? accessChanges;
   final bool _platformSupportsAsks;
   final DateTime Function() _clock;
   late final AskBudget _budget;
@@ -85,6 +90,12 @@ class SupportProvider extends ChangeNotifier {
     final before = isSupporter;
     await _checkSupporter();
     if (isSupporter != before) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    accessChanges?.removeListener(notifyListeners);
+    super.dispose();
   }
 
   bool get claimedToday => _budget.claimedToday;

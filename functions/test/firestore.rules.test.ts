@@ -349,3 +349,67 @@ describe("firestore.rules: pairing", () => {
     await assertFails(updateDoc(session(dbAs(ALICE), "old"), { state: "delivered", pubA: KEY, ...bundle }));
   });
 });
+
+describe("firestore.rules: Habitt Plus", () => {
+  const seed = (path: string, data: object) =>
+    env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore() as unknown as Firestore, path), data),
+    );
+  const endFreePeriod = () => seed("config/sync", { freeUntil: inDays(-1) });
+  const access = (data: object) => seed(`users/${ALICE}/meta/access`, data);
+  const delta = () => setDoc(doc(dbAs(ALICE), `users/${ALICE}/deltas/d1`), inlineDelta());
+
+  it("sync is free while freeUntil is unset or in the future", async () => {
+    await seed("config/sync", {});
+    await assertSucceeds(delta());
+    await seed("config/sync", { freeUntil: inDays(1) });
+    await assertSucceeds(setDoc(doc(dbAs(ALICE), `users/${ALICE}/devices/${DEVICE}`), device()));
+  });
+
+  it("after it only Plus may write", async () => {
+    await endFreePeriod();
+    await assertFails(delta());
+    await assertFails(setDoc(doc(dbAs(ALICE), `users/${ALICE}/devices/${DEVICE}`), device()));
+    await access({ active: false, expiresAt: inDays(-3) });
+    await assertFails(delta());
+    await access({ active: true, expiresAt: inDays(3) });
+    await assertSucceeds(delta());
+    await assertFails(setDoc(doc(dbAs(BOB), `users/${BOB}/deltas/d1`), inlineDelta()));
+  });
+
+  it("lifetime never ends, a subscription does an hour after its end", async () => {
+    await endFreePeriod();
+    await access({ active: true, expiresAt: inMinutes(-90) });
+    await assertFails(delta());
+    await access({ active: true, expiresAt: inMinutes(-30) });
+    await assertSucceeds(delta());
+    await deleteDoc(doc(dbAs(ALICE), `users/${ALICE}/deltas/d1`));
+    await access({ active: true, expiresAt: null });
+    await assertSucceeds(delta());
+  });
+
+  it("without Plus the data can still be read, deleted and its keys kept", async () => {
+    await assertSucceeds(delta());
+    await endFreePeriod();
+    await assertSucceeds(getDoc(doc(dbAs(ALICE), `users/${ALICE}/deltas/d1`)));
+    await assertSucceeds(deleteDoc(doc(dbAs(ALICE), `users/${ALICE}/deltas/d1`)));
+    await assertSucceeds(setDoc(doc(dbAs(ALICE), `users/${ALICE}/public/keys`), publicKeys()));
+  });
+
+  it("nobody can give themselves Plus", async () => {
+    await access({ active: false, expiresAt: null });
+    const own = doc(dbAs(ALICE), `users/${ALICE}/meta/access`);
+    await assertSucceeds(getDoc(own));
+    await assertFails(setDoc(own, { active: true, expiresAt: null }));
+    await assertFails(updateDoc(own, { active: true }));
+    await assertFails(deleteDoc(own));
+    await assertFails(getDoc(doc(dbAs(BOB), `users/${ALICE}/meta/access`)));
+  });
+
+  it("the owner can read when their data is deleted, not change it", async () => {
+    const own = doc(dbAs(ALICE), `users/${ALICE}/meta/notices`);
+    await assertSucceeds(getDoc(own));
+    await assertFails(setDoc(own, { deleteAt: inDays(1000) }));
+    await assertFails(getDoc(doc(dbAs(BOB), `users/${ALICE}/meta/notices`)));
+  });
+});

@@ -7,6 +7,7 @@ import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
+import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:provider/provider.dart';
 
 int percentOf(double rate) => (rate * 100).round();
@@ -41,6 +42,45 @@ class ConnectionPair extends StatelessWidget {
   }
 }
 
+/// A rate as a bar, with its label and the number above.
+class RateBar extends StatelessWidget {
+  const RateBar({
+    super.key,
+    required this.label,
+    required this.rate,
+    required this.color,
+  });
+
+  final String label;
+  final double rate;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          children: [
+            Expanded(child: InsightCaption(label)),
+            const SizedBox(width: 12),
+            Text(
+              '${percentOf(rate)}%',
+              style: TextStyle(
+                color: context.watch<ColorProvider>().text,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        InsightBar(value: rate, color: color),
+      ],
+    ),
+  );
+}
+
 /// How often a habit is done on days with and without [habit].
 class WithWithoutBars extends StatelessWidget {
   const WithWithoutBars({
@@ -59,37 +99,13 @@ class WithWithoutBars extends StatelessWidget {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
 
-    Widget bar(String label, double rate, int done, int total, Color color) {
-      return MergeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InsightCaption(
-                    showDays
-                        ? '$label · ${loc.insightsDaysOf(done, total)}'
-                        : label,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '${percentOf(rate)}%',
-                  style: TextStyle(
-                    color: cp.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            InsightBar(value: rate, color: color),
-          ],
-        ),
-      );
-    }
+    Widget bar(String label, double rate, int done, int total, Color color) =>
+        RateBar(
+          label:
+              showDays ? '$label · ${loc.insightsDaysOf(done, total)}' : label,
+          rate: rate,
+          color: color,
+        );
 
     return Column(
       spacing: 12,
@@ -121,6 +137,7 @@ class ConnectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, context.watch<InsightsProvider>());
     final first = text.habit(connection.withId);
@@ -144,6 +161,8 @@ class ConnectionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 12),
+              CardChevron(color: cp.text),
             ],
           ),
           WithWithoutBars(habit: first, counts: connection.counts),

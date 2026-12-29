@@ -1,11 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:habitt/providers/backup_provider.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:habitt/l10n/app_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:habitt/util/user_identity.dart';
 
 class Greeting extends StatefulWidget {
   const Greeting({super.key});
@@ -18,17 +17,6 @@ class _GreetingState extends State<Greeting> {
   static String? _sessionGreeting;
   static String? _sessionLocale;
   static final _random = Random();
-  String? name;
-
-  @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      setState(() {
-        name = prefs.getString('name');
-      });
-    });
-  }
 
   @override
   void didChangeDependencies() {
@@ -40,11 +28,10 @@ class _GreetingState extends State<Greeting> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final cp = context.watch<ColorProvider>();
-    final bp = context.watch<BackupProvider>();
 
-    final googleName = bp.currentUser?.displayName;
-    final firstName = googleName?.split(' ').first;
-    final displayName = name ?? firstName ?? loc.guest;
+    final names = watchNames(context);
+    final displayName =
+        names.own ?? names.account?.split(' ').first ?? loc.guest;
 
     return Column(
       spacing: 4,

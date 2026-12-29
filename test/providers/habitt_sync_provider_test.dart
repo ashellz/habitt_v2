@@ -69,9 +69,9 @@ void main() {
   test('a Drive account alone does not turn Habitt Sync on', () async {
     final d = await device(signedIn: false, drive: true);
     expect(d.sync.stage, HabittSyncStage.signedOut);
-    expect(d.sync.existingAccount, isNotNull);
+    expect(d.sync.account, isNotNull);
     expect(vault.calls, 0);
-    await d.sync.continueWithExistingAccount();
+    await d.sync.turnOn();
     expect(d.sync.stage, HabittSyncStage.noVault);
   });
 
@@ -84,7 +84,7 @@ void main() {
     );
     final d = await device(user: user);
     expect(d.sync.stage, HabittSyncStage.signedOut);
-    expect(d.sync.existingAccount, isNull); // no "Continue as"
+    expect(d.sync.account, isNull); // no "Continue as"
     expect(vault.calls, 0);
   });
 
@@ -145,13 +145,33 @@ void main() {
     expect(first.sync.keysReplaced, isTrue);
   });
 
-  test('disconnecting keeps the Drive session and the vault', () async {
-    final d = await linkedDevice(drive: true);
+  test('disconnecting stays logged in and keeps the vault', () async {
+    final d = await linkedDevice();
     await d.sync.disconnect();
     expect(d.sync.stage, HabittSyncStage.signedOut);
-    expect(d.firebase.currentUser, isNotNull);
+    expect(d.sync.account, isNotNull);
     expect(d.storage.local, isEmpty);
     expect(vault.vaults, contains('u'));
+  });
+
+  test('switching away stays logged in and keeps the keys', () async {
+    final d = await linkedDevice();
+    await d.sync.switchAway();
+    expect(d.sync.stage, HabittSyncStage.signedOut);
+    expect(d.sync.account, isNotNull);
+    await d.sync.turnOn();
+    expect(d.sync.stage, HabittSyncStage.ready);
+  });
+
+  test('logging in turns nothing on, even with the keys here', () async {
+    final d = await linkedDevice();
+    await d.sync.switchAway();
+    await d.sync.auth.signOut();
+    expect(d.sync.account, isNull);
+    await d.sync.logIn((_) async => d.firebase.session(FakeUser('u')));
+    await pumpEventQueue();
+    expect(d.sync.account, isNotNull);
+    expect(d.sync.stage, HabittSyncStage.signedOut);
   });
 
   test('another account signing in for Drive turns it off here', () async {
@@ -161,30 +181,14 @@ void main() {
     expect(d.sync.stage, HabittSyncStage.signedOut);
   });
 
-  group('deleting the account', () {
-    Future<(_Device, List<String>)> delete({required bool drive}) async {
-      final d = await linkedDevice(drive: drive);
-      (d.firebase.currentUser! as FakeUser).providers
-        ..clear()
-        ..add('apple.com');
-      final calls = <String>[];
-      await d.sync.deleteAccount(
-        disconnectDrive: () async => calls.add('drive off'),
-      );
-      return (d, calls);
-    }
-
-    test('removes the keys and signs out', () async {
-      final (d, calls) = await delete(drive: false);
-      expect(d.functions.calls, hasLength(1));
-      expect(d.storage.local, isEmpty);
-      expect(d.sync.stage, HabittSyncStage.signedOut);
-      expect(calls, isEmpty);
-    });
-
-    test('also disconnects Drive backup when it shares the account', () async {
-      final (_, calls) = await delete(drive: true);
-      expect(calls, ['drive off']);
-    });
+  test('deleting the account removes the keys and logs out', () async {
+    final d = await linkedDevice();
+    (d.firebase.currentUser! as FakeUser).providers
+      ..clear()
+      ..add('apple.com');
+    await d.sync.deleteAccount();
+    expect(d.functions.calls, hasLength(1));
+    expect(d.storage.local, isEmpty);
+    expect(d.sync.stage, HabittSyncStage.signedOut);
   });
 }
