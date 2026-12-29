@@ -1356,7 +1356,7 @@
   "goalCheckInTitle": "Dein Wochen-Check-in",
   "goalCheckInAllSet": "Alles erledigt für diese Woche",
   "goalCheckInSubtitle": "Basierend auf deinen Einträgen der letzten 2 Wochen",
-  "goalCheckInApplyAll": "Alle übernehmen",
+  "goalCheckInApplyAll": "Alle ändern",
   "goalCheckInNotNow": "Nicht jetzt",
   "goalCheckInUndo": "Rückgängig",
   "goalCheckInSkipped": "2 Wochen nicht",
@@ -1837,5 +1837,16 @@
   "weekdayMakeOptional": "Optional machen",
   "weekdayTakeOff": "Freihalten",
   "weekdayOptionalTitle": "{day, select, mon{Montage optional machen?} tue{Dienstage optional machen?} wed{Mittwoche optional machen?} thu{Donnerstage optional machen?} fri{Freitage optional machen?} sat{Samstage optional machen?} weekend{Wochenenden optional machen?} other{Sonntage optional machen?}}",
-  "weekdayOptionalDone": "{day, select, mon{Montage sind jetzt optional} tue{Dienstage sind jetzt optional} wed{Mittwoche sind jetzt optional} thu{Donnerstage sind jetzt optional} fri{Freitage sind jetzt optional} sat{Samstage sind jetzt optional} weekend{Wochenenden sind jetzt optional} other{Sonntage sind jetzt optional}}"
+  "weekdayOptionalDone": "{day, select, mon{Montage sind jetzt optional} tue{Dienstage sind jetzt optional} wed{Mittwoche sind jetzt optional} thu{Donnerstage sind jetzt optional} fri{Freitage sind jetzt optional} sat{Samstage sind jetzt optional} weekend{Wochenenden sind jetzt optional} other{Sonntage sind jetzt optional}}",
+  "lighterEveningTitle": "Ein leichterer Abend?",
+  "lighterEveningDesc": "Senke das heutige Ziel, wo es hilft. Deine üblichen Ziele bleiben.",
+  "lighterEveningGoalNow": "Heutiges Ziel: {goal}",
+  "lighterEveningLogged": "Für heute eingetragen",
+  "lighterEveningNotifTwo": "{first} und {second} sind noch offen.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} und 1 weitere sind noch offen.} other{{first}, {second} und {count} weitere sind noch offen.}}",
+  "lighterEveningNotifLower": "Senke die heutigen Ziele, wo es hilft.",
+  "lighterEveningNotifStreak": "Schon ein bisschen {habit} hält sie am Leben.",
+  "lighterEveningNotifOthers": "{count, plural, =1{1 weitere Gewohnheit kann ein leichteres Ziel bekommen.} other{{count} weitere Gewohnheiten können ein leichteres Ziel bekommen.}}",
+  "lighterEveningNotifChoose": "Auswählen",
+  "lighterEveningNotifSkip": "Heute nicht"
 }

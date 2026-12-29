@@ -64,6 +64,7 @@ class LighterDayOffer {
     required this.missedYesterday,
     required this.order,
     this.streakAtRisk,
+    this.perfectDaysAtRisk = false,
     this.optionalToday = false,
   });
 
@@ -84,11 +85,24 @@ class LighterDayOffer {
 
   /// The length of the streak that ends tonight without progress, or null.
   final int? streakAtRisk;
+
+  /// [streakAtRisk] is the perfect days, which only survive when every required
+  /// habit gets some progress. Otherwise it is the habit's own streak, for which
+  /// this habit is enough.
+  final bool perfectDaysAtRisk;
   final bool optionalToday;
 
   /// Whether the app brings it up by itself (sheet, notification). A habit that
   /// is optional today only waits on its page, unless its streak ends tonight.
   bool get prompts => !optionalToday || streakAtRisk != null;
+
+  /// The goal picked in advance: what is already done, else the middle one.
+  int? get suggested =>
+      values.isEmpty
+          ? null
+          : progress > 0
+          ? values.first
+          : values[values.length ~/ 2];
 
   double get progressRatio => usualGoal <= 0 ? 0 : progress / usualGoal;
 }
@@ -188,6 +202,7 @@ class LighterDayPolicy {
 
     // the streak ends at midnight if nothing gets logged today
     int? streakAtRisk;
+    var perfectDaysAtRisk = false;
     if (progress == 0) {
       if (h.streak > 0 && input.habitMisses >= kStreakMissTolerance) {
         streakAtRisk = h.streak;
@@ -195,6 +210,7 @@ class LighterDayPolicy {
           input.perfectStreak > 0 &&
           input.perfectTailMisses >= kStreakMissTolerance) {
         streakAtRisk = input.perfectStreak;
+        perfectDaysAtRisk = true;
       }
     }
 
@@ -218,6 +234,7 @@ class LighterDayPolicy {
         missedYesterday: missedYesterday,
         order: input.order,
         streakAtRisk: streakAtRisk,
+        perfectDaysAtRisk: perfectDaysAtRisk,
         optionalToday: input.optionalToday,
       );
     }
@@ -251,11 +268,22 @@ class LighterDayPolicy {
     );
   }
 
-  /// The highest-priority offer: a streak ending tonight, then missed
-  /// yesterday, then the closest to its goal, then list order.
-  static LighterDayOffer? pick(Iterable<LighterDayOffer> offers) {
+  /// What the evening sheet is about: nothing, one habit, or, once two or more
+  /// habits bring it up by themselves ([LighterDayOffer.prompts]), every offer,
+  /// also of the habits that are optional today.
+  static List<LighterDayOffer> evening(Iterable<LighterDayOffer> offers) {
+    final all = sorted(offers);
+    final prompting = [
+      for (final o in all)
+        if (o.prompts) o,
+    ];
+    return prompting.length < 2 ? prompting : all;
+  }
+
+  /// By priority: a streak ending tonight, then missed yesterday, then the
+  /// closest to its goal, then list order.
+  static List<LighterDayOffer> sorted(Iterable<LighterDayOffer> offers) {
     final list = offers.toList();
-    if (list.isEmpty) return null;
     list.sort((a, b) {
       final risk = (b.streakAtRisk != null ? 1 : 0) -
           (a.streakAtRisk != null ? 1 : 0);
@@ -266,6 +294,6 @@ class LighterDayPolicy {
       if (ratio != 0) return ratio;
       return a.order.compareTo(b.order);
     });
-    return list.first;
+    return list;
   }
 }

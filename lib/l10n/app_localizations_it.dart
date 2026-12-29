@@ -5798,4 +5798,61 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get lighterEveningTitle => 'Una serata più leggera?';
+
+  @override
+  String get lighterEveningDesc =>
+      'Abbassa l\'obiettivo di oggi dove serve. I tuoi obiettivi abituali restano.';
+
+  @override
+  String lighterEveningGoalNow(String goal) {
+    return 'Obiettivo di oggi: $goal';
+  }
+
+  @override
+  String get lighterEveningLogged => 'Registrato per oggi';
+
+  @override
+  String lighterEveningNotifTwo(String first, String second) {
+    return '$first e $second sono ancora da fare.';
+  }
+
+  @override
+  String lighterEveningNotifMore(int count, String first, String second) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first, $second e altre $count sono ancora da fare.',
+      one: '$first, $second e un\'altra sono ancora da fare.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifLower =>
+      'Abbassa gli obiettivi di oggi dove serve.';
+
+  @override
+  String lighterEveningNotifStreak(String habit) {
+    return 'Anche poco di $habit basta a mantenerla.';
+  }
+
+  @override
+  String lighterEveningNotifOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Altre $count abitudini possono avere un obiettivo più leggero.',
+      one: 'Un\'altra abitudine può avere un obiettivo più leggero.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifChoose => 'Scegli';
+
+  @override
+  String get lighterEveningNotifSkip => 'Non oggi';
 }

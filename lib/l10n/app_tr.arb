@@ -1500,5 +1500,16 @@
   "weekdayMakeOptional": "İsteğe bağlı yap",
   "weekdayTakeOff": "Boş bırak",
   "weekdayOptionalTitle": "{day, select, mon{Pazartesi günleri isteğe bağlı olsun mu?} tue{Salı günleri isteğe bağlı olsun mu?} wed{Çarşamba günleri isteğe bağlı olsun mu?} thu{Perşembe günleri isteğe bağlı olsun mu?} fri{Cuma günleri isteğe bağlı olsun mu?} sat{Cumartesi günleri isteğe bağlı olsun mu?} weekend{Hafta sonları isteğe bağlı olsun mu?} other{Pazar günleri isteğe bağlı olsun mu?}}",
-  "weekdayOptionalDone": "{day, select, mon{Pazartesi günleri artık isteğe bağlı} tue{Salı günleri artık isteğe bağlı} wed{Çarşamba günleri artık isteğe bağlı} thu{Perşembe günleri artık isteğe bağlı} fri{Cuma günleri artık isteğe bağlı} sat{Cumartesi günleri artık isteğe bağlı} weekend{Hafta sonları artık isteğe bağlı} other{Pazar günleri artık isteğe bağlı}}"
+  "weekdayOptionalDone": "{day, select, mon{Pazartesi günleri artık isteğe bağlı} tue{Salı günleri artık isteğe bağlı} wed{Çarşamba günleri artık isteğe bağlı} thu{Perşembe günleri artık isteğe bağlı} fri{Cuma günleri artık isteğe bağlı} sat{Cumartesi günleri artık isteğe bağlı} weekend{Hafta sonları artık isteğe bağlı} other{Pazar günleri artık isteğe bağlı}}",
+  "lighterEveningTitle": "Daha hafif bir akşam?",
+  "lighterEveningDesc": "İşe yaradığı yerde bugünün hedefini düşür. Her zamanki hedeflerin kalır.",
+  "lighterEveningGoalNow": "Bugünün hedefi: {goal}",
+  "lighterEveningLogged": "Bugün için kaydedildi",
+  "lighterEveningNotifTwo": "{first} ve {second} henüz tamamlanmadı.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} ve 1 alışkanlık daha tamamlanmadı.} other{{first}, {second} ve {count} alışkanlık daha tamamlanmadı.}}",
+  "lighterEveningNotifLower": "İşe yaradığı yerde bugünün hedeflerini düşür.",
+  "lighterEveningNotifStreak": "{habit} için biraz bile onu sürdürür.",
+  "lighterEveningNotifOthers": "{count, plural, =1{1 alışkanlık daha hafif bir hedef alabilir.} other{{count} alışkanlık daha hafif bir hedef alabilir.}}",
+  "lighterEveningNotifChoose": "Seç",
+  "lighterEveningNotifSkip": "Bugün değil"
 }

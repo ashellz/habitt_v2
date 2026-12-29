@@ -1500,5 +1500,16 @@
   "weekdayMakeOptional": "Rendre facultatif",
   "weekdayTakeOff": "Retirer",
   "weekdayOptionalTitle": "{day, select, mon{Rendre les lundis facultatifs ?} tue{Rendre les mardis facultatifs ?} wed{Rendre les mercredis facultatifs ?} thu{Rendre les jeudis facultatifs ?} fri{Rendre les vendredis facultatifs ?} sat{Rendre les samedis facultatifs ?} weekend{Rendre les week-ends facultatifs ?} other{Rendre les dimanches facultatifs ?}}",
-  "weekdayOptionalDone": "{day, select, mon{Les lundis sont maintenant facultatifs} tue{Les mardis sont maintenant facultatifs} wed{Les mercredis sont maintenant facultatifs} thu{Les jeudis sont maintenant facultatifs} fri{Les vendredis sont maintenant facultatifs} sat{Les samedis sont maintenant facultatifs} weekend{Les week-ends sont maintenant facultatifs} other{Les dimanches sont maintenant facultatifs}}"
+  "weekdayOptionalDone": "{day, select, mon{Les lundis sont maintenant facultatifs} tue{Les mardis sont maintenant facultatifs} wed{Les mercredis sont maintenant facultatifs} thu{Les jeudis sont maintenant facultatifs} fri{Les vendredis sont maintenant facultatifs} sat{Les samedis sont maintenant facultatifs} weekend{Les week-ends sont maintenant facultatifs} other{Les dimanches sont maintenant facultatifs}}",
+  "lighterEveningTitle": "Une soirée plus légère ?",
+  "lighterEveningDesc": "Baisse l'objectif du jour là où ça aide. Tes objectifs habituels restent.",
+  "lighterEveningGoalNow": "Objectif du jour : {goal}",
+  "lighterEveningLogged": "Noté pour aujourd'hui",
+  "lighterEveningNotifTwo": "{first} et {second} restent à faire.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} et 1 autre restent à faire.} other{{first}, {second} et {count} autres restent à faire.}}",
+  "lighterEveningNotifLower": "Baisse les objectifs du jour là où ça aide.",
+  "lighterEveningNotifStreak": "Un petit peu de {habit} suffit à la garder.",
+  "lighterEveningNotifOthers": "{count, plural, =1{1 autre habitude peut avoir un objectif plus léger.} other{{count} autres habitudes peuvent avoir un objectif plus léger.}}",
+  "lighterEveningNotifChoose": "Choisir",
+  "lighterEveningNotifSkip": "Pas aujourd'hui"
 }

@@ -14,8 +14,8 @@ import 'package:habitt/util/custom_amount_label.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/util/goal_value_format.dart';
 
-/// The evening goal check-in notification (20:25): one per evening for the
-/// highest-priority lighter-day offer. Re-evaluated whenever the goal check-in
+/// The evening goal check-in notification (20:25): one per evening, about the
+/// one habit with a lighter-day offer or about all of them together. Re-evaluated whenever the goal check-in
 /// flow runs (app open, resume, any habit change). See docs/goal_check_in.md.
 class GoalCheckInNotifications {
   const GoalCheckInNotifications._();
@@ -32,6 +32,7 @@ class GoalCheckInNotifications {
   /// Opens the app on the lighter-day sheet.
   static const String chooseAction = 'GOAL_CHOOSE';
 
+  /// Dismisses it: "Keep 30m", or "Not today" for several habits.
   static const String keepAction = 'GOAL_KEEP';
 
   static const int todayId = 1950000000;
@@ -46,18 +47,19 @@ class GoalCheckInNotifications {
     await AwesomeNotifications().cancel(tomorrowId);
   }
 
-  /// The habits that get today's and tomorrow's goal check-in.
-  static ({LighterDayOffer? today, LighterDayOffer? tomorrow}) offers(
+  /// The habits that today's goal check-in is about, by priority, and the one
+  /// of tomorrow's.
+  static ({List<LighterDayOffer> today, LighterDayOffer? tomorrow}) offers(
     HabitProvider hp,
     NotificationsProvider np,
     DateTime now,
   ) {
-    if (!np.isGoalCheckInEnabled) return (today: null, tomorrow: null);
+    if (!np.isGoalCheckInEnabled) return (today: const [], tomorrow: null);
     return (
       today:
           now.isBefore(LighterDayOffers.eveningOf(now))
-              ? LighterDayOffers.best(hp, now: now)
-              : null,
+              ? LighterDayOffers.prompting(hp, now: now)
+              : const [],
       tomorrow: _tomorrowCandidate(hp, now, addCalendarDays(now, 1)),
     );
   }
@@ -84,14 +86,13 @@ class GoalCheckInNotifications {
       final found = offers(hp, np, current);
 
       // ─── Today ────────────────────────────────────────────
-      final offer = found.today;
-      if (offer == null) {
+      if (found.today.isEmpty) {
         await AwesomeNotifications().cancel(todayId);
       } else {
         await _schedule(
           id: todayId,
           at: LighterDayOffers.eveningOf(current),
-          offer: offer,
+          offers: found.today,
           loc: loc,
           singulars: singulars,
         );
@@ -106,7 +107,7 @@ class GoalCheckInNotifications {
         await _schedule(
           id: tomorrowId,
           at: LighterDayOffers.eveningOf(tomorrow),
-          offer: next,
+          offers: [next],
           loc: loc,
           singulars: singulars,
         );
@@ -166,13 +167,15 @@ class GoalCheckInNotifications {
     return null;
   }
 
-  static Future<void> _schedule({
-    required int id,
-    required DateTime at,
-    required LighterDayOffer offer,
-    required AppLocalizations loc,
-    required Map<String, String> singulars,
-  }) async {
+  /// What the notification says about [offers], the first one leading.
+  @visibleForTesting
+  static ({String title, String body}) textFor(
+    List<LighterDayOffer> offers,
+    AppLocalizations loc, {
+    Map<String, String>? singulars,
+  }) {
+    if (offers.length > 1) return _textForSeveral(offers, loc);
+    final offer = offers.first;
     final habit = offer.habit;
     String fmt(int v) =>
         formatGoalValue(habit, v, loc, customSingulars: singulars);
@@ -194,7 +197,66 @@ class GoalCheckInNotifications {
     } else {
       body = loc.goalCheckInNotifBodyZero;
     }
+    return (title: title, body: body);
+  }
 
+  static ({String title, String body}) _textForSeveral(
+    List<LighterDayOffer> offers,
+    AppLocalizations loc,
+  ) {
+    String name(LighterDayOffer o) => o.habit.resolvedName(loc.localeName);
+    bool canLower(LighterDayOffer o) => o.kind == LighterDayKind.lighter;
+
+    // ─── A habit's own streak ends tonight ────────────────
+    LighterDayOffer? own;
+    for (final o in offers) {
+      final streak = o.streakAtRisk;
+      if (streak == null || o.perfectDaysAtRisk) continue;
+      if (own == null || streak > own.streakAtRisk!) own = o;
+    }
+    if (own != null) {
+      final others = offers.where((o) => o != own && canLower(o)).length;
+      return (
+        title: loc.lighterDayStreakTitle(own.streakAtRisk!),
+        body: [
+          loc.lighterEveningNotifStreak(name(own)),
+          if (others > 0) loc.lighterEveningNotifOthers(others),
+        ].join(' '),
+      );
+    }
+
+    // ─── Perfect days, or no streak ───────────────────────
+    // the perfect days need all of them, so no single habit is named as enough
+    final perfect = offers.first.streakAtRisk;
+    final first = name(offers[0]);
+    final second = name(offers[1]);
+    return (
+      title:
+          perfect == null
+              ? loc.lighterEveningTitle
+              : loc.lighterDayStreakTitle(perfect),
+      body: [
+        offers.length == 2
+            ? loc.lighterEveningNotifTwo(first, second)
+            : loc.lighterEveningNotifMore(offers.length - 2, first, second),
+        if (offers.any(canLower)) loc.lighterEveningNotifLower,
+      ].join(' '),
+    );
+  }
+
+  static Future<void> _schedule({
+    required int id,
+    required DateTime at,
+    required List<LighterDayOffer> offers,
+    required AppLocalizations loc,
+    required Map<String, String> singulars,
+  }) async {
+    final offer = offers.first;
+    final several = offers.length > 1;
+    final habit = offer.habit;
+    String fmt(int v) =>
+        formatGoalValue(habit, v, loc, customSingulars: singulars);
+    final (:title, :body) = textFor(offers, loc, singulars: singulars);
     final isSave = offer.kind == LighterDayKind.saveStreak;
     await AwesomeNotifications().createNotification(
       content: NotificationContent(
@@ -214,7 +276,8 @@ class GoalCheckInNotifications {
         },
       ),
       actionButtons: [
-        if (!isSave && offer.progress > 0)
+        // for several it would be unclear which one it counts
+        if (!several && !isSave && offer.progress > 0)
           NotificationActionButton(
             key: countItAction,
             label: loc.goalCheckInNotifCountIt(fmt(offer.progress)),
@@ -223,13 +286,19 @@ class GoalCheckInNotifications {
           ),
         NotificationActionButton(
           key: chooseAction,
-          label: isSave ? loc.saveStreakLog : loc.goalCheckInNotifChoose,
+          label:
+              several
+                  ? loc.lighterEveningNotifChoose
+                  : (isSave ? loc.saveStreakLog : loc.goalCheckInNotifChoose),
           actionType: ActionType.Default,
           autoDismissible: true,
         ),
         NotificationActionButton(
           key: keepAction,
-          label: loc.lighterDayKeep(fmt(offer.usualGoal)),
+          label:
+              several
+                  ? loc.lighterEveningNotifSkip
+                  : loc.lighterDayKeep(fmt(offer.usualGoal)),
           actionType: ActionType.DismissAction,
           autoDismissible: true,
         ),

@@ -5757,4 +5757,60 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get lighterEveningTitle => 'A lighter evening?';
+
+  @override
+  String get lighterEveningDesc =>
+      'Lower today\'s goal where it helps. Your usual goals stay.';
+
+  @override
+  String lighterEveningGoalNow(String goal) {
+    return 'Today\'s goal: $goal';
+  }
+
+  @override
+  String get lighterEveningLogged => 'Logged for today';
+
+  @override
+  String lighterEveningNotifTwo(String first, String second) {
+    return '$first and $second aren\'t done yet.';
+  }
+
+  @override
+  String lighterEveningNotifMore(int count, String first, String second) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first, $second and $count more aren\'t done yet.',
+      one: '$first, $second and 1 more aren\'t done yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifLower => 'Lower today\'s goals where it helps.';
+
+  @override
+  String lighterEveningNotifStreak(String habit) {
+    return 'Even a little on $habit keeps it going.';
+  }
+
+  @override
+  String lighterEveningNotifOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more habits can get a lighter goal.',
+      one: '1 more habit can get a lighter goal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifChoose => 'Choose';
+
+  @override
+  String get lighterEveningNotifSkip => 'Not today';
 }

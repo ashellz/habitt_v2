@@ -1837,5 +1837,16 @@
   "weekdayMakeOptional": "Hacer opcional",
   "weekdayTakeOff": "Quitar",
   "weekdayOptionalTitle": "{day, select, mon{¿Hacer opcionales los lunes?} tue{¿Hacer opcionales los martes?} wed{¿Hacer opcionales los miércoles?} thu{¿Hacer opcionales los jueves?} fri{¿Hacer opcionales los viernes?} sat{¿Hacer opcionales los sábados?} weekend{¿Hacer opcionales los fines de semana?} other{¿Hacer opcionales los domingos?}}",
-  "weekdayOptionalDone": "{day, select, mon{Los lunes ahora son opcionales} tue{Los martes ahora son opcionales} wed{Los miércoles ahora son opcionales} thu{Los jueves ahora son opcionales} fri{Los viernes ahora son opcionales} sat{Los sábados ahora son opcionales} weekend{Los fines de semana ahora son opcionales} other{Los domingos ahora son opcionales}}"
+  "weekdayOptionalDone": "{day, select, mon{Los lunes ahora son opcionales} tue{Los martes ahora son opcionales} wed{Los miércoles ahora son opcionales} thu{Los jueves ahora son opcionales} fri{Los viernes ahora son opcionales} sat{Los sábados ahora son opcionales} weekend{Los fines de semana ahora son opcionales} other{Los domingos ahora son opcionales}}",
+  "lighterEveningTitle": "¿Una noche más ligera?",
+  "lighterEveningDesc": "Baja la meta de hoy donde te ayude. Tus metas habituales no cambian.",
+  "lighterEveningGoalNow": "Meta de hoy: {goal}",
+  "lighterEveningLogged": "Registrado para hoy",
+  "lighterEveningNotifTwo": "{first} y {second} siguen pendientes.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} y 1 más siguen pendientes.} other{{first}, {second} y {count} más siguen pendientes.}}",
+  "lighterEveningNotifLower": "Baja las metas de hoy donde te ayude.",
+  "lighterEveningNotifStreak": "Un poco de {habit} basta para mantenerla.",
+  "lighterEveningNotifOthers": "{count, plural, =1{1 hábito más puede tener una meta más ligera.} other{{count} hábitos más pueden tener una meta más ligera.}}",
+  "lighterEveningNotifChoose": "Elegir",
+  "lighterEveningNotifSkip": "Hoy no"
 }

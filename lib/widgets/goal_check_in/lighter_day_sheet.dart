@@ -35,14 +35,7 @@ class LighterDaySheet extends StatefulWidget {
 }
 
 class _LighterDaySheetState extends State<LighterDaySheet> {
-  late int? _selected = _initialSelection();
-
-  int? _initialSelection() {
-    final values = widget.offer.values;
-    if (values.isEmpty) return null;
-    if (widget.offer.progress > 0) return values.first;
-    return values[values.length ~/ 2];
-  }
+  late int? _selected = widget.offer.suggested;
 
   @override
   Widget build(BuildContext context) {

@@ -1829,5 +1829,16 @@
   "weekdayMakeOptional": "Učini opcionalnim",
   "weekdayTakeOff": "Izostavi",
   "weekdayOptionalTitle": "{day, select, mon{Učiniti ponedjeljke opcionalnim?} tue{Učiniti utorke opcionalnim?} wed{Učiniti srijede opcionalnim?} thu{Učiniti četvrtke opcionalnim?} fri{Učiniti petke opcionalnim?} sat{Učiniti subote opcionalnim?} weekend{Učiniti vikende opcionalnim?} other{Učiniti nedjelje opcionalnim?}}",
-  "weekdayOptionalDone": "{day, select, mon{Ponedjeljci su sada opcionalni} tue{Utorci su sada opcionalni} wed{Srijede su sada opcionalne} thu{Četvrci su sada opcionalni} fri{Petci su sada opcionalni} sat{Subote su sada opcionalne} weekend{Vikendi su sada opcionalni} other{Nedjelje su sada opcionalne}}"
+  "weekdayOptionalDone": "{day, select, mon{Ponedjeljci su sada opcionalni} tue{Utorci su sada opcionalni} wed{Srijede su sada opcionalne} thu{Četvrci su sada opcionalni} fri{Petci su sada opcionalni} sat{Subote su sada opcionalne} weekend{Vikendi su sada opcionalni} other{Nedjelje su sada opcionalne}}",
+  "lighterEveningTitle": "Lakša večer?",
+  "lighterEveningDesc": "Smanji današnji cilj gdje pomaže. Uobičajeni ciljevi ostaju.",
+  "lighterEveningGoalNow": "Današnji cilj: {goal}",
+  "lighterEveningLogged": "Zabilježeno za danas",
+  "lighterEveningNotifTwo": "{first} i {second} još nisu gotovi.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} i još 1 nisu gotovi.} other{{first}, {second} i još {count} nisu gotovi.}}",
+  "lighterEveningNotifLower": "Smanji današnje ciljeve gdje pomaže.",
+  "lighterEveningNotifStreak": "I malo za {habit} ga održava.",
+  "lighterEveningNotifOthers": "{count, plural, =1{Još 1 navika može dobiti lakši cilj.} few{Još {count} navike mogu dobiti lakši cilj.} other{Još {count} navika može dobiti lakši cilj.}}",
+  "lighterEveningNotifChoose": "Izaberi",
+  "lighterEveningNotifSkip": "Ne danas"
 }

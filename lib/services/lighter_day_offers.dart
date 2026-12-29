@@ -58,16 +58,10 @@ class LighterDayOffers {
     return offers;
   }
 
-  /// The offer to show or notify about, skipping habits [skip] returns true
-  /// for (already shown today) and those that don't [LighterDayOffer.prompts].
-  static LighterDayOffer? best(
-    HabitProvider hp, {
-    DateTime? now,
-    bool Function(int habitId)? skip,
-  }) => LighterDayPolicy.pick(
-    forToday(
-      hp,
-      now: now,
-    ).where((o) => o.prompts && !(skip?.call(o.habit.id) ?? false)),
-  );
+  /// The offers to notify about by priority, leaving out those that don't
+  /// [LighterDayOffer.prompts].
+  static List<LighterDayOffer> prompting(HabitProvider hp, {DateTime? now}) =>
+      LighterDayPolicy.sorted(
+        forToday(hp, now: now).where((o) => o.prompts),
+      );
 }

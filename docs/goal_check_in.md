@@ -16,7 +16,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 | `lib/services/pending_day_goal_queue.dart` | Durable queue for the notification's "Count it" button (background isolate → app). |
 | `lib/services/goal_suggestions.dart` | The weekly suggestions and their actions, shared by the sheet and Insights. |
 | `lib/util/goal_check_in_flow.dart` | When the sheets show on the main page; applies the weekly sheet's actions. |
-| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalDaysChart`: 14 bars as high as what was logged, a dashed line for the current goal and a solid one for the suggested; Apply plays the change, Undo plays it backwards), `LighterDaySheet` (+ `LighterDayGoalSelector`), `LighterDayBadge` (dashed check). |
+| `lib/widgets/goal_check_in/` | `GoalCheckInSheet`, `GoalSuggestionCard` (+ `GoalDaysChart`: 14 bars as high as what was logged, a dashed line for the current goal and a solid one for the suggested; Apply plays the change, Undo plays it backwards), `LighterDaySheet` (one habit, + `LighterDayGoalSelector`), `LighterEveningSheet` (several habits, one `LighterEveningCard` each), `LighterDayBadge` (dashed check). |
 | `Habit.dayGoal` | Today's lighter goal, day-state. |
 
 ## Today's goal (`Habit.dayGoal`)
@@ -54,7 +54,7 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 ## Lighter day (evening offer)
 
-**Optional today** (`LighterDayOffer.optionalToday`): offered like any other, but only on the habit's page (`LighterDayCard`). The app brings it up by itself (sheet, notification: `LighterDayOffer.prompts`) only when the habit's own streak ends tonight. The perfect-days streak never counts as a reason, since the habit can't end it. A skipped optional day isn't a missed one for reason 1.
+**Optional today** (`LighterDayOffer.optionalToday`): offered like any other on the habit's page (`LighterDayCard`), and listed in the combined evening sheet, with the "Optional" tag, when that opens for other habits. The app brings it up by itself (sheet, notification: `LighterDayOffer.prompts`) only when the habit's own streak ends tonight. The perfect-days streak never counts as a reason, since the habit can't end it. A skipped optional day isn't a missed one for reason 1.
 
 **Eligible** (`LighterDayPolicy.evaluate`): amount/duration, due today, not completed / skipped / paused, no lighter goal yet today, usual goal ≥ 2 steps, lighter days left this week, and one reason:
 
@@ -68,18 +68,31 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 **Allowance**: 2 per habit per Monday-to-Sunday week, counted from this week's `Day` snapshots with `hasDayGoal` (`lighterDaysThisWeek`). Derived from the data, nothing extra stored, syncs on its own. 2 a week caps it at 4 in 14 days, and 3 lighter days in 14 already make the weekly check-in suggest lowering the usual goal.
 
-**Priority** (`pick`): streak ends tonight, then missed yesterday, then closest to the goal, then list order.
+**Priority** (`sorted`): streak ends tonight, then missed yesterday, then closest to the goal, then list order.
 
 **In the habit's details** (`LighterDayCard`): from 20:25 on, a habit that qualifies shows the same title and text (`lighterDayText`) next to an icon (ice on light blue when a streak ends tonight, the falling arrow when it was partly done, a moon when nothing was) with a button that opens the same sheet, also after the sheet was closed. The save streak variant opens the log progress dialog directly. Once lowered, the details show today's goal and "Usual goal X", like the habit card. Opening it there counts as shown today. Not in Insights: that is about weeks and part of Plus, this is about tonight and free.
 
-**In-app sheet**: on open / resume from **20:25** on, the top offer not yet shown today (`lighter_day_shown_<id>_<date>`), once per habit per day.
+**In-app sheet**: on open / resume from **20:25** on, from the offers not yet shown today (`lighter_day_shown_<id>_<date>`), once per habit per day. `LighterDayPolicy.evening` decides:
+
+- No offer that `prompts`: nothing opens.
+- One: `LighterDaySheet` for that habit. A habit that is optional today isn't added to it.
+- Two or more: `LighterEveningSheet` with every offer in priority order, also the habits that are optional today. Each listed habit is marked as shown.
+
+An offer that only comes up later the same evening opens a sheet again, without the habits already shown.
+
+**Combined sheet actions** (like the weekly sheet): each card has its own button, "Apply", or "Count it" when the picked goal is already reached, and Undo afterwards (`setTodayGoal(id, 0)`, so the lighter day isn't used up). A card in the save streak variant has "Log progress" instead: the dialog opens over the sheet, and the card changes once something is logged. The line under the name is progress against today's goal ("0m / 40m"); once lowered it counts against the lighter goal, with "Usual goal X" in green like the habit card. Every card starts with a goal picked, the same one as in the single sheet (`LighterDayOffer.suggested`: what is already done, else the middle value). **Apply all** lowers every open card; tapping the picked goal clears it and leaves that habit out. There is no "Keep" per card (it would record nothing, closing does the same) and no "don't ask again".
 
 ## Notification
 
-- `GoalCheckInNotifications.refresh` runs from every flow evaluation (app open, resume, habit changes) and after saving notification settings. It schedules one notification for **20:25 today** for the top offer (only before 20:25; after that the in-app sheet covers it) and cancels it when nothing is eligible.
+- `GoalCheckInNotifications.refresh` runs from every flow evaluation (app open, resume, habit changes) and after saving notification settings. It schedules one notification for **20:25 today** for every offer that `prompts`, by priority (only before 20:25; after that the in-app sheet covers it) and cancels it when nothing is eligible.
 - Tomorrow: a tentative notification for 20:25 tomorrow for the first habit not done today that is due tomorrow (it would be "missed yesterday" with no progress). One that is optional today or tomorrow only when its streak would end tomorrow. Replaced on the next evaluation, so it only fires when the app isn't opened.
-- Fixed ids `1950000000` (today) and `1950000001` (tomorrow), payload `notification_type = goal_check_in`, `habit_id`, `habit_day`, `goal` (the progress at scheduling time).
-- Buttons: **Count it** (only with progress; `SilentBackgroundAction` → `PendingDayGoalQueue` → `setTodayGoal` when the app drains, entries for a past day are dropped), **Choose a smaller goal** / **Log progress** (opens the app; `GoalCheckInFlow.requestLighterDay` shows that habit's sheet right away, the main page listens to `GoalCheckInFlow.requestedHabit`), **Keep** (dismiss).
+- **One habit**: its progress as the title, the buttons below. **Two or more** (`textFor`): one text for all, buttons **Choose** (combined sheet) and **Not today** (dismiss, the `GOAL_KEEP` action). No "Count it": it would be unclear which habit it counts, and lighter days would be used up unseen.
+  - A habit's own streak ends tonight (the longest, if several): "Your 12-day streak ends tonight", that habit by name, and how many others can get a lighter goal.
+  - The perfect days end tonight (`LighterDayOffer.perfectDaysAtRisk`): the same title, but the text names the habits that aren't done, since those days only survive when every required habit gets some progress.
+  - Otherwise: "A lighter evening?" and the habits that aren't done (two names, then a count).
+- Tomorrow's is always about one habit.
+- Fixed ids `1950000000` (today) and `1950000001` (tomorrow), payload `notification_type = goal_check_in`, `habit_id`, `habit_day`, `goal` (the progress at scheduling time); for several habits, those of the first.
+- Buttons for one habit: **Count it** (only with progress; `SilentBackgroundAction` → `PendingDayGoalQueue` → `setTodayGoal` when the app drains, entries for a past day are dropped), **Choose a smaller goal** / **Log progress** (opens the app; `GoalCheckInFlow.requestLighterDay` shows that habit's sheet right away, or the combined one when several habits have an offer by then, also when they were already shown today; the main page listens to `GoalCheckInFlow.requestedHabit`), **Keep** (dismiss).
 - Off when `NotificationsProvider.isGoalCheckInEnabled` is false: its own toggle ("Goal check-in" in notification settings, on by default, key `notifications_goal_check_in_enabled`) and the master switch. Onboarding shows the same toggle to people who say a missed day is what breaks their streak (`MissedAnswerStep`).
 
 ## How it looks

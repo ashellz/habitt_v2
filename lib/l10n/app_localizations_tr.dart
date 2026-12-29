@@ -5764,4 +5764,61 @@ class AppLocalizationsTr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get lighterEveningTitle => 'Daha hafif bir akşam?';
+
+  @override
+  String get lighterEveningDesc =>
+      'İşe yaradığı yerde bugünün hedefini düşür. Her zamanki hedeflerin kalır.';
+
+  @override
+  String lighterEveningGoalNow(String goal) {
+    return 'Bugünün hedefi: $goal';
+  }
+
+  @override
+  String get lighterEveningLogged => 'Bugün için kaydedildi';
+
+  @override
+  String lighterEveningNotifTwo(String first, String second) {
+    return '$first ve $second henüz tamamlanmadı.';
+  }
+
+  @override
+  String lighterEveningNotifMore(int count, String first, String second) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first, $second ve $count alışkanlık daha tamamlanmadı.',
+      one: '$first, $second ve 1 alışkanlık daha tamamlanmadı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifLower =>
+      'İşe yaradığı yerde bugünün hedeflerini düşür.';
+
+  @override
+  String lighterEveningNotifStreak(String habit) {
+    return '$habit için biraz bile onu sürdürür.';
+  }
+
+  @override
+  String lighterEveningNotifOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alışkanlık daha hafif bir hedef alabilir.',
+      one: '1 alışkanlık daha hafif bir hedef alabilir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifChoose => 'Seç';
+
+  @override
+  String get lighterEveningNotifSkip => 'Bugün değil';
 }
