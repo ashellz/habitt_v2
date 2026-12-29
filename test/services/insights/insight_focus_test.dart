@@ -71,6 +71,30 @@ void main() {
       expect(n.perWeekBefore, 7);
     });
 
+    test('now and before are both a share of the planned days', () {
+      final n = FocusAnalyzer.numbers(
+        _history({
+          insightHabit(1, 'Push-ups'): _then((d) => d.day != 4),
+          insightHabit(2, 'Read'): (_) => true,
+        }, today: addCalendarDays(_start, 5)),
+        _focus(),
+      );
+      expect(n.rateNow, .8);
+      expect(n.rateBefore, .5);
+    });
+
+    test('no share before the first day is over or without a past', () {
+      final n = FocusAnalyzer.numbers(
+        _history(
+          {insightHabit(1, 'Push-ups'): (_) => true},
+          today: _start,
+          from: addCalendarDays(_start, -3),
+        ),
+        _focus(),
+      );
+      expect((n.rateNow, n.rateBefore), (null, null));
+    });
+
     test('days it is not planned on are neither done nor missed', () {
       final n = FocusAnalyzer.numbers(
         _history({
@@ -148,13 +172,15 @@ void main() {
     HabitTrend slip(int id) =>
         HabitTrend(habitId: id, done: 8, planned: 28, before: .8);
 
-    FocusSuggestion? suggest({
+    List<FocusSuggestion> ideas({
       double driverRate = .5,
       int? driver = 1,
       List<HabitTrend>? slipping,
+      List<HabitTrend> easing = const [],
+      List<HabitTrend> low = const [],
       Set<int> fixed = const {},
       Set<(int, FocusReason)> hidden = const {},
-    }) => FocusAnalyzer.suggest(
+    }) => FocusAnalyzer.ideas(
       history: _history(
         {
           insightHabit(1, 'Push-ups'): everyTen((driverRate * 10).round()),
@@ -166,30 +192,67 @@ void main() {
       ),
       week: week,
       driverId: driver,
-      slipping: slipping ?? [slip(2), slip(3)],
-      directFix: fixed.contains,
+      trends: TrendReport(
+        goingWell: const [],
+        slipping: slipping ?? [slip(2), slip(3)],
+        easing: easing,
+        low: low,
+        comparable: true,
+        daysSoFar: 56,
+      ),
+      skip: (id, _) => fixed.contains(id),
       hidden: (id, reason) => hidden.contains((id, reason)),
     );
+    List<int> ids(List<FocusSuggestion> found) => [
+      for (final i in found) i.habitId,
+    ];
 
     test('the driver while it has room to grow', () {
-      final s = suggest()!;
+      final s = ideas().first;
       expect((s.habitId, s.reason), (1, FocusReason.driver));
       expect(s.planned, 28);
-      expect(suggest(driverRate: .9)!.habitId, 2);
+      expect(ids(ideas(driverRate: .9)), [2, 3]);
     });
 
-    test('then what slips, unless a button there fixes it', () {
-      expect(suggest(driver: null)!.habitId, 2);
-      expect(suggest(driver: null, fixed: {2})!.habitId, 3);
-      expect(suggest(driver: null, fixed: {2, 3}), isNull);
-      expect(suggest(driver: null, slipping: const []), isNull);
+    test('then what slips, unless something else fixes it', () {
+      expect(ids(ideas()), [1, 2, 3]);
+      expect(ids(ideas(driver: null, fixed: {2})), [3]);
+      expect(ideas(driver: null, fixed: {2, 3}), isEmpty);
+      expect(ideas(driver: null, slipping: const []), isEmpty);
+    });
+
+    test('then smaller falls and what is seldom done, each habit once', () {
+      final found = ideas(
+        slipping: [slip(2)],
+        easing: [slip(3)],
+        low: [slip(1), slip(4)],
+      );
+      expect(ids(found), [1, 2, 3, 4]);
+      expect(found.last.reason, FocusReason.low);
+    });
+
+    test('never more than five', () {
+      expect(
+        ideas(low: [for (var i = 4; i < 12; i++) slip(i)]),
+        hasLength(FocusAnalyzer.maxIdeas),
+      );
     });
 
     test('nothing the user said not now to', () {
-      expect(suggest(hidden: {(1, FocusReason.driver)})!.habitId, 2);
-      expect(
-        suggest(driver: null, hidden: {(2, FocusReason.slipping)})!.habitId,
+      expect(ids(ideas(hidden: {(1, FocusReason.driver)})), [2, 3]);
+      expect(ids(ideas(driver: null, hidden: {(2, FocusReason.slipping)})), [
         3,
+      ]);
+      // not again right away for a weaker reason
+      expect(
+        ids(
+          ideas(
+            slipping: const [],
+            low: [slip(1)],
+            hidden: {(1, FocusReason.driver)},
+          ),
+        ),
+        isEmpty,
       );
     });
   });

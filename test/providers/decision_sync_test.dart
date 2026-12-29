@@ -108,7 +108,7 @@ void main() {
         ..noteFocusOffer(DateTime(2026, 11, 2), opened: true)
         ..closeCard('focus:x');
       a.goals
-        ..startCooldown(1, [GoalDirection.lower])
+        ..startCooldown(3, [GoalDirection.lower])
         ..markShown();
       final before = lab.server.deltas.length;
       await a.upload();
@@ -122,7 +122,9 @@ void main() {
       expect(b.insights.focusHidden(2, FocusReason.slipping), isTrue);
       expect(b.insights.nudgedHabits, {1});
       expect(b.insights.cardAllowed('focus:x'), isFalse);
-      expect(b.goals.blocked(1), {GoalDirection.lower});
+      expect(b.goals.blocked(3), {GoalDirection.lower});
+      // the focus rests its goal here too
+      expect(b.goals.blocked(1), GoalDirection.values.toSet());
       expect(b.goals.weeklyDue, isFalse);
       // receiving sends nothing back
       expect(b.decisions!.changedSince(DateTime(2020)), isNull);
@@ -130,12 +132,13 @@ void main() {
       b.insights
         ..stopFocus()
         ..setNudge(1, false);
-      b.goals.clearCooldown(1, [GoalDirection.lower]);
+      b.goals.clearCooldown(3, [GoalDirection.lower]);
       await b.upload();
       await lab.use(a);
       expect(a.insights.focus, isNull);
       expect(a.insights.nudgedHabits, isEmpty);
       expect(a.goals.blocked(1), isEmpty);
+      expect(a.goals.blocked(3), isEmpty);
     });
 
     test('goes up by itself', () async {

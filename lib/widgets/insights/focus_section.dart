@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart' hide Focus;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/pages/insights/focus_ideas_page.dart';
+import 'package:habitt/pages/insights/focus_page.dart';
 import 'package:habitt/pages/insights/focus_result_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_focus.dart';
 import 'package:habitt/widgets/default/answer_buttons.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
-import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/driver_card.dart';
 import 'package:habitt/widgets/insights/focus_days.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
@@ -22,10 +26,9 @@ class FocusSection extends StatelessWidget {
   static bool _calm(InsightsProvider insights) =>
       insights.trends.comparable &&
       insights.trends.slipping.isEmpty &&
+      insights.nothingToFocusOn &&
       insights.weekdayPattern == null &&
-      !insights.trends.goingWell.any(
-        (t) => insights.goalFor(t.habitId) != null,
-      );
+      !insights.goalHabits.any((id) => insights.goalFor(id) != null);
 
   /// Whether there is anything to show, so the page leaves no gap.
   static bool shows(InsightsProvider insights) =>
@@ -52,7 +55,14 @@ class FocusSection extends StatelessWidget {
       card = _Suggestion(idea: idea);
     } else if (_calm(insights)) {
       card = InsightNote(
-        icon: 'check',
+        // a circle of its own
+        leading: ExcludeSemantics(
+          child: SvgPicture.asset(
+            insightIcon('completed'),
+            width: 42,
+            height: 42,
+          ),
+        ),
         title: loc.focusCalmTitle,
         text: loc.focusCalmText,
       );
@@ -63,9 +73,33 @@ class FocusSection extends StatelessWidget {
         text: loc.focusFirstText,
       );
     }
-    return InsightSection(title: loc.focusThisWeek, children: [card]);
+    final more =
+        insights.focusSuggestion != null && insights.focusIdeas.length > 1;
+    return InsightSection(
+      title: insights.suggestsDriver ? loc.driverTitle : loc.focusThisWeek,
+      trailing:
+          more
+              ? Semantics(
+                button: true,
+                child: NewDefaultButton.secondarySmall(
+                  width: null,
+                  label: loc.focusOther,
+                  onPressed: () => openFocusIdeas(context),
+                ),
+              )
+              : null,
+      children: [card],
+    );
   }
 }
+
+/// Why [idea] is worth two weeks, in numbers.
+String focusReason(AppLocalizations loc, FocusSuggestion idea) => switch (idea
+    .reason) {
+  FocusReason.driver => loc.focusReasonDriver(idea.done, idea.planned),
+  FocusReason.slipping => loc.focusReasonSlipping(idea.done, idea.planned),
+  FocusReason.low => loc.focusReasonLow(idea.done, idea.planned),
+};
 
 class _Suggestion extends StatelessWidget {
   const _Suggestion({required this.idea});
@@ -78,50 +112,63 @@ class _Suggestion extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
+    final driver =
+        idea.reason == FocusReason.driver ? insights.driver.driver : null;
+
+    final habit = Row(
+      children: [
+        InsightCircle.emoji(text.emoji(idea.habitId), size: 56),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                loc.focusOn(text.habit(idea.habitId)),
+                style: TextStyle(
+                  color: cp.text,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                // its numbers are on the driver's page
+                driver == null ? focusReason(loc, idea) : loc.focusDriverShort,
+                style: TextStyle(
+                  color: insightGrey(cp),
+                  fontSize: 14,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (driver != null) ...[
+          const SizedBox(width: 12),
+          CardChevron(color: cp.text),
+        ],
+      ],
+    );
 
     return InsightCard(
       child: Column(
         spacing: 16,
         children: [
-          Row(
-            children: [
-              InsightCircle.emoji(text.emoji(idea.habitId), size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      loc.focusOn(text.habit(idea.habitId)),
-                      style: TextStyle(
-                        color: cp.text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      switch (idea.reason) {
-                        FocusReason.driver => loc.focusReasonDriver(
-                          idea.done,
-                          idea.planned,
-                        ),
-                        FocusReason.slipping => loc.focusReasonSlipping(
-                          idea.done,
-                          idea.planned,
-                        ),
-                      },
-                      style: TextStyle(
-                        color: insightGrey(cp),
-                        fontSize: 14,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
+          if (driver == null)
+            habit
+          else
+            TapCard(
+              onTap: () => openDriver(context),
+              child: Column(
+                spacing: 16,
+                children: [
+                  habit,
+                  const InsightDivider(),
+                  CarriedHabits(driver),
+                ],
               ),
-            ],
-          ),
+            ),
           AnswerButtons(
             no: loc.goalCheckInNotNow,
             yes: loc.focusStart,
@@ -135,6 +182,7 @@ class _Suggestion extends StatelessWidget {
   }
 }
 
+/// The two weeks at a glance. How they compare is on [FocusPage].
 class _Running extends StatelessWidget {
   const _Running({required this.focus});
 
@@ -147,28 +195,6 @@ class _Running extends StatelessWidget {
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
     final n = insights.focusNumbers!;
-    final passed = n.days.where((d) => d != FocusDay.ahead).length;
-    final before = n.perWeekBefore, othersBefore = n.othersBefore;
-    final othersNow = n.othersNow;
-
-    Widget number(String label, String value, String? before) => MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 2,
-        children: [
-          InsightCaption(label),
-          Text(
-            value,
-            style: TextStyle(
-              color: cp.text,
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          if (before != null) InsightCaption(before),
-        ],
-      ),
-    );
 
     return InsightSection(
       title: loc.focusYours,
@@ -181,6 +207,7 @@ class _Running extends StatelessWidget {
       ),
       children: [
         InsightCard(
+          onTap: () => openFocus(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
@@ -192,37 +219,16 @@ class _Running extends StatelessWidget {
                 ),
                 title: text.habit(focus.habitId),
                 text: loc.focusDayOf(
-                  (passed + 1).clamp(1, FocusAnalyzer.focusDays),
+                  insights.focusDay!,
                   FocusAnalyzer.focusDays,
                 ),
+                trailing: CardChevron(color: cp.text),
               ),
-              FocusDays(n.days),
-              if (n.planned > 0)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 12,
-                  children: [
-                    Expanded(
-                      child: number(
-                        loc.focusDaysDone,
-                        loc.focusCountOf(n.done, n.planned),
-                        before == null
-                            ? null
-                            : loc.focusBeforeDays(halves(before)),
-                      ),
-                    ),
-                    if (othersNow != null)
-                      Expanded(
-                        child: number(
-                          loc.focusEverythingElse,
-                          '${percentOf(othersNow)}%',
-                          othersBefore == null
-                              ? null
-                              : loc.focusBeforePercent(percentOf(othersBefore)),
-                        ),
-                      ),
-                  ],
-                ),
+              Semantics(
+                label:
+                    n.planned > 0 ? loc.focusDoneOn(n.done, n.planned) : null,
+                child: FocusDays(n.days),
+              ),
               InsightCaption(loc.focusResultComes(text.day(focus.end))),
             ],
           ),

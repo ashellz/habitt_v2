@@ -6433,30 +6433,6 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get goalCheckInUndo;
 
-  /// No description provided for @goalCheckInLowerTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Lower to {value}'**
-  String goalCheckInLowerTo(String value);
-
-  /// No description provided for @goalCheckInRaiseTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Raise to {value}'**
-  String goalCheckInRaiseTo(String value);
-
-  /// No description provided for @goalCheckInLoweredTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Lowered to {value}'**
-  String goalCheckInLoweredTo(String value);
-
-  /// No description provided for @goalCheckInRaisedTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Raised to {value}'**
-  String goalCheckInRaisedTo(String value);
-
   /// No description provided for @goalCheckInSkipped.
   ///
   /// In en, this message translates to:
@@ -8797,30 +8773,6 @@ abstract class AppLocalizations {
   /// **'Missed'**
   String get focusDayMissed;
 
-  /// Label above "4 of 5"
-  ///
-  /// In en, this message translates to:
-  /// **'Days done'**
-  String get focusDaysDone;
-
-  /// For example 4 of 5 days
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total}'**
-  String focusCountOf(int done, int total);
-
-  /// How often the habit was done before the focus. {count} can be a half, such as 4.5
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Before: 1 day a week} other{Before: {count} days a week}}'**
-  String focusBeforeDays(num count);
-
-  /// Completion before the focus
-  ///
-  /// In en, this message translates to:
-  /// **'Before: {percent}%'**
-  String focusBeforePercent(int percent);
-
   /// All other habits together
   ///
   /// In en, this message translates to:
@@ -8923,40 +8875,16 @@ abstract class AppLocalizations {
   /// **'Your weeks are compared again once you\'ve logged something on about 10 days.'**
   String get trendsFewText;
 
-  /// Question above a suggestion to lower a goal, for example 20 min
-  ///
-  /// In en, this message translates to:
-  /// **'Is {goal} too much right now?'**
-  String goalTooMuch(String goal);
-
-  /// Reason to lower a goal, for example 10 min
-  ///
-  /// In en, this message translates to:
-  /// **'You usually stop near {value}.'**
-  String goalStopNear(String value);
-
-  /// Question above a suggestion to raise a goal, for example 20 min
-  ///
-  /// In en, this message translates to:
-  /// **'Ready for more than {goal}?'**
-  String goalTooLittle(String goal);
-
-  /// Reason to raise a goal, for example 30 min
-  ///
-  /// In en, this message translates to:
-  /// **'You usually get to {value}.'**
-  String goalGetTo(String value);
-
   /// Section title: a weekday on which a habit is done clearly less often
   ///
   /// In en, this message translates to:
-  /// **'{day, select, mon{Your Mondays} tue{Your Tuesdays} wed{Your Wednesdays} thu{Your Thursdays} fri{Your Fridays} sat{Your Saturdays} other{Your Sundays}}'**
+  /// **'{day, select, mon{Your Mondays} tue{Your Tuesdays} wed{Your Wednesdays} thu{Your Thursdays} fri{Your Fridays} sat{Your Saturdays} weekend{Your weekends} other{Your Sundays}}'**
   String weekdayTitle(String day);
 
   /// How often a habit is done on a weekday. {percent} and {others} are numbers with a percent sign
   ///
   /// In en, this message translates to:
-  /// **'You do it on {percent} of {day, select, mon{Mondays} tue{Tuesdays} wed{Wednesdays} thu{Thursdays} fri{Fridays} sat{Saturdays} other{Sundays}} and {others} of other days.'**
+  /// **'You do it on {percent} of {day, select, mon{Mondays} tue{Tuesdays} wed{Wednesdays} thu{Thursdays} fri{Fridays} sat{Saturdays} weekend{weekend days} other{Sundays}} and {others} of other days.'**
   String weekdaySentence(String percent, String others, String day);
 
   /// {month} is the name of a month
@@ -8968,13 +8896,13 @@ abstract class AppLocalizations {
   /// Button label: stop planning the habit on this weekday
   ///
   /// In en, this message translates to:
-  /// **'{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} other{Sundays off}}'**
+  /// **'{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} weekend{Weekends off} other{Sundays off}}'**
   String weekdayOff(String day);
 
   /// Title of a question: stop planning the habit on this weekday
   ///
   /// In en, this message translates to:
-  /// **'{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} other{Take Sundays off?}}'**
+  /// **'{day, select, mon{Take Mondays off?} tue{Take Tuesdays off?} wed{Take Wednesdays off?} thu{Take Thursdays off?} fri{Take Fridays off?} sat{Take Saturdays off?} weekend{Take weekends off?} other{Take Sundays off?}}'**
   String weekdayOffTitle(String day);
 
   /// What happens after confirming
@@ -8986,7 +8914,7 @@ abstract class AppLocalizations {
   /// Shown after a weekday was taken off, next to an Undo button
   ///
   /// In en, this message translates to:
-  /// **'{day, select, mon{Mondays are off now} tue{Tuesdays are off now} wed{Wednesdays are off now} thu{Thursdays are off now} fri{Fridays are off now} sat{Saturdays are off now} other{Sundays are off now}}'**
+  /// **'{day, select, mon{Mondays are off now} tue{Tuesdays are off now} wed{Wednesdays are off now} thu{Thursdays are off now} fri{Fridays are off now} sat{Saturdays are off now} weekend{Weekends are off now} other{Sundays are off now}}'**
   String weekdayOffDone(String day);
 
   /// Title of a locked section: which weekdays are harder
@@ -9007,18 +8935,6 @@ abstract class AppLocalizations {
   /// **'Better days go with {habit}'**
   String driverGoesWith(String habit);
 
-  /// Label of a bar: how much of all other habits is done on days with this one
-  ///
-  /// In en, this message translates to:
-  /// **'Everything else, with {habit}'**
-  String driverElseWith(String habit);
-
-  /// Label of a bar: how much of all other habits is done on days without the habit named above
-  ///
-  /// In en, this message translates to:
-  /// **'Everything else, without'**
-  String get driverElseWithout;
-
   /// About the habit named above. Must not say or imply that one causes the other.
   ///
   /// In en, this message translates to:
@@ -9036,18 +8952,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Without'**
   String get driverWithout;
-
-  /// Section title: each other habit on its own
-  ///
-  /// In en, this message translates to:
-  /// **'Habit by habit'**
-  String get driverHabits;
-
-  /// Explains two bars per habit
-  ///
-  /// In en, this message translates to:
-  /// **'With {habit}, and without'**
-  String driverHabitsCaption(String habit);
 
   /// Button label
   ///
@@ -9258,6 +9162,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before: {value}'**
   String focusBeforeValue(String value);
+
+  /// Title above the habits that are done more often on days with one habit
+  ///
+  /// In en, this message translates to:
+  /// **'Goes better with it'**
+  String get driverBetterWith;
+
+  /// Below the title Goes better with it. Never say that the habit is the cause
+  ///
+  /// In en, this message translates to:
+  /// **'Habits done clearly more often on days with {habit}'**
+  String driverBetterCaption(String habit);
+
+  /// Legend for pale dots: days on which it is done with or without the other habit. Short
+  ///
+  /// In en, this message translates to:
+  /// **'Done either way'**
+  String get driverEitherWay;
+
+  /// Legend for bright dots: the days that come on top with the habit. Short
+  ///
+  /// In en, this message translates to:
+  /// **'More with {habit}'**
+  String driverMoreWith(String habit);
+
+  /// How often a habit is done on days with another one, out of 10. Short
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of 10 days'**
+  String driverOfTen(int done);
+
+  /// Below 9 of 10 days: how many of 10 days without the other habit. Short
+  ///
+  /// In en, this message translates to:
+  /// **'{done} without'**
+  String driverOfTenWithout(int done);
+
+  /// count is at least 3. Never say that the habit is the cause
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} habits are done more often on days with it}}'**
+  String driverCardHabits(int count);
+
+  /// button label: opens the list of other habits to focus on
+  ///
+  /// In en, this message translates to:
+  /// **'Other ideas'**
+  String get focusOther;
+
+  /// Below the title Other ideas
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the one you want to give two weeks.'**
+  String get focusOtherCaption;
+
+  /// Why a habit is worth a focus
+  ///
+  /// In en, this message translates to:
+  /// **'You did it on {done} of the last {total} days.'**
+  String focusReasonLow(int done, int total);
+
+  /// Title above suggestions to raise or lower a goal
+  ///
+  /// In en, this message translates to:
+  /// **'Goals to adjust'**
+  String get goalsTitle;
+
+  /// Below a disabled button: another habit is the focus until that date
+  ///
+  /// In en, this message translates to:
+  /// **'{habit} is your focus until {date}.'**
+  String focusUntil(String habit, String date);
+
+  /// On a habit's page, when that habit is the running focus of two weeks
+  ///
+  /// In en, this message translates to:
+  /// **'This is your focus, day {day} of {total}.'**
+  String focusIsThis(int day, int total);
+
+  /// Below the habit that goes with better days, as this week's idea
+  ///
+  /// In en, this message translates to:
+  /// **'Your better days go with it.'**
+  String get focusDriverShort;
+
+  /// Title above how a running focus of two weeks goes
+  ///
+  /// In en, this message translates to:
+  /// **'So far'**
+  String get focusSoFar;
+
+  /// Label of a bar: the 4 weeks before the focus, below one labelled Now
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get focusBefore;
 }
 
 class _AppLocalizationsDelegate

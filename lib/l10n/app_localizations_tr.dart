@@ -3820,26 +3820,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goalCheckInUndo => 'Geri al';
 
   @override
-  String goalCheckInLowerTo(String value) {
-    return '$value olarak düşür';
-  }
-
-  @override
-  String goalCheckInRaiseTo(String value) {
-    return '$value olarak artır';
-  }
-
-  @override
-  String goalCheckInLoweredTo(String value) {
-    return '$value olarak düşürüldü';
-  }
-
-  @override
-  String goalCheckInRaisedTo(String value) {
-    return '$value olarak artırıldı';
-  }
-
-  @override
   String get goalCheckInSkipped => '2 hafta boyunca değil';
 
   @override
@@ -5355,34 +5335,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get focusDayMissed => 'Kaçırıldı';
 
   @override
-  String get focusDaysDone => 'Yapılan günler';
-
-  @override
-  String focusCountOf(int done, int total) {
-    return '$done/$total';
-  }
-
-  @override
-  String focusBeforeDays(num count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Önce: haftada $countString gün',
-      one: 'Önce: haftada 1 gün',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String focusBeforePercent(int percent) {
-    return 'Önce: %$percent';
-  }
-
-  @override
   String get focusEverythingElse => 'Diğer her şey';
 
   @override
@@ -5445,26 +5397,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yaklaşık 10 gün bir şeyler kaydettiğinde haftaların yeniden karşılaştırılır.';
 
   @override
-  String goalTooMuch(String goal) {
-    return '$goal şu an çok mu fazla?';
-  }
-
-  @override
-  String goalStopNear(String value) {
-    return 'Genelde $value civarında bırakıyorsun.';
-  }
-
-  @override
-  String goalTooLittle(String goal) {
-    return '$goal hedefinden fazlasına hazır mısın?';
-  }
-
-  @override
-  String goalGetTo(String value) {
-    return 'Genelde $value seviyesine ulaşıyorsun.';
-  }
-
-  @override
   String weekdayTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Pazartesi günlerin',
@@ -5473,6 +5405,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'thu': 'Perşembe günlerin',
       'fri': 'Cuma günlerin',
       'sat': 'Cumartesi günlerin',
+      'weekend': 'Hafta sonların',
       'other': 'Pazar günlerin',
     });
     return '$_temp0';
@@ -5487,6 +5420,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'thu': 'Perşembe günlerinin',
       'fri': 'Cuma günlerinin',
       'sat': 'Cumartesi günlerinin',
+      'weekend': 'Hafta sonu günlerinin',
       'other': 'Pazar günlerinin',
     });
     return '$_temp0 $percent kadarında, diğer günlerin $others kadarında yapıyorsun.';
@@ -5506,6 +5440,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'thu': 'Perşembe boş',
       'fri': 'Cuma boş',
       'sat': 'Cumartesi boş',
+      'weekend': 'Hafta sonu boş',
       'other': 'Pazar boş',
     });
     return '$_temp0';
@@ -5520,6 +5455,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'thu': 'Perşembe günleri boş kalsın mı?',
       'fri': 'Cuma günleri boş kalsın mı?',
       'sat': 'Cumartesi günleri boş kalsın mı?',
+      'weekend': 'Hafta sonları boş kalsın mı?',
       'other': 'Pazar günleri boş kalsın mı?',
     });
     return '$_temp0';
@@ -5545,6 +5481,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'thu': 'Perşembe günleri artık boş',
       'fri': 'Cuma günleri artık boş',
       'sat': 'Cumartesi günleri artık boş',
+      'weekend': 'Hafta sonları artık boş',
       'other': 'Pazar günleri artık boş',
     });
     return '$_temp0';
@@ -5562,14 +5499,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String driverElseWith(String habit) {
-    return 'Diğer her şey, $habit ile';
-  }
-
-  @override
-  String get driverElseWithout => 'Diğer her şey, onsuz';
-
-  @override
   String get driverTwice =>
       'Onu yaptığın günlerde diğer her şeyin yaklaşık iki katını tamamlıyorsun.';
 
@@ -5580,14 +5509,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get driverWithout => 'Onsuz';
-
-  @override
-  String get driverHabits => 'Tek tek alışkanlıklar';
-
-  @override
-  String driverHabitsCaption(String habit) {
-    return '$habit ile ve onsuz';
-  }
 
   @override
   String get driverFocus => 'Odağım yap';
@@ -5736,4 +5657,73 @@ class AppLocalizationsTr extends AppLocalizations {
   String focusBeforeValue(String value) {
     return 'Önce: $value';
   }
+
+  @override
+  String get driverBetterWith => 'Onunla daha iyi gidenler';
+
+  @override
+  String driverBetterCaption(String habit) {
+    return '$habit yaptığın günlerde belirgin şekilde daha sık yapılan alışkanlıklar';
+  }
+
+  @override
+  String get driverEitherWay => 'Her durumda yapılan';
+
+  @override
+  String driverMoreWith(String habit) {
+    return '$habit ile artan';
+  }
+
+  @override
+  String driverOfTen(int done) {
+    return '10 günde $done';
+  }
+
+  @override
+  String driverOfTenWithout(int done) {
+    return 'onsuz $done';
+  }
+
+  @override
+  String driverCardHabits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alışkanlık o günlerde daha sık yapılıyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusOther => 'Diğer fikirler';
+
+  @override
+  String get focusOtherCaption => 'İki hafta odaklanmak istediğini seç.';
+
+  @override
+  String focusReasonLow(int done, int total) {
+    return 'Son $total günün $done gününde yaptın.';
+  }
+
+  @override
+  String get goalsTitle => 'Ayarlanacak hedefler';
+
+  @override
+  String focusUntil(String habit, String date) {
+    return '$date tarihine kadar odağın: $habit.';
+  }
+
+  @override
+  String focusIsThis(int day, int total) {
+    return 'Odağın bu, $total günün $day. günü.';
+  }
+
+  @override
+  String get focusDriverShort => 'Daha iyi günlerinle birlikte gidiyor.';
+
+  @override
+  String get focusSoFar => 'Şimdiye kadar';
+
+  @override
+  String get focusBefore => 'Önce';
 }

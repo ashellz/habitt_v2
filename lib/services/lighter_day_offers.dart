@@ -17,8 +17,12 @@ class LighterDayOffers {
 
   static bool isEvening(DateTime now) => !now.isBefore(eveningOf(now));
 
-  /// Every habit due today that qualifies for an offer.
-  static List<LighterDayOffer> forToday(HabitProvider hp, {DateTime? now}) {
+  /// Every habit due today that qualifies for an offer, or [only] that one.
+  static List<LighterDayOffer> forToday(
+    HabitProvider hp, {
+    DateTime? now,
+    int? only,
+  }) {
     final today = now ?? DateTime.now();
     final stats = hp.statsProvider;
     final days = hp.daysBox.values.toList();
@@ -26,6 +30,7 @@ class LighterDayOffers {
     for (var i = 0; i < hp.todaysHabits.length; i++) {
       final habit = hp.todaysHabits[i];
       if (habit.isDeleted == true) continue;
+      if (only != null && habit.id != only) continue;
       final offer = LighterDayPolicy.evaluate(
         LighterDayInput(
           habit: habit,

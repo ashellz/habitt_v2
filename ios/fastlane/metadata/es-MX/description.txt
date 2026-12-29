@@ -17,6 +17,7 @@ Mira tu progreso
 • Mapa de calor y calendario de cumplimiento por hábito
 • Historial de rachas y estadísticas
 • Puntuación de fuerza con análisis de tendencias
+• Análisis con Habitt Plus: descubre qué hábito acompaña tus mejores días y céntrate en uno durante dos semanas
 
 Recordatorios y alarmas
 Añade varios recordatorios a cada hábito, en los días y horas que necesites. Para los hábitos que no puedes olvidar, como la medicación, activa una alarma que suena hasta que la detengas. Elige un sonido de notificación para cada hábito.

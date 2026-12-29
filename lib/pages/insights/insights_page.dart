@@ -12,6 +12,7 @@ import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/driver_card.dart';
 import 'package:habitt/widgets/insights/focus_section.dart';
+import 'package:habitt/widgets/insights/goals_section.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
@@ -40,11 +41,12 @@ class InsightsPage extends StatefulWidget {
 
 class _InsightsPageState extends State<InsightsPage> {
   late final InsightsProvider _insights = context.read<InsightsProvider>();
+  late final DayOff? _offBefore;
 
   @override
   void initState() {
     super.initState();
-    _insights;
+    _offBefore = _insights.dayOff;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _insights.markConnectionsSeen();
     });
@@ -52,7 +54,7 @@ class _InsightsPageState extends State<InsightsPage> {
 
   @override
   void dispose() {
-    _insights.forgetDayOff();
+    _insights.forgetAnswers(keep: _offBefore);
     super.dispose();
   }
 
@@ -103,6 +105,14 @@ class _InsightsPageState extends State<InsightsPage> {
     final past = insights.recaps.past();
     final recapFirst = insights.hasNewRecap;
     final nudges = NudgeSection.habitsFor(insights);
+    final hasDriver =
+        insights.driver.driver != null && !insights.suggestsDriver;
+    // the most useful thing on the page while there is nothing to start or finish
+    final driverFirst =
+        hasDriver &&
+        insights.focus == null &&
+        insights.newResult == null &&
+        insights.focusSuggestion == null;
     final results = [
       for (final r in insights.focusResults)
         if (r != insights.newResult) r,
@@ -110,12 +120,16 @@ class _InsightsPageState extends State<InsightsPage> {
 
     return [
       if (recapFirst) _recapCard(context),
+      if (driverFirst) const DriverSection(),
       if (FocusSection.shows(insights)) const FocusSection(),
+      if (hasDriver && !driverFirst) const DriverSection(),
       if (GoingWellSection.shows(insights)) const GoingWellSection(),
       if (insights.trends.slipping.isNotEmpty) const SlippingSection(),
+      if (insights.goalHabits case final goals when goals.isNotEmpty)
+        GoalsSection(habits: goals),
       if (nudges.isNotEmpty) NudgeSection(habits: nudges),
       if (insights.weekdayPattern case final p?) WeekdaySection(pattern: p),
-      if (DriverSection.shows(insights)) const DriverSection(),
+      if (DriverSection.waiting(insights)) const DriverSection(),
       if (_Connections.shows(insights)) const _Connections(),
       if (insights.forecast != null || insights.milestone != null)
         _Forecast(month: insights.forecast, milestone: insights.milestone),

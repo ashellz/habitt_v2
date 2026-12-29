@@ -13,7 +13,7 @@ import 'package:habitt/widgets/goal_check_in/goal_days_chart.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:provider/provider.dart';
 
-/// One habit's goal suggestion in the weekly check-in sheet.
+/// One habit's goal suggestion, in the weekly check-in sheet and in Insights.
 class GoalSuggestionCard extends StatelessWidget {
   const GoalSuggestionCard({
     super.key,
@@ -29,18 +29,21 @@ class GoalSuggestionCard extends StatelessWidget {
   final GoalSuggestion suggestion;
   final GoalCardStatus status;
   final VoidCallback onApply;
-  final VoidCallback onNotNow;
+
+  /// Null where it was already turned down: only the change is offered.
+  final VoidCallback? onNotNow;
   final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
-    final singulars = context.read<StateProvider>().customSingulars;
+    final singulars = context.read<StateProvider?>()?.customSingulars;
     String fmt(int v) =>
         formatGoalValue(habit, v, loc, customSingulars: singulars);
 
     final isLower = suggestion.direction == GoalDirection.lower;
+    final change = isLower ? loc.goalCheckInLower : loc.goalCheckInRaise;
     final lighterOnly =
         isLower &&
         suggestion.daysMet / suggestion.daysUsed >=
@@ -145,13 +148,24 @@ class GoalSuggestionCard extends StatelessWidget {
             child: KeyedSubtree(
               key: ValueKey(status),
               child: switch (status) {
-                GoalCardStatus.open => AnswerButtons(
-                  no: loc.goalCheckInNotNow,
-                  yes: isLower ? loc.goalCheckInLower : loc.goalCheckInRaise,
-                  strong: true,
-                  onNo: onNotNow,
-                  onYes: onApply,
-                ),
+                GoalCardStatus.open => switch (onNotNow) {
+                  final onNotNow? => AnswerButtons(
+                    no: loc.lighterDayKeep(short(suggestion.currentValue)),
+                    yes: change,
+                    strong: true,
+                    onNo: onNotNow,
+                    onYes: onApply,
+                  ),
+                  // as wide as the two are, which the switcher doesn't do
+                  null => SizedBox(
+                    width: double.infinity,
+                    child: NewDefaultButton.secondary(
+                      height: AnswerButtons.height,
+                      label: change,
+                      onPressed: onApply,
+                    ),
+                  ),
+                },
                 _ => Row(
                   children: [
                     Expanded(

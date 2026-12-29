@@ -17,6 +17,7 @@ Vidi svoj napredak
 • Toplinska karta i kalendar završenih navika za svaku naviku
 • Povijest nizova i statistika
 • Ocjena snage s uvidom u trendove
+• Uvidi uz Habitt Plus: koja navika prati vaše bolje dane i dva tjedna usredotočenosti na jednu naviku
 
 Podsjetnici i alarmi
 Dodaj više podsjetnika svakoj navici, točno u dane i sate koje trebaš. Za navike koje ne smiješ propustiti, poput lijekova, uključi alarm koji zvoni dok ga ne ugasiš. Odaberi zvuk obavijesti za svaku naviku.
