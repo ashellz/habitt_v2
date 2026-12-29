@@ -212,22 +212,30 @@ class GoalCheckInFlow {
     LighterDayOffer offer,
   ) async {
     _sheetOpen = true;
-    final hp = context.read<HabitProvider>();
     try {
-      await showDialogSheet(
-        context: context,
-        builder:
-            (sheetContext) => LighterDaySheet(
-              offer: offer,
-              onSetGoal:
-                  (goal) =>
-                      hp.setTodayGoal(offer.habit.id, goal, context: context),
-              onLogProgress: () => openLogProgress(context, offer.habit),
-            ),
-      );
+      await showLighterDay(context, offer);
     } finally {
       _sheetOpen = false;
     }
+  }
+
+  /// The lighter-day sheet, here and from the habit's details.
+  static Future<void> showLighterDay(
+    BuildContext context,
+    LighterDayOffer offer,
+  ) {
+    final hp = context.read<HabitProvider>();
+    return showDialogSheet(
+      context: context,
+      builder:
+          (_) => LighterDaySheet(
+            offer: offer,
+            onSetGoal:
+                (goal) =>
+                    hp.setTodayGoal(offer.habit.id, goal, context: context),
+            onLogProgress: () => openLogProgress(context, offer.habit),
+          ),
+    );
   }
 
   /// Opens the log progress dialog for today's [habit] (the "save your

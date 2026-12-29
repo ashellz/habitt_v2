@@ -49,8 +49,45 @@ void main() {
     expect(d.withRate, closeTo(.9, .05));
     // a little over .3: days on which nothing at all was done don't count
     expect(d.withoutRate, closeTo(.34, .05));
-    expect(d.pairs.keys, [2, 3, 4, 5, 6, 7]);
-    expect(d.pairs[2]!.withRate, greaterThan(d.pairs[2]!.withoutRate!));
+    expect(d.carried.keys, unorderedEquals([2, 3, 4, 5, 6, 7]));
+    final gaps = [for (final c in d.carried.values) c.gap!];
+    expect(gaps, [...gaps]..sort((a, b) => b.compareTo(a)));
+  });
+
+  test('lists only the habits that go with it', () {
+    final d =
+        _analyze({
+          ..._driven(others: 5),
+          // done as often on any day
+          insightHabit(20, 'Water'): chanceOf(.6, 1),
+          insightHabit(21, 'Walk'): chanceOf(.5, 2),
+        }).driver!;
+    expect(d.habitId, 1);
+    expect(d.carried.keys, unorderedEquals([2, 3, 4, 5, 6]));
+  });
+
+  test('a habit done mostly on its days does not take its place', () {
+    bool sparse(DateTime d) => calendarDaysBetween(DateTime(2020), d) % 3 == 0;
+    final all = _driven(withIt: .8, without: .4);
+    final pushUps = all.values.first;
+    final sometimes = chanceOf(.85, 4);
+    final squats = insightHabit(
+      20,
+      'Squats',
+      schedule: ScheduleType.custom,
+      customDates: [
+        for (
+          var d = addCalendarDays(_end, -120);
+          d.isBefore(_end);
+          d = addCalendarDays(d, 1)
+        )
+          if (sparse(d)) dateKey(d),
+      ],
+    );
+    final d =
+        _analyze({...all, squats: (d) => pushUps(d) && sometimes(d)}).driver!;
+    expect(d.habitId, 1);
+    expect(d.carried.containsKey(20), isTrue);
   });
 
   group('needs', () {
@@ -68,6 +105,26 @@ void main() {
               calendarDaysBetween(start, d) < n * 8;
       expect(_analyze(_driven(driver: with_(15))).driver?.habitId, 1);
       expect(_analyze(_driven(driver: with_(14))).driver, isNull);
+    });
+
+    test('3 habits it goes with, and half of those compared', () {
+      final water = {
+        for (var i = 20; i < 24; i++) insightHabit(i, 'W$i'): chanceOf(.6, i),
+      };
+      expect(
+        _analyze({
+          ..._driven(withIt: 1, without: .05, others: 2),
+          insightHabit(20, 'Water'): chanceOf(.6, 20),
+        }).driver,
+        isNull,
+      );
+      expect(
+        _analyze({
+          ..._driven(withIt: 1, without: .05, others: 3),
+          ...water,
+        }).driver,
+        isNull,
+      );
     });
 
     test('20 points', () {
@@ -120,7 +177,7 @@ void main() {
       weeklyTarget: 3,
     );
     final d = _analyze({..._driven(), yoga: (d) => d.day.isEven}).driver!;
-    expect(d.pairs.containsKey(9), isFalse);
+    expect(d.carried.containsKey(9), isFalse);
   });
 
   test('simulation: rarely a false driver, real ones are found', () {

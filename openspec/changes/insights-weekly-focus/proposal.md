@@ -22,7 +22,7 @@ Insights says what happened, but not what to do about it. Connections and recaps
 - **Nudge after the first miss**, per habit and only when turned on, for habits that rarely come back after a second miss. It follows the habit's schedule: after a missed Friday, a Monday to Friday habit gets it on Monday, worded "last time", not "yesterday".
 
 **4. Goal suggestions and their sheet**
-- Existing goal suggestions also show in Insights, next to the habit they are about. Same rules, same cooldowns: answering in one place answers it in both. No second system for changing goals.
+- Existing goal suggestions also show in Insights, on the same card as in the weekly sheet. Same rules, same cooldowns: answering in one place answers it in both. No second system for changing goals.
 - The **goal check-in sheet gets a new design** that matches Insights. This is the one sheet that lists, from the last two weeks, which habits' usual goals should go up or down for good. What it does and when it shows stays the same, and it stays free.
 
 **Not included**

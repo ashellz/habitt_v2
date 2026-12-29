@@ -6,7 +6,6 @@ import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_trends.dart';
 import 'package:habitt/widgets/default/new_default_switch.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
-import 'package:habitt/widgets/insights/goal_box.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:provider/provider.dart';
@@ -94,7 +93,6 @@ class _Rows extends StatelessWidget {
         for (final (i, t) in trends.indexed) ...[
           if (i > 0) const InsightDivider(),
           _TrendRow(trend: t),
-          GoalBox(key: ValueKey(t.habitId), habitId: t.habitId),
           if (nudges && insights.nudgeOffered(t.habitId))
             Padding(
               padding: const EdgeInsets.only(bottom: 14),

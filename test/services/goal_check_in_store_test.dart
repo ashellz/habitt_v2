@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/services/goal_check_in_analyzer.dart';
 import 'package:habitt/services/goal_check_in_store.dart';
+import 'package:habitt/services/insights/insight_focus.dart';
+import 'package:habitt/services/insights/insights_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -34,6 +36,23 @@ void main() {
   test('undo clears a cooldown', () async {
     store().startCooldown(1, GoalDirection.values);
     store().clearCooldown(1, GoalDirection.values);
+    expect(store().blocked(1), isEmpty);
+  });
+
+  test('the focus habit keeps its goal for its two weeks', () async {
+    final insights = InsightsStore(prefs, clock: () => now)
+      ..startFocus(1, FocusReason.low);
+    expect(store().blocked(1), GoalDirection.values.toSet());
+    expect(store().blocked(2), isEmpty);
+    now = now.add(const Duration(days: 13));
+    expect(store().blocked(1), isNotEmpty);
+    now = now.add(const Duration(days: 1));
+    expect(store().blocked(1), isEmpty);
+
+    insights.startFocus(1, FocusReason.low);
+    expect(store().blocked(1), isNotEmpty);
+    now = now.add(const Duration(minutes: 1));
+    insights.stopFocus();
     expect(store().blocked(1), isEmpty);
   });
 

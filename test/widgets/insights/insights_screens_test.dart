@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/pages/insights/connection_page.dart';
 import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/pages/insights/focus_ideas_page.dart';
 import 'package:habitt/pages/insights/focus_result_page.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
@@ -632,6 +633,7 @@ void main() {
         for (final page in <Widget Function(InsightsApp)>[
           (_) => const InsightsPage(),
           (_) => const DriverPage(),
+          (_) => const FocusIdeasPage(),
           (_) => const RecapPage(period: _november),
           (a) => FocusResultPage(result: a.insights.focusResults.first),
         ]) {

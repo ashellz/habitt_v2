@@ -48,9 +48,9 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 
 **Several devices:** answers and the date are synced (see Local state keys). On open and resume the weekly sheet waits until the opening sync is through (`BackupProvider.isOpeningSyncPending`, `OpeningSyncWait`), at most 10 s, so an answer from the other phone arrives first. Offline or without a sync option it shows at once. Two phones opened within the same seconds can still both show it.
 
-**Actions**: Apply sets the usual goal (`HabitProvider.updateHabit`) and starts a 14-day cooldown for **both** directions. Not now starts a 14-day cooldown for that direction. Undo (while the sheet is open) restores the old goal / clears the cooldown. Apply all applies every open card. Later / close records nothing.
+**Actions**: Apply sets the usual goal (`HabitProvider.updateHabit`) and starts a 14-day cooldown for **both** directions. Keep (labelled with the goal, "Keep 20m"; `notNow` in the code) is about one habit: it starts a 14-day cooldown for that direction. Undo (while the sheet is open) restores the old goal / clears the cooldown. Apply all applies every open card. **Later** (the sheet's second button) and closing are about the whole sheet and record nothing: every suggestion may be back in a week.
 
-**In Insights** (Habitt Plus) a slipping habit shows its suggestion too, with the same actions and cooldowns, so an answer counts in both places. It doesn't restart the weekly clock. The sheet stays free. The reminder after a miss leaves out the habit that the evening offer is about (see [advanced_stats.md](advanced_stats.md)).
+**In Insights** (Habitt Plus) every suggestion can be found at any time under "Goals to adjust" (`GoalsSection`), on the same `GoalSuggestionCard` as in the sheet and with the same actions and cooldowns. Don't build a second design for it. After "Keep" the card stays there with only its Raise / Lower button. It doesn't restart the weekly clock. While a habit is the focus (14 days), no goal change is suggested for it in either place; lighter days still are. The sheet stays free. The reminder after a miss leaves out the habit that the evening offer is about (see [advanced_stats.md](advanced_stats.md)).
 
 ## Lighter day (evening offer)
 
@@ -67,6 +67,8 @@ OpenSpec change: `openspec/changes/goal-check-in/`.
 **Allowance**: 2 per habit per Monday-to-Sunday week, counted from this week's `Day` snapshots with `hasDayGoal` (`lighterDaysThisWeek`). Derived from the data, nothing extra stored, syncs on its own. 2 a week caps it at 4 in 14 days, and 3 lighter days in 14 already make the weekly check-in suggest lowering the usual goal.
 
 **Priority** (`pick`): streak ends tonight, then missed yesterday, then closest to the goal, then list order.
+
+**In the habit's details** (`LighterDayCard`): from 20:25 on, a habit that qualifies shows the same title and text (`lighterDayText`) next to an icon (ice on light blue when a streak ends tonight, the falling arrow when it was partly done, a moon when nothing was) with a button that opens the same sheet, also after the sheet was closed. The save streak variant opens the log progress dialog directly. Once lowered, the details show today's goal and "Usual goal X", like the habit card. Opening it there counts as shown today. Not in Insights: that is about weeks and part of Plus, this is about tonight and free.
 
 **In-app sheet**: on open / resume from **20:25** on, the top offer not yet shown today (`lighter_day_shown_<id>_<date>`), once per habit per day.
 

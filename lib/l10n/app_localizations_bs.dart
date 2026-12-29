@@ -3813,26 +3813,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get goalCheckInUndo => 'Poništi';
 
   @override
-  String goalCheckInLowerTo(String value) {
-    return 'Smanji na $value';
-  }
-
-  @override
-  String goalCheckInRaiseTo(String value) {
-    return 'Povećaj na $value';
-  }
-
-  @override
-  String goalCheckInLoweredTo(String value) {
-    return 'Smanjeno na $value';
-  }
-
-  @override
-  String goalCheckInRaisedTo(String value) {
-    return 'Povećano na $value';
-  }
-
-  @override
   String get goalCheckInSkipped => 'Ne naredne 2 sedmice';
 
   @override
@@ -5358,34 +5338,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get focusDayMissed => 'Propušteno';
 
   @override
-  String get focusDaysDone => 'Završeni dani';
-
-  @override
-  String focusCountOf(int done, int total) {
-    return '$done od $total';
-  }
-
-  @override
-  String focusBeforeDays(num count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Prije: $countString dana sedmično',
-      one: 'Prije: 1 dan sedmično',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String focusBeforePercent(int percent) {
-    return 'Prije: $percent%';
-  }
-
-  @override
   String get focusEverythingElse => 'Sve ostalo';
 
   @override
@@ -5448,26 +5400,6 @@ class AppLocalizationsBs extends AppLocalizations {
       'Tvoje sedmice se ponovo porede kad zabilježiš nešto u oko 10 dana.';
 
   @override
-  String goalTooMuch(String goal) {
-    return 'Je li $goal trenutno previše?';
-  }
-
-  @override
-  String goalStopNear(String value) {
-    return 'Obično staneš oko $value.';
-  }
-
-  @override
-  String goalTooLittle(String goal) {
-    return 'Može i više od $goal?';
-  }
-
-  @override
-  String goalGetTo(String value) {
-    return 'Obično stigneš do $value.';
-  }
-
-  @override
   String weekdayTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Tvoji ponedjeljci',
@@ -5476,6 +5408,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'thu': 'Tvoji četvrci',
       'fri': 'Tvoji petci',
       'sat': 'Tvoje subote',
+      'weekend': 'Tvoji vikendi',
       'other': 'Tvoje nedjelje',
     });
     return '$_temp0';
@@ -5490,6 +5423,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'thu': 'četvrtaka',
       'fri': 'petaka',
       'sat': 'subota',
+      'weekend': 'dana vikenda',
       'other': 'nedjelja',
     });
     return 'Završeno $percent $_temp0 i $others ostalih dana.';
@@ -5509,6 +5443,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'thu': 'Bez četvrtka',
       'fri': 'Bez petka',
       'sat': 'Bez subote',
+      'weekend': 'Bez vikenda',
       'other': 'Bez nedjelje',
     });
     return '$_temp0';
@@ -5523,6 +5458,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'thu': 'Izostaviti četvrtke?',
       'fri': 'Izostaviti petke?',
       'sat': 'Izostaviti subote?',
+      'weekend': 'Izostaviti vikende?',
       'other': 'Izostaviti nedjelje?',
     });
     return '$_temp0';
@@ -5548,6 +5484,7 @@ class AppLocalizationsBs extends AppLocalizations {
       'thu': 'Četvrci su sada slobodni',
       'fri': 'Petci su sada slobodni',
       'sat': 'Subote su sada slobodne',
+      'weekend': 'Vikendi su sada slobodni',
       'other': 'Nedjelje su sada slobodne',
     });
     return '$_temp0';
@@ -5565,14 +5502,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String driverElseWith(String habit) {
-    return 'Sve ostalo, uz $habit';
-  }
-
-  @override
-  String get driverElseWithout => 'Sve ostalo, bez';
-
-  @override
   String get driverTwice =>
       'U dane s tom navikom završiš otprilike dvostruko više svega ostalog.';
 
@@ -5583,14 +5512,6 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get driverWithout => 'Bez';
-
-  @override
-  String get driverHabits => 'Navika po navika';
-
-  @override
-  String driverHabitsCaption(String habit) {
-    return 'Uz $habit i bez';
-  }
 
   @override
   String get driverFocus => 'Postavi kao fokus';
@@ -5739,4 +5660,75 @@ class AppLocalizationsBs extends AppLocalizations {
   String focusBeforeValue(String value) {
     return 'Prije: $value';
   }
+
+  @override
+  String get driverBetterWith => 'Bolje ide uz nju';
+
+  @override
+  String driverBetterCaption(String habit) {
+    return 'Navike koje jasno češće završiš u danima kad radiš: $habit';
+  }
+
+  @override
+  String get driverEitherWay => 'Urađeno svakako';
+
+  @override
+  String driverMoreWith(String habit) {
+    return 'Više uz $habit';
+  }
+
+  @override
+  String driverOfTen(int done) {
+    return '$done od 10 dana';
+  }
+
+  @override
+  String driverOfTenWithout(int done) {
+    return '$done bez nje';
+  }
+
+  @override
+  String driverCardHabits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count navika češće završiš u danima s njom',
+      few: '$count navike češće završiš u danima s njom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusOther => 'Druge ideje';
+
+  @override
+  String get focusOtherCaption =>
+      'Izaberi naviku kojoj želiš posvetiti dvije sedmice.';
+
+  @override
+  String focusReasonLow(int done, int total) {
+    return 'Završeno $done od zadnjih $total dana.';
+  }
+
+  @override
+  String get goalsTitle => 'Ciljevi za prilagoditi';
+
+  @override
+  String focusUntil(String habit, String date) {
+    return '$habit je tvoj fokus do $date.';
+  }
+
+  @override
+  String focusIsThis(int day, int total) {
+    return 'Ovo je tvoj fokus, dan $day od $total.';
+  }
+
+  @override
+  String get focusDriverShort => 'Ide uz tvoje bolje dane.';
+
+  @override
+  String get focusSoFar => 'Do sada';
+
+  @override
+  String get focusBefore => 'Prije';
 }

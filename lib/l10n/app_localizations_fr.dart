@@ -3850,26 +3850,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goalCheckInUndo => 'Annuler';
 
   @override
-  String goalCheckInLowerTo(String value) {
-    return 'Baisser à $value';
-  }
-
-  @override
-  String goalCheckInRaiseTo(String value) {
-    return 'Monter à $value';
-  }
-
-  @override
-  String goalCheckInLoweredTo(String value) {
-    return 'Baissé à $value';
-  }
-
-  @override
-  String goalCheckInRaisedTo(String value) {
-    return 'Monté à $value';
-  }
-
-  @override
   String get goalCheckInSkipped => 'Pas avant 2 semaines';
 
   @override
@@ -5241,7 +5221,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String habittSyncFreeUntil(String date) {
-    return 'Gratuit jusqu’au $date';
+    return 'Gratuit jusqu\'au $date';
   }
 
   @override
@@ -5399,34 +5379,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get focusDayMissed => 'Manqué';
 
   @override
-  String get focusDaysDone => 'Jours faits';
-
-  @override
-  String focusCountOf(int done, int total) {
-    return '$done sur $total';
-  }
-
-  @override
-  String focusBeforeDays(num count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Avant : $countString jours par semaine',
-      one: 'Avant : 1 jour par semaine',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String focusBeforePercent(int percent) {
-    return 'Avant : $percent%';
-  }
-
-  @override
   String get focusEverythingElse => 'Tout le reste';
 
   @override
@@ -5489,26 +5441,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes semaines seront à nouveau comparées quand tu auras noté quelque chose environ 10 jours.';
 
   @override
-  String goalTooMuch(String goal) {
-    return '$goal, c\'est trop en ce moment ?';
-  }
-
-  @override
-  String goalStopNear(String value) {
-    return 'Tu t\'arrêtes souvent vers $value.';
-  }
-
-  @override
-  String goalTooLittle(String goal) {
-    return 'Envie de plus que $goal ?';
-  }
-
-  @override
-  String goalGetTo(String value) {
-    return 'Tu vas souvent jusqu\'à $value.';
-  }
-
-  @override
   String weekdayTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Tes lundis',
@@ -5517,6 +5449,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'thu': 'Tes jeudis',
       'fri': 'Tes vendredis',
       'sat': 'Tes samedis',
+      'weekend': 'Tes week-ends',
       'other': 'Tes dimanches',
     });
     return '$_temp0';
@@ -5531,6 +5464,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'thu': 'jeudis',
       'fri': 'vendredis',
       'sat': 'samedis',
+      'weekend': 'jours de week-end',
       'other': 'dimanches',
     });
     return 'Tu la fais $percent des $_temp0 et $others des autres jours.';
@@ -5550,6 +5484,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'thu': 'Sans les jeudis',
       'fri': 'Sans les vendredis',
       'sat': 'Sans les samedis',
+      'weekend': 'Sans les week-ends',
       'other': 'Sans les dimanches',
     });
     return '$_temp0';
@@ -5564,6 +5499,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'thu': 'Retirer les jeudis ?',
       'fri': 'Retirer les vendredis ?',
       'sat': 'Retirer les samedis ?',
+      'weekend': 'Retirer les week-ends ?',
       'other': 'Retirer les dimanches ?',
     });
     return '$_temp0';
@@ -5589,6 +5525,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'thu': 'Les jeudis sont maintenant libres',
       'fri': 'Les vendredis sont maintenant libres',
       'sat': 'Les samedis sont maintenant libres',
+      'weekend': 'Les week-ends sont maintenant libres',
       'other': 'Les dimanches sont maintenant libres',
     });
     return '$_temp0';
@@ -5606,14 +5543,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String driverElseWith(String habit) {
-    return 'Tout le reste, avec $habit';
-  }
-
-  @override
-  String get driverElseWithout => 'Tout le reste, sans';
-
-  @override
   String get driverTwice =>
       'Les jours avec, tu termines environ deux fois plus de tout le reste.';
 
@@ -5624,14 +5553,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get driverWithout => 'Sans';
-
-  @override
-  String get driverHabits => 'Habitude par habitude';
-
-  @override
-  String driverHabitsCaption(String habit) {
-    return 'Avec $habit, et sans';
-  }
 
   @override
   String get driverFocus => 'En faire ma priorité';
@@ -5780,4 +5701,74 @@ class AppLocalizationsFr extends AppLocalizations {
   String focusBeforeValue(String value) {
     return 'Avant : $value';
   }
+
+  @override
+  String get driverBetterWith => 'Ça va mieux avec';
+
+  @override
+  String driverBetterCaption(String habit) {
+    return 'Habitudes faites nettement plus souvent les jours avec $habit';
+  }
+
+  @override
+  String get driverEitherWay => 'Faite dans tous les cas';
+
+  @override
+  String driverMoreWith(String habit) {
+    return 'Plus avec $habit';
+  }
+
+  @override
+  String driverOfTen(int done) {
+    return '$done jours sur 10';
+  }
+
+  @override
+  String driverOfTenWithout(int done) {
+    return '$done sans';
+  }
+
+  @override
+  String driverCardHabits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habitudes sont faites plus souvent ces jours-là',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusOther => 'Autres idées';
+
+  @override
+  String get focusOtherCaption =>
+      'Choisis celle à laquelle consacrer deux semaines.';
+
+  @override
+  String focusReasonLow(int done, int total) {
+    return 'Faite $done des $total derniers jours.';
+  }
+
+  @override
+  String get goalsTitle => 'Objectifs à ajuster';
+
+  @override
+  String focusUntil(String habit, String date) {
+    return '$habit est ta priorité jusqu\'au $date.';
+  }
+
+  @override
+  String focusIsThis(int day, int total) {
+    return 'C\'est ta priorité, jour $day sur $total.';
+  }
+
+  @override
+  String get focusDriverShort => 'Elle va avec tes meilleurs jours.';
+
+  @override
+  String get focusSoFar => 'Jusqu\'ici';
+
+  @override
+  String get focusBefore => 'Avant';
 }

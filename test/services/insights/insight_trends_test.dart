@@ -125,6 +125,30 @@ void main() {
     expect(on(7).slipping.single.rate, lessThan(on(6).slipping.single.rate));
   });
 
+  group('only for a focus', () {
+    test('a fall below 30 points, and a rate that was always low', () {
+      final r = _analyze({
+        insightHabit(1, 'Meditate'): _rates(8, 6),
+        insightHabit(2, 'Read'): _rates(4, 4),
+        insightHabit(3, 'Walk'): _rates(2, 2),
+        insightHabit(4, 'Stretch'): _rates(7, 7),
+        _steady: (_) => true,
+      });
+      expect(r.slipping, isEmpty);
+      expect(r.easing.map((t) => t.habitId), [1]);
+      expect(r.low.map((t) => t.habitId), [3, 2]);
+    });
+
+    test('not one that was given up', () {
+      final r = _analyze({
+        insightHabit(1, 'Meditate'): (d) => d.isAtSameMomentAs(_middle),
+        insightHabit(2, 'Read'): (_) => false,
+        _steady: (_) => true,
+      });
+      expect(r.low, isEmpty);
+    });
+  });
+
   group('going well', () {
     test('the largest rise first, then the highest rate, at most 3', () {
       final r = _analyze({
@@ -153,13 +177,14 @@ void main() {
       Habit habit,
       bool Function(DateTime) done, {
       int days = 120,
-    }) => TrendAnalyzer.weekday(
-      insightHistory(addCalendarDays(end, -days), end, {
-        habit: done,
-        _steady: (_) => true,
-      }),
-      end,
-    );
+    }) =>
+        TrendAnalyzer.weekdays(
+          insightHistory(addCalendarDays(end, -days), end, {
+            habit: done,
+            _steady: (_) => true,
+          }),
+          end,
+        )[habit.id];
     bool weakSaturday(DateTime d) =>
         d.weekday == 6
             ? calendarDaysBetween(DateTime(2020), d) ~/ 7 % 4 == 0
@@ -167,7 +192,7 @@ void main() {
 
     test('a weak Saturday, with every day and what is left', () {
       final p = weekday(insightHabit(1, 'Read'), weakSaturday)!;
-      expect((p.habitId, p.weekday), (1, 6));
+      expect(p.weekdays, [6]);
       expect(p.rate, closeTo(.25, .1));
       expect(p.otherRate, closeTo(.9, .05));
       expect(p.rates[5], p.rate);
@@ -183,6 +208,55 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    // done on a day in [weak] every fourth week, on most others
+    bool Function(DateTime) weakOn(Set<int> weak) =>
+        (d) =>
+            weak.contains(d.weekday)
+                ? calendarDaysBetween(DateTime(2020), d) ~/ 7 % 4 == 0
+                : everyTen(9)(d);
+
+    test('both days of a weekend are one pattern', () {
+      final p = weekday(insightHabit(1, 'Read'), weakOn({6, 7}))!;
+      expect(p.weekdays, [6, 7]);
+      expect(p.isWeekend, isTrue);
+      expect(p.rate, closeTo(.25, .1));
+      // Monday to Friday only
+      expect(p.otherRate, closeTo(.9, .05));
+      expect(p.daysLeft, [1, 2, 3, 4, 5]);
+    });
+
+    test('of two other weak days the weaker one', () {
+      final p =
+          weekday(
+            insightHabit(1, 'Read'),
+            (d) => d.weekday != 2 && weakOn({4})(d),
+          )!;
+      expect(p.weekdays, [2]);
+    });
+
+    test('nothing when every day or most days are weak', () {
+      for (final weak in [
+        {1, 2, 3, 4, 5, 6, 7},
+        {1, 2, 3, 4, 5},
+      ]) {
+        expect(weekday(insightHabit(1, 'Read'), weakOn(weak)), isNull);
+      }
+    });
+
+    test('each habit has its own, and the clearest is the strongest', () {
+      final all = TrendAnalyzer.weekdays(
+        insightHistory(addCalendarDays(end, -120), end, {
+          insightHabit(1, 'Read'): weakSaturday,
+          insightHabit(2, 'Run'): (d) => d.weekday != 2,
+          _steady: (_) => true,
+        }),
+        end,
+      );
+      expect(all.keys, unorderedEquals([1, 2]));
+      expect(TrendAnalyzer.strongest(all.values)!.habitId, 2);
+      expect(TrendAnalyzer.strongest(const []), isNull);
     });
 
     test('gone once the day was taken off', () {
@@ -210,7 +284,8 @@ void main() {
         ],
       );
       final p = weekday(custom, weakSaturday)!;
-      expect((p.weekday, p.daysLeft), (6, null));
+      expect(p.weekdays, [6]);
+      expect(p.daysLeft, isNull);
     });
   });
 
@@ -264,8 +339,8 @@ void main() {
         );
         return {
           for (final e in ends)
-            if (TrendAnalyzer.weekday(h, e) case final p?)
-              (p.habitId, p.weekday),
+            for (final p in TrendAnalyzer.weekdays(h, e).values)
+              (p.habitId, p.weekdays.first),
         };
       }
 

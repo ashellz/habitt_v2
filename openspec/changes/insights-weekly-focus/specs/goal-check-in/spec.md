@@ -9,7 +9,7 @@ The app SHALL collect every habit's suggestion into one sheet. The sheet SHALL s
 - the reason;
 - the last 14 days with how much was logged on each, against the current and the suggested goal;
 - the current and suggested value;
-- Not now and Lower or Raise actions, and Undo after either.
+- Keep, labelled with the current goal, and Lower or Raise actions, and Undo after either.
 
 The sheet SHALL offer Apply all, and a close action that records nothing.
 
@@ -35,8 +35,15 @@ The sheet SHALL offer Apply all, and a close action that records nothing.
 
 ## ADDED Requirements
 
+### Requirement: Lighter day in the habit's details
+From 20:25 on, the details of a habit that qualifies for a lighter day SHALL offer it, also after its sheet was closed, and open the same sheet.
+
+#### Scenario: Sheet closed
+- **WHEN** the user closed Reading's evening sheet and opens Reading's details at 21:00
+- **THEN** the details offer to lower today's goal
+
 ### Requirement: Suggestions also show in Insights
-Insights SHALL show an open goal suggestion next to its habit, using the same rules, values and cooldowns as the weekly sheet. Apply or Not now in one place SHALL count in the other. Showing it in Insights SHALL NOT restart the weekly sheet's 7-day clock.
+Insights SHALL show every goal suggestion in one section, on the same card and with the same rules, values and cooldowns as the weekly sheet. Apply or Keep in one place SHALL count in the other. Showing it in Insights SHALL NOT restart the weekly sheet's 7-day clock.
 
 #### Scenario: Answered in Insights
 - **WHEN** the user applies Reading's suggestion in Insights and the weekly sheet is due
@@ -44,7 +51,7 @@ Insights SHALL show an open goal suggestion next to its habit, using the same ru
 
 #### Scenario: Slipping habit with a suggestion
 - **WHEN** Meditation is slipping and has a suggestion to lower its goal
-- **THEN** Insights shows that suggestion instead of inventing another one
+- **THEN** Insights shows that suggestion under "Goals to adjust" instead of inventing another one
 
 #### Scenario: Without Plus
 - **WHEN** the user doesn't have Plus

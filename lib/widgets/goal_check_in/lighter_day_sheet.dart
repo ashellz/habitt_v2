@@ -7,6 +7,7 @@ import 'package:habitt/util/goal_value_format.dart';
 import 'package:habitt/widgets/default/accent_svg.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/goal_check_in/lighter_day_goal_selector.dart';
+import 'package:habitt/widgets/goal_check_in/lighter_day_text.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:provider/provider.dart';
 
@@ -52,41 +53,16 @@ class _LighterDaySheetState extends State<LighterDaySheet> {
     final singulars = context.read<StateProvider>().customSingulars;
     String fmt(int v) =>
         formatGoalValue(habit, v, loc, customSingulars: singulars);
-    final name = habit.resolvedName(
-      Localizations.localeOf(context).languageCode,
-    );
     final isSave = offer.kind == LighterDayKind.saveStreak;
     final selected = _selected;
 
-    final String title;
-    final String desc;
-    if (offer.streakAtRisk != null) {
-      title =
-          isSave
-              ? loc.saveStreakTitle(offer.streakAtRisk!)
-              : loc.lighterDayStreakTitle(offer.streakAtRisk!);
-      desc =
-          isSave
-              ? loc.saveStreakDesc
-              : loc.lighterDayStreakDesc(fmt(offer.values.first));
-    } else if (offer.progress > 0) {
-      title = loc.lighterDayTitle(fmt(offer.usualGoal));
-      desc = loc.lighterDayDescPartial(fmt(offer.progress), fmt(offer.usualGoal));
-    } else {
-      title = loc.lighterDayTitleZero;
-      desc =
-          offer.missedYesterday
-              ? loc.lighterDayDescZeroMissed(name)
-              : loc.lighterDayDescZero;
-    }
+    final (:title, :desc) = lighterDayText(context, offer);
 
     final countsNow = selected != null && selected <= offer.progress;
     final primaryLabel =
         isSave
             ? loc.saveStreakLog
-            : (countsNow
-                ? loc.lighterDayCountIt
-                : loc.apply);
+            : (countsNow ? loc.lighterDayCountIt : loc.apply);
 
     return NewDefaultDialog(
       titleIcon: TextIcon(habit.iconPath, size: 26),

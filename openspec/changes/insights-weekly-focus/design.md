@@ -28,7 +28,8 @@ For each fixed-day habit: the average share of the *other* planned habits comple
 | Days with / without it | ≥ 15 each |
 | Difference | ≥ 20 points, same direction in both halves |
 | Chance | difference ≥ 3 standard errors |
-| Stands out | ≥ 15 points above what the other habits' average link would give a habit done as often as this one |
+| Stands out | ≥ 12 points above what the other habits' average link would give a habit done as often as this one |
+| Carries | ≥ 3 habits, and at least half of those that can be compared (added 29 December 2026, see below) |
 
 *Why not count connections:* a pair has to stand out by 20 points from the two habits' other links. A habit that lifts everything raises exactly that average and hides itself. Example: a habit done on half of the days, with six others at 90 % with it and 30 % without it. The gap is 60 points, the average of the other links about 49, so every pair is hidden.
 
@@ -47,6 +48,31 @@ First simulation, plain differences, which set the 15 points (400 users with 8 h
 | **15 points** | **0 %** | **3 %** | **100 %, typically at the check on day 60** |
 
 The simulated driver lifts all other habits equally. Real ones will be less even, so fewer than 100 % will be found.
+
+*Changed on 29 December 2026, carried habits:* in real data the rule named a habit with 45 days, done only on days of another habit that went with far more habits over 139 days. Taking the largest difference rewards such a habit. It now has to carry habits of its own (at least 20 points, 28 shared days, 8 on each side, both halves, Fisher p ≤ 0.01), and among several the one that carries the most is named. The breadth allowed 14 instead of 15 points. 1,000 users per case, 18 monthly checks, ever named:
+
+| Case | Before (15 points, largest difference) | Now |
+|---|---|---|
+| Unrelated habits: a false one | 0 % | 0 % |
+| Good and bad days, 8 habits: a false one | 2.4 % | 1.4 % |
+| Good and bad days, 14 habits: a false one | 2.2 % | 1.1 % |
+| Good and bad days, some habits newer and rarer: a false one | 8.6 % | 6.2 % |
+| A driver that lifts all: found / a wrong one | 100 / 0.3 % | 100 / 0.1 % |
+| A driver that lifts half: found / a wrong one | 83 / 1.7 % | 89 / 0.6 % |
+| A driver, and a rarer habit done on its days: found / a wrong one | 100 / 40 % | 100 / 3 % |
+| The same, lifting half | 96 / 73 % | 99 / 19 % |
+
+*Changed again the same day, 12 instead of 14 points:* a driver gives people something to focus on, so a few more should be found. The other rules stay. 1,000 users per case, 18 monthly checks, ever named:
+
+| Case | 14 points | **12 points** | 10 points |
+|---|---|---|---|
+| Unrelated habits: a false one | 0 % | **0 %** | 0 % |
+| Good and bad days, 8 habits: a false one | 1.4 % | **3.6 %** | 16.5 % |
+| Good and bad days, 14 habits: a false one | 1.1 % | **4.1 %** | 18.2 % |
+| Good and bad days, some habits newer and rarer: a false one | 6.2 % | **14.9 %** | 33.2 % |
+| A driver that lifts half: found / a wrong one | 89 / 0.6 % | **93 / 2.7 %** | 93 / 6.9 % |
+
+Lower isn't worth it: 10 points finds no more drivers, only more false ones. Carrying a third instead of half of the habits was tried too (400 users) and nearly doubles the false ones.
 
 ### D2. The driver never claims a cause
 Even a clear driver may only mark good days. The text says "goes with", and the focus is offered as something to try. The order in which habits were marked would not settle it: people log several at once, often later. It isn't used anywhere.
@@ -77,7 +103,7 @@ A focus is suggested only where there is no direct fix. Candidates, first match 
 
 | Reason | Condition |
 |---|---|
-| Driver | done on < 85 % of its days in the last 28 |
+| Driver | done on < 85 % of its days in the last 28, without an open goal suggestion |
 | Slipping | D4, without an open goal suggestion and without a weekday to take off |
 
 Everything else has its own button where it is shown:
@@ -88,7 +114,11 @@ Everything else has its own button where it is shown:
 | Weekday (D3) | Saturdays off |
 | Comes back late (`missed-habit-nudge`) | the switch "Remind me after a miss" |
 
-There is no list of other candidates. The suggestion only shows on the Insights page, never on the result page.
+*Changed on 29 December 2026, more ideas:* a focus helps people keep going, so there should nearly always be one to pick. After the driver and what slips come milder falls (20 to 30 points) and habits done on 10 to 60 % of their days. "Other ideas" next to the suggestion lists up to 5 of them, with the numbers as the reason. A fall of 20 points comes up by chance in a third of all weeks (D4), so it is never called slipping, never shown on Home and only offered where the user looks for something to work on. Below 10 % a habit was given up rather than neglected.
+
+*Together with the goal check-in:* "Other ideas" only offers a focus, also for a habit with an open goal suggestion; the week's own suggestion still leaves such a habit out. Goals have their place on the Insights page, all under "Goals to adjust" on the weekly sheet's own card, also after "Not now", so a skipped check-in is never lost. After a goal change the habit isn't offered as a focus for 14 days. While a habit is the focus its goal rests: a new goal halfway would make the two weeks impossible to compare. The evening offer for a lighter day stays.
+
+The suggestion only shows on the Insights page, never on the result page.
 
 - 14 days from the day it is picked. Baseline: the 28 days before. Under 10 logged days in the baseline: the result shows the two weeks without a comparison.
 - "Moved up" or "fell" from half a day a week, or 5 points for the others; below that it is about the same.

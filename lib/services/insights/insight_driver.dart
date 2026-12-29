@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:habitt/services/insights/insight_connections.dart'
-    show PairCounts;
+    show ConnectionAnalyzer, PairCounts;
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/util/date_key.dart';
 
@@ -12,7 +12,7 @@ class Driver {
     required this.habitId,
     required this.withRate,
     required this.withoutRate,
-    required this.pairs,
+    required this.carried,
   });
 
   final int habitId;
@@ -22,8 +22,9 @@ class Driver {
   final double withRate;
   final double withoutRate;
 
-  /// Each other habit on days with and without it, in the app's order.
-  final Map<int, PairCounts> pairs;
+  /// The habits that are clearly done more often on days with it, largest
+  /// difference first. All others are left out.
+  final Map<int, PairCounts> carried;
 
   double get gap => withRate - withoutRate;
 }
@@ -56,7 +57,14 @@ class DriverAnalyzer {
   static const int minSideDays = 15;
   static const double minGap = 0.20;
   static const double minErrors = 3;
-  static const double minStandOut = 0.15;
+  static const double minStandOut = 0.12;
+
+  /// Fewer than this many habits, or less than half of those that can be
+  /// compared, aren't "your days".
+  static const int minCarried = 3;
+
+  /// How likely one carried habit may be to be there by chance.
+  static const double carriedChance = 0.01;
   // days needed on each side before a gap counts towards the average
   static const int _minSideForAverage = 4;
   static const double _eps = 1e-9;
@@ -78,6 +86,7 @@ class DriverAnalyzer {
     }
 
     int? best;
+    var bestCarried = const <int, PairCounts>{};
     for (final entry in sides.entries) {
       final s = entry.value;
       if (s.withIt.length < minSideDays || s.without.length < minSideDays) {
@@ -92,7 +101,18 @@ class DriverAnalyzer {
       // what the average habit's link would look like for one done this often
       final average = others.isEmpty ? 0.0 : _mean(others) / s.spread;
       if (s.gap - average < minStandOut - _eps) continue;
-      if (best == null || s.gap > sides[best]!.gap) best = entry.key;
+      final (:carried, :comparable) = _carried(history, days, entry.key);
+      if (carried.length < minCarried || carried.length * 2 < comparable) {
+        continue;
+      }
+      // more habits first: a habit mostly done on another one's days borrows
+      // that one's difference, but not all of its habits
+      if (best == null ||
+          carried.length > bestCarried.length ||
+          (carried.length == bestCarried.length && s.gap > sides[best]!.gap)) {
+        best = entry.key;
+        bestCarried = carried;
+      }
     }
 
     return DriverReport(
@@ -106,7 +126,7 @@ class DriverAnalyzer {
                 habitId: best,
                 withRate: _mean(sides[best]!.withIt),
                 withoutRate: _mean(sides[best]!.without),
-                pairs: _pairs(history, days, best),
+                carried: bestCarried,
               ),
     );
   }
@@ -124,34 +144,57 @@ class DriverAnalyzer {
         .fold(0, math.max);
   }
 
-  static Map<int, PairCounts> _pairs(
+  /// The habits done clearly more often on days with [driver], and how many
+  /// had enough days to tell. Unlike a connection they don't have to stand out
+  /// from the driver's other links: all of them being strong is the point.
+  static ({Map<int, PairCounts> carried, int comparable}) _carried(
     InsightHistory history,
     List<InsightDay> days,
     int driver,
   ) {
-    final pairs = <int, PairCounts>{};
+    final found = <MapEntry<int, PairCounts>>[];
+    var comparable = 0;
     for (final id in history.habits.keys) {
       if (id == driver) continue;
-      var both = 0, withIt = 0, only = 0, without = 0;
-      for (final d in days) {
-        final a = d.records[driver], b = d.records[id];
-        if (a == null || b == null || !a.plannedFixed || !b.plannedFixed) {
-          continue;
-        }
-        if (a.completed) {
-          withIt++;
-          if (b.completed) both++;
-        } else {
-          without++;
-          if (b.completed) only++;
-        }
+      final shared = [
+        for (final d in days)
+          if ((d.records[driver], d.records[id]) case (
+            final a?,
+            final b?,
+          ) when a.plannedFixed && b.plannedFixed)
+            (withIt: a.completed, done: b.completed),
+      ];
+      final c = _countPair(shared);
+      if (c.total < ConnectionAnalyzer.minSharedDays ||
+          c.withTotal < ConnectionAnalyzer.minSideDays ||
+          c.withoutTotal < ConnectionAnalyzer.minSideDays) {
+        continue;
       }
-      final counts = PairCounts(both, withIt, only, without);
-      if (withIt >= _minSideForAverage && without >= _minSideForAverage) {
-        pairs[id] = counts;
-      }
+      comparable++;
+      if (c.gap! < minGap - _eps) continue;
+      final middle = shared.length ~/ 2;
+      final inBothHalves = [
+        shared.sublist(0, middle),
+        shared.sublist(middle),
+      ].every((half) => (_countPair(half).gap ?? 0) > 0);
+      if (!inBothHalves) continue;
+      if (ConnectionAnalyzer.fisherExact(c) > carriedChance) continue;
+      found.add(MapEntry(id, c));
     }
-    return pairs;
+    found.sort((a, b) {
+      final byGap = b.value.gap!.compareTo(a.value.gap!);
+      return byGap != 0 ? byGap : b.value.total.compareTo(a.value.total);
+    });
+    return (carried: Map.fromEntries(found), comparable: comparable);
+  }
+
+  static PairCounts _countPair(List<({bool withIt, bool done})> days) {
+    var both = 0, withIt = 0, only = 0;
+    for (final d in days) {
+      if (d.withIt) withIt++;
+      if (d.done) d.withIt ? both++ : only++;
+    }
+    return PairCounts(both, withIt, only, days.length - withIt);
   }
 }
 

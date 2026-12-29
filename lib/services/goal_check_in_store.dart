@@ -1,3 +1,4 @@
+import 'package:habitt/models/user_decisions.dart';
 import 'package:habitt/services/decision_store.dart';
 import 'package:habitt/services/goal_check_in_analyzer.dart';
 import 'package:habitt/util/date_key.dart';
@@ -40,8 +41,10 @@ class GoalCheckInStore {
     ),
   );
 
-  /// Directions in cooldown for [habitId].
+  /// Directions in cooldown for [habitId]. Both while it is the focus: a new
+  /// goal halfway would make its two weeks impossible to compare.
   Set<GoalDirection> blocked(int habitId) {
+    if (_isFocus(habitId)) return GoalDirection.values.toSet();
     final goals = _decisions.value.goals;
     return {
       for (final d in GoalDirection.values)
@@ -51,6 +54,14 @@ class GoalCheckInStore {
         ) when at.add(cooldown).isAfter(_clock()))
           d,
     };
+  }
+
+  bool _isFocus(int habitId) {
+    final focus = _decisions.value.running;
+    if (focus == null || focus.habitId != habitId) return false;
+    final day = calendarDaysBetween(focus.start, _clock());
+    // one that is over has no result yet until Insights works it out
+    return day >= 0 && day < UserDecisions.focusDays;
   }
 
   void startCooldown(int habitId, Iterable<GoalDirection> directions) =>

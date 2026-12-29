@@ -7,7 +7,7 @@ Turns what Insights finds into one thing to work on at a time, and shows afterwa
 ## ADDED Requirements
 
 ### Requirement: One suggestion a week
-While no focus is running, Insights SHALL suggest at most one focus, chosen each Monday from the driver and a slipping habit, in that order. A slipping habit with an open goal suggestion, or with a weekday to take off, SHALL NOT be suggested as a focus, because it has a direct fix. The suggestion SHALL give its reason in numbers.
+While no focus is running, Insights SHALL suggest at most one focus, chosen each Monday from the driver, a slipping habit, a habit with a milder fall and a habit done on 10 to 60 % of its days, in that order. A slipping habit with an open goal suggestion, or with a weekday to take off, SHALL NOT be suggested as a focus, because it has a direct fix. The suggestion SHALL give its reason in numbers; the driver's SHALL be on its own page instead.
 
 #### Scenario: Driver with room to grow
 - **WHEN** Push-ups is the driver and is completed on 60 % of its days
@@ -25,8 +25,37 @@ While no focus is running, Insights SHALL suggest at most one focus, chosen each
 - **WHEN** there is no candidate and no other finding
 - **THEN** the page says that nothing needs work this week and suggests nothing
 
+### Requirement: Other ideas
+Next to the suggestion Insights SHALL offer a list of up to 5 habits worth a focus, each with its reason in numbers and a button that starts it. The list SHALL NOT offer goal changes. Milder falls and habits seldom done SHALL NOT be suggested on Home.
+
+#### Scenario: Picking another one
+- **WHEN** Push-ups is suggested and the user picks Read under "Other ideas"
+- **THEN** Read is the focus
+
+#### Scenario: Given up
+- **WHEN** a habit was done on 1 of the last 28 days
+- **THEN** it is not among the ideas
+
+### Requirement: Goal suggestions stay available
+Insights SHALL show every goal suggestion the weekly check-in would make, also one the user skipped there or kept as it is, until the goal is changed or the suggestion no longer applies. The check-in itself SHALL NOT ask again for 14 days after "Keep".
+
+#### Scenario: Skipped in the check-in
+- **WHEN** the user kept Meditation's goal in the check-in
+- **THEN** Insights still offers to lower it
+
+### Requirement: The goal rests during a focus
+While a habit is the focus, neither the weekly check-in nor Insights SHALL suggest another goal for it.
+
+#### Scenario: Check-in in the second week
+- **WHEN** Meditation is the focus and the weekly check-in is due
+- **THEN** the check-in leaves out Meditation
+
 ### Requirement: Starting, changing and stopping
 A focus SHALL start when the user picks it and run for 14 days. Only one SHALL run at a time. The user SHALL be able to stop it at any time. While it runs, Insights SHALL show the days so far as done, partly done or missed. A partly done day SHALL NOT count as done.
+
+#### Scenario: Numbers so far
+- **WHEN** the user taps the running focus
+- **THEN** a page shows the habit and everything else in percent of the planned days, each next to the 4 weeks before, which the card itself leaves out
 
 #### Scenario: Running
 - **WHEN** 5 days of the focus have passed

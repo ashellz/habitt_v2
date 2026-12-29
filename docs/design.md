@@ -115,7 +115,8 @@ Reuse these before drawing something new.
 | Days of a month | Consistency calendar: 38 circles, `main` in five strengths |
 | Card that asks or offers | `SupportBanner`: 42 icon circle, title 16, text 14, one button, dismiss |
 | Habit | `NewHabitWidget`: 42 emoji circle, name 16, meta 13 |
-| A suggestion's answers | `AnswerButtons`: 44, "Not now" and one short verb, side by side; Undo small on the right afterwards |
+| A suggestion's answers | `AnswerButtons`: 44, "Not now" (or "Keep 20m", which says what stays) and one short verb, side by side; Undo small on the right afterwards |
+| An evening offer in the details | `LighterDayCard`: 42 icon circle on the left that says why: ice on light blue, falling arrow or moon |
 | Two rates to compare | `RatePair`: a bar in `main`, the one below faded |
 | Days of a focus | `FocusDays`: rounded cells, `main` done, orange partly, grey missed, outlined ahead, always with a legend |
 | Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new |

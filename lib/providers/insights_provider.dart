@@ -209,7 +209,7 @@ class InsightsProvider extends ChangeNotifier {
     _driver = null;
     _driverDays = null;
     _trends = null;
-    _weekday = null;
+    _weekdays = null;
     _goalItems = null;
     _focusNumbers = null;
   }
@@ -242,7 +242,7 @@ class InsightsProvider extends ChangeNotifier {
   DriverReport? _driver;
   int? _driverDays;
   TrendReport? _trends;
-  ({WeekdayPattern? value})? _weekday;
+  Map<int, WeekdayPattern>? _weekdays;
   Map<int, GoalCheckInItem>? _goalItems;
   FocusNumbers? _focusNumbers;
 
@@ -348,11 +348,16 @@ class InsightsProvider extends ChangeNotifier {
     return _driverDays ??= DriverAnalyzer.daysSoFar(h, h.today);
   }
 
-  /// Connections for their own section: the driver's are on its page.
+  /// Connections for their own section: those the driver's page already shows
+  /// are left out.
   List<HabitConnection> get shownConnections {
-    final id = driver.driver?.habitId;
+    final d = driver.driver;
+    bool onDriverPage(HabitConnection c) =>
+        d != null &&
+        c.involves(d.habitId) &&
+        d.carried.containsKey(c.habitId == d.habitId ? c.withId : c.habitId);
     return connections.connections
-        .where((c) => c.habitId != id && c.withId != id)
+        .where((c) => !onDriverPage(c))
         .take(maxShownConnections)
         .toList();
   }
@@ -373,12 +378,20 @@ class InsightsProvider extends ChangeNotifier {
   /// The day just taken off, while it can be undone.
   DayOff? get dayOff => _dayOff;
 
-  WeekdayPattern? get weekdayPattern {
+  Map<int, WeekdayPattern> get _weekdayPatterns {
     final h = history;
-    if (_dayOff case final off?) return off.pattern;
-    return (_weekday ??= (value: TrendAnalyzer.weekday(h, monthStart(h.today))))
-        .value;
+    return _weekdays ??= TrendAnalyzer.weekdays(h, monthStart(h.today));
   }
+
+  /// The clearest of all habits, for Insights.
+  WeekdayPattern? get weekdayPattern =>
+      _dayOff?.pattern ?? TrendAnalyzer.strongest(_weekdayPatterns.values);
+
+  /// The one of [habitId], for its details.
+  WeekdayPattern? weekdayFor(int habitId) => switch (_dayOff?.pattern) {
+    final off? when off.habitId == habitId => off,
+    _ => _weekdayPatterns[habitId],
+  };
 
   /// From now on. Past days keep the schedule they were planned with.
   void takeDayOff(WeekdayPattern pattern) {
@@ -407,13 +420,21 @@ class InsightsProvider extends ChangeNotifier {
       );
     }
     // back at once, not only after [settleTime]
-    history;
-    _weekday = (value: off.pattern);
+    _weekdays = {..._weekdayPatterns, off.pattern.habitId: off.pattern};
     notifyListeners();
   }
 
-  /// Leaving Insights.
-  void forgetDayOff() => _dayOff = null;
+  /// Leaving Insights: nothing can be undone there any more.
+  void forgetAnswers({DayOff? keep}) {
+    forgetDayOff(keep: keep);
+    _answeredGoals.clear();
+  }
+
+  /// Leaving a page that offers it. [keep] was taken off on the page below,
+  /// which still has its undo.
+  void forgetDayOff({DayOff? keep}) {
+    if (!identical(_dayOff, keep)) _dayOff = null;
+  }
 
   Habit? _live(int id) {
     for (final h in _habitProvider?.habits ?? const <Habit>[]) {
@@ -429,6 +450,13 @@ class InsightsProvider extends ChangeNotifier {
 
   /// The open goal suggestion of [habitId], the one the weekly check-in has.
   GoalCheckInItem? goalFor(int habitId) {
+    final offer = goalOffer(habitId);
+    return offer == null || offer.skipped ? null : offer.item;
+  }
+
+  /// Like [goalFor], and also one the user said "Not now" to: the check-in
+  /// leaves it alone for two weeks, but here it can still be taken.
+  ({GoalCheckInItem item, bool skipped})? goalOffer(int habitId) {
     final today = history.today;
     final items =
         _goalItems ??= {
@@ -443,12 +471,27 @@ class InsightsProvider extends ChangeNotifier {
             i.habit.id: i,
         };
     final item = items[habitId];
-    if (item == null) return null;
-    final blocked = store.goals.blocked(habitId);
-    return blocked.contains(item.suggestion.direction) ? null : item;
+    if (item == null || _goalRests(habitId)) return null;
+    return (
+      item: item,
+      skipped: store.goals.blocked(habitId).contains(item.suggestion.direction),
+    );
   }
 
-  void _answered() {
+  /// Both directions only rest after a goal was changed, or during a focus.
+  bool _goalRests(int habitId) =>
+      store.goals.blocked(habitId).length == GoalDirection.values.length;
+
+  /// Habits with a goal suggestion. Those just answered stay for the undo.
+  List<int> get goalHabits => [
+    for (final id in history.habits.keys)
+      if (_answeredGoals.contains(id) || goalOffer(id) != null) id,
+  ];
+
+  final Set<int> _answeredGoals = {};
+
+  void _answered(int habitId) {
+    _answeredGoals.add(habitId);
     // a goal changed, and the habits' own change only counts after [settleTime]
     _goalItems = null;
     notifyListeners();
@@ -515,27 +558,52 @@ class InsightsProvider extends ChangeNotifier {
   }
 
   /// This week's idea, only while there is no focus and no unopened result.
-  FocusSuggestion? get focusSuggestion {
-    if (!_focusShown || focus != null || newResult != null) return null;
-    return FocusAnalyzer.suggest(
+  FocusSuggestion? get focusSuggestion =>
+      _ideas(skip: _hasDirectFix).firstOrNull;
+
+  /// Everything worth a focus now, also with another suggestion of its own. A
+  /// goal that was just changed needs its two weeks first.
+  List<FocusSuggestion> get focusIdeas =>
+      _ideas(skip: (id, _) => _goalRests(id));
+
+  /// Nothing to work on, also not among what was turned down.
+  bool get nothingToFocusOn =>
+      _ideas(skip: (_, _) => false, hidden: (_, _) => false).isEmpty;
+
+  List<FocusSuggestion> _ideas({
+    required bool Function(int habitId, FocusReason reason) skip,
+    bool Function(int habitId, FocusReason reason)? hidden,
+  }) {
+    if (!_focusShown || focus != null || newResult != null) return const [];
+    return FocusAnalyzer.ideas(
       history: history,
       week: week,
       driverId: driver.driver?.habitId,
-      slipping: trends.slipping,
-      directFix: _hasDirectFix,
-      hidden: store.focusHidden,
+      trends: trends,
+      skip: skip,
+      hidden: hidden ?? store.focusHidden,
     );
   }
 
-  bool _hasDirectFix(int habitId) {
+  bool _hasDirectFix(int habitId, FocusReason reason) {
     if (goalFor(habitId) != null) return true;
-    // both directions rest only after a goal was changed
-    if (store.goals.blocked(habitId).length == GoalDirection.values.length) {
-      return true;
-    }
+    if (_goalRests(habitId)) return true;
+    if (reason == FocusReason.driver) return false;
     final day = weekdayPattern;
     return day != null && day.habitId == habitId && day.daysLeft != null;
   }
+
+  /// Which day of the running focus today is, from 1.
+  int? get focusDay {
+    final days = focusNumbers?.days;
+    if (days == null) return null;
+    final passed = days.where((d) => d != FocusDay.ahead).length;
+    return (passed + 1).clamp(1, FocusAnalyzer.focusDays);
+  }
+
+  /// Whether this week's idea is the driver, which then has no section of its
+  /// own.
+  bool get suggestsDriver => focusSuggestion?.reason == FocusReason.driver;
 
   /// Whether the driver can be picked on its own page.
   bool get canFocusDriver =>
@@ -755,7 +823,7 @@ class InsightsProvider extends ChangeNotifier {
       final news = FocusResultNews(result);
       if (store.cardAllowed(news.id)) return news;
     }
-    if (focusSuggestion case final idea?) {
+    if (focusSuggestion case final idea? when _clearlyNow(idea)) {
       final news = FocusNews(idea, week);
       if (store.focusOffersAllowed(week) && store.cardAllowed(news.id)) {
         return news;
@@ -767,6 +835,12 @@ class InsightsProvider extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Milder falls and habits seldom done are there nearly every week, so they
+  /// wait inside Insights.
+  bool _clearlyNow(FocusSuggestion idea) =>
+      idea.reason == FocusReason.driver ||
+      trends.slipping.any((t) => t.habitId == idea.habitId);
 
   void noteCardShown(InsightNews news) {
     store.noteCardShown(news.id);
@@ -815,18 +889,18 @@ class _RefreshingActions implements GoalCheckInActions {
   @override
   Future<void> apply(GoalCheckInItem item) async {
     await _actions.apply(item);
-    _insights._answered();
+    _insights._answered(item.habit.id);
   }
 
   @override
   Future<void> notNow(GoalCheckInItem item) async {
     await _actions.notNow(item);
-    _insights._answered();
+    _insights._answered(item.habit.id);
   }
 
   @override
   Future<void> undo(GoalCheckInItem item, GoalCardStatus from) async {
     await _actions.undo(item, from);
-    _insights._answered();
+    _insights._answered(item.habit.id);
   }
 }

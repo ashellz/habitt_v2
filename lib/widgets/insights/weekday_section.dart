@@ -8,23 +8,40 @@ import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
 import 'package:habitt/widgets/default/answer_buttons.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
-import 'package:habitt/widgets/insights/goal_box.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:provider/provider.dart';
 
-/// "sat", as the translated texts ask for it.
-String _key(int weekday) =>
-    const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][weekday - 1];
+/// "sat" or "weekend", as the translated texts ask for it.
+String _key(WeekdayPattern pattern) =>
+    pattern.isWeekend
+        ? 'weekend'
+        : const [
+          'mon',
+          'tue',
+          'wed',
+          'thu',
+          'fri',
+          'sat',
+          'sun',
+        ][pattern.weekdays.single - 1];
 
 String _letter(BuildContext context, int weekday) =>
     MaterialLocalizations.of(context).narrowWeekdays[weekday % 7];
 
-/// A weekday on which a habit clearly fails, with the offer to take it off.
+/// A weekday, or the weekend, on which a habit clearly fails, with the offer
+/// to take it off.
 class WeekdaySection extends StatelessWidget {
-  const WeekdaySection({super.key, required this.pattern});
+  const WeekdaySection({
+    super.key,
+    required this.pattern,
+    this.showHabit = true,
+  });
 
   final WeekdayPattern pattern;
+
+  /// Not in the habit's own details.
+  final bool showHabit;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +49,12 @@ class WeekdaySection extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
-    final day = _key(pattern.weekday);
+    final day = _key(pattern);
     String bold(double rate) => NamedSentence.marked('${percentOf(rate)}%');
+
+    final sentence = NamedSentence(
+      loc.weekdaySentence(bold(pattern.rate), bold(pattern.otherRate), day),
+    );
 
     return InsightSection(
       title: loc.weekdayTitle(day),
@@ -44,40 +65,37 @@ class WeekdaySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 18,
             children: [
-              Row(
-                children: [
-                  InsightCircle.emoji(
-                    text.emoji(pattern.habitId),
-                    color: cp.bg,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 2,
-                      children: [
-                        Text(
-                          text.habit(pattern.habitId),
-                          style: TextStyle(
-                            color: cp.text,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        NamedSentence(
-                          loc.weekdaySentence(
-                            bold(pattern.rate),
-                            bold(pattern.otherRate),
-                            day,
-                          ),
-                        ),
-                      ],
+              if (!showHabit)
+                sentence
+              else
+                Row(
+                  children: [
+                    InsightCircle.emoji(
+                      text.emoji(pattern.habitId),
+                      color: cp.bg,
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text(
+                            text.habit(pattern.habitId),
+                            style: TextStyle(
+                              color: cp.text,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          sentence,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               _WeekdayBars(pattern: pattern),
-              if (insights.dayOff != null)
+              if (insights.dayOff?.pattern.habitId == pattern.habitId)
                 Row(
                   spacing: 12,
                   children: [
@@ -91,7 +109,11 @@ class WeekdaySection extends StatelessWidget {
                         ),
                       ),
                     ),
-                    UndoButton(onPressed: insights.undoDayOff),
+                    NewDefaultButton.secondarySmall(
+                      width: null,
+                      onPressed: insights.undoDayOff,
+                      label: loc.goalCheckInUndo,
+                    ),
                   ],
                 )
               else if (pattern.daysLeft != null)
@@ -116,7 +138,7 @@ class WeekdaySection extends StatelessWidget {
       context: context,
       builder:
           (sheetContext) => NewDefaultDialog(
-            title: loc.weekdayOffTitle(_key(pattern.weekday)),
+            title: loc.weekdayOffTitle(_key(pattern)),
             desc: loc.weekdayOffText(text.habit(pattern.habitId), left.length),
             showCloseButton: true,
             secondaryButtonLabel: loc.cancel,
@@ -144,7 +166,7 @@ class _WeekdayBars extends StatelessWidget {
 
     Widget column(int weekday) {
       final rate = pattern.rates[weekday - 1];
-      final weak = weekday == pattern.weekday;
+      final weak = pattern.weekdays.contains(weekday);
       final style = TextStyle(
         color: weak ? cp.text : insightGrey(cp),
         fontSize: 13,

@@ -49,6 +49,18 @@ Insights SHALL name a weekday of a fixed-day habit when, over the 180 days befor
 - **WHEN** Reading is completed on 85 % of the other days and 30 % of Saturdays
 - **THEN** Insights shows both numbers for Reading
 
+#### Scenario: Weak weekend
+- **WHEN** both Saturday and Sunday stand out for a habit, and one of them is its weakest day
+- **THEN** they are shown together as "Your weekends", against Monday to Friday, and are taken off together
+
+#### Scenario: Every day is weak
+- **WHEN** a habit is done on about 40 % of every weekday
+- **THEN** no weekday is named
+
+#### Scenario: In the habit's details
+- **WHEN** a Plus user opens a habit with a weekday that stands out, also when Insights shows another habit's
+- **THEN** its details show the pattern with the same offer
+
 #### Scenario: Slightly weaker day
 - **WHEN** a habit is at 80 % on Mondays and 85 % otherwise
 - **THEN** nothing is shown

@@ -105,11 +105,9 @@ void main() {
     expect(log.calls, ['apply Read', 'undo Read', 'apply Push-ups']);
   });
 
-  testWidgets('Not now skips one, the other can still be applied', (
-    tester,
-  ) async {
+  testWidgets('Keep skips one, the other can still be applied', (tester) async {
     final log = await open(tester);
-    await tester.tap(find.text('Not now').first);
+    await tester.tap(find.textContaining('Keep ').first);
     await tester.pumpAndSettle();
     expect(find.text('Lower'), findsNothing);
     expect(find.text('Raise'), findsOneWidget);

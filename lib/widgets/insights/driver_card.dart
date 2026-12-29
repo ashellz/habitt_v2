@@ -19,9 +19,6 @@ class DriverSection extends StatelessWidget {
   /// Days with it and days without it.
   static const int neededDays = DriverAnalyzer.minSideDays * 2;
 
-  static bool shows(InsightsProvider insights) =>
-      insights.driver.driver != null || waiting(insights);
-
   static bool waiting(InsightsProvider insights) =>
       insights.driver.driver == null &&
       insights.driver.mostDays < neededDays &&
@@ -100,16 +97,79 @@ class DriverSection extends StatelessWidget {
                 title: loc.driverGoesWith(name),
                 trailing: CardChevron(color: cp.text),
               ),
-              RatePair(
-                withLabel: loc.driverElseWith(name),
-                withoutLabel: loc.driverElseWithout,
-                withRate: driver.withRate,
-                withoutRate: driver.withoutRate,
-              ),
+              CarriedHabits(driver),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The habits that are done more often on days with [driver], in one line.
+class CarriedHabits extends StatelessWidget {
+  const CarriedHabits(this.driver, {super.key});
+
+  final Driver driver;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    final text = InsightText(context, context.watch<InsightsProvider>());
+
+    return Row(
+      spacing: 12,
+      children: [
+        EmojiStack([
+          for (final id in driver.carried.keys.take(4)) text.emoji(id),
+        ]),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(
+              context,
+            )!.driverCardHabits(driver.carried.length),
+            style: TextStyle(
+              color: insightGrey(cp),
+              fontSize: 14,
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Overlapping circles, the first one on the left.
+class EmojiStack extends StatelessWidget {
+  const EmojiStack(this.emojis, {super.key});
+
+  final List<String> emojis;
+
+  static const double _size = 30;
+  static const double _ring = 2;
+  static const double _step = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+
+    return SizedBox(
+      width: _step * (emojis.length - 1) + _size + _ring * 2,
+      height: _size + _ring * 2,
+      child: Stack(
+        children: [
+          for (final (i, e) in emojis.indexed)
+            PositionedDirectional(
+              start: i * _step,
+              child: Container(
+                padding: const EdgeInsets.all(_ring),
+                decoration: BoxDecoration(color: cp.bg, shape: BoxShape.circle),
+                child: InsightCircle.emoji(e, size: _size),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

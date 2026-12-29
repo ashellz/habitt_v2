@@ -14,6 +14,7 @@ import 'package:habitt/providers/timer_provider.dart';
 import 'package:habitt/util/amount_label_preset.dart';
 import 'package:habitt/util/format_minutes_of_day.dart';
 import 'package:habitt/util/get_duration_string.dart';
+import 'package:habitt/util/goal_value_format.dart';
 import 'package:habitt/util/get_sleep_amount_string.dart';
 import 'package:habitt/util/resolve_amount_label_for_value.dart';
 import 'package:habitt/util/show_delete_habit_flow.dart';
@@ -26,6 +27,8 @@ import 'package:habitt/widgets/default/new_default_text_field.dart';
 import 'package:habitt/widgets/habit_details/habit_primary_action_button.dart';
 import 'package:habitt/widgets/habit_details/habit_schedule_info.dart';
 import 'package:habitt/widgets/habit_details/health_stats/health_stats_card.dart';
+import 'package:habitt/widgets/habit_details/habit_weekday_section.dart';
+import 'package:habitt/widgets/habit_details/lighter_day_card.dart';
 import 'package:habitt/widgets/habit_details/strength_over_time_section.dart';
 import 'package:habitt/widgets/habit_details/strength_ring.dart';
 import 'package:habitt/widgets/habit_details/new/habit_detail_stats_sections.dart';
@@ -264,6 +267,8 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
                         children: [
                           const SizedBox(height: 14),
                           _summaryCard(cp, habit, displayHabit, stats),
+                          if (_isToday(effectiveDate))
+                            LighterDayCard(habitId: habit.id),
 
                           const SizedBox(height: 18),
                           _notesSection(cp),
@@ -292,6 +297,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
                       currentStreakOverride: effectiveStreak,
                       longestStreakOverride: effectiveLongest,
                     ),
+                    HabitWeekdaySection(habitId: habit.id),
                     ConnectionsSection(habitId: habit.id),
                     SizedBox(height: 28),
                     StrengthOverTimeSection(stats: stats),
@@ -569,7 +575,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
     final hasTimeOfDay = habit.tracksTimeOfDay;
 
     if (hasAmount || hasDuration || hasTimeOfDay) {
-      return Row(
+      final row = Row(
         children: [
           hasAmount && habit.healthMetric != HealthMetricType.sleep
               ? Icon(Icons.repeat, size: 14, color: cp.lightGreyText)
@@ -586,6 +592,26 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
                 ? _timeOfDayLine(habit)
                 : _durationLine(habit),
             style: TextStyle(color: cp.lightGreyText, fontSize: 13),
+          ),
+        ],
+      );
+      if (!habit.hasDayGoal) return row;
+      final loc = AppLocalizations.of(context)!;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          row,
+          Text(
+            loc.lighterDayUsualGoalNote(
+              formatGoalValue(
+                habit,
+                hasDuration ? habit.duration : habit.amount,
+                loc,
+                customSingulars: context.read<StateProvider>().customSingulars,
+              ),
+            ),
+            style: TextStyle(color: cp.main, fontSize: 13),
           ),
         ],
       );
@@ -615,11 +641,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
     final customSingulars = context.read<StateProvider>().customSingulars;
     final label = resolveAmountLabelForValue(
       baseLabel,
-      habit.completed
-          ? habit.amountCompleted
-          : habit.amountCompleted > 0
-          ? habit.amount
-          : habit.amount,
+      habit.completed ? habit.amountCompleted : habit.effectiveAmount,
       loc,
       customSingulars: customSingulars,
     );
@@ -627,9 +649,9 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
       return '${habit.amountCompleted} $label';
     }
     if (habit.amountCompleted > 0) {
-      return '${habit.amountCompleted} / ${habit.amount} $label';
+      return '${habit.amountCompleted} / ${habit.effectiveAmount} $label';
     }
-    return '${habit.amount} $label';
+    return '${habit.effectiveAmount} $label';
   }
 
   String _durationLine(Habit habit) {
@@ -643,12 +665,13 @@ class _HabitDetailsPageState extends State<HabitDetailsPage>
     final isCompleted = habit.completed;
 
     if ((hasProgress && !isCompleted) &&
-        durationCompletedValue < habit.duration) {
-      return "${getDurationString(durationCompletedValue)} / ${getDurationString(habit.duration)}";
-    } else if (isCompleted || durationCompletedValue >= habit.duration) {
+        durationCompletedValue < habit.effectiveDuration) {
+      return "${getDurationString(durationCompletedValue)} / ${getDurationString(habit.effectiveDuration)}";
+    } else if (isCompleted ||
+        durationCompletedValue >= habit.effectiveDuration) {
       return getDurationString(durationCompletedValue);
     }
-    return getDurationString(habit.duration);
+    return getDurationString(habit.effectiveDuration);
   }
 
   Widget _notesSection(ColorProvider cp) {

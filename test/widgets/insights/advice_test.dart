@@ -3,6 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart' hide Focus;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/pages/insights/driver_page.dart';
+import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/models/habit.dart';
+import 'package:habitt/services/goal_check_in_analyzer.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/goal_check_in/goal_suggestion_card.dart';
+import 'package:habitt/widgets/habit_details/habit_weekday_section.dart';
+import 'package:habitt/pages/insights/focus_ideas_page.dart';
+import 'package:habitt/pages/insights/focus_page.dart';
 import 'package:habitt/pages/insights/focus_result_page.dart';
 import 'package:habitt/pages/insights/insights_page.dart';
 import 'package:habitt/pages/insights/recap_page.dart';
@@ -59,7 +67,9 @@ void main() {
     testWidgets('suggests one habit, and starts it', (tester) async {
       final app = await open(tester);
       expect(find.text('Focus on Push-ups'), findsOneWidget);
-      expect(find.textContaining('on 16 of the last 28 days'), findsOneWidget);
+      // the driver's numbers are on its page
+      expect(find.text('Your better days go with it.'), findsOneWidget);
+      expect(find.textContaining('of the last 28 days'), findsNothing);
 
       await tester.tap(find.text('Focus'));
       await tester.pumpAndSettle();
@@ -80,26 +90,85 @@ void main() {
       final app = await open(tester);
       await tester.tap(
         find.descendant(
-          of: find.widgetWithText(InsightSection, 'This week'),
+          of: find.widgetWithText(InsightSection, 'What drives your days'),
           matching: find.text('Not now'),
         ),
       );
       await tester.pumpAndSettle();
       expect(app.insights.focusSuggestion, isNull);
+      // the driver itself stays, on its own card
+      expect(find.text('Better days go with Push-ups'), findsOneWidget);
       expect(find.text('This week'), findsNothing);
       // something is slipping, so this would be wrong
       expect(find.text('Nothing needs work this week'), findsNothing);
     });
 
-    testWidgets('a running focus shows its days and the 4 weeks before', (
+    testWidgets('"Other ideas" only has habits to focus on', (tester) async {
+      final app = await open(tester);
+      await tester.tap(find.text('Other ideas'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FocusIdeasPage), findsOneWidget);
+      expect(find.text('Push-ups'), findsOneWidget);
+      expect(find.text('Lower'), findsNothing);
+
+      // also one with a goal suggestion, whose goal then rests
+      expect(app.insights.goalFor(2), isNotNull);
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(InsightRow, 'Meditate'),
+          matching: find.text('Focus'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(FocusIdeasPage), findsNothing);
+      expect(app.insights.focus!.habitId, 2);
+      expect(app.insights.goalOffer(2), isNull);
+    });
+
+    testWidgets('a running focus opens the 4 weeks before', (tester) async {
+      final app = await open(tester, prefs: _running(5));
+      expect(find.text('Day 6 of 14'), findsOneWidget);
+      expect(find.text('So far'), findsNothing);
+      expect(find.text('Everything else'), findsNothing);
+
+      await tester.tap(find.text('Day 6 of 14'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FocusPage), findsOneWidget);
+      expect(find.text('Day 6 of 14'), findsOneWidget);
+      expect(find.textContaining(' of 5 days'), findsOneWidget);
+      // both in percent, for the habit and the rest
+      expect(find.text('Now'), findsNWidgets(2));
+      expect(find.text('Before'), findsNWidgets(2));
+      expect(find.textContaining('days a week'), findsNothing);
+      expect(find.text('Everything else'), findsOneWidget);
+
+      // stopped on another device
+      app.insights.stopFocus();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('So far'), findsNothing);
+    });
+
+    testWidgets('a long title goes on a second line, next to its button', (
       tester,
     ) async {
-      await open(tester, prefs: _running(5));
-      expect(find.text('Day 6 of 14'), findsOneWidget);
-      expect(find.text('Days done'), findsOneWidget);
-      expect(find.textContaining(' of 5'), findsOneWidget);
-      expect(find.textContaining('days a week'), findsOneWidget);
-      expect(find.text('Everything else'), findsOneWidget);
+      final app = await InsightsApp.advice();
+      for (final (locale, scale) in [('de', 1.0), ('es', 1.0), ('en', 1.5)]) {
+        await app.pump(
+          tester,
+          const InsightsPage(),
+          size: const Size(320, 9000),
+          locale: Locale(locale),
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull, reason: locale);
+        final loc = lookupAppLocalizations(Locale(locale));
+        final button = tester.getRect(find.text(loc.focusOther));
+        final title = tester.getRect(find.text(loc.driverTitle));
+        expect(button.right, lessThan(320));
+        expect(title.right, lessThan(button.left));
+        expect(title.height, greaterThan(40));
+      }
     });
 
     testWidgets('nothing of it while it is switched off', (tester) async {
@@ -208,23 +277,76 @@ void main() {
     testWidgets('its goal is lowered there, and undone', (tester) async {
       final app = await open(tester);
       int goal() => app.habits.habits.firstWhere((h) => h.id == 2).duration;
-      expect(find.text('Is 20m too much right now?'), findsOneWidget);
-      expect(find.text('You usually stop near 10m.'), findsOneWidget);
+      // the weekly sheet's card, once and not in the slipping row
+      expect(find.byType(GoalSuggestionCard), findsOneWidget);
 
-      await tester.tap(find.text('Lower to 10'));
+      await tester.tap(find.text('Lower'));
       await tester.pumpAndSettle();
       expect(goal(), 10 * 60);
       await _settle(tester);
-      expect(find.text('Lowered to 10m'), findsOneWidget);
+      expect(find.text('Lowered'), findsOneWidget);
       // the weekly check-in doesn't ask again
       expect(app.insights.goalFor(2), isNull);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(goal(), 20 * 60);
-      expect(find.text('Lower to 10'), findsOneWidget);
+      expect(find.text('Lower'), findsOneWidget);
       await _settle(tester);
-      expect(find.text('Lower to 10'), findsOneWidget);
+      expect(find.text('Lower'), findsOneWidget);
+    });
+
+    testWidgets('a goal turned down can still be changed later', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      app.insights.store.goals.startCooldown(2, [GoalDirection.lower]);
+      await app.pump(tester, const InsightsPage());
+      expect(app.insights.goalFor(2), isNull);
+      final box = find.byType(GoalSuggestionCard);
+      expect(
+        find.descendant(of: box, matching: find.textContaining('Keep')),
+        findsNothing,
+      );
+      final button = find.widgetWithText(NewDefaultButton, 'Lower');
+      expect(
+        tester.getSize(button).width,
+        greaterThan(tester.getSize(box).width * .8),
+      );
+      await tester.tap(find.text('Lower'));
+      await tester.pumpAndSettle();
+      expect(app.habits.habits.firstWhere((h) => h.id == 2).duration, 10 * 60);
+      await _settle(tester);
+    });
+
+    testWidgets('a goal shows also for a habit that isn\'t slipping', (
+      tester,
+    ) async {
+      final done = everyTen(2);
+      final app = await InsightsApp.create(
+        done: {
+          insightHabit(1, 'Run')
+                ..trackingType = HabitTrackingType.duration
+                ..duration = 20 * 60:
+              done,
+          insightHabit(2, 'Read'): (_) => true,
+        },
+        logged:
+            (h, d) =>
+                h.id == 1 ? (done(d) ? 20 * 60 : (8 + d.day % 5) * 60) : null,
+      );
+      await app.pump(tester, const InsightsPage());
+      expect(app.insights.trends.slipping, isEmpty);
+      expect(find.text('Goals to adjust'), findsOneWidget);
+
+      await tester.tap(find.text('Lower'));
+      await tester.pumpAndSettle();
+      await _settle(tester);
+      // stays for the undo, until the page is left
+      expect(find.text('Goals to adjust'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      app.insights.forgetAnswers();
+      expect(app.insights.goalHabits, isEmpty);
     });
 
     testWidgets('a reminder is offered where a miss becomes a break', (
@@ -289,15 +411,101 @@ void main() {
     });
   });
 
+  group('A weak weekday in the habit\'s details', () {
+    Widget section(int id) => Scaffold(
+      body: SingleChildScrollView(child: HabitWeekdaySection(habitId: id)),
+    );
+
+    testWidgets('taken off and undone there, until the page is left', (
+      tester,
+    ) async {
+      final app = await InsightsApp.advice();
+      await app.pump(tester, section(3));
+      expect(find.text('Your Saturdays'), findsOneWidget);
+      // the page already names it
+      expect(find.text('Read'), findsNothing);
+
+      Future<void> takeOff() async {
+        await tester.tap(find.text('Saturdays off'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Apply'));
+        await _settle(tester);
+      }
+
+      await takeOff();
+      expect(find.text('Saturdays are off now'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await _settle(tester);
+      expect(find.text('Saturdays off'), findsOneWidget);
+
+      await takeOff();
+      await app.pump(tester, const Scaffold());
+      expect(app.insights.dayOff, isNull);
+      expect(app.insights.weekdayFor(3), isNull);
+    });
+
+    testWidgets('a page above it leaves its undo alone', (tester) async {
+      final app = await InsightsApp.advice();
+      await app.pump(tester, section(3));
+      app.insights.takeDayOff(app.insights.weekdayFor(3)!);
+      await _settle(tester);
+      final context = tester.element(find.byType(HabitWeekdaySection));
+      openInsights(context);
+      await tester.pumpAndSettle();
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), findsOneWidget);
+      expect(app.insights.dayOff, isNotNull);
+    });
+
+    testWidgets('no room without a pattern or without Plus', (tester) async {
+      final app = await InsightsApp.advice();
+      await app.pump(tester, section(4));
+      expect(find.byType(Text), findsNothing);
+
+      final free = await InsightsApp.advice(plus: false);
+      await free.pump(tester, section(3));
+      expect(find.byType(Text), findsNothing);
+    });
+
+    testWidgets('a weekend, in every language', (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final app = await InsightsApp.create(
+          done: {
+            insightHabit(1, 'Run'): (d) => d.weekday < 6,
+            insightHabit(2, 'Read'): (_) => true,
+          },
+        );
+        await app.pump(tester, section(1), locale: locale);
+        expect(tester.takeException(), isNull);
+        final loc = lookupAppLocalizations(locale);
+        expect(find.text(loc.weekdayTitle('weekend')), findsOneWidget);
+        expect(loc.weekdayTitle('weekend'), isNot(loc.weekdayTitle('sun')));
+        await tester.tap(find.text(loc.weekdayOff('weekend')));
+        await tester.pumpAndSettle();
+        expect(find.text(loc.weekdayOffTitle('weekend')), findsOneWidget);
+        await tester.tap(find.text(loc.apply));
+        await _settle(tester);
+        expect(app.habits.habits.first.selectedDaysAWeek, [1, 2, 3, 4, 5]);
+        expect(find.text(loc.weekdayOffDone('weekend')), findsOneWidget);
+      }
+    });
+  });
+
   group('What drives the days', () {
     testWidgets('its page lists every other habit and can start it', (
       tester,
     ) async {
       final app = await open(tester);
-      await tester.tap(find.text('Better days go with Push-ups'));
+      // the week's idea and the driver are one card
+      expect(find.text('What drives your days'), findsOneWidget);
+      expect(find.text('Better days go with Push-ups'), findsNothing);
+      await tester.tap(find.text('Focus on Push-ups'));
       await tester.pumpAndSettle();
       expect(find.byType(DriverPage), findsOneWidget);
-      expect(find.text('Habit by habit'), findsOneWidget);
+      expect(find.text('Goes better with it'), findsOneWidget);
+      expect(find.text('More with Push-ups'), findsOneWidget);
+      expect(find.textContaining(' of 10 days'), findsWidgets);
       for (final name in ['Meditate', 'Read', 'Drink water', 'Stretch']) {
         expect(find.text(name), findsOneWidget);
       }
@@ -305,6 +513,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DriverPage), findsNothing);
       expect(app.insights.focus!.habitId, 1);
+    });
+
+    testWidgets('its page says so while it is the focus', (tester) async {
+      final app = await InsightsApp.advice(prefsValues: _running(4));
+      await app.pump(tester, const DriverPage());
+      expect(find.text('This is your focus, day 5 of 14.'), findsOneWidget);
+      expect(find.text('Make it my focus'), findsNothing);
+    });
+
+    testWidgets('another focus keeps it from being picked', (tester) async {
+      final app = await open(tester);
+      app.insights.startFocus(3, FocusReason.low);
+      await tester.pumpAndSettle();
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Your focus'), lessThan(top('What drives your days')));
+      expect(top('What drives your days'), lessThan(top('Goals to adjust')));
+
+      await tester.tap(find.text('Better days go with Push-ups'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Read is your focus until December 21.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Make it my focus'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(DriverPage), findsOneWidget);
+      expect(app.insights.focus!.habitId, 3);
+    });
+
+    testWidgets('first on the page when there is nothing to start', (
+      tester,
+    ) async {
+      final app = await open(tester, focus: false);
+      expect(app.insights.focusSuggestion, isNull);
+      expect(
+        tester.getTopLeft(find.text('What drives your days')).dy,
+        lessThan(tester.getTopLeft(find.text('Slipping')).dy),
+      );
     });
 
     testWidgets('its connections are not told twice', (tester) async {

@@ -3838,26 +3838,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalCheckInUndo => 'Deshacer';
 
   @override
-  String goalCheckInLowerTo(String value) {
-    return 'Bajar a $value';
-  }
-
-  @override
-  String goalCheckInRaiseTo(String value) {
-    return 'Subir a $value';
-  }
-
-  @override
-  String goalCheckInLoweredTo(String value) {
-    return 'Bajado a $value';
-  }
-
-  @override
-  String goalCheckInRaisedTo(String value) {
-    return 'Subido a $value';
-  }
-
-  @override
   String get goalCheckInSkipped => 'No durante 2 semanas';
 
   @override
@@ -5380,34 +5360,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get focusDayMissed => 'Perdido';
 
   @override
-  String get focusDaysDone => 'Días hechos';
-
-  @override
-  String focusCountOf(int done, int total) {
-    return '$done de $total';
-  }
-
-  @override
-  String focusBeforeDays(num count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Antes: $countString días por semana',
-      one: 'Antes: 1 día por semana',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String focusBeforePercent(int percent) {
-    return 'Antes: $percent%';
-  }
-
-  @override
   String get focusEverythingElse => 'Todo lo demás';
 
   @override
@@ -5470,26 +5422,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus semanas se volverán a comparar cuando hayas registrado algo unos 10 días.';
 
   @override
-  String goalTooMuch(String goal) {
-    return '¿$goal es demasiado ahora mismo?';
-  }
-
-  @override
-  String goalStopNear(String value) {
-    return 'Sueles parar cerca de $value.';
-  }
-
-  @override
-  String goalTooLittle(String goal) {
-    return '¿Listo para más de $goal?';
-  }
-
-  @override
-  String goalGetTo(String value) {
-    return 'Sueles llegar a $value.';
-  }
-
-  @override
   String weekdayTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Tus lunes',
@@ -5498,6 +5430,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'thu': 'Tus jueves',
       'fri': 'Tus viernes',
       'sat': 'Tus sábados',
+      'weekend': 'Tus fines de semana',
       'other': 'Tus domingos',
     });
     return '$_temp0';
@@ -5512,6 +5445,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'thu': 'jueves',
       'fri': 'viernes',
       'sat': 'sábados',
+      'weekend': 'días de fin de semana',
       'other': 'domingos',
     });
     return 'Lo haces el $percent de los $_temp0 y el $others de los demás días.';
@@ -5531,6 +5465,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'thu': 'Sin jueves',
       'fri': 'Sin viernes',
       'sat': 'Sin sábados',
+      'weekend': 'Sin fines de semana',
       'other': 'Sin domingos',
     });
     return '$_temp0';
@@ -5545,6 +5480,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'thu': '¿Quitar los jueves?',
       'fri': '¿Quitar los viernes?',
       'sat': '¿Quitar los sábados?',
+      'weekend': '¿Quitar los fines de semana?',
       'other': '¿Quitar los domingos?',
     });
     return '$_temp0';
@@ -5570,6 +5506,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'thu': 'Los jueves ahora están libres',
       'fri': 'Los viernes ahora están libres',
       'sat': 'Los sábados ahora están libres',
+      'weekend': 'Los fines de semana ahora están libres',
       'other': 'Los domingos ahora están libres',
     });
     return '$_temp0';
@@ -5587,14 +5524,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String driverElseWith(String habit) {
-    return 'Todo lo demás, con $habit';
-  }
-
-  @override
-  String get driverElseWithout => 'Todo lo demás, sin';
-
-  @override
   String get driverTwice =>
       'Los días que lo haces, completas cerca del doble de todo lo demás.';
 
@@ -5605,14 +5534,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get driverWithout => 'Sin';
-
-  @override
-  String get driverHabits => 'Hábito por hábito';
-
-  @override
-  String driverHabitsCaption(String habit) {
-    return 'Con $habit y sin';
-  }
 
   @override
   String get driverFocus => 'Elegir como enfoque';
@@ -5761,4 +5682,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String focusBeforeValue(String value) {
     return 'Antes: $value';
   }
+
+  @override
+  String get driverBetterWith => 'Van mejor esos días';
+
+  @override
+  String driverBetterCaption(String habit) {
+    return 'Hábitos que haces claramente más los días con $habit';
+  }
+
+  @override
+  String get driverEitherWay => 'Hecho igualmente';
+
+  @override
+  String driverMoreWith(String habit) {
+    return 'Más con $habit';
+  }
+
+  @override
+  String driverOfTen(int done) {
+    return '$done de 10 días';
+  }
+
+  @override
+  String driverOfTenWithout(int done) {
+    return '$done sin él';
+  }
+
+  @override
+  String driverCardHabits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hábitos los haces más a menudo los días con él',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusOther => 'Otras ideas';
+
+  @override
+  String get focusOtherCaption => 'Elige a cuál quieres dedicarle dos semanas.';
+
+  @override
+  String focusReasonLow(int done, int total) {
+    return 'Lo hiciste $done de los últimos $total días.';
+  }
+
+  @override
+  String get goalsTitle => 'Objetivos por ajustar';
+
+  @override
+  String focusUntil(String habit, String date) {
+    return '$habit es tu enfoque hasta el $date.';
+  }
+
+  @override
+  String focusIsThis(int day, int total) {
+    return 'Este es tu enfoque, día $day de $total.';
+  }
+
+  @override
+  String get focusDriverShort => 'Va con tus mejores días.';
+
+  @override
+  String get focusSoFar => 'Hasta ahora';
+
+  @override
+  String get focusBefore => 'Antes';
 }

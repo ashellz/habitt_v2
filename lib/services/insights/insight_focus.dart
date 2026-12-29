@@ -4,7 +4,7 @@ import 'package:habitt/services/insights/insight_trends.dart';
 import 'package:habitt/util/date_key.dart';
 
 /// Why a habit is suggested. The names are stored.
-enum FocusReason { driver, slipping }
+enum FocusReason { driver, slipping, low }
 
 /// A habit worth two weeks of attention.
 class FocusSuggestion {
@@ -70,6 +70,7 @@ class FocusNumbers {
     required this.othersNow,
     required this.perWeekBefore,
     required this.othersBefore,
+    this.rateBefore,
   });
 
   final List<FocusDay> days;
@@ -85,6 +86,13 @@ class FocusNumbers {
   /// The 4 weeks before, null when too little of them was logged.
   final double? perWeekBefore;
   final double? othersBefore;
+
+  /// Like [perWeekBefore], as a share of the planned days. Only while the focus
+  /// runs, results don't save it.
+  final double? rateBefore;
+
+  /// Share of the planned days so far, null before the first one.
+  double? get rateNow => planned == 0 ? null : done / planned;
 }
 
 enum FocusChange { up, same, down }
@@ -207,17 +215,32 @@ class FocusAnalyzer {
   /// A driver done this often has no room to grow.
   static const double enough = 0.85;
 
-  /// The one suggestion for the week that starts on [week]. [directFix] says
-  /// which slipping habits have a button of their own, [hidden] what the user
-  /// doesn't want to hear about now.
-  static FocusSuggestion? suggest({
+  /// More to choose from would only be a list of all habits.
+  static const int maxIdeas = 5;
+
+  /// The habits worth a focus in the week that starts on [week], the best one
+  /// first: the driver, then what slips, then what is seldom done. [skip] says
+  /// which have something else to do first, [hidden] what the user doesn't
+  /// want to hear about now.
+  static List<FocusSuggestion> ideas({
     required InsightHistory history,
     required DateTime week,
     required int? driverId,
-    required List<HabitTrend> slipping,
-    required bool Function(int habitId) directFix,
+    required TrendReport trends,
+    required bool Function(int habitId, FocusReason reason) skip,
     required bool Function(int habitId, FocusReason reason) hidden,
   }) {
+    final found = <int, FocusSuggestion>{};
+    void add(int id, FocusReason reason, int done, int planned) {
+      if (found.containsKey(id) || skip(id, reason)) return;
+      found[id] = FocusSuggestion(
+        habitId: id,
+        reason: reason,
+        done: done,
+        planned: planned,
+      );
+    }
+
     final driver = history.habits[driverId];
     if (driver != null &&
         driver.isPaused != true &&
@@ -231,26 +254,24 @@ class FocusAnalyzer {
         ),
       );
       if (n.planned > 0 && n.done / n.planned < enough) {
-        return FocusSuggestion(
-          habitId: driver.id,
-          reason: FocusReason.driver,
-          done: n.done,
-          planned: n.planned,
-        );
+        add(driver.id, FocusReason.driver, n.done, n.planned);
       }
     }
-    for (final t in slipping) {
-      if (directFix(t.habitId) || hidden(t.habitId, FocusReason.slipping)) {
-        continue;
-      }
-      return FocusSuggestion(
-        habitId: t.habitId,
-        reason: FocusReason.slipping,
-        done: t.done,
-        planned: t.planned,
-      );
+    for (final t in trends.slipping) {
+      if (hidden(t.habitId, FocusReason.slipping)) continue;
+      add(t.habitId, FocusReason.slipping, t.done, t.planned);
     }
-    return null;
+    // weaker reasons don't bring back a habit that was just turned down
+    bool turnedDown(int id) => FocusReason.values.any((r) => hidden(id, r));
+    for (final (list, reason) in [
+      (trends.easing, FocusReason.slipping),
+      (trends.low, FocusReason.low),
+    ]) {
+      for (final t in list) {
+        if (!turnedDown(t.habitId)) add(t.habitId, reason, t.done, t.planned);
+      }
+    }
+    return found.values.take(maxIdeas).toList();
   }
 
   /// The numbers up to yesterday, or up to the end of a focus that is over.
@@ -293,6 +314,14 @@ class FocusAnalyzer {
             ? 0
             : before.where((d) => !d.date.isBefore(own.first.date)).length;
     final ownDone = own.where((d) => d.records[id]!.completed).length;
+    // done without being planned counts as planned, as in the days above
+    final ownPlanned =
+        own
+            .where(
+              (d) => d.records[id]!.completed || d.records[id]!.plannedFixed,
+            )
+            .length;
+    final measured = compared && span >= 7;
 
     return FocusNumbers(
       days: days,
@@ -300,7 +329,8 @@ class FocusAnalyzer {
       planned: planned,
       loggedDays: so.values.where((d) => d.logged).length,
       othersNow: _others(id, so.values),
-      perWeekBefore: compared && span >= 7 ? ownDone * 7 / span : null,
+      perWeekBefore: measured ? ownDone * 7 / span : null,
+      rateBefore: measured && ownPlanned > 0 ? ownDone / ownPlanned : null,
       othersBefore: compared ? _others(id, before) : null,
     );
   }

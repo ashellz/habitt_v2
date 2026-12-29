@@ -27,6 +27,8 @@ class TrendReport {
   const TrendReport({
     required this.goingWell,
     required this.slipping,
+    required this.easing,
+    required this.low,
     required this.comparable,
     required this.daysSoFar,
   });
@@ -37,6 +39,14 @@ class TrendReport {
   /// Largest fall first.
   final List<HabitTrend> slipping;
 
+  /// Falls too small to be called slipping: a third of all weeks has one by
+  /// chance. Only offered among the ideas for a focus. Largest fall first.
+  final List<HabitTrend> easing;
+
+  /// Done on few of their days without a fall, lowest rate first. Also only
+  /// for a focus.
+  final List<HabitTrend> low;
+
   /// Both periods were used enough to say that something slips.
   final bool comparable;
 
@@ -46,11 +56,11 @@ class TrendReport {
   bool get tooNew => daysSoFar < TrendAnalyzer.neededDays;
 }
 
-/// A weekday on which a habit clearly fails more often.
+/// A weekday, or the weekend, on which a habit clearly fails more often.
 class WeekdayPattern {
   const WeekdayPattern({
     required this.habitId,
-    required this.weekday,
+    required this.weekdays,
     required this.rate,
     required this.otherRate,
     required this.rates,
@@ -60,8 +70,8 @@ class WeekdayPattern {
 
   final int habitId;
 
-  /// 1 is Monday, as in [DateTime.weekday].
-  final int weekday;
+  /// One day, or Saturday and Sunday. 1 is Monday, as in [DateTime.weekday].
+  final List<int> weekdays;
   final double rate;
 
   /// All other days together.
@@ -73,9 +83,12 @@ class WeekdayPattern {
   /// First day that was counted.
   final DateTime since;
 
-  /// The weekdays left when this one is taken off, null when its schedule has
-  /// no weekdays to take one from.
+  /// The weekdays left when [weekdays] are taken off, null when its schedule
+  /// has no weekdays to take them from.
   final List<int>? daysLeft;
+
+  bool get isWeekend => weekdays.length > 1;
+  double get gap => otherRate - rate;
 }
 
 /// What goes well, what slips and which weekday fails. Rules and simulations in
@@ -88,8 +101,13 @@ class TrendAnalyzer {
   static const int minLoggedDays = 10;
   static const int minPlanned = 8;
   static const double minFall = 0.30;
+  static const double minEasing = 0.20;
   static const double minRise = 0.30;
   static const double goodRate = 0.85;
+  static const double lowRate = 0.60;
+
+  /// Below this a habit was given up rather than neglected.
+  static const double givenUpRate = 0.10;
   static const int maxShown = 3;
 
   static const int weekdayWindow = 180;
@@ -123,6 +141,7 @@ class TrendAnalyzer {
         history.loggedDays(from, middle) >= minLoggedDays;
 
     final well = <HabitTrend>[], slipping = <HabitTrend>[];
+    final easing = <HabitTrend>[], low = <HabitTrend>[];
     final daysSoFar =
         start == null
             ? 0
@@ -131,6 +150,8 @@ class TrendAnalyzer {
       return TrendReport(
         goingWell: well,
         slipping: slipping,
+        easing: easing,
+        low: low,
         comparable: false,
         daysSoFar: daysSoFar,
       );
@@ -155,14 +176,22 @@ class TrendAnalyzer {
         return h.planned > 0 && h.done / h.planned < trend.before!;
       }
 
-      if (compared &&
-          trend.change <= -minFall + _eps &&
+      final fell =
+          compared &&
+          trend.change <= -minEasing + _eps &&
           lower(now.where((d) => d.date.isBefore(halfway))) &&
-          lower(now.where((d) => !d.date.isBefore(halfway)))) {
+          lower(now.where((d) => !d.date.isBefore(halfway)));
+      if (fell && trend.change <= -minFall + _eps) {
         slipping.add(trend);
       } else if (trend.rate >= goodRate - _eps ||
           trend.change >= minRise - _eps) {
         well.add(trend);
+      } else if (fell) {
+        easing.add(trend);
+      } else if (daysSoFar >= periodDays &&
+          trend.rate >= givenUpRate - _eps &&
+          trend.rate <= lowRate + _eps) {
+        low.add(trend);
       }
     }
 
@@ -177,21 +206,39 @@ class TrendAnalyzer {
       final byRate = b.rate.compareTo(a.rate);
       return byRate != 0 ? byRate : inOrder(a, b);
     });
-    slipping.sort((a, b) {
-      final byFall = a.change.compareTo(b.change);
-      return byFall != 0 ? byFall : inOrder(a, b);
+    int byFall(HabitTrend a, HabitTrend b) {
+      final byChange = a.change.compareTo(b.change);
+      return byChange != 0 ? byChange : inOrder(a, b);
+    }
+
+    slipping.sort(byFall);
+    easing.sort(byFall);
+    low.sort((a, b) {
+      final byRate = a.rate.compareTo(b.rate);
+      return byRate != 0 ? byRate : inOrder(a, b);
     });
     return TrendReport(
       goingWell: well.take(maxShown).toList(),
       slipping: slipping.take(maxShown).toList(),
+      easing: [...slipping.skip(maxShown), ...easing],
+      low: low,
       comparable: comparable,
       daysSoFar: daysSoFar,
     );
   }
 
-  /// The weekday that stands out most in the [weekdayWindow] days before [end],
-  /// the first day of a month. Days taken off since then don't count.
-  static WeekdayPattern? weekday(InsightHistory history, DateTime end) {
+  /// The pattern that stands out most of [weekdays].
+  static WeekdayPattern? strongest(Iterable<WeekdayPattern> patterns) =>
+      patterns.fold(null, (a, b) => a == null || b.gap > a.gap ? b : a);
+
+  /// For each habit the weekday that stands out most in the [weekdayWindow]
+  /// days before [end], the first day of a month. The weekend when that is a
+  /// Saturday or Sunday and the other one stands out too. Days taken off since
+  /// then don't count.
+  static Map<int, WeekdayPattern> weekdays(
+    InsightHistory history,
+    DateTime end,
+  ) {
     final days = history.usedDays(addCalendarDays(end, -weekdayWindow), end);
     final compared = <int, List<({int day, bool done, DateTime date})>>{};
     for (final habit in history.habits.values) {
@@ -204,66 +251,83 @@ class TrendAnalyzer {
       if (own.isNotEmpty) compared[habit.id] = own;
     }
 
-    WeekdayPattern? best;
+    final found = <int, WeekdayPattern>{};
     compared.forEach((id, own) {
       final habit = history.habits[id]!;
-      for (var weekday = 1; weekday <= 7; weekday++) {
-        final onDays =
-            habit.scheduleType == ScheduleType.weekly
-                ? habit.selectedDaysAWeek
-                : const [1, 2, 3, 4, 5, 6, 7];
-        if (!onDays.contains(weekday)) continue;
+      final onDays =
+          habit.scheduleType == ScheduleType.weekly
+              ? habit.selectedDaysAWeek
+              : const [1, 2, 3, 4, 5, 6, 7];
 
-        PairCounts split(Iterable<({int day, bool done, DateTime date})> part) {
-          var done = 0, total = 0, otherDone = 0, otherTotal = 0;
-          for (final d in part) {
-            if (d.day == weekday) {
-              total++;
-              if (d.done) done++;
-            } else {
-              otherTotal++;
-              if (d.done) otherDone++;
-            }
+      PairCounts split(
+        List<int> weekdays,
+        Iterable<({int day, bool done, DateTime date})> part,
+      ) {
+        var done = 0, total = 0, otherDone = 0, otherTotal = 0;
+        for (final d in part) {
+          if (weekdays.contains(d.day)) {
+            total++;
+            if (d.done) done++;
+          } else {
+            otherTotal++;
+            if (d.done) otherDone++;
           }
-          return PairCounts(done, total, otherDone, otherTotal);
         }
+        return PairCounts(done, total, otherDone, otherTotal);
+      }
 
-        final c = split(own);
+      final weak = <int, double>{};
+      for (final weekday in onDays) {
+        final c = split([weekday], own);
         if (c.withTotal < minPlanned || c.withoutTotal < minPlanned) continue;
         if (c.gap! > -minWeekdayGap + _eps) continue;
         final middle = own.length ~/ 2;
-        final halves = [split(own.take(middle)), split(own.skip(middle))];
+        final halves = [
+          split([weekday], own.take(middle)),
+          split([weekday], own.skip(middle)),
+        ];
         if (halves.any((h) => (h.gap ?? 0) >= 0)) continue;
         if (ConnectionAnalyzer.fisherExact(c) >
             chance / (compared.length * 7)) {
           continue;
         }
-        if (best != null && c.gap! >= best!.rate - best!.otherRate) continue;
-
-        final canTakeOff =
-            habit.scheduleType == ScheduleType.daily ||
-            habit.scheduleType == ScheduleType.weekly;
-        final left = [
-          for (final d in onDays)
-            if (d != weekday) d,
-        ]..sort();
-        best = WeekdayPattern(
-          habitId: id,
-          weekday: weekday,
-          rate: c.withRate!,
-          otherRate: c.withoutRate!,
-          rates: [
-            for (var d = 1; d <= 7; d++)
-              switch (own.where((o) => o.day == d)) {
-                final o when o.isEmpty => null,
-                final o => o.where((e) => e.done).length / o.length,
-              },
-          ],
-          since: own.first.date,
-          daysLeft: canTakeOff && left.isNotEmpty ? left : null,
-        );
+        weak[weekday] = c.gap!;
       }
+      if (weak.isEmpty) return;
+
+      const weekend = [DateTime.saturday, DateTime.sunday];
+      final worst = weak.keys.reduce((a, b) => weak[b]! < weak[a]! ? b : a);
+      final days =
+          weekend.contains(worst) && weekend.every(weak.containsKey)
+              ? weekend
+              : [worst];
+      final c = split(days, own);
+      // planned on nothing else
+      if (c.withoutTotal == 0) return;
+
+      final canTakeOff =
+          habit.scheduleType == ScheduleType.daily ||
+          habit.scheduleType == ScheduleType.weekly;
+      final left = [
+        for (final d in onDays)
+          if (!days.contains(d)) d,
+      ]..sort();
+      found[id] = WeekdayPattern(
+        habitId: id,
+        weekdays: days,
+        rate: c.withRate!,
+        otherRate: c.withoutRate!,
+        rates: [
+          for (var d = 1; d <= 7; d++)
+            switch (own.where((o) => o.day == d)) {
+              final o when o.isEmpty => null,
+              final o => o.where((e) => e.done).length / o.length,
+            },
+        ],
+        since: own.first.date,
+        daysLeft: canTakeOff && left.isNotEmpty ? left : null,
+      );
     });
-    return best;
+    return found;
   }
 }

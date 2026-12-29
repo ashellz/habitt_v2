@@ -134,14 +134,25 @@ over the 180 days before the 1st of the month.
 | Other habits planned that day | ≥ 3 (so at least 4 fixed-day habits; below that the note about waiting is hidden) |
 | Days with / without | ≥ 15 each |
 | Difference | ≥ 20 points, same direction in both halves, ≥ 3 standard errors |
-| Stands out | ≥ 15 points above what the other habits' average link would give |
+| Stands out | ≥ 12 points above what the other habits' average link would give |
+| Carries | ≥ 3 habits, and at least half of those that can be compared with it |
 
 The average link is scaled by how often each habit is done; otherwise a real driver hides
-among steady habits. Simulated: at most 2.8 % of 1,000 users ever see a false one, 300 of
-300 real ones (35 points) are found. The reasons and tables are in
+among steady habits.
+
+**Carried** is a habit done at least 20 points more often on days with the driver: ≥ 28
+shared days, ≥ 8 on each side, more often in both halves, Fisher p ≤ 0.01. Unlike a
+connection it doesn't have to stand out from the driver's other links, because a driver
+lifts all of them. If several habits pass, the one that carries the most is named, then the
+one with the larger difference. A newer or rarer habit that is mostly done on the real
+driver's days borrows its difference, but not its habits.
+
+Simulated: 42 of 1,000 users with good and bad days ever see a false one, none with
+unrelated habits, and 300 of 300 real ones (35 points) are found. The reasons and tables are in
 [`design.md`](../openspec/changes/insights-weekly-focus/design.md) D1.
 
-Its own connections aren't listed again below it. The text says "goes with", never that it
+The card on Insights shows the emojis and number of the carried habits. The page lists only those, largest difference first. Connections with them
+aren't listed again under Connections; any other connection of the driver is. The text says "goes with", never that it
 is the cause, in every language. The order or time in which habits were marked is never
 used: people log several at once.
 
@@ -155,13 +166,24 @@ Checked weekly, up to the last Sunday: the last 4 weeks against the 4 before.
 - **Time away:** 3 or more days in a row without anything logged are left out. A single
   empty day counts as missed.
 - Needs 56 days since the start, 10 logged days in each half and 8 planned days per habit.
-- A slipping habit shows the goal check-in's suggestion for it, if there is one, with the
-  same actions and cooldowns ([goal_check_in.md](goal_check_in.md)).
+- **Goals to adjust** (`GoalsSection`): every goal suggestion, on the same card as in the weekly
+  check-in. One the user kept as it is ("Keep 20m") stays, with only the button that takes it
+  ([goal_check_in.md](goal_check_in.md)).
 
-**Weekday:** one weekday on which a habit is done at least 25 points less often, over 180
+**Weekday:** for each habit the weekday on which it is done at least 25 points less often, over 180
 days, ≥ 8 planned on it, lower in both halves, Fisher p ≤ 0.01 / (habits × 7), checked
 monthly. Daily and weekly habits get a button that takes the day out of the schedule, after
 a confirmation and with an undo while the page is open. Past days keep their result.
+
+- **Any weekday**, compared with all the habit's other days together. When all days, or most of
+  them, are equally weak, none stands out and nothing shows: that is for a goal or a focus.
+- **Of several, the weakest.** When that is a Saturday or Sunday and the other one passes the
+  same rules, both are one pattern, "Your weekends", compared with the days from Monday to
+  Friday (`WeekdayPattern.isWeekend`) and taken off together.
+- **Insights** shows the clearest of all habits (`TrendAnalyzer.strongest`), the **habit's
+  details** its own (`HabitWeekdaySection`, only with Plus). The chance limit already counts
+  all habits, so showing each one names no more false ones: 4 % of simulated users ever see one.
+- A day taken off on one page keeps its undo while another page with the offer opens on top.
 
 ## Focus (`kWeeklyFocusEnabled`)
 
@@ -170,12 +192,28 @@ together with the reminder after a miss). Its state syncs, so an answer given on
 is not asked for again on another.
 
 - **Suggested**, first match: the driver, if done on under 85 % of its last 28 days; then a
-  slipping habit without a button of its own (no open goal suggestion, one just applied
-  counts too, and no weekday to take off). "Not now" and a finished focus hide that habit
-  and reason for 4 weeks. Without a match the page says that nothing needs work, but only
-  when nothing is slipping either.
-- **Running:** done, partly done and missed days, and everything else, next to the 28 days
-  before. Can be stopped, without a result.
+  slipping habit, then one that fell by 20 to 30 points (`TrendReport.easing`), then one done
+  on 10 to 60 % of its days, the rarest first (`TrendReport.low`). None with an open goal
+  suggestion or one just applied, and, but for the driver, none with a weekday to take off.
+  "Not now" and a finished focus hide that habit and reason for 4 weeks; the last two kinds
+  also stay away after any other "Not now" for the habit. The page only says that nothing
+  needs work when there is no idea at all, turned down ones included.
+- **Other ideas** (`FocusIdeasPage`): all of these, up to 5, to pick from, also those with a
+  goal suggestion or a weekday to take off. Only a habit whose goal was just changed stays out.
+- **The driver comes first.** As the week's idea it is one card, "What drives your days", with
+  the habits it carries and the button that starts it, without numbers: those are on its
+  page. Otherwise `DriverSection` follows the
+  focus section, or opens the page while there is nothing to start, run or finish. From 85 % a
+  focus would change little, so then a slipping habit comes first.
+- **Driver page:** "Make it my focus" is disabled while another habit is the focus, with that
+  habit and its last day below; for the focus itself the page says which day it is.
+- **Home** only suggests the driver or a habit that is clearly slipping.
+- **The goal rests** while a habit is the focus (`GoalCheckInStore.blocked`), so the two weeks
+  stay comparable. See [goal_check_in.md](goal_check_in.md).
+- **Running:** the card has the day and the done, partly done and missed days. It opens
+  `FocusPage` with the share of planned days done so far next to the 28 days before
+  (`rateNow`, `rateBefore`), for the habit and for everything else. Can be stopped, without a
+  result.
 - **Result:** "moved up" or "fell" from half a day a week, or 5 points for the rest; below
   that it is about the same. No comparison under 10 logged days before, no change named
   under 8 in the two weeks. Saved as numbers, so later edits don't change it. A habit that
@@ -211,9 +249,12 @@ ends a miss without counting it.
 |---|---|---|
 | Home, above the date row, today only, list and plan view | `InsightsHomeCard` | One new thing: the recap first, then a focus result, a focus suggestion, a connection. Suggestions end with their week and stop after two ignored ones, until a focus is picked on the page. A flat card with a chevron; pressing it opens it. The support banner waits meanwhile |
 | Calendar, under the title | `InsightsCalendarCard` | One flat **Insights** row with a chevron, which opens Insights. "New" while the latest recap is unopened or a shown connection unseen (Plus only). No recap card here |
+| Habit details, before the connections | `HabitWeekdaySection` | The weekday or weekend on which this habit clearly fails. Only with Plus, no room without one |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none. **See all** opens Insights, also without Plus; the unlock button goes to the paywall |
-| Insights | `InsightsPage` | Latest recap ("New" until opened), focus, going well, slipping, reminder after a miss (habits that aren't slipping), weekday, driver, connections (3), forecast, recaps (12, the rest on a tap), past focus results |
-| Driver | `DriverPage` | Both numbers, every other habit, "Make it my focus" |
+| Insights | `InsightsPage` | Latest recap ("New" until opened), focus, driver (see Focus for the order; its waiting note after the weekday), going well, slipping, goals to adjust, reminder after a miss (habits that aren't slipping), weekday, connections (3), forecast, recaps (12, the rest on a tap), past focus results |
+| Driver | `DriverPage` | Both numbers, the habits it carries as ten dots each (pale: done without it too, bright: on top with it), "Make it my focus" (disabled during another focus) |
+| Other ideas | `FocusIdeasPage` | From the button next to this week's suggestion |
+| Your focus | `FocusPage` | The running focus: how far it is, its days, and the habit and everything else in percent, each with the 4 weeks before |
 | Two weeks | `FocusResultPage` | The result of a focus |
 
 `InsightsProvider` is only registered with the flag on. The entry points read it as
