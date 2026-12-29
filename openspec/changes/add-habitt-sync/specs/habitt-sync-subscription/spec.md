@@ -51,12 +51,12 @@ When a Habitt Sync user has no Plus and `freeUntil` has passed, sync SHALL pause
 - **WHEN** a Habitt Sync user without Plus opens the app after `freeUntil`
 - **THEN** sync is paused, they are told once why, and buying Plus resumes it with the changes made meanwhile
 
-### Requirement: Plus themes and sounds
-Picking a theme other than Habitt green, or a numbered notification sound, SHALL need Plus. A theme or sound already in use SHALL keep working without it.
+### Requirement: Themes and sounds are free
+Every theme and notification sound SHALL be selectable without Habitt Plus.
 
-#### Scenario: Theme picked before Plus
-- **WHEN** a user without Plus already uses the Ocean theme
-- **THEN** it stays, the other themes but Habitt green are locked
+#### Scenario: Picking a theme without Plus
+- **WHEN** a user without Plus picks the Ocean theme
+- **THEN** it is applied and no paywall opens
 
 ### Requirement: Grace period and server data deletion
 When access ends (sync without Plus, or subscription expired or refunded), sync SHALL stop (server rejects new writes) and the server data SHALL be kept for a grace period, then deleted by a scheduled Cloud Function: 30 days for a user who never paid, 90 days for a user who ever paid. Cancelling a subscription SHALL NOT end access before the paid period ends; lifetime SHALL NOT expire. Subscribing within the grace period SHALL resume sync with no data loss. Local Hive data SHALL never be deleted by this process, and the user SHALL be able to switch to Drive, iCloud or a local backup at any time.

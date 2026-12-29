@@ -5113,12 +5113,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plusBenefitInsights => 'Erweiterte Statistiken und Einblicke';
 
   @override
-  String get plusBenefitThemes => 'Alle Farbthemen';
-
-  @override
-  String get plusBenefitSounds => 'Alle Erinnerungstöne';
-
-  @override
   String plusSave(int percent) {
     return '$percent % sparen';
   }
@@ -5198,14 +5192,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusThanksDesc =>
-      'Deine Unterstützung enthält jetzt Habitt Plus: Echtzeit-Sync, erweiterte Statistiken, alle Farbthemen und alle Erinnerungstöne.';
+      'Deine Unterstützung enthält jetzt Habitt Plus: Echtzeit-Sync und erweiterte Statistiken.';
 
   @override
   String get plusOnPhone =>
       'Abonniere in Habitt auf deinem iPhone oder Android-Handy mit demselben Konto, dann läuft der Sync hier weiter.';
-
-  @override
-  String get plusNeeded => 'Benötigt Habitt Plus';
 
   @override
   String plusSyncEndedDescDate(String date) {

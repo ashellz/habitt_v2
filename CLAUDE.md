@@ -120,7 +120,7 @@ Optional end-to-end encrypted real-time sync between a user's devices through Fi
 
 ### Habitt Plus (paid tier)
 
-One paid tier (monthly, yearly, lifetime through RevenueCat, entitlement `plus`) unlocks Habitt Sync, all themes but Habitt green, the numbered notification sounds and Insights. Gate a feature with `if (!await openPaywall(context, PaywallReason.x)) return;`. The products, the paywall (last onboarding step, then only on a tap), the server's access check (`functions/src/access.ts`) and the store setup are documented in full at [`docs/habitt_plus.md`](docs/habitt_plus.md). Read it before touching `BillingService`, the paywall or anything that is locked.
+One paid tier (monthly, yearly, lifetime through RevenueCat, entitlement `plus`) unlocks Habitt Sync and Insights. Themes and notification sounds are free. Gate a feature with `if (!await openPaywall(context, PaywallReason.x)) return;`. The products, the paywall (last onboarding step, then only on a tap), the server's access check (`functions/src/access.ts`) and the store setup are documented in full at [`docs/habitt_plus.md`](docs/habitt_plus.md). Read it before touching `BillingService`, the paywall or anything that is locked.
 
 **Maintenance rule:** Any change to what Plus includes, the paywall, billing or the access check must also update `docs/habitt_plus.md`.
 
@@ -150,7 +150,7 @@ How the app looks and why (principles, colours and what they mean, type, spacing
 
 ### Themes
 
-Accent themes (Habitt green, plus five more that need Habitt Plus) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
+Accent themes (Habitt green plus five more, all free) are layered on `ColorProvider`: a theme swaps only the accent, neutrals and semantic colours stay fixed. The catalog, brand guardrails, accent-following SVGs and how to add a theme are documented in full at [`docs/themes.md`](docs/themes.md). Read it before touching `ThemeCatalog`, `ColorProvider`'s theme code or `AccentSvg`.
 
 **Maintenance rule:** Any change to how themes work, the catalog or the guardrails must also update `docs/themes.md`.
 

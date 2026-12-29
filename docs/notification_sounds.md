@@ -2,10 +2,7 @@
 
 How custom notification sounds work in Habitt, and how to add a new one.
 
-The app default and the system sound are free. The numbered sounds need
-[Habitt Plus](habitt_plus.md): without it their pads carry a lock and open the
-paywall. The sound already in use is never locked or taken away. The gate is only
-in the picker (`sound_picker_sheet.dart`); scheduling knows nothing about Plus.
+All sounds are free; none of them needs [Habitt Plus](habitt_plus.md).
 
 ## How it works
 

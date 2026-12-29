@@ -2955,8 +2955,6 @@
   },
   "plusBenefitSync": "Real-time sync on all your devices",
   "plusBenefitInsights": "Advanced stats and insights",
-  "plusBenefitThemes": "All themes",
-  "plusBenefitSounds": "All reminder sounds",
   "plusSave": "Save {percent}%",
   "@plusSave": {
     "description": "Small badge on the yearly plan, compared with paying monthly for a year",
@@ -3060,17 +3058,13 @@
       }
     }
   },
-  "plusThanksDesc": "Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.",
+  "plusThanksDesc": "Your support now includes Habitt Plus: real-time sync and advanced stats.",
   "@plusThanksDesc": {
     "description": "Shown once to people who already supported Habitt with a subscription"
   },
   "plusOnPhone": "Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.",
   "@plusOnPhone": {
     "description": "On computers, where Habitt Plus cannot be bought"
-  },
-  "plusNeeded": "Needs Habitt Plus",
-  "@plusNeeded": {
-    "description": "Read aloud for a locked theme or sound"
   },
   "plusSyncEndedDescDate": "Real-time sync costs money to run, so it is now part of Habitt Plus. Your habits stay on this device, but your synced data is deleted from our servers on {date}.",
   "@plusSyncEndedDescDate": {
