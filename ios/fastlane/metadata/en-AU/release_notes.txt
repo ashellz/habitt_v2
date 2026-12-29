@@ -1,1 +1,1 @@
-Insights (Habitt Plus) now gives you clearer advice: see which habit your better days go with, and pick one habit to focus on for two weeks. We also made cloud backups more reliable.
+Habits can now be optional on just the days you choose, like weekends. Insights (Habitt Plus) now gives you clearer advice: see which habit your better days go with, and pick one habit to focus on for two weeks. We also made cloud backups more reliable. In the evening, one sheet now shows every habit that could use a lighter goal for today.

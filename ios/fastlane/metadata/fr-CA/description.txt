@@ -4,8 +4,8 @@ Habitt est un suivi d'habitudes et un planificateur de routines privé qui fonct
 
 Suivez vos habitudes à votre façon
 Choisissez comment chaque habitude est mesurée : par quantité (verres d'eau, pages lues, répétitions) ou par durée (minutes d'exercice, heures d'étude). Fixez un objectif adapté à votre vie et relevez-le à mesure que vous progressez.
-• Quotidien, hebdomadaire, mensuel ou intervalles personnalisés
-• Jours précis de la semaine ou du mois
+• Quotidien, hebdomadaire, mensuel ou intervalles au choix
+• Jours précis de la semaine ou du mois, ou facultatifs
 • Organisez votre routine selon le moment de la journée : matin, après-midi, soir ou à tout moment
 
 Des séries qui ne vous punissent pas

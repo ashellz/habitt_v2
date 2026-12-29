@@ -6,6 +6,7 @@ Theo dõi theo cách của bạn
 Chọn cách đo từng thói quen: theo số lần (ly nước, trang sách đã đọc, lần lặp) hoặc theo thời gian (phút tập luyện, giờ học). Đặt mục tiêu phù hợp với cuộc sống và nâng dần khi bạn tiến bộ.
 • Hằng ngày, hằng tuần, hằng tháng hoặc khoảng thời gian tùy chỉnh
 • Những ngày cụ thể trong tuần hoặc trong tháng
+• Tùy chọn vào những ngày bạn chọn, như cuối tuần
 • Sắp xếp thói quen theo thời điểm trong ngày: sáng, chiều, tối hoặc bất cứ lúc nào
 
 Chuỗi không trừng phạt bạn

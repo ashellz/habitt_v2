@@ -32,7 +32,7 @@ Android (Google Play): https://play.google.com/store/apps/details?id=com.shellz.
 - Flexible schedules: daily, weekly, monthly, specific days of the week/month, or custom intervals (every X days)
 - Organize habits into time-of-day categories: Morning, Afternoon, Evening, or Any Time
 - Streaks, longest-streak and many other stat tracking per habit, also for the whole database of habits
-- Optional habits that don't affect your perfect-day streak, good when adding new habits while unsure you're gonna complete them every time
+- Optional habits that don't affect your perfect-day streak, every day or only on the days you choose, good when adding new habits while unsure you're gonna complete them every time
 - Start a timer for your time-spent habit so you don't have to guess how much time you spent and so it autocompletes
 - Pause a habit to temporarily exclud it from tracking, scheduling and streaks without deleting it (useful for injury, sickness, travel, etc.)
 - Delete a habit once you don't want it anymore of course

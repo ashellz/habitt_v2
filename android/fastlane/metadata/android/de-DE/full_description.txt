@@ -4,8 +4,8 @@ Habitt ist ein privater Gewohnheits-Tracker und Routineplaner, der komplett offl
 
 Verfolge Gewohnheiten auf deine Art
 Wähle, wie jede Gewohnheit gemessen wird: nach Anzahl (Gläser Wasser, gelesene Seiten, Wiederholungen) oder nach Zeit (Minuten Sport, Stunden Lernen). Setze ein Ziel, das zu deinem Leben passt, und steigere es, wenn du besser wirst.
-• Täglich, wöchentlich, monatlich oder benutzerdefinierte Intervalle
-• Bestimmte Wochentage oder Tage im Monat
+• Täglich, wöchentlich, monatlich oder eigene Intervalle
+• Bestimmte Wochentage oder Monatstage, auch optional
 • Organisiere deine Routine nach Tageszeit: Morgen, Nachmittag, Abend oder Jederzeit
 
 Serien, die dich nicht bestrafen

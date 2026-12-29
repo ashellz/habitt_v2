@@ -6,6 +6,7 @@ Acompanhe do seu jeito
 Escolha como cada hábito é medido: por quantidade (copos de água, páginas lidas, repetições) ou por tempo (minutos de exercício, horas de estudo). Defina uma meta que combine com a sua vida e aumente conforme evoluir.
 • Diário, semanal, mensal ou intervalos personalizados
 • Dias específicos da semana ou do mês
+• Opcionais nos dias que você escolher, como no fim de semana
 • Organize sua rotina por período do dia: manhã, tarde, noite ou qualquer horário
 
 Sequências que não punem

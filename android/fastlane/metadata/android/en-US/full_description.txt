@@ -6,6 +6,7 @@ Track habits your way
 Measure each habit by count (glasses of water, pages read, reps) or by time (minutes of exercise, hours of study). Set a goal that fits your life and raise it as you improve.
 • Daily, weekly, monthly, or custom intervals
 • Specific days of the week or month
+• Optional on the days you choose, like weekends
 • Organize your routine by time of day: Morning, Afternoon, Evening, or Any Time
 
 Streaks that don't punish you

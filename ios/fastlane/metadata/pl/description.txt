@@ -6,6 +6,7 @@ Habitt to prywatny tracker nawyków i planer rutyn, który działa w pełni offl
 Wybierz, jak mierzysz każdy nawyk: liczbą (szklanki wody, przeczytane strony, powtórzenia) albo czasem (minuty ćwiczeń, godziny nauki). Ustaw cel dopasowany do swojego życia i podnoś go wraz z postępami.
 • Codziennie, co tydzień, co miesiąc lub w niestandardowych odstępach
 • Wybrane dni tygodnia lub miesiąca
+• Opcjonalne w wybrane dni, na przykład w weekendy
 • Uporządkuj rutynę według pory dnia: rano, po południu, wieczorem lub o dowolnej porze
 
 Serie, które nie karzą
