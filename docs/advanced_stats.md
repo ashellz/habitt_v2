@@ -204,6 +204,13 @@ is not asked for again on another.
   needs work when there is no idea at all, turned down ones included.
 - **Other ideas** (`FocusIdeasPage`): all of these, up to 5, to pick from, also those with a
   goal suggestion or a weekday to take off. Only a habit whose goal was just changed stays out.
+  Grouped by why, so the titles are enough to find one: what drives your days, falling the
+  most (30 points or more, `FocusSuggestion.fellFar`), falling a little, often missed. A row
+  has numbers instead of a sentence, "79% → 14%" with a bar whose pale part is what was lost;
+  screen readers get the sentence.
+- **Changing over:** `AdviceBlock` holds the focus and the driver and fades from one state to
+  the next. Picked on another page, the focus starts once that page is gone (`leaveAndFocus`),
+  so it is seen. **Stop** asks first, since the two weeks then have no result.
 - **The driver comes first.** As the week's idea it is one card, "What drives your days", with
   the habits it carries and the button that starts it, without numbers: those are on its
   page. Otherwise `DriverSection` follows the
@@ -257,7 +264,7 @@ ends a miss without counting it.
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none. **See all** opens Insights, also without Plus; the unlock button goes to the paywall |
 | Insights | `InsightsPage` | Latest recap ("New" until opened), focus, driver (see Focus for the order; its waiting note after the weekday), going well, slipping, goals to adjust, reminder after a miss (habits that aren't slipping), weekday, connections (3), forecast, recaps (12, the rest on a tap), past focus results |
 | Driver | `DriverPage` | Both numbers, the habits it carries as ten dots each (pale: done without it too, bright: on top with it), "Make it my focus" (disabled during another focus) |
-| Other ideas | `FocusIdeasPage` | From the button next to this week's suggestion |
+| Other ideas | `FocusIdeasPage` | From the button next to this week's suggestion. Grouped by why |
 | Your focus | `FocusPage` | The running focus: how far it is, its days, and the habit and everything else in percent, each with the 4 weeks before |
 | Two weeks | `FocusResultPage` | The result of a focus |
 

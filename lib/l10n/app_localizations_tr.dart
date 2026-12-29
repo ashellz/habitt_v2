@@ -5821,4 +5821,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lighterEveningNotifSkip => 'Bugün değil';
+
+  @override
+  String get focusStopTitle => 'Bu odak bitirilsin mi?';
+
+  @override
+  String get focusStopText =>
+      'Tamamladığın günler kalır. Yalnızca iki haftanın sonunda bir sonuç almazsın.';
+
+  @override
+  String get ideasFallingMost => 'En çok düşenler';
+
+  @override
+  String get ideasFallingLittle => 'Biraz düşenler';
+
+  @override
+  String get ideasMissed => 'Sık kaçırılanlar';
 }

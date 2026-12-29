@@ -231,6 +231,19 @@ void main() {
       expect(found.last.reason, FocusReason.low);
     });
 
+    test('knows a large fall from a small one', () {
+      HabitTrend trend(int id, double before) =>
+          HabitTrend(habitId: id, done: 14, planned: 28, before: before);
+      final found = ideas(
+        driver: null,
+        slipping: [trend(2, .8)],
+        easing: [trend(3, .75)],
+        low: [trend(1, .6)],
+      );
+      expect([for (final i in found) i.before], [.8, .75, null]);
+      expect([for (final i in found) i.fellFar], [true, false, false]);
+    });
+
     test('never more than five', () {
       expect(
         ideas(low: [for (var i = 4; i < 12; i++) slip(i)]),

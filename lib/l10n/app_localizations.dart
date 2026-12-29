@@ -9372,6 +9372,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not today'**
   String get lighterEveningNotifSkip;
+
+  /// Title of the dialog before a running focus is stopped
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this focus?'**
+  String get focusStopTitle;
+
+  /// Text of the dialog before a running focus is stopped
+  ///
+  /// In en, this message translates to:
+  /// **'The days you completed stay. You just won\'t get a result after the two weeks.'**
+  String get focusStopText;
+
+  /// Title above habits done far less often than in the 4 weeks before
+  ///
+  /// In en, this message translates to:
+  /// **'Falling the most'**
+  String get ideasFallingMost;
+
+  /// Title above habits done somewhat less often than in the 4 weeks before
+  ///
+  /// In en, this message translates to:
+  /// **'Falling a little'**
+  String get ideasFallingLittle;
+
+  /// Title above habits done on few of the last 28 days
+  ///
+  /// In en, this message translates to:
+  /// **'Often missed'**
+  String get ideasMissed;
 }
 
 class _AppLocalizationsDelegate

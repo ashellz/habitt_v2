@@ -1511,5 +1511,10 @@
   "lighterEveningNotifStreak": "Um pouco de {habit} já basta para mantê-la.",
   "lighterEveningNotifOthers": "{count, plural, =1{Mais 1 hábito pode ter uma meta mais leve.} other{Mais {count} hábitos podem ter uma meta mais leve.}}",
   "lighterEveningNotifChoose": "Escolher",
-  "lighterEveningNotifSkip": "Hoje não"
+  "lighterEveningNotifSkip": "Hoje não",
+  "focusStopTitle": "Encerrar este foco?",
+  "focusStopText": "Os dias concluídos ficam. Você só não terá um resultado após as duas semanas.",
+  "ideasFallingMost": "Maiores quedas",
+  "ideasFallingLittle": "Queda leve",
+  "ideasMissed": "Muitas vezes perdidos"
 }

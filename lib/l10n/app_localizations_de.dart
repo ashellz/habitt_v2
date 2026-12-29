@@ -5863,4 +5863,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lighterEveningNotifSkip => 'Heute nicht';
+
+  @override
+  String get focusStopTitle => 'Diesen Fokus beenden?';
+
+  @override
+  String get focusStopText =>
+      'Deine erledigten Tage bleiben. Du bekommst nur kein Ergebnis nach den zwei Wochen.';
+
+  @override
+  String get ideasFallingMost => 'Am stärksten gefallen';
+
+  @override
+  String get ideasFallingLittle => 'Leicht gefallen';
+
+  @override
+  String get ideasMissed => 'Oft verpasst';
 }

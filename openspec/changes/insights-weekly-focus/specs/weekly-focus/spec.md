@@ -26,7 +26,7 @@ While no focus is running, Insights SHALL suggest at most one focus, chosen each
 - **THEN** the page says that nothing needs work this week and suggests nothing
 
 ### Requirement: Other ideas
-Next to the suggestion Insights SHALL offer a list of up to 5 habits worth a focus, each with its reason in numbers and a button that starts it. The list SHALL NOT offer goal changes. Milder falls and habits seldom done SHALL NOT be suggested on Home.
+Next to the suggestion Insights SHALL offer a list of up to 5 habits worth a focus, grouped by reason, each with its numbers and a button that starts it. The list SHALL NOT offer goal changes. Milder falls and habits seldom done SHALL NOT be suggested on Home.
 
 #### Scenario: Picking another one
 - **WHEN** Push-ups is suggested and the user picks Read under "Other ideas"
@@ -51,7 +51,7 @@ While a habit is the focus, neither the weekly check-in nor Insights SHALL sugge
 - **THEN** the check-in leaves out Meditation
 
 ### Requirement: Starting, changing and stopping
-A focus SHALL start when the user picks it and run for 14 days. Only one SHALL run at a time. The user SHALL be able to stop it at any time. While it runs, Insights SHALL show the days so far as done, partly done or missed. A partly done day SHALL NOT count as done.
+A focus SHALL start when the user picks it and run for 14 days. Only one SHALL run at a time. The user SHALL be able to stop it at any time, after confirming. While it runs, Insights SHALL show the days so far as done, partly done or missed. A partly done day SHALL NOT count as done.
 
 #### Scenario: Numbers so far
 - **WHEN** the user taps the running focus

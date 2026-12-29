@@ -32,7 +32,7 @@ class MonthTrendChart extends StatelessWidget {
     // opaque, so the grid lines don't show through the bars
     final faded = Color.alphaBlend(
       cp.main.withValues(alpha: cp.isDark ? .4 : .24),
-      cp.habitBg,
+      insightFill(cp),
     );
 
     return Semantics(

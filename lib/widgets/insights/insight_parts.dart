@@ -4,6 +4,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/insight_tones.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
@@ -201,38 +202,60 @@ class InsightCaption extends StatelessWidget {
     text,
     textAlign: textAlign,
     style: TextStyle(
-      color: insightGrey(context.watch<ColorProvider>()),
+      color: InsightTones.of(context).text,
       fontSize: 13,
       height: 1.35,
     ),
   );
 }
 
-/// Bordered card, the whole of it tappable when [onTap] is set.
+/// The grey of filled cards. A step lighter in the dark, to stand out there too.
+Color insightFill(ColorProvider cp) => cp.isDark ? cp.field : cp.habitBg;
+
+/// Outlined card for what opens something or has a switch; [fill] for what the
+/// app found out. The whole of it is tappable when [onTap] is set.
 class InsightCard extends StatelessWidget {
   const InsightCard({
     super.key,
     required this.child,
     this.onTap,
+    this.fill = false,
+    this.color,
+    this.tones,
     this.padding = const EdgeInsets.all(16),
   });
 
   final Widget child;
   final VoidCallback? onTap;
+  final bool fill;
+
+  /// In place of the grey, see [HabitTintCard].
+  final Color? color;
+
+  /// Go with [color].
+  final InsightTones? tones;
   final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
-    final card = Container(
+    final filled = color ?? (fill ? insightFill(cp) : null);
+    final card = AnimatedContainer(
+      duration:
+          MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: cp.bg,
-        border: Border.all(color: cp.border),
+        color: filled ?? cp.bg,
+        border: filled == null ? Border.all(color: cp.border) : null,
         borderRadius: BorderRadius.circular(24),
       ),
-      child: child,
+      child:
+          filled == null
+              ? child
+              : InsightSurface(color: filled, tones: tones, child: child),
     );
     if (onTap == null) return card;
     return Semantics(
@@ -246,30 +269,30 @@ class InsightCard extends StatelessWidget {
   }
 }
 
-/// Grey container for charts and notes.
+/// Filled card for charts and notes.
 class InsightBox extends StatelessWidget {
   const InsightBox({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: context.watch<ColorProvider>().habitBg,
-      borderRadius: BorderRadius.circular(24),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) => InsightCard(fill: true, child: child);
 }
 
 class InsightDivider extends StatelessWidget {
   const InsightDivider({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      Container(height: 1, color: context.watch<ColorProvider>().border);
+  Widget build(BuildContext context) {
+    final cp = context.watch<ColorProvider>();
+    return Container(
+      height: 1,
+      color:
+          InsightSurface.of(context) == null
+              ? cp.border
+              : InsightTones.of(context).line,
+    );
+  }
 }
 
 /// 42 circle with an icon, or with a habit's emoji.
@@ -317,7 +340,13 @@ class InsightCircle extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: color ?? (emoji != null ? cp.habitIconBg : cp.field),
+          color:
+              color ??
+              (InsightSurface.of(context) != null
+                  ? cp.bg
+                  : emoji != null
+                  ? cp.habitIconBg
+                  : cp.field),
           shape: BoxShape.circle,
           border: border ? Border.all(color: cp.border) : null,
         ),
@@ -390,7 +419,7 @@ class InsightRow extends StatelessWidget {
                 Text.rich(
                   _highlighted(text!, cp.text),
                   style: TextStyle(
-                    color: textColor ?? insightGrey(cp),
+                    color: textColor ?? InsightTones.of(context).text,
                     fontSize: 14,
                     height: 1.35,
                   ),
@@ -492,7 +521,6 @@ class ConnectionWaitNote extends StatelessWidget {
   Widget build(BuildContext context) {
     const goal = ConnectionAnalyzer.minSharedDays;
     final enough = days >= goal;
-    final cp = context.watch<ColorProvider>();
     final insights = context.watch<InsightsProvider>();
     final teaser =
         habitId == null
@@ -506,12 +534,7 @@ class ConnectionWaitNote extends StatelessWidget {
       leading:
           teaser == null || teaser.right.isEmpty
               ? null
-              : LinkedHabits(
-                left: teaser.left,
-                right: teaser.right,
-                color: cp.bg,
-                ringColor: cp.habitBg,
-              ),
+              : LinkedHabits(left: teaser.left, right: teaser.right),
       title: title,
       text:
           enough
@@ -551,7 +574,7 @@ class InsightBar extends StatelessWidget {
             height: 8,
             alignment: Alignment.centerLeft,
             decoration: ShapeDecoration(
-              color: cp.disabled.withValues(alpha: .6),
+              color: InsightTones.of(context).line,
               shape: const StadiumBorder(),
             ),
             child: Padding(

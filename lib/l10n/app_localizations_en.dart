@@ -5813,4 +5813,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lighterEveningNotifSkip => 'Not today';
+
+  @override
+  String get focusStopTitle => 'Stop this focus?';
+
+  @override
+  String get focusStopText =>
+      'The days you completed stay. You just won\'t get a result after the two weeks.';
+
+  @override
+  String get ideasFallingMost => 'Falling the most';
+
+  @override
+  String get ideasFallingLittle => 'Falling a little';
+
+  @override
+  String get ideasMissed => 'Often missed';
 }

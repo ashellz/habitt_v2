@@ -21,6 +21,7 @@ import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/widgets/default/new_default_switch.dart';
 import 'package:habitt/widgets/insights/count_up.dart';
+import 'package:habitt/widgets/insights/focus_idea_row.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insights_home_card.dart';
 
@@ -80,9 +81,53 @@ void main() {
       expect(find.text('This week'), findsNothing);
       expect(app.insights.canFocusDriver, isFalse);
 
+      // asks first
       await tester.tap(find.text('Stop'));
       await tester.pumpAndSettle();
+      expect(find.text('Stop this focus?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(app.insights.focus, isNotNull);
+
+      await tester.tap(find.text('Stop'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stop').last);
+      await tester.pumpAndSettle();
+      expect(app.insights.focus, isNull);
       expect(find.text('Focus on Push-ups'), findsOneWidget);
+    });
+
+    testWidgets('the idea and the focus fade into each other', (tester) async {
+      final app = await open(tester);
+      double opacity(String text) => tester
+          .widgetList<FadeTransition>(
+            find.ancestor(
+              of: find.text(text),
+              matching: find.byType(FadeTransition),
+            ),
+          )
+          .map((f) => f.opacity.value)
+          .reduce((a, b) => a * b);
+
+      app.insights.startFocus(1, FocusReason.driver);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(opacity('Focus on Push-ups'), inExclusiveRange(0, 1));
+      expect(opacity('Day 1 of 14'), 0);
+      await tester.pump(const Duration(milliseconds: 220));
+      expect(opacity('Focus on Push-ups'), 0);
+      expect(opacity('Day 1 of 14'), inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Focus on Push-ups'), findsNothing);
+
+      // the old card outlives its focus
+      app.insights.stopFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Day 1 of 14'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Day 1 of 14'), findsNothing);
     });
 
     testWidgets('"Not now" moves on, and Meditate has its own button', (
@@ -111,12 +156,28 @@ void main() {
       expect(find.byType(FocusIdeasPage), findsOneWidget);
       expect(find.text('Push-ups'), findsOneWidget);
       expect(find.text('Lower'), findsNothing);
+      // by why, the numbers without a sentence
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InsightSection, 'What drives your days'),
+          matching: find.text('Push-ups'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InsightSection, 'Falling the most'),
+          matching: find.text('Meditate'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('of the last 28 days'), findsNothing);
 
       // also one with a goal suggestion, whose goal then rests
       expect(app.insights.goalFor(2), isNotNull);
       await tester.tap(
         find.descendant(
-          of: find.widgetWithText(InsightRow, 'Meditate'),
+          of: find.widgetWithText(FocusIdeaRow, 'Meditate'),
           matching: find.text('Focus'),
         ),
       );

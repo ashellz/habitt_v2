@@ -27,7 +27,6 @@ class ConnectionsSection extends StatelessWidget {
     // deleted
     if (status == null) return const SizedBox.shrink();
 
-    final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, insights);
     final habit = text.habit(habitId);
@@ -54,8 +53,6 @@ class ConnectionsSection extends StatelessWidget {
                     leading: LinkedHabits(
                       left: [text.emoji(habitId)],
                       right: insights.partnerTeaser(habitId),
-                      color: cp.bg,
-                      ringColor: cp.habitBg,
                     ),
                     title: loc.insightsFoundCount(found.length),
                     text: loc.insightsFoundHabitText(habit),

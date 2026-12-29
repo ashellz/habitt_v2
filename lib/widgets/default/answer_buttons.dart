@@ -11,6 +11,7 @@ class AnswerButtons extends StatelessWidget {
     required this.onNo,
     required this.onYes,
     this.strong = false,
+    this.noColor,
   });
 
   final String no;
@@ -18,6 +19,9 @@ class AnswerButtons extends StatelessWidget {
   final VoidCallback onNo;
   final VoidCallback onYes;
   final bool strong;
+
+  /// Of the first button, on a coloured card.
+  final Color? noColor;
 
   static const double height = 44;
 
@@ -28,6 +32,7 @@ class AnswerButtons extends StatelessWidget {
       Expanded(
         child: NewDefaultButton.secondary(
           height: height,
+          color: noColor,
           label: no,
           onPressed: onNo,
         ),

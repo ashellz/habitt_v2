@@ -1511,5 +1511,10 @@
   "lighterEveningNotifStreak": "Un petit peu de {habit} suffit à la garder.",
   "lighterEveningNotifOthers": "{count, plural, =1{1 autre habitude peut avoir un objectif plus léger.} other{{count} autres habitudes peuvent avoir un objectif plus léger.}}",
   "lighterEveningNotifChoose": "Choisir",
-  "lighterEveningNotifSkip": "Pas aujourd'hui"
+  "lighterEveningNotifSkip": "Pas aujourd'hui",
+  "focusStopTitle": "Arrêter cette priorité ?",
+  "focusStopText": "Les jours terminés restent. Tu n'auras simplement pas de résultat après les deux semaines.",
+  "ideasFallingMost": "Plus fortes baisses",
+  "ideasFallingLittle": "Légère baisse",
+  "ideasMissed": "Souvent manquées"
 }

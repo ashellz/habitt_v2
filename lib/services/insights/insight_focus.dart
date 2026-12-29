@@ -13,6 +13,7 @@ class FocusSuggestion {
     required this.reason,
     required this.done,
     required this.planned,
+    this.before,
   });
 
   final int habitId;
@@ -21,6 +22,15 @@ class FocusSuggestion {
   /// In the last [TrendAnalyzer.periodDays] days.
   final int done;
   final int planned;
+
+  /// Share of the days done in the period before, for a habit that slips.
+  final double? before;
+
+  double get rate => done / planned;
+
+  /// A fall large enough to be called slipping, not just easing off.
+  bool get fellFar =>
+      before != null && before! - rate >= TrendAnalyzer.minFall - 1e-9;
 }
 
 /// The habit the user picked and the day they did.
@@ -231,13 +241,20 @@ class FocusAnalyzer {
     required bool Function(int habitId, FocusReason reason) hidden,
   }) {
     final found = <int, FocusSuggestion>{};
-    void add(int id, FocusReason reason, int done, int planned) {
+    void add(
+      int id,
+      FocusReason reason,
+      int done,
+      int planned, [
+      double? before,
+    ]) {
       if (found.containsKey(id) || skip(id, reason)) return;
       found[id] = FocusSuggestion(
         habitId: id,
         reason: reason,
         done: done,
         planned: planned,
+        before: before,
       );
     }
 
@@ -259,7 +276,7 @@ class FocusAnalyzer {
     }
     for (final t in trends.slipping) {
       if (hidden(t.habitId, FocusReason.slipping)) continue;
-      add(t.habitId, FocusReason.slipping, t.done, t.planned);
+      add(t.habitId, FocusReason.slipping, t.done, t.planned, t.before);
     }
     // weaker reasons don't bring back a habit that was just turned down
     bool turnedDown(int id) => FocusReason.values.any((r) => hidden(id, r));
@@ -268,7 +285,14 @@ class FocusAnalyzer {
       (trends.low, FocusReason.low),
     ]) {
       for (final t in list) {
-        if (!turnedDown(t.habitId)) add(t.habitId, reason, t.done, t.planned);
+        if (turnedDown(t.habitId)) continue;
+        add(
+          t.habitId,
+          reason,
+          t.done,
+          t.planned,
+          reason == FocusReason.slipping ? t.before : null,
+        );
       }
     }
     return found.values.take(maxIdeas).toList();

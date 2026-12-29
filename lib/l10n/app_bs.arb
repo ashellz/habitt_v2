@@ -1840,5 +1840,10 @@
   "lighterEveningNotifStreak": "I malo za {habit} ga održava.",
   "lighterEveningNotifOthers": "{count, plural, =1{Još 1 navika može dobiti lakši cilj.} few{Još {count} navike mogu dobiti lakši cilj.} other{Još {count} navika može dobiti lakši cilj.}}",
   "lighterEveningNotifChoose": "Izaberi",
-  "lighterEveningNotifSkip": "Ne danas"
+  "lighterEveningNotifSkip": "Ne danas",
+  "focusStopTitle": "Prekinuti ovaj fokus?",
+  "focusStopText": "Završeni dani ostaju. Samo nećeš dobiti rezultat nakon dvije sedmice.",
+  "ideasFallingMost": "Najveći pad",
+  "ideasFallingLittle": "Blagi pad",
+  "ideasMissed": "Često propušteno"
 }

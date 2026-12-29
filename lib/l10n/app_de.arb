@@ -1848,5 +1848,10 @@
   "lighterEveningNotifStreak": "Schon ein bisschen {habit} hält sie am Leben.",
   "lighterEveningNotifOthers": "{count, plural, =1{1 weitere Gewohnheit kann ein leichteres Ziel bekommen.} other{{count} weitere Gewohnheiten können ein leichteres Ziel bekommen.}}",
   "lighterEveningNotifChoose": "Auswählen",
-  "lighterEveningNotifSkip": "Heute nicht"
+  "lighterEveningNotifSkip": "Heute nicht",
+  "focusStopTitle": "Diesen Fokus beenden?",
+  "focusStopText": "Deine erledigten Tage bleiben. Du bekommst nur kein Ergebnis nach den zwei Wochen.",
+  "ideasFallingMost": "Am stärksten gefallen",
+  "ideasFallingLittle": "Leicht gefallen",
+  "ideasMissed": "Oft verpasst"
 }

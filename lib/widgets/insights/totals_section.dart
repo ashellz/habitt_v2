@@ -37,6 +37,7 @@ class _TotalsSectionState extends State<TotalsSection> {
       gap: 12,
       children: [
         InsightCard(
+          fill: true,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           child: Column(
             children: [

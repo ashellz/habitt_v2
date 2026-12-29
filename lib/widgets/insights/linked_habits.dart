@@ -6,6 +6,7 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/widgets/default/blur_fade.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
+import 'package:habitt/widgets/insights/insight_tones.dart';
 import 'package:provider/provider.dart';
 
 /// One emoji, or several taking turns. Stays on the first with reduced motion.
@@ -105,7 +106,11 @@ class ShufflingCircle extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: color ?? context.watch<ColorProvider>().habitIconBg,
+      color:
+          color ??
+          (InsightSurface.of(context) == null
+              ? context.watch<ColorProvider>().habitIconBg
+              : context.watch<ColorProvider>().bg),
       shape: BoxShape.circle,
     ),
     child: ShufflingEmoji(emojis, size: size * .56, delay: delay),
@@ -166,7 +171,7 @@ class LinkedHabits extends StatelessWidget {
               height: badge + 5,
               padding: const EdgeInsets.all(2.5),
               decoration: BoxDecoration(
-                color: ringColor ?? cp.bg,
+                color: ringColor ?? InsightSurface.of(context) ?? cp.bg,
                 shape: BoxShape.circle,
               ),
               child: Container(

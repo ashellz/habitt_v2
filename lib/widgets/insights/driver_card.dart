@@ -6,15 +6,20 @@ import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_driver.dart';
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
+import 'package:habitt/widgets/insights/habit_tint_card.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/insight_tones.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:provider/provider.dart';
 
 /// The habit that goes with clearly better days, or how long it takes to know.
 /// Never says that it is the reason, see docs/advanced_stats.md.
 class DriverSection extends StatelessWidget {
-  const DriverSection({super.key});
+  const DriverSection({super.key, this.main = false});
+
+  /// The first thing on the page, in the habit's colour.
+  final bool main;
 
   /// Days with it and days without it.
   static const int neededDays = DriverAnalyzer.minSideDays * 2;
@@ -83,24 +88,29 @@ class DriverSection extends StatelessWidget {
     }
 
     final name = text.habit(driver.habitId);
+    final content = Column(
+      spacing: 16,
+      children: [
+        InsightRow(
+          leading: InsightCircle.emoji(text.emoji(driver.habitId)),
+          title: loc.driverGoesWith(name),
+          trailing: CardChevron(color: cp.text),
+        ),
+        CarriedHabits(driver),
+      ],
+    );
     return InsightSection(
       title: loc.driverTitle,
       caption: text.compared(report.from, report.to),
       children: [
-        InsightCard(
-          onTap: () => openDriver(context),
-          child: Column(
-            spacing: 16,
-            children: [
-              InsightRow(
-                leading: InsightCircle.emoji(text.emoji(driver.habitId)),
-                title: loc.driverGoesWith(name),
-                trailing: CardChevron(color: cp.text),
-              ),
-              CarriedHabits(driver),
-            ],
-          ),
-        ),
+        if (main)
+          HabitTintCard(
+            emoji: text.emoji(driver.habitId),
+            onTap: () => openDriver(context),
+            child: content,
+          )
+        else
+          InsightCard(onTap: () => openDriver(context), child: content),
       ],
     );
   }
@@ -114,7 +124,6 @@ class CarriedHabits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cp = context.watch<ColorProvider>();
     final text = InsightText(context, context.watch<InsightsProvider>());
 
     return Row(
@@ -129,7 +138,7 @@ class CarriedHabits extends StatelessWidget {
               context,
             )!.driverCardHabits(driver.carried.length),
             style: TextStyle(
-              color: insightGrey(cp),
+              color: InsightTones.of(context).text,
               fontSize: 14,
               height: 1.35,
             ),
@@ -164,7 +173,10 @@ class EmojiStack extends StatelessWidget {
               start: i * _step,
               child: Container(
                 padding: const EdgeInsets.all(_ring),
-                decoration: BoxDecoration(color: cp.bg, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: InsightSurface.of(context) ?? cp.bg,
+                  shape: BoxShape.circle,
+                ),
                 child: InsightCircle.emoji(e, size: _size),
               ),
             ),

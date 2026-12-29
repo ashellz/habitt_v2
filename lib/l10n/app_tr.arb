@@ -1511,5 +1511,10 @@
   "lighterEveningNotifStreak": "{habit} için biraz bile onu sürdürür.",
   "lighterEveningNotifOthers": "{count, plural, =1{1 alışkanlık daha hafif bir hedef alabilir.} other{{count} alışkanlık daha hafif bir hedef alabilir.}}",
   "lighterEveningNotifChoose": "Seç",
-  "lighterEveningNotifSkip": "Bugün değil"
+  "lighterEveningNotifSkip": "Bugün değil",
+  "focusStopTitle": "Bu odak bitirilsin mi?",
+  "focusStopText": "Tamamladığın günler kalır. Yalnızca iki haftanın sonunda bir sonuç almazsın.",
+  "ideasFallingMost": "En çok düşenler",
+  "ideasFallingLittle": "Biraz düşenler",
+  "ideasMissed": "Sık kaçırılanlar"
 }
