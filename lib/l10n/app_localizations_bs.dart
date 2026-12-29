@@ -5769,4 +5769,61 @@ class AppLocalizationsBs extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get lighterEveningTitle => 'Lakša večer?';
+
+  @override
+  String get lighterEveningDesc =>
+      'Smanji današnji cilj gdje pomaže. Uobičajeni ciljevi ostaju.';
+
+  @override
+  String lighterEveningGoalNow(String goal) {
+    return 'Današnji cilj: $goal';
+  }
+
+  @override
+  String get lighterEveningLogged => 'Zabilježeno za danas';
+
+  @override
+  String lighterEveningNotifTwo(String first, String second) {
+    return '$first i $second još nisu gotovi.';
+  }
+
+  @override
+  String lighterEveningNotifMore(int count, String first, String second) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first, $second i još $count nisu gotovi.',
+      one: '$first, $second i još 1 nisu gotovi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifLower => 'Smanji današnje ciljeve gdje pomaže.';
+
+  @override
+  String lighterEveningNotifStreak(String habit) {
+    return 'I malo za $habit ga održava.';
+  }
+
+  @override
+  String lighterEveningNotifOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count navika može dobiti lakši cilj.',
+      few: 'Još $count navike mogu dobiti lakši cilj.',
+      one: 'Još 1 navika može dobiti lakši cilj.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifChoose => 'Izaberi';
+
+  @override
+  String get lighterEveningNotifSkip => 'Ne danas';
 }

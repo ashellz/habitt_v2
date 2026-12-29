@@ -3839,7 +3839,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Basierend auf deinen Einträgen der letzten 2 Wochen';
 
   @override
-  String get goalCheckInApplyAll => 'Alle übernehmen';
+  String get goalCheckInApplyAll => 'Alle ändern';
 
   @override
   String get goalCheckInNotNow => 'Nicht jetzt';
@@ -5806,4 +5806,61 @@ class AppLocalizationsDe extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get lighterEveningTitle => 'Ein leichterer Abend?';
+
+  @override
+  String get lighterEveningDesc =>
+      'Senke das heutige Ziel, wo es hilft. Deine üblichen Ziele bleiben.';
+
+  @override
+  String lighterEveningGoalNow(String goal) {
+    return 'Heutiges Ziel: $goal';
+  }
+
+  @override
+  String get lighterEveningLogged => 'Für heute eingetragen';
+
+  @override
+  String lighterEveningNotifTwo(String first, String second) {
+    return '$first und $second sind noch offen.';
+  }
+
+  @override
+  String lighterEveningNotifMore(int count, String first, String second) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first, $second und $count weitere sind noch offen.',
+      one: '$first, $second und 1 weitere sind noch offen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifLower =>
+      'Senke die heutigen Ziele, wo es hilft.';
+
+  @override
+  String lighterEveningNotifStreak(String habit) {
+    return 'Schon ein bisschen $habit hält sie am Leben.';
+  }
+
+  @override
+  String lighterEveningNotifOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Gewohnheiten können ein leichteres Ziel bekommen.',
+      one: '1 weitere Gewohnheit kann ein leichteres Ziel bekommen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lighterEveningNotifChoose => 'Auswählen';
+
+  @override
+  String get lighterEveningNotifSkip => 'Heute nicht';
 }

@@ -117,6 +117,7 @@ Reuse these before drawing something new.
 | Habit | `NewHabitWidget`: 42 emoji circle, name 16, meta 13 |
 | A suggestion's answers | `AnswerButtons`: 44, "Not now" (or "Keep 20m", which says what stays) and one short verb, side by side; Undo small on the right afterwards |
 | An evening offer in the details | `LighterDayCard`: 42 icon circle on the left that says why: ice on light blue, falling arrow or moon |
+| Lighter goals for several habits | `LighterEveningCard`: border without a fill, 42 emoji circle, name 16 with the Optional tag, the habit card's line ("18m / 30m", also "0m / 40m"; the usual goal in `main` only once today's is lowered), `LighterDayGoalSelector`, then a grey line on the left and one 44 button on the right |
 | Two rates to compare | `RatePair`: a bar in `main`, the one below faded |
 | Days of a focus | `FocusDays`: rounded cells, `main` done, orange partly, grey missed, outlined ahead, always with a legend |
 | Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new |

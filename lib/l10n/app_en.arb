@@ -3873,5 +3873,83 @@
         "type": "String"
       }
     }
+  },
+  "lighterEveningTitle": "A lighter evening?",
+  "@lighterEveningTitle": {
+    "description": "Title of the evening sheet that lists several habits with a smaller goal for today"
+  },
+  "lighterEveningDesc": "Lower today's goal where it helps. Your usual goals stay.",
+  "@lighterEveningDesc": {
+    "description": "Under the title. The change is for today only"
+  },
+  "lighterEveningGoalNow": "Today's goal: {goal}",
+  "@lighterEveningGoalNow": {
+    "description": "After today's goal was lowered, next to an Undo button",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterEveningLogged": "Logged for today",
+  "@lighterEveningLogged": {
+    "description": "After progress was logged from the sheet"
+  },
+  "lighterEveningNotifTwo": "{first} and {second} aren't done yet.",
+  "@lighterEveningNotifTwo": {
+    "description": "Evening notification: two habits that aren't done today, by name",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} and 1 more aren't done yet.} other{{first}, {second} and {count} more aren't done yet.}}",
+  "@lighterEveningNotifMore": {
+    "description": "Evening notification: more than two habits aren't done today, two by name. {count} is how many others",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterEveningNotifLower": "Lower today's goals where it helps.",
+  "@lighterEveningNotifLower": {
+    "description": "Evening notification, a sentence after the habits that aren't done: their goals can be lowered for today only"
+  },
+  "lighterEveningNotifStreak": "Even a little on {habit} keeps it going.",
+  "@lighterEveningNotifStreak": {
+    "description": "Evening notification under 'Your 12-day streak ends tonight': a little progress on this habit keeps the streak",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterEveningNotifOthers": "{count, plural, =1{1 more habit can get a lighter goal.} other{{count} more habits can get a lighter goal.}}",
+  "@lighterEveningNotifOthers": {
+    "description": "Evening notification, the sentence after it: how many other habits can get a smaller goal for today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lighterEveningNotifChoose": "Choose",
+  "@lighterEveningNotifChoose": {
+    "description": "Notification button label: opens the sheet to choose smaller goals for today. One short verb"
+  },
+  "lighterEveningNotifSkip": "Not today",
+  "@lighterEveningNotifSkip": {
+    "description": "Notification button label: closes the notification. Two short words"
   }
 }

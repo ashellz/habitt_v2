@@ -189,6 +189,7 @@ void main() {
             ),
           );
       expect(offer(optional: false)?.streakAtRisk, 20);
+      expect(offer(optional: false)?.perfectDaysAtRisk, isTrue);
       expect(offer(optional: true), isNull);
     });
   });
@@ -214,10 +215,56 @@ void main() {
     final a = offer(progress: 90, order: 0);
     final b = offer(missed: true, order: 1);
     final c = offer(risk: 5, order: 2);
-    expect(LighterDayPolicy.pick([a, b, c]), same(c));
-    expect(LighterDayPolicy.pick([a, b]), same(b));
+    expect(LighterDayPolicy.sorted([a, b, c]).first, same(c));
+    expect(LighterDayPolicy.sorted([a, b]).first, same(b));
     final d = offer(progress: 50, order: 3);
-    expect(LighterDayPolicy.pick([d, a]), same(a));
+    expect(LighterDayPolicy.sorted([d, a]).first, same(a));
+  });
+
+  group('evening sheet', () {
+    LighterDayOffer offer(int order, {bool optional = false, int? risk}) =>
+        LighterDayOffer(
+          habit: _duration(),
+          kind: LighterDayKind.lighter,
+          values: const [],
+          progress: 0,
+          usualGoal: 100,
+          isDuration: true,
+          daysLeft: 2,
+          missedYesterday: true,
+          order: order,
+          streakAtRisk: risk,
+          optionalToday: optional,
+        );
+
+    test('habits that are optional today never open it', () {
+      expect(
+        LighterDayPolicy.evening([
+          offer(0, optional: true),
+          offer(1, optional: true),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('one habit stays alone, also next to an optional one', () {
+      final one = offer(1);
+      expect(LighterDayPolicy.evening([offer(0, optional: true), one]), [one]);
+    });
+
+    test('from two on it lists every offer by priority', () {
+      final a = offer(0);
+      final b = offer(1, optional: true);
+      final c = offer(2);
+      final d = offer(3, risk: 9);
+      expect(LighterDayPolicy.evening([a, b, c, d]), [d, a, b, c]);
+    });
+
+    test('an optional habit whose streak ends tonight counts', () {
+      final a = offer(0);
+      final b = offer(1, optional: true, risk: 9);
+      expect(LighterDayPolicy.evening([a, b]), [b, a]);
+    });
   });
 
   test('lighter days this week are counted from day snapshots', () {

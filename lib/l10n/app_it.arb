@@ -1837,5 +1837,16 @@
   "weekdayMakeOptional": "Rendi facoltativo",
   "weekdayTakeOff": "Togli",
   "weekdayOptionalTitle": "{day, select, mon{Rendere facoltativi i lunedì?} tue{Rendere facoltativi i martedì?} wed{Rendere facoltativi i mercoledì?} thu{Rendere facoltativi i giovedì?} fri{Rendere facoltativi i venerdì?} sat{Rendere facoltativi i sabati?} weekend{Rendere facoltativi i weekend?} other{Rendere facoltative le domeniche?}}",
-  "weekdayOptionalDone": "{day, select, mon{I lunedì ora sono facoltativi} tue{I martedì ora sono facoltativi} wed{I mercoledì ora sono facoltativi} thu{I giovedì ora sono facoltativi} fri{I venerdì ora sono facoltativi} sat{I sabati ora sono facoltativi} weekend{I weekend ora sono facoltativi} other{Le domeniche ora sono facoltative}}"
+  "weekdayOptionalDone": "{day, select, mon{I lunedì ora sono facoltativi} tue{I martedì ora sono facoltativi} wed{I mercoledì ora sono facoltativi} thu{I giovedì ora sono facoltativi} fri{I venerdì ora sono facoltativi} sat{I sabati ora sono facoltativi} weekend{I weekend ora sono facoltativi} other{Le domeniche ora sono facoltative}}",
+  "lighterEveningTitle": "Una serata più leggera?",
+  "lighterEveningDesc": "Abbassa l'obiettivo di oggi dove serve. I tuoi obiettivi abituali restano.",
+  "lighterEveningGoalNow": "Obiettivo di oggi: {goal}",
+  "lighterEveningLogged": "Registrato per oggi",
+  "lighterEveningNotifTwo": "{first} e {second} sono ancora da fare.",
+  "lighterEveningNotifMore": "{count, plural, =1{{first}, {second} e un'altra sono ancora da fare.} other{{first}, {second} e altre {count} sono ancora da fare.}}",
+  "lighterEveningNotifLower": "Abbassa gli obiettivi di oggi dove serve.",
+  "lighterEveningNotifStreak": "Anche poco di {habit} basta a mantenerla.",
+  "lighterEveningNotifOthers": "{count, plural, =1{Un'altra abitudine può avere un obiettivo più leggero.} other{Altre {count} abitudini possono avere un obiettivo più leggero.}}",
+  "lighterEveningNotifChoose": "Scegli",
+  "lighterEveningNotifSkip": "Non oggi"
 }

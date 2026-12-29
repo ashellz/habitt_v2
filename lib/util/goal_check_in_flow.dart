@@ -16,13 +16,20 @@ import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/dialogs/log_progress_dialog.dart';
 import 'package:habitt/widgets/goal_check_in/goal_check_in_sheet.dart';
 import 'package:habitt/widgets/goal_check_in/lighter_day_sheet.dart';
+import 'package:habitt/widgets/goal_check_in/lighter_evening_sheet.dart';
 import 'package:provider/provider.dart';
 
 /// Decides when the goal check-in sheets show on the main page: the evening
 /// lighter-day sheet first, then the weekly check-in. Replaces the old
 /// per-habit insight sheets. See docs/goal_check_in.md.
 class GoalCheckInFlow {
-  /// A habit whose lighter-day sheet a goal check-in notification asked for.
+  GoalCheckInFlow({@visibleForTesting DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  /// The (first) habit of a goal check-in notification that was tapped: its
+  /// sheet, or the combined one when several habits have an offer.
   /// The main page listens and evaluates right away.
   static final ValueNotifier<int?> requestedHabit = ValueNotifier(null);
 
@@ -123,35 +130,35 @@ class GoalCheckInFlow {
       }
       final store = await GoalCheckInStore.load();
       if (!_canProceed(context, isActive)) return;
-      final now = DateTime.now();
+      final now = _clock();
 
       // ─── Asked for by a notification ──────────────────────
       final requested = requestedHabit.value;
       if (requested != null) {
         requestedHabit.value = null;
-        LighterDayOffer? offer;
-        for (final o in LighterDayOffers.forToday(hp, now: now)) {
-          if (o.habit.id == requested) offer = o;
-        }
-        if (offer != null) {
-          await store.markLighterShown(offer.habit.id);
-          if (!_canProceed(context, isActive)) return;
-          await _showLighterDay(context, offer);
+        // also what was already shown today: it was asked for
+        final all = LighterDayOffers.forToday(hp, now: now);
+        final evening = LighterDayPolicy.evening(all);
+        final offers =
+            evening.length > 1
+                ? evening
+                : all.where((o) => o.habit.id == requested).toList();
+        if (offers.isNotEmpty) {
+          await _markAndShow(context, isActive, store, offers);
           return;
         }
       }
 
       // ─── Evening lighter-day sheet ────────────────────────
       if (LighterDayOffers.isEvening(now)) {
-        final offer = LighterDayOffers.best(
-          hp,
-          now: now,
-          skip: store.lighterShownToday,
+        final offers = LighterDayPolicy.evening(
+          LighterDayOffers.forToday(
+            hp,
+            now: now,
+          ).where((o) => !store.lighterShownToday(o.habit.id)),
         );
-        if (offer != null) {
-          await store.markLighterShown(offer.habit.id);
-          if (!_canProceed(context, isActive)) return;
-          await _showLighterDay(context, offer);
+        if (offers.isNotEmpty) {
+          await _markAndShow(context, isActive, store, offers);
           return;
         }
       }
@@ -169,6 +176,23 @@ class GoalCheckInFlow {
       await _showWeekly(context, items, store);
     } finally {
       _evaluating = false;
+    }
+  }
+
+  Future<void> _markAndShow(
+    BuildContext context,
+    bool Function() isActive,
+    GoalCheckInStore store,
+    List<LighterDayOffer> offers,
+  ) async {
+    for (final o in offers) {
+      await store.markLighterShown(o.habit.id);
+    }
+    if (!_canProceed(context, isActive)) return;
+    if (offers.length == 1) {
+      await _showLighterDay(context, offers.single);
+    } else {
+      await _showLighterEvening(context, offers);
     }
   }
 
@@ -219,6 +243,38 @@ class GoalCheckInFlow {
     }
   }
 
+  Future<void> _showLighterEvening(
+    BuildContext context,
+    List<LighterDayOffer> offers,
+  ) async {
+    final hp = context.read<HabitProvider>();
+    _sheetOpen = true;
+    try {
+      await showDialogSheet(
+        context: context,
+        builder:
+            (_) => LighterEveningSheet(
+              offers: offers,
+              onSetGoal:
+                  (offer, goal) =>
+                      hp.setTodayGoal(offer.habit.id, goal, context: context),
+              onLogProgress: (offer) async {
+                await openLogProgress(context, offer.habit);
+                for (final h in hp.habits) {
+                  if (h.id != offer.habit.id) continue;
+                  return offer.isDuration
+                      ? h.durationCompleted
+                      : h.amountCompleted;
+                }
+                return 0;
+              },
+            ),
+      );
+    } finally {
+      _sheetOpen = false;
+    }
+  }
+
   /// The lighter-day sheet, here and from the habit's details.
   static Future<void> showLighterDay(
     BuildContext context,
@@ -239,19 +295,20 @@ class GoalCheckInFlow {
   }
 
   /// Opens the log progress dialog for today's [habit] (the "save your
-  /// streak" path).
-  static void openLogProgress(BuildContext context, Habit habit) {
+  /// streak" path). Done once it is closed.
+  static Future<void> openLogProgress(
+    BuildContext context,
+    Habit habit,
+  ) async {
     if (!context.mounted) return;
     context.read<HabitProvider>().setSelectedDate(DateTime.now());
     final type =
         habit.trackingType == HabitTrackingType.duration
             ? ProgressType.duration
             : ProgressType.amount;
-    unawaited(
-      showDialogSheet(
-        context: context,
-        builder: (_) => LogProgressDialog(progressType: type, habit: habit),
-      ),
+    await showDialogSheet(
+      context: context,
+      builder: (_) => LogProgressDialog(progressType: type, habit: habit),
     );
   }
 }

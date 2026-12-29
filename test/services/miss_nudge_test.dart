@@ -168,7 +168,7 @@ void main() {
     final nudge = MissNudge(day: _today, yesterday: true);
     final morning = _today.add(const Duration(hours: 7));
 
-    Map<DateTime, int> own(List<Habit> habits, {DateTime? now, int? evening}) =>
+    Map<DateTime, int> own(List<Habit> habits, {DateTime? now, Set<int> evening = const {}}) =>
         {
           for (final e
               in MissNudges.own(
@@ -195,7 +195,8 @@ void main() {
     });
 
     test('none for the habit of the evening check-in', () {
-      expect(own([_habit(1)], evening: 1), isEmpty);
+      expect(own([_habit(1)], evening: {1}), isEmpty);
+      expect(own([_habit(1), _habit(2)], evening: {1, 2}), isEmpty);
     });
 
     test('comes later in the habit’s own time of day, never in the past', () {

@@ -154,8 +154,9 @@ class NotificationActionHandler {
   }
 
   /// Goal check-in notification: "Count it" sets today's goal to the logged
-  /// progress through [PendingDayGoalQueue], "Keep" does nothing, a tap or
-  /// "Choose a smaller goal" opens the lighter-day sheet for the habit.
+  /// progress through [PendingDayGoalQueue], "Keep" and "Not today" do
+  /// nothing, a tap or "Choose" opens the lighter-day sheet, the combined one
+  /// when several habits have an offer.
   static Future<void> _handleGoalCheckIn(
     ReceivedAction action,
     int habitId,

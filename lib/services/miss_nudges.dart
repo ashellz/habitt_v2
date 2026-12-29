@@ -7,6 +7,7 @@ import 'package:habitt/providers/notifications_provider.dart';
 import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/goal_check_in_notifications.dart';
 import 'package:habitt/services/insights/insights_store.dart';
+import 'package:habitt/services/lighter_day_policy.dart';
 import 'package:habitt/services/miss_nudge.dart';
 import 'package:habitt/services/notification_service.dart';
 import 'package:habitt/util/date_key.dart';
@@ -45,12 +46,12 @@ class MissNudges {
       habit.notificationsEnabled &&
       habit.notificationTimes.any((s) => s.firesOnWeekday(day.weekday));
 
-  /// The notifications of their own, at most one a day. [evening] is the habit
-  /// that gets that day's goal check-in.
+  /// The notifications of their own, at most one a day. [evening] are the
+  /// habits that day's goal check-in is about.
   static Map<DateTime, (Habit, MissNudge)> own({
     required Iterable<Habit> habits,
     required MissNudge? Function(Habit habit) nudgeOf,
-    required int? Function(DateTime day) evening,
+    required Set<int> Function(DateTime day) evening,
     required DateTime now,
   }) {
     final days = <DateTime, (Habit, MissNudge)>{};
@@ -58,7 +59,7 @@ class MissNudges {
       final nudge = nudgeOf(habit);
       if (nudge == null || days.containsKey(nudge.day)) continue;
       if (hasReminderOn(habit, nudge.day)) continue;
-      if (evening(nudge.day) == habit.id) continue;
+      if (evening(nudge.day).contains(habit.id)) continue;
       if (!timeOf(habit, nudge).isAfter(now)) continue;
       days[nudge.day] = (habit, nudge);
     }
@@ -131,16 +132,16 @@ class MissNudges {
     final today = DateTime(now.year, now.month, now.day);
     final evenings =
         nudges.isEmpty || np == null
-            ? (today: null, tomorrow: null)
+            ? (today: const <LighterDayOffer>[], tomorrow: null)
             : GoalCheckInNotifications.offers(hp, np, now);
     final days = own(
       habits: hp.habits,
       nudgeOf: (h) => nudges[h.id],
       evening:
           (day) => switch (calendarDaysBetween(today, day)) {
-            0 => evenings.today?.habit.id,
-            1 => evenings.tomorrow?.habit.id,
-            _ => null,
+            0 => {for (final o in evenings.today) o.habit.id},
+            1 => {if (evenings.tomorrow case final o?) o.habit.id},
+            _ => const {},
           },
       now: now,
     );

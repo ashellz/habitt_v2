@@ -237,7 +237,7 @@ ends a miss without counting it.
   habit that shows until it is done is planned on those days too.
 - The first reminder of that day says it; time and number of reminders stay the same, alarms
   keep their text. Without a reminder that day it is one notification at 12:00 (morning),
-  16:00 (afternoon) or 18:00, at most one a day, and none for the habit that the evening goal
+  16:00 (afternoon) or 18:00, at most one a day, and none for the habits that the evening goal
   check-in is about.
 - Planned up to 7 days ahead, assuming that nothing gets done, so it also comes when the app
   isn't opened. `HabitProvider.refreshNudges` runs after every completion, edit, daily

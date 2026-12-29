@@ -9306,6 +9306,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{day, select, mon{Mondays are optional now} tue{Tuesdays are optional now} wed{Wednesdays are optional now} thu{Thursdays are optional now} fri{Fridays are optional now} sat{Saturdays are optional now} weekend{Weekends are optional now} other{Sundays are optional now}}'**
   String weekdayOptionalDone(String day);
+
+  /// Title of the evening sheet that lists several habits with a smaller goal for today
+  ///
+  /// In en, this message translates to:
+  /// **'A lighter evening?'**
+  String get lighterEveningTitle;
+
+  /// Under the title. The change is for today only
+  ///
+  /// In en, this message translates to:
+  /// **'Lower today\'s goal where it helps. Your usual goals stay.'**
+  String get lighterEveningDesc;
+
+  /// After today's goal was lowered, next to an Undo button
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal: {goal}'**
+  String lighterEveningGoalNow(String goal);
+
+  /// After progress was logged from the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Logged for today'**
+  String get lighterEveningLogged;
+
+  /// Evening notification: two habits that aren't done today, by name
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} aren\'t done yet.'**
+  String lighterEveningNotifTwo(String first, String second);
+
+  /// Evening notification: more than two habits aren't done today, two by name. {count} is how many others
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{first}, {second} and 1 more aren\'t done yet.} other{{first}, {second} and {count} more aren\'t done yet.}}'**
+  String lighterEveningNotifMore(int count, String first, String second);
+
+  /// Evening notification, a sentence after the habits that aren't done: their goals can be lowered for today only
+  ///
+  /// In en, this message translates to:
+  /// **'Lower today\'s goals where it helps.'**
+  String get lighterEveningNotifLower;
+
+  /// Evening notification under 'Your 12-day streak ends tonight': a little progress on this habit keeps the streak
+  ///
+  /// In en, this message translates to:
+  /// **'Even a little on {habit} keeps it going.'**
+  String lighterEveningNotifStreak(String habit);
+
+  /// Evening notification, the sentence after it: how many other habits can get a smaller goal for today
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more habit can get a lighter goal.} other{{count} more habits can get a lighter goal.}}'**
+  String lighterEveningNotifOthers(int count);
+
+  /// Notification button label: opens the sheet to choose smaller goals for today. One short verb
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get lighterEveningNotifChoose;
+
+  /// Notification button label: closes the notification. Two short words
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get lighterEveningNotifSkip;
 }
 
 class _AppLocalizationsDelegate
