@@ -14,18 +14,11 @@ class PlusHeader extends StatelessWidget {
   List<(Widget, String)> _benefits(AppLocalizations loc) {
     final sync = (_svg('switch'), loc.plusBenefitSync);
     final insights = (_svg('stats'), loc.plusBenefitInsights);
-    final themes = (
-      const Icon(Icons.palette_outlined, size: 20, color: Colors.white),
-      loc.plusBenefitThemes,
-    );
-    final sounds = (_svg('notifications'), loc.plusBenefitSounds);
     final first = switch (reason) {
       PaywallReason.sync || PaywallReason.syncEnded => sync,
-      PaywallReason.themes => themes,
-      PaywallReason.sounds => sounds,
       _ => insights,
     };
-    return {first, insights, sync, themes, sounds}.toList();
+    return {first, insights, sync}.toList();
   }
 
   @override

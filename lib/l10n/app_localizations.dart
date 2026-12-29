@@ -8401,18 +8401,6 @@ abstract class AppLocalizations {
   /// **'Advanced stats and insights'**
   String get plusBenefitInsights;
 
-  /// No description provided for @plusBenefitThemes.
-  ///
-  /// In en, this message translates to:
-  /// **'All themes'**
-  String get plusBenefitThemes;
-
-  /// No description provided for @plusBenefitSounds.
-  ///
-  /// In en, this message translates to:
-  /// **'All reminder sounds'**
-  String get plusBenefitSounds;
-
   /// Small badge on the yearly plan, compared with paying monthly for a year
   ///
   /// In en, this message translates to:
@@ -8530,7 +8518,7 @@ abstract class AppLocalizations {
   /// Shown once to people who already supported Habitt with a subscription
   ///
   /// In en, this message translates to:
-  /// **'Your support now includes Habitt Plus: real-time sync, advanced stats, all themes and all reminder sounds.'**
+  /// **'Your support now includes Habitt Plus: real-time sync and advanced stats.'**
   String get plusThanksDesc;
 
   /// On computers, where Habitt Plus cannot be bought
@@ -8538,12 +8526,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscribe in Habitt on your iPhone or Android phone with the same account, and sync continues here.'**
   String get plusOnPhone;
-
-  /// Read aloud for a locked theme or sound
-  ///
-  /// In en, this message translates to:
-  /// **'Needs Habitt Plus'**
-  String get plusNeeded;
 
   /// Like plusSyncEndedDesc, once the day the synced data is deleted is known
   ///

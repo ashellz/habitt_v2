@@ -8,15 +8,7 @@ import 'package:provider/provider.dart';
 
 /// Where the paywall was opened from. The feature the user tapped comes first
 /// in the list of benefits.
-enum PaywallReason {
-  general,
-  onboarding,
-  sync,
-  syncEnded,
-  insights,
-  themes,
-  sounds,
-}
+enum PaywallReason { general, onboarding, sync, syncEnded, insights }
 
 /// Opens the paywall unless Plus is active already. True when the feature can
 /// be used afterwards.

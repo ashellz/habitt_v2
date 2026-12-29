@@ -4,13 +4,10 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/app_theme.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/services/theme_catalog.dart';
-import 'package:habitt/services/billing_service.dart';
-import 'package:habitt/util/paywall_navigator.dart';
 import 'package:provider/provider.dart';
 
 /// The accent themes as swatch chips, each drawn in the current light/dark mode
-/// so the choice previews what the app will look like. All but the Habitt green
-/// need Plus; a theme picked before that stays.
+/// so the choice previews what the app will look like.
 class ThemePicker extends StatelessWidget {
   const ThemePicker({super.key});
 
@@ -31,44 +28,26 @@ class ThemePicker extends StatelessWidget {
             fontWeight: FontWeight.w400,
           ),
         ),
-        ValueListenableBuilder(
-          valueListenable: BillingService.plus,
-          builder:
-              (context, _, _) => Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final theme in ThemeCatalog.all)
-                    _ThemeChip(
-                      theme: theme,
-                      name: _themeName(loc, theme),
-                      selected: cp.theme.id == theme.id,
-                      locked: _isLocked(cp, theme),
-                      onTap: () => _pick(context, cp, theme),
-                    ),
-                ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final theme in ThemeCatalog.all)
+              _ThemeChip(
+                theme: theme,
+                name: _themeName(loc, theme),
+                selected: cp.theme.id == theme.id,
+                onTap: () => _pick(cp, theme),
               ),
+          ],
         ),
       ],
     );
   }
 
-  bool _isLocked(ColorProvider cp, AppTheme theme) =>
-      BillingService.plusLocked &&
-      theme.id != ThemeCatalog.habitt.id &&
-      theme.id != cp.theme.id;
-
-  Future<void> _pick(
-    BuildContext context,
-    ColorProvider cp,
-    AppTheme theme,
-  ) async {
+  void _pick(ColorProvider cp, AppTheme theme) {
     if (cp.theme.id == theme.id) return;
     HapticFeedback.selectionClick();
-    if (_isLocked(cp, theme) &&
-        !await openPaywall(context, PaywallReason.themes)) {
-      return;
-    }
     cp.setTheme(theme);
   }
 
@@ -87,14 +66,12 @@ class _ThemeChip extends StatelessWidget {
     required this.theme,
     required this.name,
     required this.selected,
-    required this.locked,
     required this.onTap,
   });
 
   final AppTheme theme;
   final String name;
   final bool selected;
-  final bool locked;
   final VoidCallback onTap;
 
   static const _duration = Duration(milliseconds: 200);
@@ -109,7 +86,6 @@ class _ThemeChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: name,
-      hint: locked ? AppLocalizations.of(context)!.plusNeeded : null,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -143,12 +119,6 @@ class _ThemeChip extends StatelessWidget {
                   fontSize: 16,
                 ),
               ),
-              if (locked)
-                Icon(
-                  Icons.lock_outline_rounded,
-                  size: 14,
-                  color: cp.lightGreyText,
-                ),
             ],
           ),
         ),

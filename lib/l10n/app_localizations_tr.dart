@@ -5095,12 +5095,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusBenefitInsights => 'Gelişmiş istatistikler';
 
   @override
-  String get plusBenefitThemes => 'Tüm temalar';
-
-  @override
-  String get plusBenefitSounds => 'Tüm hatırlatıcı sesleri';
-
-  @override
   String plusSave(int percent) {
     return '%$percent tasarruf';
   }
@@ -5179,14 +5173,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusThanksDesc =>
-      'Desteğin artık Habitt Plus’ı da içeriyor: gerçek zamanlı senkronizasyon, gelişmiş istatistikler, tüm temalar ve tüm hatırlatıcı sesleri.';
+      'Desteğin artık Habitt Plus’ı da içeriyor: gerçek zamanlı senkronizasyon ve gelişmiş istatistikler.';
 
   @override
   String get plusOnPhone =>
       'iPhone veya Android telefonundaki Habitt’te aynı hesapla abone ol, senkronizasyon burada devam etsin.';
-
-  @override
-  String get plusNeeded => 'Habitt Plus gerekir';
 
   @override
   String plusSyncEndedDescDate(String date) {

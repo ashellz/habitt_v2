@@ -172,10 +172,10 @@ void main() {
   });
 
   testWidgets('the feature that was tapped comes first', (tester) async {
-    await open(tester, FakePlusStore(), reason: PaywallReason.sounds);
+    await open(tester, FakePlusStore(), reason: PaywallReason.sync);
     double y(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(
-      y('All reminder sounds'),
+      y('Real-time sync on all your devices'),
       lessThan(y('Advanced stats and insights')),
     );
   });

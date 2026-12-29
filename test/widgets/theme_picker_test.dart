@@ -6,7 +6,6 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/paywall_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/support_provider.dart';
-import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/theme_catalog.dart';
 import 'package:habitt/widgets/default/accent_svg.dart';
 import 'package:habitt/widgets/settings/theme_picker.dart';
@@ -52,8 +51,6 @@ Future<void> _pump(WidgetTester tester, Widget body) async {
 }
 
 void main() {
-  tearDown(() => BillingService.plus.value = false);
-
   testWidgets('lists every theme, the brand first', (tester) async {
     await _pump(tester, const ThemePicker());
 
@@ -74,46 +71,15 @@ void main() {
     _cp.dispose();
   });
 
-  testWidgets('with Plus tapping a theme selects it', (tester) async {
-    BillingService.plus.value = true;
+  testWidgets('every theme is free, without Plus too', (tester) async {
     await _pump(tester, const ThemePicker());
-    expect(_cp.theme, ThemeCatalog.habitt);
-
-    await tester.tap(find.text('Ocean'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(_cp.theme, ThemeCatalog.ocean);
     expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
-    _cp.dispose();
-  });
-
-  testWidgets('without Plus a theme opens the paywall', (tester) async {
-    await _pump(tester, const ThemePicker());
-    expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(5));
 
     await tester.tap(find.text('Ocean'));
     await tester.pumpAndSettle();
-    expect(find.byType(PaywallPage), findsOneWidget);
-    expect(_cp.theme, ThemeCatalog.habitt);
 
-    await tester.tap(find.bySemanticsLabel('Back'));
-    await tester.pumpAndSettle();
-    expect(_cp.theme, ThemeCatalog.habitt);
-    _cp.dispose();
-  });
-
-  testWidgets('a theme picked before Plus stays, and green is free', (
-    tester,
-  ) async {
-    await _pump(tester, const ThemePicker());
-    _cp.setTheme(ThemeCatalog.ocean);
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(4));
-
-    await tester.tap(find.text('Habitt'));
-    await tester.pumpAndSettle();
-    expect(_cp.theme, ThemeCatalog.habitt);
+    expect(find.byType(PaywallPage), findsNothing);
+    expect(_cp.theme, ThemeCatalog.ocean);
     _cp.dispose();
   });
 

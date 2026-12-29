@@ -11,11 +11,11 @@ server's access check must also update this file.
 | Needs Plus | Free |
 |---|---|
 | Habitt Sync (real-time sync) | Google Drive, iCloud and local backup |
-| All themes but Habitt green | Habitt green, light and dark mode |
-| The numbered notification sounds | App default and system sound |
+| | All themes, light and dark mode |
+| | All notification sounds |
 | Insights, with the focus and the reminder after a miss | The goal check-in, calendar, streaks, charts and all stats from before Insights |
 
-A theme or sound that is already in use is never taken away. Always call it "Plus" or
+Customisation (themes, sounds) stays free (owner, 2026-12-29). Always call it "Plus" or
 "Habitt Plus", never "premium".
 
 ## Products
@@ -145,7 +145,7 @@ when Habitt Sync opens the login page next anyway).
 ## Testing
 
 `flutter test test/widgets/paywall_page_test.dart test/widgets/theme_picker_test.dart
-test/widgets/sound_picker_plus_test.dart test/widgets/onboarding_flow_test.dart
+test/widgets/sound_picker_test.dart test/widgets/onboarding_flow_test.dart
 test/providers/habitt_sync_two_devices_test.dart`, and `cd functions && npm test` (needs
 the Java version the Firebase emulators ask for). Real purchases need a sandbox account
 on a phone.

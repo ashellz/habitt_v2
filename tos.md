@@ -1,7 +1,7 @@
 **Key Points**
 
 - **Ownership:** You own your data; we own the app code.
-- **Habitt Plus:** Habitt is free to use. Habitt Plus is an optional paid upgrade that adds Habitt Sync, more themes, more notification sounds and Insights.
+- **Habitt Plus:** Habitt is free to use. Habitt Plus is an optional paid upgrade that adds Habitt Sync and Insights.
 - **No Warranty:** The app is provided "as is." If you lose your encryption key or Recovery Code, or delete your backup files, we cannot recover your data.
 - **Rules:** Do not try to hack, overload, or reverse-engineer the app or Habitt Sync.
 
@@ -19,7 +19,7 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 **3. HABITT PLUS & PAYMENTS**
 
-- **What It Includes:** Habitt Plus unlocks Habitt Sync, all themes, all notification sounds and Insights. Habit tracking, widgets, and Google Drive, iCloud and local backup work without it. You are never charged unless you subscribe or buy.
+- **What It Includes:** Habitt Plus unlocks Habitt Sync and Insights. Habit tracking, themes, notification sounds, widgets, and Google Drive, iCloud and local backup work without it. You are never charged unless you subscribe or buy.
 - **Habitt Sync:** Habitt Sync is part of Habitt Plus. If you already used it before Habitt Plus was introduced, you can keep syncing for free until the date we show in the App and send you by email. Earlier versions of these Terms gave April 30, 2027 as that date; it is now earlier.
 - **Plans:** Habitt Plus is available as a monthly subscription, a yearly subscription, or a one-time lifetime purchase. The price for your country is shown in the App before you pay.
 - **Free Trial:** New subscribers may be offered a free trial of the yearly plan. It turns into a paid subscription when it ends, unless you cancel at least 24 hours before. Each store decides who can get a trial.

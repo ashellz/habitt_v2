@@ -274,6 +274,6 @@ This project is licensed under the **[Business Source License 1.1](LICENSE)** (B
 
 **Privacy at a glance:** Habitt does not collect your habit data. Everything stays on your device. If you enable Google Drive backup or Habitt Sync, data is encrypted on-device before transfer — we cannot read it. No analytics, no ads. See the full [Privacy Policy](https://ashellz.github.io/habitt_v2/privacy) for details.
 
-**Terms at a glance:** You own your data; we own the app code. Habitt is free to use; Habitt Plus is an optional paid upgrade that adds Habitt Sync, more themes, more notification sounds and Insights. The app is provided "as is" — always maintain your own backups. See the full [Terms of Service](https://ashellz.github.io/habitt_v2/tos) for details.
+**Terms at a glance:** You own your data; we own the app code. Habitt is free to use; Habitt Plus is an optional paid upgrade that adds Habitt Sync and Insights. The app is provided "as is" — always maintain your own backups. See the full [Terms of Service](https://ashellz.github.io/habitt_v2/tos) for details.
 
 For inquiries: [ibrsboy32@proton.me](mailto:ibrsboy32@proton.me)
