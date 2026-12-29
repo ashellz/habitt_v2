@@ -3,8 +3,7 @@
 ## Overview
 
 Users can pick an accent theme in Settings → Appearance. All themes are free for
-everyone today. **Planned:** every theme moves behind Habitt Plus (`plus` entitlement,
-openspec `add-habitt-sync` D13, task 5.8); update this doc when that ships. A theme changes **only the accent role**: the colour of completed
+everyone; they are not part of Habitt Plus. A theme changes **only the accent role**: the colour of completed
 things, primary buttons, selections and check marks. Everything else is the same
 in every theme, so every theme is still recognisably Habitt:
 

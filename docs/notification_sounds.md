@@ -2,9 +2,7 @@
 
 How custom notification sounds work in Habitt, and how to add a new one.
 
-> **Planned:** all extra sounds (everything but the default) move behind Habitt Plus
-> (`plus` entitlement, openspec `add-habitt-sync` D13, task 5.8). Not built yet;
-> update this doc when it ships.
+All sounds are free. They are not part of Habitt Plus.
 
 ## How it works
 
