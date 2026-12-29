@@ -1829,5 +1829,10 @@
   "focusIsThis": "È la tua priorità, giorno {day} di {total}.",
   "focusDriverShort": "Va con i tuoi giorni migliori.",
   "focusSoFar": "Finora",
-  "focusBefore": "Prima"
+  "focusBefore": "Prima",
+  "focusStopTitle": "Terminare questa priorità?",
+  "focusStopText": "I giorni completati restano. Solo non avrai un risultato dopo le due settimane.",
+  "ideasFallingMost": "I cali maggiori",
+  "ideasFallingLittle": "In leggero calo",
+  "ideasMissed": "Spesso saltate"
 }

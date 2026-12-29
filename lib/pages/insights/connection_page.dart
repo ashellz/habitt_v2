@@ -86,7 +86,11 @@ class _ConnectionPageState extends State<ConnectionPage> {
                     NamedSentence(
                       connectionSentence(loc, second, first, more: c.more),
                     ),
-                    WithWithoutBars(habit: second, counts: reverse),
+                    WithWithoutBars(
+                      habit: second,
+                      counts: reverse,
+                      showDays: true,
+                    ),
                   ],
                 ),
               ),

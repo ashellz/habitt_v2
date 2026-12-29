@@ -1492,5 +1492,10 @@
   "focusIsThis": "Odağın bu, {total} günün {day}. günü.",
   "focusDriverShort": "Daha iyi günlerinle birlikte gidiyor.",
   "focusSoFar": "Şimdiye kadar",
-  "focusBefore": "Önce"
+  "focusBefore": "Önce",
+  "focusStopTitle": "Bu odak bitirilsin mi?",
+  "focusStopText": "Tamamladığın günler kalır. Yalnızca iki haftanın sonunda bir sonuç almazsın.",
+  "ideasFallingMost": "En çok düşenler",
+  "ideasFallingLittle": "Biraz düşenler",
+  "ideasMissed": "Sık kaçırılanlar"
 }

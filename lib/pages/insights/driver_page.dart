@@ -3,6 +3,7 @@ import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_focus.dart';
+import 'package:habitt/util/leave_and_focus.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/insights/carried_habit_row.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
@@ -92,6 +93,7 @@ class DriverPage extends StatelessWidget {
               ],
             ),
             InsightCard(
+              fill: true,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
               child: Column(
                 children: [
@@ -118,10 +120,12 @@ class DriverPage extends StatelessWidget {
               NewDefaultButton.primary(
                 label: loc.driverFocus,
                 enabled: insights.canFocusDriver,
-                onPressed: () {
-                  insights.startFocus(driver.habitId, FocusReason.driver);
-                  Navigator.of(context).maybePop();
-                },
+                onPressed:
+                    () => leaveAndFocus(
+                      context,
+                      driver.habitId,
+                      FocusReason.driver,
+                    ),
               ),
               if (insights.focus case final other?)
                 InsightCaption(

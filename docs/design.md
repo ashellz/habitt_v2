@@ -16,7 +16,8 @@ page's edit button, the 7D/30D/ALL selector), so check the code before copying t
    button.
 3. **One loud thing per screen.** At most one gradient or illustrated surface is visible
    at a time (streak card, recap card, Plus card, Habitt Sync card).
-4. **Say it in one line.** A number, a short label, and at most one sentence.
+4. **Say it in one line.** A number, a short label, and at most one sentence. Never join two
+   facts with a middle dot ("Read · 10 of 36 days"): give the second its own grey line.
 5. **Encourage, never scold.** Misses are shown honestly, without red alarm walls or
    guilt. A bad week still gets a next step.
 6. **Never invent certainty.** When there is too little data, say so and say what is
@@ -96,6 +97,23 @@ A page is either all `bg`, or split: Home is `bg` on top and `habitBg` below, ha
 details the other way round. A card takes the opposite tone: `bg` + border on a `bg`
 page, `widget` + border on `habitBg`. Charts sit in a `habitBg` container without a
 border.
+
+Insights has a rule by what a card is for (`insight_parts.dart`):
+
+| Card | Look | For |
+|---|---|---|
+| `HabitTintCard` | A flat, light shade of the habit's emoji (16 % light, 24 % dark), the accent for a grey emoji | The one thing to do now: the focus, this week's idea, a new result. One per page |
+| `InsightBox`, `InsightCard(fill: true)` | Filled without a border: `habitBg`, in the dark one step lighter (`field`) | What the app found out: lists, charts, notes |
+| `InsightCard` | `bg` + border | What opens another page or has a switch |
+
+`GoalSuggestionCard` keeps the weekly sheet's look everywhere. Circles, rings and lines
+inside pick their colour from the card around them (`InsightSurface`), so don't pass one.
+
+**No grey on a coloured card.** Second text, secondary buttons, missed days, outlines,
+dividers and bar tracks take a soft shade of the card's own colour: read them from
+`InsightTones.of(context)`, which gives the usual greys on a plain card. Each has a fixed
+contrast with the card (text 5:1 light, 6:1 dark), so every emoji colour reads the same.
+Buttons outside the card stay grey.
 
 ## Components
 

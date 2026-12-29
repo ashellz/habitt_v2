@@ -9,19 +9,24 @@ import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_focus.dart';
 import 'package:habitt/widgets/default/answer_buttons.dart';
+import 'package:habitt/services/insights/insight_driver.dart';
+import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/default/new_default_dialog.dart';
+import 'package:habitt/widgets/insights/habit_tint_card.dart';
 import 'package:habitt/widgets/insights/driver_card.dart';
 import 'package:habitt/widgets/insights/focus_days.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
 import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/insight_tones.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:provider/provider.dart';
 
 /// The one thing to work on: the running focus, a result that wasn't opened,
 /// this week's idea, or that nothing needs work. Nothing when other findings
 /// on the page speak for themselves.
-class FocusSection extends StatelessWidget {
-  const FocusSection({super.key});
+class FocusSection {
+  const FocusSection._();
 
   static bool _calm(InsightsProvider insights) =>
       insights.trends.comparable &&
@@ -30,65 +35,78 @@ class FocusSection extends StatelessWidget {
       insights.weekdayPattern == null &&
       !insights.goalHabits.any((id) => insights.goalFor(id) != null);
 
-  /// Whether there is anything to show, so the page leaves no gap.
-  static bool shows(InsightsProvider insights) =>
-      insights.focus != null ||
-      insights.newResult != null ||
-      insights.focusSuggestion != null ||
-      _calm(insights) ||
-      (insights.focusEnabled && insights.trends.tooNew);
+  /// What to show now. The cards keep what they were built with, so one can
+  /// still fade out after its focus has ended.
+  static Widget? of(InsightsProvider insights) {
+    if (insights.focus case final focus?) {
+      return _Running(
+        focus: focus,
+        day: insights.focusDay!,
+        numbers: insights.focusNumbers!,
+      );
+    }
+    if (insights.newResult case final result?) return _Result(result);
+    if (insights.focusSuggestion case final idea?) {
+      return _Suggestion(
+        idea: idea,
+        driver:
+            idea.reason == FocusReason.driver ? insights.driver.driver : null,
+        more: insights.focusIdeas.length > 1,
+      );
+    }
+    if (_calm(insights)) return const _Note(calm: true);
+    if (insights.focusEnabled && insights.trends.tooNew) {
+      return const _Note(calm: false);
+    }
+    return null;
+  }
+}
+
+class _Result extends StatelessWidget {
+  const _Result(this.result);
+
+  final FocusResult result;
+
+  @override
+  Widget build(BuildContext context) => InsightSection(
+    title: AppLocalizations.of(context)!.focusYours,
+    children: [FocusResultCard(result: result, fresh: true)],
+  );
+}
+
+/// Nothing needs work, or there are too few days to tell.
+class _Note extends StatelessWidget {
+  const _Note({required this.calm});
+
+  final bool calm;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final insights = context.watch<InsightsProvider>();
 
-    if (insights.focus case final focus?) return _Running(focus: focus);
-    if (insights.newResult case final result?) {
-      return InsightSection(
-        title: loc.focusYours,
-        children: [FocusResultCard(result: result, fresh: true)],
-      );
-    }
-    final Widget card;
-    if (insights.focusSuggestion case final idea?) {
-      card = _Suggestion(idea: idea);
-    } else if (_calm(insights)) {
-      card = InsightNote(
-        // a circle of its own
-        leading: ExcludeSemantics(
-          child: SvgPicture.asset(
-            insightIcon('completed'),
-            width: 42,
-            height: 42,
-          ),
-        ),
-        title: loc.focusCalmTitle,
-        text: loc.focusCalmText,
-      );
-    } else {
-      card = InsightNote(
-        icon: 'sparkle-star',
-        title: loc.focusFirstTitle,
-        text: loc.focusFirstText,
-      );
-    }
-    final more =
-        insights.focusSuggestion != null && insights.focusIdeas.length > 1;
     return InsightSection(
-      title: insights.suggestsDriver ? loc.driverTitle : loc.focusThisWeek,
-      trailing:
-          more
-              ? Semantics(
-                button: true,
-                child: NewDefaultButton.secondarySmall(
-                  width: null,
-                  label: loc.focusOther,
-                  onPressed: () => openFocusIdeas(context),
-                ),
-              )
-              : null,
-      children: [card],
+      title: loc.focusThisWeek,
+      children: [
+        if (calm)
+          InsightNote(
+            // a circle of its own
+            leading: ExcludeSemantics(
+              child: SvgPicture.asset(
+                insightIcon('completed'),
+                width: 42,
+                height: 42,
+              ),
+            ),
+            title: loc.focusCalmTitle,
+            text: loc.focusCalmText,
+          )
+        else
+          InsightNote(
+            icon: 'sparkle-star',
+            title: loc.focusFirstTitle,
+            text: loc.focusFirstText,
+          ),
+      ],
     );
   }
 }
@@ -102,9 +120,19 @@ String focusReason(AppLocalizations loc, FocusSuggestion idea) => switch (idea
 };
 
 class _Suggestion extends StatelessWidget {
-  const _Suggestion({required this.idea});
+  const _Suggestion({
+    required this.idea,
+    required this.driver,
+    required this.more,
+  });
 
   final FocusSuggestion idea;
+
+  /// When the idea is the habit that goes with better days.
+  final Driver? driver;
+
+  /// Whether there are other ideas.
+  final bool more;
 
   @override
   Widget build(BuildContext context) {
@@ -112,8 +140,7 @@ class _Suggestion extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
     final text = InsightText(context, insights);
-    final driver =
-        idea.reason == FocusReason.driver ? insights.driver.driver : null;
+    final driver = this.driver;
 
     final habit = Row(
       children: [
@@ -132,14 +159,19 @@ class _Suggestion extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Text(
-                // its numbers are on the driver's page
-                driver == null ? focusReason(loc, idea) : loc.focusDriverShort,
-                style: TextStyle(
-                  color: insightGrey(cp),
-                  fontSize: 14,
-                  height: 1.35,
-                ),
+              Builder(
+                builder:
+                    (context) => Text(
+                      // its numbers are on the driver's page
+                      driver == null
+                          ? focusReason(loc, idea)
+                          : loc.focusDriverShort,
+                      style: TextStyle(
+                        color: InsightTones.of(context).text,
+                        fontSize: 14,
+                        height: 1.35,
+                      ),
+                    ),
               ),
             ],
           ),
@@ -151,7 +183,8 @@ class _Suggestion extends StatelessWidget {
       ],
     );
 
-    return InsightCard(
+    final card = HabitTintCard(
+      emoji: text.emoji(idea.habitId),
       child: Column(
         spacing: 16,
         children: [
@@ -169,32 +202,79 @@ class _Suggestion extends StatelessWidget {
                 ],
               ),
             ),
-          AnswerButtons(
-            no: loc.goalCheckInNotNow,
-            yes: loc.focusStart,
-            strong: true,
-            onNo: () => insights.focusNotNow(idea),
-            onYes: () => insights.startFocus(idea.habitId, idea.reason),
+          Builder(
+            builder:
+                (context) => AnswerButtons(
+                  no: loc.goalCheckInNotNow,
+                  yes: loc.focusStart,
+                  strong: true,
+                  noColor: InsightTones.of(context).button,
+                  onNo: () => insights.focusNotNow(idea),
+                  onYes: () => insights.startFocus(idea.habitId, idea.reason),
+                ),
           ),
         ],
       ),
+    );
+
+    return InsightSection(
+      title: driver == null ? loc.focusThisWeek : loc.driverTitle,
+      trailing:
+          more
+              ? Semantics(
+                button: true,
+                child: NewDefaultButton.secondarySmall(
+                  width: null,
+                  label: loc.focusOther,
+                  onPressed: () => openFocusIdeas(context),
+                ),
+              )
+              : null,
+      children: [card],
     );
   }
 }
 
 /// The two weeks at a glance. How they compare is on [FocusPage].
 class _Running extends StatelessWidget {
-  const _Running({required this.focus});
+  const _Running({
+    required this.focus,
+    required this.day,
+    required this.numbers,
+  });
 
   final Focus focus;
+  final int day;
+  final FocusNumbers numbers;
+
+  Future<void> _stop(BuildContext context) {
+    final cp = context.read<ColorProvider>();
+    final loc = AppLocalizations.of(context)!;
+    final insights = context.read<InsightsProvider>();
+
+    return showDialogSheet(
+      context: context,
+      builder:
+          (sheetContext) => NewDefaultDialog(
+            title: loc.focusStopTitle,
+            desc: loc.focusStopText,
+            secondaryButtonLabel: loc.cancel,
+            primaryButtonLabel: loc.focusStop,
+            primaryButtonColor: cp.fail,
+            onPrimaryButtonPressed: () {
+              Navigator.of(sheetContext).pop();
+              insights.stopFocus();
+            },
+          ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
-    final insights = context.watch<InsightsProvider>();
-    final text = InsightText(context, insights);
-    final n = insights.focusNumbers!;
+    final text = InsightText(context, context.watch<InsightsProvider>());
+    final n = numbers;
 
     return InsightSection(
       title: loc.focusYours,
@@ -202,11 +282,12 @@ class _Running extends StatelessWidget {
         button: true,
         child: NewDefaultButton.secondarySmall(
           label: loc.focusStop,
-          onPressed: insights.stopFocus,
+          onPressed: () => _stop(context),
         ),
       ),
       children: [
-        InsightCard(
+        HabitTintCard(
+          emoji: text.emoji(focus.habitId),
           onTap: () => openFocus(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,10 +299,7 @@ class _Running extends StatelessWidget {
                   size: 56,
                 ),
                 title: text.habit(focus.habitId),
-                text: loc.focusDayOf(
-                  insights.focusDay!,
-                  FocusAnalyzer.focusDays,
-                ),
+                text: loc.focusDayOf(day, FocusAnalyzer.focusDays),
                 trailing: CardChevron(color: cp.text),
               ),
               Semantics(
@@ -251,15 +329,16 @@ class FocusResultCard extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, context.watch<InsightsProvider>());
 
-    return InsightCard(
-      onTap: () => openFocusResult(context, result),
-      child: InsightRow(
-        leading: InsightCircle.emoji(result.icon, size: fresh ? 56 : 42),
-        title: focusHeadline(loc, result, text.resultName(result)),
-        text: fresh ? loc.focusUp : text.days(result.start, result.end),
-        trailing: CardChevron(color: cp.text),
-      ),
+    final row = InsightRow(
+      leading: InsightCircle.emoji(result.icon, size: fresh ? 56 : 42),
+      title: focusHeadline(loc, result, text.resultName(result)),
+      text: fresh ? loc.focusUp : text.days(result.start, result.end),
+      trailing: CardChevron(color: cp.text),
     );
+    void open() => openFocusResult(context, result);
+    return fresh
+        ? HabitTintCard(emoji: result.icon, onTap: open, child: row)
+        : InsightCard(onTap: open, child: row);
   }
 }
 

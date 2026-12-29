@@ -69,7 +69,7 @@ class FocusPage extends StatelessWidget {
         InsightSection(
           title: loc.focusYourDays,
           caption: loc.focusResultComes(text.day(focus.end)),
-          children: [InsightCard(child: FocusDays(n.days))],
+          children: [InsightBox(child: FocusDays(n.days))],
         ),
         if (now != null || othersNow != null)
           InsightSection(
@@ -182,7 +182,7 @@ class _Compared extends StatelessWidget {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
 
-    return InsightCard(
+    return InsightBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,

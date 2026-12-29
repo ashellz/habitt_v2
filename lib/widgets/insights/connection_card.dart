@@ -49,9 +49,13 @@ class RateBar extends StatelessWidget {
     required this.label,
     required this.rate,
     required this.color,
+    this.days,
   });
 
   final String label;
+
+  /// "81 of 115 days", on a line of its own.
+  final String? days;
   final double rate;
   final Color color;
 
@@ -63,7 +67,25 @@ class RateBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: InsightCaption(label)),
+            Expanded(
+              child:
+                  days == null
+                      ? InsightCaption(label)
+                      : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: context.watch<ColorProvider>().text,
+                              fontSize: 15,
+                            ),
+                          ),
+                          InsightCaption(days!),
+                        ],
+                      ),
+            ),
             const SizedBox(width: 12),
             Text(
               '${percentOf(rate)}%',
@@ -101,14 +123,14 @@ class WithWithoutBars extends StatelessWidget {
 
     Widget bar(String label, double rate, int done, int total, Color color) =>
         RateBar(
-          label:
-              showDays ? '$label · ${loc.insightsDaysOf(done, total)}' : label,
+          label: label,
+          days: showDays ? loc.insightsDaysOf(done, total) : null,
           rate: rate,
           color: color,
         );
 
     return Column(
-      spacing: 12,
+      spacing: showDays ? 20 : 12,
       children: [
         bar(
           loc.insightsWith(habit),

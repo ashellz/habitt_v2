@@ -31,6 +31,7 @@ class GoingWellSection extends StatelessWidget {
       children: [
         if (trends.goingWell.isNotEmpty)
           InsightCard(
+            fill: true,
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
             child: _Rows(trends.goingWell),
           ),
@@ -70,6 +71,7 @@ class SlippingSection extends StatelessWidget {
       caption: loc.trendsLastWeeks,
       children: [
         InsightCard(
+          fill: true,
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
           child: _Rows(trends.slipping, nudges: true),
         ),

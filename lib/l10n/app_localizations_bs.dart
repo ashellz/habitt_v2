@@ -5731,4 +5731,20 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get focusBefore => 'Prije';
+
+  @override
+  String get focusStopTitle => 'Prekinuti ovaj fokus?';
+
+  @override
+  String get focusStopText =>
+      'Završeni dani ostaju. Samo nećeš dobiti rezultat nakon dvije sedmice.';
+
+  @override
+  String get ideasFallingMost => 'Najveći pad';
+
+  @override
+  String get ideasFallingLittle => 'Blagi pad';
+
+  @override
+  String get ideasMissed => 'Često propušteno';
 }

@@ -61,9 +61,9 @@ class NewDefaultButton extends StatelessWidget {
     this.textColor,
     this.textStyle,
     this.width,
+    this.color,
     this.borderColor,
-  }) : color = null,
-       isGradient = false,
+  }) : isGradient = false,
        _variant = _ButtonVariant.secondary;
 
   const NewDefaultButton.primarySmall({
@@ -158,7 +158,7 @@ class NewDefaultButton extends StatelessWidget {
         buttonColor = color ?? cp.main;
         break;
       case _ButtonVariant.secondary:
-        buttonColor = cp.secondaryButton;
+        buttonColor = color ?? cp.secondaryButton;
         break;
       case _ButtonVariant.custom:
         buttonColor = color ?? cp.main;

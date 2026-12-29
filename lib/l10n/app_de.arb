@@ -1829,5 +1829,10 @@
   "focusIsThis": "Das ist dein Fokus, Tag {day} von {total}.",
   "focusDriverShort": "Deine besseren Tage gehen damit einher.",
   "focusSoFar": "Bisher",
-  "focusBefore": "Davor"
+  "focusBefore": "Davor",
+  "focusStopTitle": "Diesen Fokus beenden?",
+  "focusStopText": "Deine erledigten Tage bleiben. Du bekommst nur kein Ergebnis nach den zwei Wochen.",
+  "ideasFallingMost": "Am stärksten gefallen",
+  "ideasFallingLittle": "Leicht gefallen",
+  "ideasMissed": "Oft verpasst"
 }

@@ -3836,5 +3836,25 @@
   "focusBefore": "Before",
   "@focusBefore": {
     "description": "Label of a bar: the 4 weeks before the focus, below one labelled Now"
+  },
+  "focusStopTitle": "Stop this focus?",
+  "@focusStopTitle": {
+    "description": "Title of the dialog before a running focus is stopped"
+  },
+  "focusStopText": "The days you completed stay. You just won't get a result after the two weeks.",
+  "@focusStopText": {
+    "description": "Text of the dialog before a running focus is stopped"
+  },
+  "ideasFallingMost": "Falling the most",
+  "@ideasFallingMost": {
+    "description": "Title above habits done far less often than in the 4 weeks before"
+  },
+  "ideasFallingLittle": "Falling a little",
+  "@ideasFallingLittle": {
+    "description": "Title above habits done somewhat less often than in the 4 weeks before"
+  },
+  "ideasMissed": "Often missed",
+  "@ideasMissed": {
+    "description": "Title above habits done on few of the last 28 days"
   }
 }

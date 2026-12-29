@@ -1821,5 +1821,10 @@
   "focusIsThis": "Ovo je tvoj fokus, dan {day} od {total}.",
   "focusDriverShort": "Ide uz tvoje bolje dane.",
   "focusSoFar": "Do sada",
-  "focusBefore": "Prije"
+  "focusBefore": "Prije",
+  "focusStopTitle": "Prekinuti ovaj fokus?",
+  "focusStopText": "Završeni dani ostaju. Samo nećeš dobiti rezultat nakon dvije sedmice.",
+  "ideasFallingMost": "Najveći pad",
+  "ideasFallingLittle": "Blagi pad",
+  "ideasMissed": "Često propušteno"
 }

@@ -9,6 +9,7 @@ import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/date_key.dart';
 import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
+import 'package:habitt/widgets/insights/advice_block.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/driver_card.dart';
 import 'package:habitt/widgets/insights/focus_section.dart';
@@ -105,24 +106,12 @@ class _InsightsPageState extends State<InsightsPage> {
     final past = insights.recaps.past();
     final recapFirst = insights.hasNewRecap;
     final nudges = NudgeSection.habitsFor(insights);
-    final hasDriver =
-        insights.driver.driver != null && !insights.suggestsDriver;
-    // the most useful thing on the page while there is nothing to start or finish
-    final driverFirst =
-        hasDriver &&
-        insights.focus == null &&
-        insights.newResult == null &&
-        insights.focusSuggestion == null;
     final results = [
       for (final r in insights.focusResults)
         if (r != insights.newResult) r,
     ];
 
-    return [
-      if (recapFirst) _recapCard(context),
-      if (driverFirst) const DriverSection(),
-      if (FocusSection.shows(insights)) const FocusSection(),
-      if (hasDriver && !driverFirst) const DriverSection(),
+    final rest = [
       if (GoingWellSection.shows(insights)) const GoingWellSection(),
       if (insights.trends.slipping.isNotEmpty) const SlippingSection(),
       if (insights.goalHabits case final goals when goals.isNotEmpty)
@@ -142,6 +131,16 @@ class _InsightsPageState extends State<InsightsPage> {
           ],
         ),
       if (results.isNotEmpty) PastFocusResults(results: results),
+    ];
+
+    return [
+      if (recapFirst) _recapCard(context),
+      // together, so no gap stays when the block has nothing to say
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [const AdviceBlock(), ...rest.take(1)],
+      ),
+      ...rest.skip(1),
     ];
   }
 

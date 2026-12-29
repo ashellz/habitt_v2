@@ -5771,4 +5771,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get focusBefore => 'Avant';
+
+  @override
+  String get focusStopTitle => 'Arrêter cette priorité ?';
+
+  @override
+  String get focusStopText =>
+      'Les jours terminés restent. Tu n\'auras simplement pas de résultat après les deux semaines.';
+
+  @override
+  String get ideasFallingMost => 'Plus fortes baisses';
+
+  @override
+  String get ideasFallingLittle => 'Légère baisse';
+
+  @override
+  String get ideasMissed => 'Souvent manquées';
 }

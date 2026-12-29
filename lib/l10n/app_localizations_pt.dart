@@ -5752,4 +5752,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get focusBefore => 'Antes';
+
+  @override
+  String get focusStopTitle => 'Encerrar este foco?';
+
+  @override
+  String get focusStopText =>
+      'Os dias concluídos ficam. Você só não terá um resultado após as duas semanas.';
+
+  @override
+  String get ideasFallingMost => 'Maiores quedas';
+
+  @override
+  String get ideasFallingLittle => 'Queda leve';
+
+  @override
+  String get ideasMissed => 'Muitas vezes perdidos';
 }

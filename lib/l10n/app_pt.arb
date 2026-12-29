@@ -1492,5 +1492,10 @@
   "focusIsThis": "Este é seu foco, dia {day} de {total}.",
   "focusDriverShort": "Combina com seus melhores dias.",
   "focusSoFar": "Até agora",
-  "focusBefore": "Antes"
+  "focusBefore": "Antes",
+  "focusStopTitle": "Encerrar este foco?",
+  "focusStopText": "Os dias concluídos ficam. Você só não terá um resultado após as duas semanas.",
+  "ideasFallingMost": "Maiores quedas",
+  "ideasFallingLittle": "Queda leve",
+  "ideasMissed": "Muitas vezes perdidos"
 }

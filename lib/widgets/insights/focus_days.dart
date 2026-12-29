@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/services/insights/insight_focus.dart';
-import 'package:habitt/widgets/insights/insight_text.dart';
+import 'package:habitt/widgets/insights/insight_tones.dart';
 import 'package:provider/provider.dart';
 
 /// The 14 days of a focus, 7 in a row, with a legend of what occurs in them.
@@ -15,11 +15,12 @@ class FocusDays extends StatelessWidget {
   Widget build(BuildContext context) {
     final cp = context.watch<ColorProvider>();
     final loc = AppLocalizations.of(context)!;
+    final tones = InsightTones.of(context);
 
     Color? fill(FocusDay day) => switch (day) {
       FocusDay.done => cp.main,
       FocusDay.partly => cp.mid,
-      FocusDay.missed => cp.disabled,
+      FocusDay.missed => tones.fill,
       // not planned, or still to come
       FocusDay.off || FocusDay.ahead => null,
     };
@@ -28,7 +29,15 @@ class FocusDays extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill(day),
         border:
-            fill(day) == null ? Border.all(color: cp.border, width: 2) : null,
+            fill(day) == null
+                ? Border.all(
+                  color:
+                      InsightSurface.of(context) == null
+                          ? cp.border
+                          : tones.fill,
+                  width: 2,
+                )
+                : null,
         borderRadius: BorderRadius.circular(8),
       ),
     );
@@ -75,10 +84,7 @@ class FocusDays extends StatelessWidget {
                           ),
                           Text(
                             label,
-                            style: TextStyle(
-                              color: insightGrey(cp),
-                              fontSize: 13,
-                            ),
+                            style: TextStyle(color: tones.text, fontSize: 13),
                           ),
                         ],
                       ),

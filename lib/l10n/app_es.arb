@@ -1829,5 +1829,10 @@
   "focusIsThis": "Este es tu enfoque, día {day} de {total}.",
   "focusDriverShort": "Va con tus mejores días.",
   "focusSoFar": "Hasta ahora",
-  "focusBefore": "Antes"
+  "focusBefore": "Antes",
+  "focusStopTitle": "¿Terminar este enfoque?",
+  "focusStopText": "Los días que completaste se quedan. Solo que no tendrás un resultado tras las dos semanas.",
+  "ideasFallingMost": "Lo que más baja",
+  "ideasFallingLittle": "Baja un poco",
+  "ideasMissed": "A menudo sin hacer"
 }
