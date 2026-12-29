@@ -1,1 +1,1 @@
-Home screen widgets are now interactive! Check habits off and back on straight from the Up next widget.
+Insights (Habitt Plus) now gives you clearer advice: see which habit your better days go with, and pick one habit to focus on for two weeks. We also made cloud backups more reliable.

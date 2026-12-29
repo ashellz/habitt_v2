@@ -40,6 +40,7 @@ Android (Google Play): https://play.google.com/store/apps/details?id=com.shellz.
 
 **Insights & stats**
 - Habit strength score
+- Insights (Habitt Plus): what goes well and what slips, the habit your better days go with, and one habit to focus on for two weeks
 - Recommendations to increase or lower targets as you build consistency or start flopping
 - Calendar heatmap view for historical completion
 - Progress charts

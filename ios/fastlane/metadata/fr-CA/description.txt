@@ -17,6 +17,7 @@ Voyez vos progrès
 • Carte de chaleur et calendrier de réussite par habitude
 • Historique des séries et statistiques
 • Score de force avec analyse des tendances
+• Analyses (Habitt Plus) : l’habitude de vos meilleurs jours et un focus de deux semaines
 
 Rappels et alarmes
 Ajoutez plusieurs rappels à chaque habitude, aux jours et heures qu'il vous faut. Pour les habitudes à ne pas manquer, comme un médicament, activez une alarme qui sonne jusqu'à ce que vous l'arrêtiez. Choisissez un son de notification pour chaque habitude.
@@ -38,9 +39,9 @@ Démarrage rapide
 Importez vos habitudes depuis d'autres applications comme HabitKit, ou choisissez un modèle : se lever tôt, se coucher tôt, salle de sport, course, marche, boire de l'eau, se brosser les dents, soin de la peau, alimentation, études, lecture, médicaments, sessions de productivité, et plus encore.
 
 Créé par un seul développeur
-Habitt est conçu et maintenu par un seul développeur. Le nombre d'habitudes que vous pouvez suivre n'est pas limité, et vous disposez du mode sombre et clair ainsi que de thèmes de couleur. Les abonnements sont facultatifs et soutiennent le développement de l'application. Chaque abonné fait une vraie différence.
+Habitt est conçu et maintenu par un seul développeur. Suivez autant d'habitudes que vous voulez, en mode sombre ou clair, avec des thèmes de couleur. Les abonnements sont facultatifs et soutiennent le développement de l'application. Chaque abonné fait une vraie différence.
 
-Vos retours, idées ou signalements de bugs sont les bienvenus. Laissez un avis ou contactez-nous, cela aide plus que vous ne le pensez.
+Vos retours, idées ou signalements de bugs sont les bienvenus. Laissez un avis ou contactez-nous.
 
 Conditions d'utilisation : https://ashellz.github.io/habitt_v2/tos.html
 

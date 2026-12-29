@@ -17,6 +17,7 @@ See your progress
 • Per-habit heatmap and completion calendar
 • Streak history and statistics
 • Strength score with trend insights
+• Insights with Habitt Plus: see which habit your better days go with, and focus on one habit for two weeks
 
 Reminders and alarms
 Add multiple reminders to any habit, on exactly the days and times you need. For habits you can't miss, like medication, switch on an alarm that rings until you dismiss it. Pick a notification sound for each habit.
