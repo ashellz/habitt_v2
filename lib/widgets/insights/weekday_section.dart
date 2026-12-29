@@ -30,7 +30,7 @@ String _letter(BuildContext context, int weekday) =>
     MaterialLocalizations.of(context).narrowWeekdays[weekday % 7];
 
 /// A weekday, or the weekend, on which a habit clearly fails, with the offer
-/// to take it off.
+/// to make it optional or take it off.
 class WeekdaySection extends StatelessWidget {
   const WeekdaySection({
     super.key,
@@ -95,13 +95,16 @@ class WeekdaySection extends StatelessWidget {
                   ],
                 ),
               _WeekdayBars(pattern: pattern),
-              if (insights.dayOff?.pattern.habitId == pattern.habitId)
+              if (insights.dayOff case final done?
+                  when done.pattern.habitId == pattern.habitId)
                 Row(
                   spacing: 12,
                   children: [
                     Expanded(
                       child: Text(
-                        loc.weekdayOffDone(day),
+                        done.optional
+                            ? loc.weekdayOptionalDone(day)
+                            : loc.weekdayOffDone(day),
                         style: TextStyle(
                           color: cp.text,
                           fontSize: 16,
@@ -117,11 +120,19 @@ class WeekdaySection extends StatelessWidget {
                   ],
                 )
               else if (pattern.daysLeft != null)
-                NewDefaultButton.secondary(
-                  height: AnswerButtons.height,
-                  label: loc.weekdayOff(day),
-                  onPressed: () => _ask(context, insights),
-                ),
+                pattern.canBeOptional
+                    ? AnswerButtons(
+                      no: loc.weekdayTakeOff,
+                      yes: loc.weekdayMakeOptional,
+                      strong: true,
+                      onNo: () => _askOff(context, insights),
+                      onYes: () => _askOptional(context, insights),
+                    )
+                    : NewDefaultButton.secondary(
+                      height: AnswerButtons.height,
+                      label: loc.weekdayTakeOff,
+                      onPressed: () => _askOff(context, insights),
+                    ),
             ],
           ),
         ),
@@ -129,7 +140,27 @@ class WeekdaySection extends StatelessWidget {
     );
   }
 
-  Future<void> _ask(BuildContext context, InsightsProvider insights) {
+  Future<void> _askOptional(BuildContext context, InsightsProvider insights) {
+    final loc = AppLocalizations.of(context)!;
+
+    return showDialogSheet(
+      context: context,
+      builder:
+          (sheetContext) => NewDefaultDialog(
+            title: loc.weekdayOptionalTitle(_key(pattern)),
+            desc: loc.optionalHint,
+            showCloseButton: true,
+            secondaryButtonLabel: loc.cancel,
+            primaryButtonLabel: loc.apply,
+            onPrimaryButtonPressed: () {
+              Navigator.of(sheetContext).pop();
+              insights.makeDayOptional(pattern);
+            },
+          ),
+    );
+  }
+
+  Future<void> _askOff(BuildContext context, InsightsProvider insights) {
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, insights);
     final left = pattern.daysLeft!;

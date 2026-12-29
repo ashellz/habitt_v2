@@ -57,6 +57,8 @@ class HabitPeriodStats {
   /// completions up to its target, out of the target.
   final int done;
   final int planned;
+
+  /// Always optional, not only on some weekdays.
   final bool optional;
   final bool anyDay;
 
@@ -554,7 +556,7 @@ class _PeriodStats {
         final fixed =
             days.where((d) {
               final r = d.records[id];
-              return r != null && r.plannedFixed && !r.optional;
+              return r != null && r.plannedFixed;
             }).toList();
         _planned += h.planned - fixed.length;
         _done += h.done - fixed.where((d) => d.records[id]!.completed).length;
@@ -613,7 +615,7 @@ class _PeriodStats {
       completions: completions,
       done: done,
       planned: planned,
-      optional: last?.optional ?? history.habits[id]!.optional,
+      optional: last?.alwaysOptional ?? history.habits[id]!.optional,
       anyDay: anyDay,
     );
   }

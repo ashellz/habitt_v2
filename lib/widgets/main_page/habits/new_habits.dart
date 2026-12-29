@@ -180,12 +180,15 @@ class _NewHabitsState extends State<NewHabits>
     });
   }
 
+  bool _isOptional(Habit habit) =>
+      habit.isOptionalOn(_effectiveSelectedDay() ?? DateTime.now());
+
   int _habitCountForCategory(int categoryId) {
     return habits
         .where(
           (habit) =>
               habit.categoryId == categoryId &&
-              !(_separateOptionalHabits && habit.optional),
+              !(_separateOptionalHabits && _isOptional(habit)),
         )
         .length;
   }
@@ -392,7 +395,7 @@ class _NewHabitsState extends State<NewHabits>
     return sortOptionalHabits(
       habits.where(
         (habit) =>
-            habit.optional &&
+            _isOptional(habit) &&
             (selectedCategoryId == 0 || habit.categoryId == selectedCategoryId),
       ),
       categories,

@@ -5425,21 +5425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Mondays off',
-      'tue': 'Tuesdays off',
-      'wed': 'Wednesdays off',
-      'thu': 'Thursdays off',
-      'fri': 'Fridays off',
-      'sat': 'Saturdays off',
-      'weekend': 'Weekends off',
-      'other': 'Sundays off',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Take Mondays off?',
@@ -5719,4 +5704,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusBefore => 'Before';
+
+  @override
+  String get optionalSome => 'Some days';
+
+  @override
+  String get optionalEvery => 'Every day';
+
+  @override
+  String get optionalHint =>
+      'Doesn\'t count towards perfect days streak. A miss still counts for this habit\'s own streak.';
+
+  @override
+  String get optionalNeverHint =>
+      'It counts towards your perfect days whenever it\'s planned.';
+
+  @override
+  String get optionalPickDays => 'Pick the days it\'s optional on.';
+
+  @override
+  String get weekdayMakeOptional => 'Make optional';
+
+  @override
+  String get weekdayTakeOff => 'Take off';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Make Mondays optional?',
+      'tue': 'Make Tuesdays optional?',
+      'wed': 'Make Wednesdays optional?',
+      'thu': 'Make Thursdays optional?',
+      'fri': 'Make Fridays optional?',
+      'sat': 'Make Saturdays optional?',
+      'weekend': 'Make weekends optional?',
+      'other': 'Make Sundays optional?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mondays are optional now',
+      'tue': 'Tuesdays are optional now',
+      'wed': 'Wednesdays are optional now',
+      'thu': 'Thursdays are optional now',
+      'fri': 'Fridays are optional now',
+      'sat': 'Saturdays are optional now',
+      'weekend': 'Weekends are optional now',
+      'other': 'Sundays are optional now',
+    });
+    return '$_temp0';
+  }
 }

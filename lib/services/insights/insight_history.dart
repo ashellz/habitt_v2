@@ -23,7 +23,8 @@ class InsightRecord {
     this.logged = 0,
     this.goal = 0,
     this.unit,
-  });
+    bool? alwaysOptional,
+  }) : alwaysOptional = alwaysOptional ?? optional;
 
   final InsightSchedule schedule;
 
@@ -33,6 +34,9 @@ class InsightRecord {
   final bool completed;
   final bool hasProgress;
   final bool optional;
+
+  /// Optional whatever the day, not only on some weekdays.
+  final bool alwaysOptional;
 
   /// Times a week or month, any-day habits only.
   final int target;
@@ -137,7 +141,8 @@ class InsightHistory {
               _isDue(copy, habit, date, liveCustom),
           completed: copy.completed,
           hasProgress: progress,
-          optional: copy.optional,
+          optional: copy.isOptionalOn(date),
+          alwaysOptional: copy.optional,
           target: targetOf(copy),
           logged:
               copy.trackingType == HabitTrackingType.duration

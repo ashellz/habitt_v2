@@ -371,7 +371,9 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     final selected = habitProvider.selectedDate ?? now;
     final selectedDay = DateTime(selected.year, selected.month, selected.day);
     final habits = habitProvider.getHabitsForDate(selectedDay);
-    final requiredHabits = habits.where((habit) => !habit.optional);
+    final requiredHabits = habits.where(
+      (habit) => !habit.isOptionalOn(selectedDay),
+    );
 
     final bool allCompleted =
         requiredHabits.isNotEmpty &&

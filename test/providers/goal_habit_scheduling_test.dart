@@ -278,7 +278,7 @@ void main() {
         targetHabit,
       ]);
       expect(counting.map((h) => h.id), [1]); // target habit excluded
-      expect(classifyDayStatus(counting), DayCompletionStatus.perfect);
+      expect(classifyDayStatus(counting, monday), DayCompletionStatus.perfect);
     });
 
     test('day is downgraded when a critical target habit is missed', () async {
@@ -307,7 +307,7 @@ void main() {
         targetHabit,
       ]);
       expect(counting.map((h) => h.id).toSet(), {1, 2}); // critical, included
-      expect(classifyDayStatus(counting), DayCompletionStatus.miss);
+      expect(classifyDayStatus(counting, friday), DayCompletionStatus.miss);
     });
   });
 

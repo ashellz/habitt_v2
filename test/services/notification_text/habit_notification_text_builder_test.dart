@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitt/services/notification_text/rules/optional_rule.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/models/habit.dart';
 import 'package:habitt/models/premade_habit_type.dart';
@@ -196,5 +197,17 @@ void main() {
         expect(text.description, isNot(contains('|')));
       }
     }
+  });
+
+  test('says optional only on the optional days', () {
+    final habit = buildTestHabit(optionalDays: [6]);
+    bool optional(DateTime at) =>
+        OptionalNotificationRule.evaluate(
+          buildContext(habit, scheduledAt: at, appearsOnDay: (_, __) => true),
+          [],
+        ) !=
+        null;
+    expect(optional(DateTime(2026, 11, 28, 9)), isTrue); // Saturday
+    expect(optional(DateTime(2026, 11, 27, 9)), isFalse);
   });
 }

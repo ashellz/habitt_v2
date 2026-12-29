@@ -13,77 +13,247 @@ class HabitAdapter extends TypeAdapter<Habit> {
   @override
   Habit read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0,
+        field1,
+        field2,
+        field3,
+        field4,
+        field5,
+        field6,
+        field8,
+        field9,
+        field10,
+        field11,
+        field12,
+        field13,
+        field14,
+        field15,
+        field17,
+        field18,
+        field19,
+        field20,
+        field22,
+        field23,
+        field24,
+        field25,
+        field26,
+        field27,
+        field28,
+        field29,
+        field30,
+        field31,
+        field32,
+        field33,
+        field34,
+        field35,
+        field36,
+        field37,
+        field38,
+        field39,
+        field40,
+        field41,
+        field42,
+        field43,
+        field44,
+        field45,
+        field46,
+        field47,
+        field48,
+        field49,
+        field50,
+        field51,
+        field52,
+        field53,
+        field54,
+        field55,
+        field56,
+        field57,
+        field58;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 8:
+          field8 = reader.read();
+        case 9:
+          field9 = reader.read();
+        case 10:
+          field10 = reader.read();
+        case 11:
+          field11 = reader.read();
+        case 12:
+          field12 = reader.read();
+        case 13:
+          field13 = reader.read();
+        case 14:
+          field14 = reader.read();
+        case 15:
+          field15 = reader.read();
+        case 17:
+          field17 = reader.read();
+        case 18:
+          field18 = reader.read();
+        case 19:
+          field19 = reader.read();
+        case 20:
+          field20 = reader.read();
+        case 22:
+          field22 = reader.read();
+        case 23:
+          field23 = reader.read();
+        case 24:
+          field24 = reader.read();
+        case 25:
+          field25 = reader.read();
+        case 26:
+          field26 = reader.read();
+        case 27:
+          field27 = reader.read();
+        case 28:
+          field28 = reader.read();
+        case 29:
+          field29 = reader.read();
+        case 30:
+          field30 = reader.read();
+        case 31:
+          field31 = reader.read();
+        case 32:
+          field32 = reader.read();
+        case 33:
+          field33 = reader.read();
+        case 34:
+          field34 = reader.read();
+        case 35:
+          field35 = reader.read();
+        case 36:
+          field36 = reader.read();
+        case 37:
+          field37 = reader.read();
+        case 38:
+          field38 = reader.read();
+        case 39:
+          field39 = reader.read();
+        case 40:
+          field40 = reader.read();
+        case 41:
+          field41 = reader.read();
+        case 42:
+          field42 = reader.read();
+        case 43:
+          field43 = reader.read();
+        case 44:
+          field44 = reader.read();
+        case 45:
+          field45 = reader.read();
+        case 46:
+          field46 = reader.read();
+        case 47:
+          field47 = reader.read();
+        case 48:
+          field48 = reader.read();
+        case 49:
+          field49 = reader.read();
+        case 50:
+          field50 = reader.read();
+        case 51:
+          field51 = reader.read();
+        case 52:
+          field52 = reader.read();
+        case 53:
+          field53 = reader.read();
+        case 54:
+          field54 = reader.read();
+        case 55:
+          field55 = reader.read();
+        case 56:
+          field56 = reader.read();
+        case 57:
+          field57 = reader.read();
+        case 58:
+          field58 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return Habit(
-      id: (fields[0] as num).toInt(),
-      name: fields[1] as String,
-      description: fields[2] == null ? "" : fields[2] as String,
-      iconPath: fields[3] as String,
-      categoryId: (fields[4] as num).toInt(),
-      order: fields[36] == null ? 0 : (fields[36] as num).toInt(),
-      optionalOrder: fields[53] == null ? 0 : (fields[53] as num).toInt(),
+      id: (field0 as num).toInt(),
+      name: field1 as String,
+      description: field2 == null ? "" : field2 as String,
+      iconPath: field3 as String,
+      categoryId: (field4 as num).toInt(),
+      order: field36 == null ? 0 : (field36 as num).toInt(),
+      optionalOrder: field53 == null ? 0 : (field53 as num).toInt(),
       amountLabel:
-          fields[13] == null
+          field13 == null
               ? AmountLabelPreset.defaultAmountLabel
-              : fields[13] as String,
-      tag: fields[5] == null ? "No tag" : fields[5] as String,
-      completed: fields[6] == null ? false : fields[6] as bool,
-      skipped: fields[14] == null ? false : fields[14] as bool,
-      amount: fields[8] == null ? 0 : (fields[8] as num).toInt(),
-      amountCompleted: fields[9] == null ? 0 : (fields[9] as num).toInt(),
-      duration: fields[10] == null ? 0 : (fields[10] as num).toInt(),
-      durationCompleted: fields[11] == null ? 0 : (fields[11] as num).toInt(),
-      streak: fields[12] == null ? 0 : (fields[12] as num).toInt(),
-      longestStreak: fields[15] == null ? 0 : (fields[15] as num).toInt(),
-      optional: fields[25] == null ? false : fields[25] as bool,
-      timeIntervalEnabled: fields[17] == null ? false : fields[17] as bool,
-      timeIntervalStart: fields[18] == null ? 420 : (fields[18] as num).toInt(),
-      timeIntervalEnd: fields[19] == null ? 450 : (fields[19] as num).toInt(),
+              : field13 as String,
+      tag: field5 == null ? "No tag" : field5 as String,
+      completed: field6 == null ? false : field6 as bool,
+      skipped: field14 == null ? false : field14 as bool,
+      amount: field8 == null ? 0 : (field8 as num).toInt(),
+      amountCompleted: field9 == null ? 0 : (field9 as num).toInt(),
+      duration: field10 == null ? 0 : (field10 as num).toInt(),
+      durationCompleted: field11 == null ? 0 : (field11 as num).toInt(),
+      streak: field12 == null ? 0 : (field12 as num).toInt(),
+      longestStreak: field15 == null ? 0 : (field15 as num).toInt(),
+      optional: field25 == null ? false : field25 as bool,
+      optionalDays: (field58 as List?)?.cast<int>(),
+      timeIntervalEnabled: field17 == null ? false : field17 as bool,
+      timeIntervalStart: field18 == null ? 420 : (field18 as num).toInt(),
+      timeIntervalEnd: field19 == null ? 450 : (field19 as num).toInt(),
       scheduleType:
-          fields[26] == null ? ScheduleType.daily : fields[26] as ScheduleType,
-      weeklyTarget: fields[27] == null ? 1 : (fields[27] as num).toInt(),
-      monthlyTarget: fields[28] == null ? 1 : (fields[28] as num).toInt(),
-      customIntervalDays: fields[29] == null ? 2 : (fields[29] as num).toInt(),
-      selectedDaysAWeek: (fields[30] as List?)?.cast<int>(),
-      selectedDaysAMonth: (fields[31] as List?)?.cast<int>(),
-      customAppearance: (fields[32] as List?)?.cast<String>(),
-      showIfMissed: fields[55] == null ? false : fields[55] as bool,
-      timesCompletedThisWeek:
-          fields[33] == null ? 0 : (fields[33] as num).toInt(),
-      timesCompletedThisMonth:
-          fields[34] == null ? 0 : (fields[34] as num).toInt(),
-      createdAt: fields[37] as DateTime?,
-      lastCustomUpdate: fields[35] as DateTime?,
-      colorName: fields[22] as String?,
-      notificationsEnabled: fields[40] == null ? false : fields[40] as bool,
-      notificationTimes: (fields[41] as List?)?.cast<HabitNotificationTime>(),
-      soundKey: fields[45] as String?,
-      isAlarm: fields[54] == null ? false : fields[54] as bool,
-      premadeHabitType: fields[38] as PremadeHabitType?,
-      trackingType: fields[39] as HabitTrackingType?,
-      healthMetric: fields[47] as HealthMetricType?,
-      healthWorkoutFilter: fields[48] as HealthWorkoutType?,
-      healthBedtimeDayBefore: fields[51] == null ? false : fields[51] as bool,
-      toleranceMinutes: fields[49] == null ? 0 : (fields[49] as num).toInt(),
-      healthSessions: (fields[50] as List?)?.cast<HealthSessionDetail>(),
-      healthManualOverride: fields[52] == null ? false : fields[52] as bool,
-      dayGoal: fields[57] == null ? 0 : (fields[57] as num).toInt(),
-      isDeleted: fields[24] as bool?,
-      isPaused: fields[43] as bool?,
-      pausedRanges: (fields[56] as List?)?.cast<DateTime>(),
-      deletedAt: fields[46] as DateTime?,
-      timestamps: (fields[23] as Map?)?.cast<String, DateTime>(),
-      insightPopstonedUntil: fields[42] as DateTime?,
-      localizedNames: (fields[44] as Map?)?.cast<String, String>(),
-    )..color = fields[20] as String?;
+          field26 == null ? ScheduleType.daily : field26 as ScheduleType,
+      weeklyTarget: field27 == null ? 1 : (field27 as num).toInt(),
+      monthlyTarget: field28 == null ? 1 : (field28 as num).toInt(),
+      customIntervalDays: field29 == null ? 2 : (field29 as num).toInt(),
+      selectedDaysAWeek: (field30 as List?)?.cast<int>(),
+      selectedDaysAMonth: (field31 as List?)?.cast<int>(),
+      customAppearance: (field32 as List?)?.cast<String>(),
+      showIfMissed: field55 == null ? false : field55 as bool,
+      timesCompletedThisWeek: field33 == null ? 0 : (field33 as num).toInt(),
+      timesCompletedThisMonth: field34 == null ? 0 : (field34 as num).toInt(),
+      createdAt: field37 as DateTime?,
+      lastCustomUpdate: field35 as DateTime?,
+      colorName: field22 as String?,
+      notificationsEnabled: field40 == null ? false : field40 as bool,
+      notificationTimes: (field41 as List?)?.cast<HabitNotificationTime>(),
+      soundKey: field45 as String?,
+      isAlarm: field54 == null ? false : field54 as bool,
+      premadeHabitType: field38 as PremadeHabitType?,
+      trackingType: field39 as HabitTrackingType?,
+      healthMetric: field47 as HealthMetricType?,
+      healthWorkoutFilter: field48 as HealthWorkoutType?,
+      healthBedtimeDayBefore: field51 == null ? false : field51 as bool,
+      toleranceMinutes: field49 == null ? 0 : (field49 as num).toInt(),
+      healthSessions: (field50 as List?)?.cast<HealthSessionDetail>(),
+      healthManualOverride: field52 == null ? false : field52 as bool,
+      dayGoal: field57 == null ? 0 : (field57 as num).toInt(),
+      isDeleted: field24 as bool?,
+      isPaused: field43 as bool?,
+      pausedRanges: (field56 as List?)?.cast<DateTime>(),
+      deletedAt: field46 as DateTime?,
+      timestamps: (field23 as Map?)?.cast<String, DateTime>(),
+      insightPopstonedUntil: field42 as DateTime?,
+      localizedNames: (field44 as Map?)?.cast<String, String>(),
+    )..color = field20 as String?;
   }
 
   @override
   void write(BinaryWriter writer, Habit obj) {
     writer
-      ..writeByte(55)
+      ..writeByte(56)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -193,7 +363,9 @@ class HabitAdapter extends TypeAdapter<Habit> {
       ..writeByte(56)
       ..write(obj.pausedRanges)
       ..writeByte(57)
-      ..write(obj.dayGoal);
+      ..write(obj.dayGoal)
+      ..writeByte(58)
+      ..write(obj.optionalDays);
   }
 
   @override
@@ -214,14 +386,26 @@ class DayAdapter extends TypeAdapter<Day> {
   @override
   Day read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return Day(
-      date: fields[0] as DateTime,
-      habits: (fields[1] as List).cast<Habit>(),
-      timestamp: fields[2] as DateTime?,
-      isAutoCreated: fields[3] == null ? false : fields[3] as bool,
+      date: field0 as DateTime,
+      habits: (field1 as List).cast<Habit>(),
+      timestamp: field2 as DateTime?,
+      isAutoCreated: field3 == null ? false : field3 as bool,
     );
   }
 

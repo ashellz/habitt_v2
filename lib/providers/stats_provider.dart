@@ -39,13 +39,14 @@ const int kStreakMissTolerance = 2;
 /// when *every* required habit has at least some progress (but not all
 /// complete), [DayCompletionStatus.miss] when at least one required habit has no
 /// progress, and [DayCompletionStatus.none] when there are no required habits.
-DayCompletionStatus classifyDayStatus(List<Habit> habits) {
+/// [day] decides which habits are optional ([Habit.isOptionalOn]).
+DayCompletionStatus classifyDayStatus(List<Habit> habits, DateTime day) {
   int required = 0;
   int satisfied = 0; // completed or skipped
   int withProgress = 0; // satisfied, or partial amount/duration
 
   for (final habit in habits) {
-    if (habit.optional) continue;
+    if (habit.isOptionalOn(day)) continue;
     required++;
 
     final isSatisfied = habit.completed || habit.skipped;
@@ -313,7 +314,10 @@ class StatsProvider extends ChangeNotifier {
         day.date.month,
         day.date.day,
       );
-      statuses[normalizedDate] = classifyDayStatus(_countingHabits(day));
+      statuses[normalizedDate] = classifyDayStatus(
+        _countingHabits(day),
+        normalizedDate,
+      );
     }
     _cachedDayStatuses = statuses;
     return statuses;
@@ -323,7 +327,7 @@ class StatsProvider extends ChangeNotifier {
     int totalHabits = 0;
 
     for (final habit in habits) {
-      if (habit.optional) {
+      if (habit.isOptionalOn(date)) {
         continue;
       }
       totalHabits++;
@@ -334,7 +338,7 @@ class StatsProvider extends ChangeNotifier {
     }
 
     final completedWeight = habits.fold<double>(0.0, (sum, habit) {
-      if (habit.optional) return sum;
+      if (habit.isOptionalOn(date)) return sum;
 
       if (habit.completed) {
         return sum + 1.0;
@@ -432,7 +436,10 @@ class StatsProvider extends ChangeNotifier {
           ..sort((a, b) => a.date.compareTo(b.date));
     return [
       for (final d in days)
-        (date: d.date, status: classifyDayStatus(_countingHabits(d))),
+        (
+          date: d.date,
+          status: classifyDayStatus(_countingHabits(d), d.date),
+        ),
     ];
   }
 
@@ -469,7 +476,7 @@ class StatsProvider extends ChangeNotifier {
       final day = orderedDays[i];
       int tracking = 0;
       for (final habit in _countingHabits(day)) {
-        if (habit.optional) continue;
+        if (habit.isOptionalOn(day.date)) continue;
         tracking++;
       }
       if (tracking > highestAmountOfHabits) {
@@ -599,7 +606,7 @@ class StatsProvider extends ChangeNotifier {
     for (final day in _daysUpToToday) {
       final date = DateTime(day.date.year, day.date.month, day.date.day);
       if (date == today) continue;
-      counts[date] = _countCompletion(_countingHabits(day));
+      counts[date] = _countCompletion(_countingHabits(day), date);
     }
 
     if (hp != null) _cachedPastCompletionCounts = counts;
@@ -621,14 +628,14 @@ class StatsProvider extends ChangeNotifier {
                 )
                 .firstOrNull;
     if (todayDay == null) return (required: 0, completed: 0);
-    return _countCompletion(_countingHabits(todayDay));
+    return _countCompletion(_countingHabits(todayDay), today);
   }
 
-  static _CompletionCounts _countCompletion(List<Habit> habits) {
+  static _CompletionCounts _countCompletion(List<Habit> habits, DateTime day) {
     int requiredHabits = 0;
     int completedHabits = 0;
     for (final habit in habits) {
-      if (habit.optional) continue;
+      if (habit.isOptionalOn(day)) continue;
       requiredHabits++;
       if (habit.completed) {
         completedHabits++;
@@ -657,7 +664,7 @@ class StatsProvider extends ChangeNotifier {
       final day = orderedDays[i];
       double habitsCompleted = 0;
       for (final habit in _countingHabits(day)) {
-        if (habit.optional) continue;
+        if (habit.isOptionalOn(day.date)) continue;
         if (habit.completed) {
           habitsCompleted++;
         } else if (habit.tracksAmount) {

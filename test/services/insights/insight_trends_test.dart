@@ -274,6 +274,21 @@ void main() {
       );
     });
 
+    test('gone once the day was made optional, unlike a habit that always is', () {
+      expect(
+        weekday(insightHabit(1, 'Read', optionalDays: [6]), weakSaturday),
+        isNull,
+      );
+      expect(
+        weekday(insightHabit(1, 'Read'), weakSaturday)!.canBeOptional,
+        isTrue,
+      );
+      final always =
+          weekday(insightHabit(1, 'Read', optional: true), weakSaturday)!;
+      expect(always.canBeOptional, isFalse);
+      expect(always.daysLeft, isNotNull);
+    });
+
     test('no days to take off from a custom schedule', () {
       final custom = insightHabit(
         1,
@@ -286,6 +301,7 @@ void main() {
       final p = weekday(custom, weakSaturday)!;
       expect(p.weekdays, [6]);
       expect(p.daysLeft, isNull);
+      expect(p.canBeOptional, isFalse);
     });
   });
 

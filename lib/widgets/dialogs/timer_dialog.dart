@@ -188,7 +188,7 @@ class TimerDialog extends StatelessWidget {
         habitProvider.playCompletionSound(
           context,
           day,
-          isOptionalHabit: habit.optional,
+          isOptionalHabit: habit.isOptionalOn(day),
         );
       }
     } else {

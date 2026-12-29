@@ -21,6 +21,8 @@ Habit _amountHabit({
   );
 }
 
+final _day = DateTime(2026, 11, 25); // a Wednesday
+
 void main() {
   group('classifyDayStatus', () {
     test('all required completed → perfect', () {
@@ -28,7 +30,7 @@ void main() {
         _amountHabit(id: 1, amount: 1, amountCompleted: 1, completed: true),
         _amountHabit(id: 2, amount: 1, amountCompleted: 1, completed: true),
       ];
-      expect(classifyDayStatus(habits), DayCompletionStatus.perfect);
+      expect(classifyDayStatus(habits, _day), DayCompletionStatus.perfect);
     });
 
     test('every required has some progress (none complete) → partial', () {
@@ -36,7 +38,7 @@ void main() {
         _amountHabit(id: 1, amount: 10, amountCompleted: 3),
         _amountHabit(id: 2, amount: 10, amountCompleted: 7),
       ];
-      expect(classifyDayStatus(habits), DayCompletionStatus.partial);
+      expect(classifyDayStatus(habits, _day), DayCompletionStatus.partial);
     });
 
     test('one required with progress, another with ZERO → miss (the bug)', () {
@@ -46,7 +48,7 @@ void main() {
         _amountHabit(id: 1, amount: 10, amountCompleted: 5),
         _amountHabit(id: 2, amount: 10, amountCompleted: 0),
       ];
-      expect(classifyDayStatus(habits), DayCompletionStatus.miss);
+      expect(classifyDayStatus(habits, _day), DayCompletionStatus.miss);
     });
 
     test('optional habits are ignored', () {
@@ -56,14 +58,27 @@ void main() {
         _amountHabit(id: 1, amount: 1, amountCompleted: 1, completed: true),
         optional,
       ];
-      expect(classifyDayStatus(habits), DayCompletionStatus.perfect);
+      expect(classifyDayStatus(habits, _day), DayCompletionStatus.perfect);
     });
 
     test('no required habits → none', () {
       final optional = _amountHabit(id: 1, amount: 1, amountCompleted: 0)
         ..optional = true;
-      expect(classifyDayStatus([optional]), DayCompletionStatus.none);
+      expect(classifyDayStatus([optional], _day), DayCompletionStatus.none);
     });
+  });
+
+  test('a habit optional on some days only counts on the others', () {
+    final habits = [
+      _amountHabit(id: 1, amount: 1, amountCompleted: 1, completed: true),
+      _amountHabit(id: 2, amount: 10, amountCompleted: 0)
+        ..optionalDays = [6, 7],
+    ];
+    expect(classifyDayStatus(habits, _day), DayCompletionStatus.miss);
+    expect(
+      classifyDayStatus(habits, DateTime(2026, 11, 28)),
+      DayCompletionStatus.perfect,
+    );
   });
 
   group('computeCurrentStreak', () {

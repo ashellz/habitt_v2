@@ -111,7 +111,9 @@ Stored as a JSON string under the key `habitt_snapshot`.
 
 - **Counted habits**: today's list is `HabitProvider.todaysHabits` (scheduled, not
   deleted, not paused, in app order). Optional habits are listed but are not
-  in `ring`, `done`, `total` or `perfect`.
+  in `ring`, `done`, `total` or `perfect`. `optional` is worked out for the
+  block's own day (`Habit.isOptionalOn`), so a habit can be optional in
+  `tomorrow` and not in `today`.
 - **Streak**: `today.streak.count` = `StatsProvider.perfectDaysStreak` (which
   leaves today out) + 1 when today is perfect, exactly like the home streak
   card (`StatsProvider.shownPerfectDaysStreak`), so a first perfect day

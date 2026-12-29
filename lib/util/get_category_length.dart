@@ -26,17 +26,18 @@ int getCategoryLength(
         .where(
           (h) =>
               h.categoryId == category.id &&
-              (countOptionalHabits ? true : !h.optional),
+              (countOptionalHabits ? true : !h.isOptionalOn(selectedDay)),
         )
         .length;
   }
 
+  final today = DateTime.now();
   final int categoryHabits =
       todayHabits
           .where(
             (h) =>
                 h.categoryId == category.id &&
-                (countOptionalHabits ? true : !h.optional),
+                (countOptionalHabits ? true : !h.isOptionalOn(today)),
           )
           .length;
   return categoryHabits;

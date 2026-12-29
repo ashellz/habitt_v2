@@ -23,6 +23,7 @@ LighterDayInput _input(
   int perfectStreak = 0,
   int perfectMisses = 0,
   int order = 0,
+  bool optional = false,
 }) => LighterDayInput(
   habit: habit,
   scheduledToday: true,
@@ -32,6 +33,7 @@ LighterDayInput _input(
   perfectStreak: perfectStreak,
   perfectTailMisses: perfectMisses,
   order: order,
+  optionalToday: optional,
 );
 
 void main() {
@@ -103,17 +105,11 @@ void main() {
       );
     });
 
-    test('completed, optional and already lighter habits are not eligible', () {
+    test('completed and already lighter habits are not eligible', () {
       final past = [25, 25, 25, 25, 25, 25, 0];
       expect(
         LighterDayPolicy.evaluate(
           _input(_duration()..completed = true, pastMinutes: past),
-        ),
-        isNull,
-      );
-      expect(
-        LighterDayPolicy.evaluate(
-          _input(_duration()..optional = true, pastMinutes: past),
         ),
         isNull,
       );
@@ -156,6 +152,44 @@ void main() {
         _input(_duration(doneMin: 5, streak: 12), misses: 2),
       );
       expect(offer?.streakAtRisk, isNull);
+    });
+  });
+
+  group('optional today', () {
+    test('offered, but the app does not bring it up', () {
+      final offer =
+          LighterDayPolicy.evaluate(
+            _input(
+              _duration(),
+              pastMinutes: [25, 25, 0],
+              optional: true,
+            ),
+          )!;
+      expect(offer.optionalToday, isTrue);
+      expect(offer.prompts, isFalse);
+    });
+
+    test('brought up when its own streak ends tonight', () {
+      final offer =
+          LighterDayPolicy.evaluate(
+            _input(_duration(streak: 12), misses: 2, optional: true),
+          )!;
+      expect(offer.streakAtRisk, 12);
+      expect(offer.prompts, isTrue);
+    });
+
+    test('never for the perfect days, which it does not count toward', () {
+      LighterDayOffer? offer({required bool optional}) =>
+          LighterDayPolicy.evaluate(
+            _input(
+              _duration(),
+              perfectStreak: 20,
+              perfectMisses: 2,
+              optional: optional,
+            ),
+          );
+      expect(offer(optional: false)?.streakAtRisk, 20);
+      expect(offer(optional: true), isNull);
     });
   });
 

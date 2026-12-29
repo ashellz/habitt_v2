@@ -131,6 +131,8 @@ class _MultipleOptionSelectorState<T> extends State<MultipleOptionSelector<T>> {
                         isSelected: widget.selectedValue == widget.values[i],
                         showDeselectHint: widget.showDeselectHint,
                         compact: widget.compact,
+                        // three labels need the room to stay on one line
+                        padding: widget.compact || optionCount > 2 ? 4 : 16,
                         onTap: () => _onTapIndex(i),
                       ),
                     ),
@@ -151,9 +153,11 @@ class _OptionButton extends StatelessWidget {
     required this.onTap,
     this.showDeselectHint = false,
     this.compact = false,
+    this.padding = 16,
   });
 
   final bool compact;
+  final double padding;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -168,7 +172,7 @@ class _OptionButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 16.0),
+        padding: EdgeInsets.symmetric(horizontal: padding),
         child: Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

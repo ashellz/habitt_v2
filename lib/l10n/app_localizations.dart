@@ -8893,12 +8893,6 @@ abstract class AppLocalizations {
   /// **'Since {month}'**
   String weekdaySince(String month);
 
-  /// Button label: stop planning the habit on this weekday
-  ///
-  /// In en, this message translates to:
-  /// **'{day, select, mon{Mondays off} tue{Tuesdays off} wed{Wednesdays off} thu{Thursdays off} fri{Fridays off} sat{Saturdays off} weekend{Weekends off} other{Sundays off}}'**
-  String weekdayOff(String day);
-
   /// Title of a question: stop planning the habit on this weekday
   ///
   /// In en, this message translates to:
@@ -9258,6 +9252,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before'**
   String get focusBefore;
+
+  /// Selector label: the habit is optional on some of its weekdays. Short, a third of the width
+  ///
+  /// In en, this message translates to:
+  /// **'Some days'**
+  String get optionalSome;
+
+  /// Selector label: the habit is optional on every day. Short, a third of the width
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get optionalEvery;
+
+  /// Below the choice when a habit is optional. Perfect days streak: days in a row with every habit done
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count towards perfect days streak. A miss still counts for this habit\'s own streak.'**
+  String get optionalHint;
+
+  /// Below the choice when a habit is not optional
+  ///
+  /// In en, this message translates to:
+  /// **'It counts towards your perfect days whenever it\'s planned.'**
+  String get optionalNeverHint;
+
+  /// Below the choice, while no weekday is picked yet
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the days it\'s optional on.'**
+  String get optionalPickDays;
+
+  /// Button label: keep the habit planned on this weekday, but make it optional
+  ///
+  /// In en, this message translates to:
+  /// **'Make optional'**
+  String get weekdayMakeOptional;
+
+  /// Button label: stop planning the habit on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'Take off'**
+  String get weekdayTakeOff;
+
+  /// Title of a question: make the habit optional on this weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Make Mondays optional?} tue{Make Tuesdays optional?} wed{Make Wednesdays optional?} thu{Make Thursdays optional?} fri{Make Fridays optional?} sat{Make Saturdays optional?} weekend{Make weekends optional?} other{Make Sundays optional?}}'**
+  String weekdayOptionalTitle(String day);
+
+  /// Shown after a weekday was made optional, next to an Undo button
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mondays are optional now} tue{Tuesdays are optional now} wed{Wednesdays are optional now} thu{Thursdays are optional now} fri{Fridays are optional now} sat{Saturdays are optional now} weekend{Weekends are optional now} other{Sundays are optional now}}'**
+  String weekdayOptionalDone(String day);
 }
 
 class _AppLocalizationsDelegate

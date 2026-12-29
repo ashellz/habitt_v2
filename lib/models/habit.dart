@@ -44,7 +44,11 @@ class Habit extends HiveObject {
   int durationCompleted; // How long has been done
   int streak;
   int longestStreak;
-  bool optional;
+  bool optional; // the whole habit, every day it is planned
+  // Weekdays (1 = Monday) the habit is optional on while it is required on its
+  // other days. Only means something for schedules with fixed weekdays, and is
+  // empty when [optional] is on. Read through [isOptionalOn].
+  List<int> optionalDays;
   bool
   timeIntervalEnabled; // habit has a specific time interval from-to hour range
   int timeIntervalStart; // In minutes
@@ -119,6 +123,7 @@ class Habit extends HiveObject {
     this.streak = 0,
     this.longestStreak = 0,
     this.optional = false,
+    List<int>? optionalDays,
     this.timeIntervalEnabled = false,
     this.timeIntervalStart = 420,
     this.timeIntervalEnd = 450,
@@ -155,7 +160,8 @@ class Habit extends HiveObject {
     Map<String, DateTime>? timestamps,
     this.insightPopstonedUntil,
     Map<String, String>? localizedNames,
-  }) : selectedDaysAWeek = selectedDaysAWeek ?? [],
+  }) : optionalDays = optionalDays ?? [],
+       selectedDaysAWeek = selectedDaysAWeek ?? [],
        selectedDaysAMonth = selectedDaysAMonth ?? [],
        customAppearance = customAppearance ?? [],
        notificationTimes =
@@ -177,7 +183,46 @@ class Habit extends HiveObject {
       healthMetric: healthMetric,
     );
     this.timestamps['createdAt'] ??= this.createdAt;
+    // An app version from before optional days keeps the timestamp but drops
+    // the value: without a value the timestamp must not win or tie a merge.
+    if (optionalDays == null) this.timestamps.remove('optionalDays');
   }
+
+  /// The weekdays a schedule always plans (1 = Monday), empty for schedules
+  /// without fixed weekdays (times a week, monthly, custom).
+  static List<int> fixedWeekdays(ScheduleType type, List<int> selectedDays) =>
+      switch (type) {
+        ScheduleType.daily => const [1, 2, 3, 4, 5, 6, 7],
+        ScheduleType.weekly =>
+          ({...selectedDays}.where((d) => d >= 1 && d <= 7).toList()..sort()),
+        _ => const [],
+      };
+
+  /// What to store for an optional setting on this schedule: only planned days
+  /// stay picked, every planned day picked is the whole habit (which older app
+  /// versions understand too), and a schedule without fixed weekdays has no
+  /// picked days.
+  static ({bool optional, List<int> days}) resolveOptional({
+    required bool optional,
+    required Iterable<int> days,
+    required ScheduleType scheduleType,
+    required List<int> selectedDaysAWeek,
+  }) {
+    if (optional) return (optional: true, days: <int>[]);
+    final planned = fixedWeekdays(scheduleType, selectedDaysAWeek);
+    final picked = planned.where(days.contains).toList();
+    if (picked.isNotEmpty && picked.length == planned.length) {
+      return (optional: true, days: <int>[]);
+    }
+    return (optional: false, days: picked);
+  }
+
+  /// Whether the habit is optional on [day] (a local calendar day): it shows,
+  /// but the day can be perfect without it.
+  bool isOptionalOn(DateTime day) =>
+      optional ||
+      (optionalDays.contains(day.weekday) &&
+          fixedWeekdays(scheduleType, selectedDaysAWeek).isNotEmpty);
 
   // 0 for regular habits, >0 for sleep habits (15, 30, 60)
   int get effectiveToleranceMinutes =>
@@ -288,6 +333,7 @@ class Habit extends HiveObject {
       longestStreak: longestStreak,
       skipped: skipped,
       optional: optional,
+      optionalDays: List<int>.from(optionalDays),
       timeIntervalEnabled: timeIntervalEnabled,
       timeIntervalStart: timeIntervalStart,
       timeIntervalEnd: timeIntervalEnd,
@@ -332,7 +378,7 @@ class Habit extends HiveObject {
   /// streak counters, the insight snooze, the deletion time and the
   /// pause history. Kept in copies: the day-state, everything that decides
   /// whether the habit was due that day (schedule, weekly/monthly counters,
-  /// lastCustomUpdate, optional, paused, deleted, createdAt), goals and
+  /// lastCustomUpdate, optional and its days, paused, deleted, createdAt), goals and
   /// tracking, Health links, and what an older app version needs to show and
   /// read the copy (name, icon, category, colour, time, order, tag), and the
   /// notes (description).
@@ -509,6 +555,7 @@ class Habit extends HiveObject {
       longestStreak: longestStreak,
       skipped: false,
       optional: optional,
+      optionalDays: List<int>.from(optionalDays),
       timeIntervalEnabled: timeIntervalEnabled,
       timeIntervalStart: timeIntervalStart,
       timeIntervalEnd: timeIntervalEnd,
@@ -619,9 +666,13 @@ class Habit extends HiveObject {
       longestStreak = habit.longestStreak;
       timestamps['longestStreak'] = now;
     }
-    if (optional != habit.optional) {
+    // one setting in two fields: stamped together, so the newer edit wins both
+    if (optional != habit.optional ||
+        !_sameIntList(optionalDays, habit.optionalDays)) {
       optional = habit.optional;
+      optionalDays = List<int>.from(habit.optionalDays);
       timestamps['optional'] = now;
+      timestamps['optionalDays'] = now;
     }
     if (timeIntervalEnabled != habit.timeIntervalEnabled) {
       timeIntervalEnabled = habit.timeIntervalEnabled;
@@ -813,6 +864,7 @@ class Habit extends HiveObject {
     streak = merged.streak;
     longestStreak = merged.longestStreak;
     optional = merged.optional;
+    optionalDays = List<int>.from(merged.optionalDays);
     timeIntervalEnabled = merged.timeIntervalEnabled;
     timeIntervalStart = merged.timeIntervalStart;
     timeIntervalEnd = merged.timeIntervalEnd;
@@ -1135,6 +1187,7 @@ class Habit extends HiveObject {
       if (!forDay) 'streak': streak,
       if (!forDay) 'longestStreak': longestStreak,
       'optional': optional,
+      'optionalDays': optionalDays,
       'timeIntervalEnabled': timeIntervalEnabled,
       'timeIntervalStart': timeIntervalStart,
       'timeIntervalEnd': timeIntervalEnd,
@@ -1223,6 +1276,9 @@ class Habit extends HiveObject {
       streak: (m['streak'] as int?) ?? 0,
       longestStreak: (m['longestStreak'] as int?) ?? 0,
       optional: (m['optional'] as bool?) ?? false,
+      // null (not []) when missing, see the constructor
+      optionalDays:
+          m['optionalDays'] is List ? _parseIntList(m['optionalDays']) : null,
       timeIntervalEnabled: (m['timeIntervalEnabled'] as bool?) ?? false,
       timeIntervalStart: (m['timeIntervalStart'] as int?) ?? 420,
       timeIntervalEnd: (m['timeIntervalEnd'] as int?) ?? 450,
@@ -1481,6 +1537,11 @@ class Habit extends HiveObject {
         incoming.longestStreak,
       ),
       optional: resolve('optional', optional, incoming.optional),
+      optionalDays: resolve(
+        'optionalDays',
+        List<int>.from(optionalDays),
+        List<int>.from(incoming.optionalDays),
+      ),
       timeIntervalEnabled: resolve(
         'timeIntervalEnabled',
         timeIntervalEnabled,

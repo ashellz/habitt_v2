@@ -25,6 +25,12 @@ void main() {
   };
 
   group('reminderDefinitionKey', () {
+    test('changes with the optional days, which the text mentions', () {
+      final plain = key(buildTestHabit());
+      expect(key(buildTestHabit(optional: true)), isNot(plain));
+      expect(key(buildTestHabit(optionalDays: [6])), isNot(plain));
+    });
+
     test('identical habits have the same key', () {
       expect(key(habitWithReminder()), key(habitWithReminder()));
     });

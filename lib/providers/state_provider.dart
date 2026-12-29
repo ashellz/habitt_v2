@@ -14,6 +14,9 @@ import 'package:habitt/util/custom_amount_label.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
+/// When the edited habit is optional: never, on some of its weekdays or always.
+enum OptionalMode { never, some, every }
+
 class StateProvider extends ChangeNotifier {
   SharedPreferences? _prefs;
   bool _shouldUpdateStreaks = false;
@@ -173,6 +176,8 @@ class StateProvider extends ChangeNotifier {
   TextEditingController descController = TextEditingController();
   String _iconPath = "";
   bool _isOptional = false;
+  bool _optionalSome = false;
+  final Set<int> _optionalDays = <int>{};
   Color? _habitColor;
   String? _habitColorName;
   ScheduleType _selectedScheduleOption = ScheduleType.daily;
@@ -387,6 +392,8 @@ class StateProvider extends ChangeNotifier {
     );
 
     _isOptional = false;
+    _optionalSome = false;
+    _optionalDays.clear();
     _timeIntervalEnabled = false;
     _timeIntervalStart = 420;
     _timeIntervalEnd = 480;
@@ -833,6 +840,8 @@ class StateProvider extends ChangeNotifier {
     descController.clear();
     _iconPath = EmojiService.defaultEmoji;
     _isOptional = false;
+    _optionalSome = false;
+    _optionalDays.clear();
 
     _timeIntervalEnabled = false;
     _timeIntervalStart = 420;
@@ -871,6 +880,52 @@ class StateProvider extends ChangeNotifier {
   String get iconPath => _iconPath;
 
   bool get isOptional => _isOptional;
+
+  // ─── Optional on some weekdays ────────────────────────
+
+  /// The weekdays the edited schedule plans, empty when it has no fixed ones.
+  List<int> get plannedWeekdays =>
+      Habit.fixedWeekdays(_selectedScheduleOption, _selectedDaysAWeek.toList());
+
+  OptionalMode get optionalMode =>
+      _isOptional
+          ? OptionalMode.every
+          : _optionalSome
+          ? OptionalMode.some
+          : OptionalMode.never;
+
+  set optionalMode(OptionalMode mode) {
+    _isOptional = mode == OptionalMode.every;
+    _optionalSome = mode == OptionalMode.some;
+    notifyListeners();
+  }
+
+  /// The picked days, also those the schedule doesn't plan right now: they
+  /// come back when it does again. [resolvedOptional] is what gets saved.
+  Set<int> get optionalDays => Set<int>.of(_optionalDays);
+
+  void toggleOptionalDay(int weekday) {
+    if (weekday < 1 || weekday > 7) return;
+    if (!_optionalDays.remove(weekday)) _optionalDays.add(weekday);
+    notifyListeners();
+  }
+
+  void setOptionalFromHabit(Habit habit) {
+    _isOptional = habit.optional;
+    _optionalSome = !habit.optional && habit.optionalDays.isNotEmpty;
+    _optionalDays
+      ..clear()
+      ..addAll(habit.optionalDays);
+    notifyListeners();
+  }
+
+  ({bool optional, List<int> days}) get resolvedOptional =>
+      Habit.resolveOptional(
+        optional: _isOptional,
+        days: _optionalSome ? _optionalDays : const [],
+        scheduleType: _selectedScheduleOption,
+        selectedDaysAWeek: _selectedDaysAWeek.toList(),
+      );
 
   Color? getHabitColor(ThemeProvider tp) {
     if (_habitColorName != null) {

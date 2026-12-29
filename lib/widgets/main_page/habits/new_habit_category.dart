@@ -66,13 +66,18 @@ class _NewHabitCategoryState extends State<NewHabitCategory>
     return '${normalized.year}-$month-$day';
   }
 
+  // on the shown day, optional habits can have their own section
+  bool _isSeparated(NewHabitCategory config, Habit habit) =>
+      config.separateOptionalHabits &&
+      habit.isOptionalOn(config.selectedDate ?? DateTime.now());
+
   int _extraHabitsCountForWidget(NewHabitCategory widgetConfig) {
     final categoryHabits =
         widgetConfig.habits
             .where(
               (habit) =>
                   habit.categoryId == widgetConfig.category.id &&
-                  !(widgetConfig.separateOptionalHabits && habit.optional),
+                  !_isSeparated(widgetConfig, habit),
             )
             .length;
 
@@ -237,7 +242,7 @@ class _NewHabitCategoryState extends State<NewHabitCategory>
             .where(
               (habit) =>
                   habit.categoryId == widget.category.id &&
-                  !(widget.separateOptionalHabits && habit.optional),
+                  !_isSeparated(widget, habit),
             )
             .toList();
 

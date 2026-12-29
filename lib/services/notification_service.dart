@@ -470,6 +470,9 @@ class NotificationService {
       habit.amountLabel,
       habit.duration,
       habit.healthMetric?.name,
+      // the text says so on an optional day
+      habit.optional,
+      habit.optionalDays.join(','),
     ].join('|');
   }
 

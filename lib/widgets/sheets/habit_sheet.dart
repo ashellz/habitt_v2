@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/models/habit.dart';
@@ -36,6 +37,7 @@ import 'package:habitt/widgets/dialogs/premade_health_sync_dialog.dart';
 import 'package:habitt/widgets/habit_details/health_widget.dart';
 import 'package:habitt/widgets/habit_details/new/editable/dialogs/delete_notification_dialog.dart';
 import 'package:habitt/widgets/habit_details/new/editable/select_habit_day_schedule.dart';
+import 'package:habitt/widgets/habit_details/new/editable/select_habit_optional.dart';
 import 'package:habitt/widgets/habit_details/new/editable/select_habit_schedule_type.dart';
 import 'package:habitt/widgets/habit_details/new/editable/select_habit_type_widgets.dart';
 import 'package:habitt/widgets/habit_widget/text_icon.dart';
@@ -198,7 +200,7 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
     stateProvider.toleranceMinutes = habit.toleranceMinutes;
     stateProvider.habitAmountLabelController.text = habit.amountLabel;
     stateProvider.setIconPathImmediately(habit.iconPath);
-    stateProvider.isOptional = habit.optional;
+    stateProvider.setOptionalFromHabit(habit);
     stateProvider.setScheduleFromHabit(
       scheduleType: habit.scheduleType,
       weeklyTarget: habit.weeklyTarget,
@@ -262,7 +264,10 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
     final changedBedtimeDay =
         sp.healthBedtimeDayBefore != habit.healthBedtimeDayBefore;
     final changedTolerance = sp.toleranceMinutes != habit.toleranceMinutes;
-    final changedOptionalHabit = sp.isOptional != habit.optional;
+    final optional = sp.resolvedOptional;
+    final changedOptionalHabit =
+        optional.optional != habit.optional ||
+        !listEquals(optional.days, habit.optionalDays);
     final changedIcon = sp.iconPath != habit.iconPath;
     final changedScheduleType = sp.selectedScheduleOption != habit.scheduleType;
     final changedWeeklyTarget = sp.weeklyTarget != habit.weeklyTarget;
@@ -355,7 +360,7 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
         sp.habitAmountLabelController.text != AmountLabelPreset.times.plural;
     final changedIcon =
         sp.iconPath.isNotEmpty && sp.iconPath != EmojiService.defaultEmoji;
-    final changedOptional = sp.isOptional;
+    final changedOptional = sp.optionalMode != OptionalMode.never;
     final changedTimeIntervalEnabled = sp.timeIntervalEnabled;
     final changedTimeIntervalStart = sp.timeIntervalStart != 420;
     final changedTimeIntervalEnd = sp.timeIntervalEnd != 480;
@@ -644,7 +649,9 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
       habit.categoryId = sp.habitCategoryId;
       habit.amountLabel = sp.habitAmountLabelController.text;
       habit.iconPath = sp.iconPath;
-      habit.optional = sp.isOptional;
+      final optional = sp.resolvedOptional;
+      habit.optional = optional.optional;
+      habit.optionalDays = optional.days;
       habit.timeIntervalEnabled = sp.timeIntervalEnabled;
       habit.timeIntervalStart = sp.timeIntervalStart;
       habit.timeIntervalEnd = sp.timeIntervalEnd;
@@ -706,6 +713,7 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
 
     final loc = AppLocalizations.of(context)!;
 
+    final optional = sp.resolvedOptional;
     final newLocalizedNames = Map<String, String>.from(sp.habitLocalizedNames);
 
     final newHabit = Habit(
@@ -729,7 +737,8 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
       durationCompleted: 0,
       streak: 0,
       longestStreak: 0,
-      optional: sp.isOptional,
+      optional: optional.optional,
+      optionalDays: optional.days,
       timeIntervalEnabled: sp.timeIntervalEnabled,
       timeIntervalStart: sp.timeIntervalStart,
       timeIntervalEnd: sp.timeIntervalEnd,
@@ -838,20 +847,13 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
                           HealthWidget(habit: widget.habit),
                           habitTypeRow(cp, sp),
                           const SelectHabitDaySchedule(),
+                          const SelectHabitOptional(),
                         ],
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.only(left: 16),
-                      child: Column(
-                        children: [
-                          optionalHabitCheck(cp, sp),
-                          Padding(
-                            padding: EdgeInsets.only(right: 16),
-                            child: notificationSection(cp, sp),
-                          ),
-                        ],
-                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                      child: notificationSection(cp, sp),
                     ),
                   ],
                 ),
@@ -860,41 +862,6 @@ class _HabitSheetState extends State<HabitSheet> with TickerProviderStateMixin {
           ),
         ),
       ),
-    );
-  }
-
-  Row optionalHabitCheck(ColorProvider cp, StateProvider sp) {
-    final loc = AppLocalizations.of(context)!;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          loc.optionalHabit,
-          style: TextStyle(
-            color: cp.text,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        GestureDetector(
-          onTap:
-              () => setState(() {
-                sp.isOptional = !sp.isOptional;
-              }),
-          child: Container(
-            color: Colors.transparent,
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-            child: AnimatedCheckbox(
-              value: sp.isOptional,
-              onChanged: (value) {
-                setState(() {
-                  sp.isOptional = value;
-                });
-              },
-            ),
-          ),
-        ),
-      ],
     );
   }
 

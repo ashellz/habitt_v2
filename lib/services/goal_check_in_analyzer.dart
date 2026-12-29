@@ -117,7 +117,6 @@ class GoalCheckInAnalyzer {
 
   /// Whether goal suggestions apply to [habit] at all.
   static bool supports(Habit habit) =>
-      !habit.optional &&
       (habit.trackingType == HabitTrackingType.amount ||
           habit.trackingType == HabitTrackingType.duration) &&
       // sleep is minutes with a tolerance, not a goal to lower or raise
@@ -131,7 +130,9 @@ class GoalCheckInAnalyzer {
 
   /// The concluded days of [habitId] in the [windowDays] calendar days before
   /// [today], oldest first. Days the habit was inactive on
-  /// ([isInactiveOnDay]) or deleted are left out.
+  /// ([isInactiveOnDay]) or deleted are left out, and so are optional days with
+  /// nothing logged: skipping those was the point, it says nothing about the
+  /// goal.
   static List<GoalDayRecord> collect({
     required Iterable<Day> days,
     required int habitId,
@@ -152,7 +153,8 @@ class GoalCheckInAnalyzer {
         }
       }
       if (h == null || h.isDeleted == true) continue;
-      if (!h.hasAnyProgress() && (isInactiveOnDay?.call(date) ?? false)) {
+      if (!h.hasAnyProgress() &&
+          (h.isOptionalOn(date) || (isInactiveOnDay?.call(date) ?? false))) {
         continue;
       }
       final isDuration = h.trackingType == HabitTrackingType.duration;

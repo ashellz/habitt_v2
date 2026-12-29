@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:habitt/models/habit.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/pages/other_pages/deleted_habits_page.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -205,6 +206,11 @@ class _ReorderingHabitsState extends State<ReorderingHabits> {
     final separateOptional =
         context.watch<PreferencesProvider>().separateOptionalHabits;
 
+    // all habits: one optional on some days only stays in its category
+    final today = DateTime.now();
+    bool isOptional(Habit habit) =>
+        widget.todaysOnly ? habit.isOptionalOn(today) : habit.optional;
+
     final scopedHabits =
         widget.todaysOnly
             ? hp.todaysHabits
@@ -221,7 +227,7 @@ class _ReorderingHabitsState extends State<ReorderingHabits> {
           return scopedHabits.any(
             (habit) =>
                 habit.categoryId == category.id &&
-                !(separateOptional && habit.optional),
+                !(separateOptional && isOptional(habit)),
           );
         }).toList();
 
@@ -229,7 +235,7 @@ class _ReorderingHabitsState extends State<ReorderingHabits> {
       scopedHabits.where(
         (habit) =>
             separateOptional &&
-            habit.optional &&
+            isOptional(habit) &&
             (selectedCategoryId == 0 || habit.categoryId == selectedCategoryId),
       ),
       categories,
@@ -274,7 +280,7 @@ class _ReorderingHabitsState extends State<ReorderingHabits> {
                           (habit) =>
                               habit.categoryId ==
                                   visibleCategories[sectionIndex].id &&
-                              !(separateOptional && habit.optional),
+                              !(separateOptional && isOptional(habit)),
                         )
                         .toList()
                       ..sort((a, b) {

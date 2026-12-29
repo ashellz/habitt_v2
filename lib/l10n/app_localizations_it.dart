@@ -5466,21 +5466,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String weekdayOff(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'mon': 'Senza lunedì',
-      'tue': 'Senza martedì',
-      'wed': 'Senza mercoledì',
-      'thu': 'Senza giovedì',
-      'fri': 'Senza venerdì',
-      'sat': 'Senza sabati',
-      'weekend': 'Senza weekend',
-      'other': 'Senza domeniche',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String weekdayOffTitle(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
       'mon': 'Togliere i lunedì?',
@@ -5760,4 +5745,57 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get focusBefore => 'Prima';
+
+  @override
+  String get optionalSome => 'Alcuni giorni';
+
+  @override
+  String get optionalEvery => 'Ogni giorno';
+
+  @override
+  String get optionalHint =>
+      'Non conta per la serie di giorni perfetti. Un giorno saltato conta comunque per la serie di questa abitudine.';
+
+  @override
+  String get optionalNeverHint =>
+      'Conta per i tuoi giorni perfetti ogni volta che è pianificata.';
+
+  @override
+  String get optionalPickDays => 'Scegli i giorni in cui è facoltativa.';
+
+  @override
+  String get weekdayMakeOptional => 'Rendi facoltativo';
+
+  @override
+  String get weekdayTakeOff => 'Togli';
+
+  @override
+  String weekdayOptionalTitle(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Rendere facoltativi i lunedì?',
+      'tue': 'Rendere facoltativi i martedì?',
+      'wed': 'Rendere facoltativi i mercoledì?',
+      'thu': 'Rendere facoltativi i giovedì?',
+      'fri': 'Rendere facoltativi i venerdì?',
+      'sat': 'Rendere facoltativi i sabati?',
+      'weekend': 'Rendere facoltativi i weekend?',
+      'other': 'Rendere facoltative le domeniche?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String weekdayOptionalDone(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'I lunedì ora sono facoltativi',
+      'tue': 'I martedì ora sono facoltativi',
+      'wed': 'I mercoledì ora sono facoltativi',
+      'thu': 'I giovedì ora sono facoltativi',
+      'fri': 'I venerdì ora sono facoltativi',
+      'sat': 'I sabati ora sono facoltativi',
+      'weekend': 'I weekend ora sono facoltativi',
+      'other': 'Le domeniche ora sono facoltative',
+    });
+    return '$_temp0';
+  }
 }

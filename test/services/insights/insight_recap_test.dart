@@ -298,6 +298,24 @@ void main() {
       expect(r.dayRates[DateTime(2026, 11, 21)], 0);
     });
 
+    test('optional on some days: left out on those, still in the running', () {
+      final r =
+          _recaps({
+            insightHabit(1, 'Read', optionalDays: [6, 7]):
+                (d) => d.weekday < 6,
+            insightHabit(2, 'Water'): (_) => true,
+          }, from: DateTime(2026, 11)).recap(_nov)!;
+      expect(r.perfectDays, 30);
+      expect(r.percent, 100);
+
+      // November ends on a Monday; a last optional Sunday changes nothing
+      final best =
+          _recaps({
+            insightHabit(1, 'Read', optionalDays: [1]): (_) => true,
+          }).recap(_nov)!;
+      expect(best.habitOfPeriod!.habitId, 1);
+    });
+
     group('longest streak', () {
       Recap recap(bool Function(DateTime) done, {RecapPeriod period = _nov}) =>
           _recaps(
