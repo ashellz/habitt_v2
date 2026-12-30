@@ -579,6 +579,10 @@ section { position: relative; }
 .tile.w3 { grid-column: span 3; }
 .tile.w4 { grid-column: span 4; }
 .tile.w6 { grid-column: span 6; }
+.bento.plans { margin-top: 16px; }
+.plans ul { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
+.plans li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; }
+.plans li svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--green-ink); }
 .tile.tall { grid-row: span 2; }
 .tile .art { margin-top: auto; padding-top: 18px; }
 .tile.health { background: linear-gradient(160deg, var(--blue-wash), var(--bg-2) 60%); }

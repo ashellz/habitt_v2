@@ -33,17 +33,18 @@ Adımlar, uyku, egzersiz, farkındalık dakikaları ve kaloriler doğrudan Apple
 Senkronizasyon ve yedekleme, senin tercihinle
 Habitt her şeyi cihazında saklar ve internet ya da hesap gerektirmez. Bir kopya veya alışkanlıklarını birden fazla cihazda istersen, sana uyanı seç:
 • Kendi depolama alanın, Habitt hesabı olmadan: iCloud yedeklemeyi aç, Habitt şifreli bir yedeği kendi iCloud'una kaydetsin; anahtar iCloud Anahtar Zinciri'nde tutulur. Verilerin aktarılmadan önce cihazında AES-256 ile şifrelenir. Biz okuyamayız, kimse de okuyamaz.
-• Habitt Sync, basit ve hızlı seçenek: cihazların arasında saniyeler içinde gerçek zamanlı senkronizasyon. Alışkanlıkların uçtan uca şifrelidir, bu yüzden ne Habitt ne de Google onları okuyabilir. Açmak için Apple, Google veya e-posta ile giriş yap.
+• Habitt Sync, basit ve hızlı seçenek: cihazların arasında saniyeler içinde gerçek zamanlı senkronizasyon. Alışkanlıkların uçtan uca şifrelidir, bu yüzden ne Habitt ne de Google onları okuyabilir. Açmak için Apple, Google veya e-posta ile giriş yap. Habitt Plus'a dahildir.
 İkisi de isteğe bağlıdır ve uygulama ikisi olmadan da tam çalışır.
 
 Hızlı başlangıç
 Alışkanlıklarını HabitKit gibi diğer takip uygulamalarından içe aktar ya da hazır bir şablon seç: erken kalkmak, erken yatmak, spor salonu, koşu, yürüyüş, su içmek, diş fırçalamak, cilt bakımı, beslenme, ders çalışma, okuma, ilaçlar, verimlilik seansları ve daha fazlası.
 
 Tek bir geliştirici yaptı
-Habitt tek bir geliştirici tarafından yapılır ve sürdürülür. Takip edebileceğin alışkanlık sayısında sınır yok; ayrıca koyu ve açık mod ile vurgu temaları da var. Abonelikler isteğe bağlıdır ve uygulamanın gelişimini destekler. Her abone gerçekten fark yaratır.
+Habitt tek bir geliştirici tarafından yapılır ve sürdürülür. Takip edebileceğin alışkanlık sayısında sınır yok; ayrıca koyu ve açık mod ile vurgu temaları da var. Takip, widget'lar ve yedekleme ücretsizdir. Habitt Plus, Habitt Sync ve İçgörüler ekleyen isteğe bağlı bir yükseltmedir: iptal edilene kadar yenilenen aylık veya yıllık abonelik ya da tek seferlik ömür boyu satın alma.
 
 Geri bildirim, fikir ve hata raporları memnuniyetle karşılanır. Bir yorum bırak ya da bize ulaş, düşündüğünden çok daha fazla yardımcı olur.
 
 Kullanım Koşulları: https://ashellz.github.io/habitt_v2/tos.html
+Gizlilik: https://ashellz.github.io/habitt_v2/privacy.html
 
-Uygulama arayüzü şu anda İngilizce, Almanca, İspanyolca, İtalyanca ve Boşnakça olarak sunuluyor. Yeni diller yolda.
+Uygulama arayüzü İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Türkçe ve Boşnakça olarak sunulur.

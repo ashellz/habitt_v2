@@ -32,15 +32,15 @@ Schritte, Schlaf, Training, Achtsamkeitsminuten und Kalorien kommen direkt aus A
 Sync und Backup, ganz wie du willst
 Habitt speichert alles auf deinem Gerät und braucht weder Internet noch Konto. Wenn du eine Kopie möchtest oder deine Gewohnheiten auf mehreren Geräten brauchst, wähle, was zu dir passt:
 • Dein eigener Speicher, ohne Habitt-Konto: Aktiviere das iCloud-Backup, und Habitt legt ein verschlüsseltes Backup in deiner eigenen iCloud ab, der Schlüssel liegt im iCloud-Schlüsselbund. Deine Daten werden auf deinem Gerät mit AES-256 verschlüsselt, bevor sie übertragen werden. Wir können sie nicht lesen, und sonst auch niemand.
-• Habitt Sync, die einfache und schnelle Option: Synchronisierung in Echtzeit über deine Geräte hinweg, innerhalb von Sekunden. Deine Gewohnheiten sind Ende-zu-Ende-verschlüsselt, daher können weder Habitt noch Google sie lesen. Melde dich mit Apple, Google oder E-Mail an, um es zu aktivieren.
-Beides ist optional, und die App funktioniert auch ohne beides vollständig.
+• Habitt Sync, die einfache und schnelle Option: Synchronisierung in Echtzeit über deine Geräte hinweg, innerhalb von Sekunden. Deine Gewohnheiten sind Ende-zu-Ende-verschlüsselt, daher können weder Habitt noch Google sie lesen. Melde dich mit Apple, Google oder E-Mail an, um es zu aktivieren. Teil von Habitt Plus.
 
 Schnellstart
 Importiere deine Gewohnheiten aus anderen Gewohnheits-Apps wie HabitKit oder wähle eine fertige Vorlage: früh aufstehen, früh schlafen gehen, Fitnessstudio, Laufen, Spazierengehen, Wasser trinken, Zähne putzen, Hautpflege, Ernährung, Lernen, Lesen, Medikamente, Produktivitätssitzungen und mehr.
 
 Von einem Entwickler gemacht
-Habitt wird von einem einzelnen Entwickler gebaut und gepflegt. Es gibt keine Begrenzung, wie viele Gewohnheiten du verfolgen kannst, und du bekommst Dunkel- und Hellmodus sowie Akzentthemen. Abos sind optional und unterstützen die Weiterentwicklung der App. Jeder Abonnent macht wirklich einen Unterschied.
+Ein einzelner Entwickler baut Habitt. Beliebig viele Gewohnheiten, Dunkel- und Hellmodus, Akzentthemen. Tracking, Widgets und Backup sind kostenlos. Habitt Plus ist optional und bietet Habitt Sync und Einblicke: als Monats- oder Jahresabo (verlängert sich bis zur Kündigung) oder als Einmalkauf auf Lebenszeit.
 
-Feedback, Ideen oder Fehlerberichte sind willkommen. Hinterlasse eine Bewertung oder melde dich, es hilft mehr, als du denkst.
+Feedback, Ideen oder Fehlerberichte sind willkommen.
 
 Nutzungsbedingungen: https://ashellz.github.io/habitt_v2/tos.html
+Datenschutz: https://ashellz.github.io/habitt_v2/privacy.html

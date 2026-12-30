@@ -32,17 +32,17 @@ Pas, sommeil, exercice, minutes de pleine conscience et calories viennent direct
 Synchronisation et sauvegarde, à votre façon
 Habitt stocke tout sur votre appareil et n'a besoin ni d'internet ni de compte. Pour une copie ou pour retrouver vos habitudes sur plusieurs appareils, choisissez ce qui vous convient :
 • Votre propre stockage, sans compte Habitt : connectez votre compte Google et Habitt enregistre une sauvegarde chiffrée dans votre propre Google Drive. Vos données sont chiffrées sur votre appareil en AES-256 avant tout transfert. Nous ne pouvons pas les lire, personne non plus.
-• Habitt Sync, l'option simple et rapide : synchronisation en temps réel entre vos appareils en quelques secondes. Vos habitudes sont chiffrées de bout en bout, donc ni Habitt ni Google ne peuvent les lire. Connectez-vous avec Google, Apple ou e-mail pour l'activer.
-Les deux sont facultatives, et l'application fonctionne pleinement sans l'une ni l'autre.
+• Habitt Sync, l'option simple et rapide : synchronisation en temps réel entre vos appareils en quelques secondes. Vos habitudes sont chiffrées de bout en bout, donc ni Habitt ni Google ne peuvent les lire. Connectez-vous avec Google, Apple ou e-mail pour l'activer. Inclus dans Habitt Plus.
 
 Démarrage rapide
 Importez vos habitudes depuis d'autres applications comme HabitKit, ou choisissez un modèle : se lever tôt, se coucher tôt, salle de sport, course, marche, boire de l'eau, se brosser les dents, soin de la peau, alimentation, études, lecture, médicaments, sessions de productivité, et plus encore.
 
 Créé par un seul développeur
-Habitt est conçu et maintenu par un seul développeur. Suivez autant d'habitudes que vous voulez, en mode sombre ou clair, avec des thèmes de couleur. Les abonnements sont facultatifs et soutiennent le développement de l'application. Chaque abonné fait une vraie différence.
+Habitt est conçu et maintenu par un seul développeur. Suivez autant d'habitudes que vous voulez, en mode sombre ou clair, avec des thèmes de couleur. Le suivi, les widgets et la sauvegarde sont gratuits. Habitt Plus, en option, ajoute Habitt Sync et les Analyses : abonnement mensuel ou annuel renouvelé jusqu'à résiliation, ou achat unique à vie.
 
-Vos retours, idées ou signalements de bugs sont les bienvenus. Laissez un avis ou contactez-nous.
+Vos retours sont les bienvenus.
 
 Conditions d'utilisation : https://ashellz.github.io/habitt_v2/tos.html
+Confidentialité: https://ashellz.github.io/habitt_v2/privacy.html
 
-L'interface de l'application est actuellement disponible en anglais, allemand, espagnol, italien et bosniaque. D'autres langues arrivent.
+L'interface de l'application est disponible en anglais, allemand, espagnol, français, italien, portugais, turc et bosniaque.

@@ -9,7 +9,7 @@
 
 ### FULL TERMS OF SERVICE
 
-**Last Updated:** December 29, 2026
+**Last Updated:** December 30, 2026
 
 **1. ACCEPTANCE OF TERMS**  
 By using Habitt, you agree to these Terms. These Terms are governed by the laws of Italy.
@@ -21,6 +21,7 @@ Habitt is a local-first habit-tracking tool. By default, you provide the storage
 
 - **What It Includes:** Habitt Plus unlocks Habitt Sync and Insights. Habit tracking, themes, notification sounds, widgets, and Google Drive, iCloud and local backup work without it. You are never charged unless you subscribe or buy.
 - **Habitt Sync:** Habitt Sync is part of Habitt Plus. If you already used it before Habitt Plus was introduced, you can keep syncing for free until the date we show in the App and send you by email. Earlier versions of these Terms gave April 30, 2027 as that date; it is now earlier.
+- **Earlier Supporters:** A subscription or purchase you made in the App to support Habitt before Habitt Plus existed includes Habitt Plus for as long as it is active.
 - **Plans:** Habitt Plus is available as a monthly subscription, a yearly subscription, or a one-time lifetime purchase. The price for your country is shown in the App before you pay.
 - **Free Trial:** New subscribers may be offered a free trial of the yearly plan. It turns into a paid subscription when it ends, unless you cancel at least 24 hours before. Each store decides who can get a trial.
 - **Billing:** Handled via the Apple App Store or Google Play Store and charged to your store account. Subscriptions renew automatically at the price and for the period you chose, unless canceled in your store settings at least 24 hours before the current period ends. After canceling, Habitt Plus stays active until the end of the period you paid for.

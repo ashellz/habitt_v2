@@ -33,15 +33,16 @@ Pasos, sueño, ejercicio, minutos de atención plena y calorías llegan directam
 Sincronización y copia de seguridad, a tu manera
 Habitt guarda todo en tu dispositivo y no necesita internet ni cuenta. Si quieres una copia o tus hábitos en más de un dispositivo, elige lo que más te convenga:
 • Tu propio almacenamiento, sin cuenta de Habitt: activa la copia de seguridad en iCloud y Habitt guarda una copia cifrada en tu propio iCloud, con la clave en el llavero de iCloud. Tus datos se cifran en tu dispositivo con AES-256 antes de enviarse. Nosotros no podemos leerlos, ni nadie más.
-• Habitt Sync, la opción simple y rápida: sincronización en tiempo real entre tus dispositivos en cuestión de segundos. Tus hábitos tienen cifrado de extremo a extremo, así que ni Habitt ni Google pueden leerlos. Inicia sesión con Apple, Google o correo para activarlo.
+• Habitt Sync, la opción simple y rápida: sincronización en tiempo real entre tus dispositivos en cuestión de segundos. Tus hábitos tienen cifrado de extremo a extremo, así que ni Habitt ni Google pueden leerlos. Inicia sesión con Apple, Google o correo para activarlo. Incluido en Habitt Plus.
 Ambas son opcionales, y la app funciona perfectamente sin ninguna de las dos.
 
 Inicio rápido
 Importa tus hábitos desde otras apps de seguimiento de hábitos como HabitKit, o elige una plantilla lista para usar: madrugar, acostarse temprano, gimnasio, correr, caminar, beber agua, cepillarse los dientes, cuidado de la piel, nutrición, estudiar, leer, medicación, sesiones de productividad y más.
 
 Creado por un solo desarrollador
-Habitt está creado y mantenido por un único desarrollador. No hay límite de hábitos que puedas registrar, y tienes modo oscuro y claro y temas de color. Las suscripciones son opcionales y apoyan el desarrollo continuo de la app. Cada suscriptor marca una verdadera diferencia.
+Habitt está creado y mantenido por un único desarrollador. No hay límite de hábitos que puedas registrar, y tienes modo oscuro y claro y temas de color. El registro, los widgets y la copia de seguridad son gratis. Habitt Plus es una mejora opcional con Habitt Sync y el análisis Insights: suscripción mensual o anual que se renueva hasta cancelarla, o compra única de por vida.
 
 Los comentarios, ideas e informes de errores son bienvenidos. Deja una reseña o ponte en contacto, ayuda más de lo que crees.
 
 Términos de servicio: https://ashellz.github.io/habitt_v2/tos.html
+Privacidad: https://ashellz.github.io/habitt_v2/privacy.html

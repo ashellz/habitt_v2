@@ -33,17 +33,18 @@ Stappen, slaap, beweging, mindfulnessminuten en calorieën komen rechtstreeks ui
 Synchronisatie en back-up, zoals jij wilt
 Habitt bewaart alles op je apparaat en heeft geen internet of account nodig. Wil je een kopie of je gewoontes op meerdere apparaten, kies dan wat bij je past:
 • Je eigen opslag, zonder Habitt-account: zet de iCloud-back-up aan en Habitt slaat een versleutelde back-up op in je eigen iCloud, met de sleutel in iCloud-sleutelhanger. Je gegevens worden op je apparaat met AES-256 versleuteld voordat ze worden overgedragen. Wij kunnen ze niet lezen, en niemand anders ook niet.
-• Habitt Sync, de simpele en snelle optie: realtime synchronisatie tussen je apparaten binnen enkele seconden. Je gewoontes zijn end-to-end versleuteld, dus noch Habitt noch Google kan ze lezen. Log in met Apple, Google of e-mail om het aan te zetten.
+• Habitt Sync, de simpele en snelle optie: realtime synchronisatie tussen je apparaten binnen enkele seconden. Je gewoontes zijn end-to-end versleuteld, dus noch Habitt noch Google kan ze lezen. Log in met Apple, Google of e-mail om het aan te zetten. Onderdeel van Habitt Plus.
 Beide zijn optioneel, en de app werkt volledig zonder allebei.
 
 Snel starten
 Importeer je gewoontes uit andere gewoonte-apps zoals HabitKit, of kies een kant-en-klaar sjabloon: vroeg opstaan, vroeg naar bed, sportschool, hardlopen, wandelen, water drinken, tanden poetsen, huidverzorging, voeding, studeren, lezen, medicijnen, productiviteitssessies en meer.
 
 Gemaakt door één ontwikkelaar
-Habitt wordt gebouwd en onderhouden door één ontwikkelaar. Er is geen limiet aan het aantal gewoontes dat je kunt bijhouden, en je krijgt donkere en lichte modus en accentthema's. Abonnementen zijn optioneel en steunen de verdere ontwikkeling van de app. Elke abonnee maakt echt het verschil.
+Habitt wordt gebouwd en onderhouden door één ontwikkelaar. Er is geen limiet aan het aantal gewoontes dat je kunt bijhouden, en je krijgt donkere en lichte modus en accentthema's. Bijhouden, widgets en back-up zijn gratis. Habitt Plus is optioneel en voegt Habitt Sync en Inzichten toe: een maand- of jaarabonnement dat doorloopt tot je opzegt, of een eenmalige levenslange aankoop.
 
-Feedback, ideeën of bugmeldingen zijn welkom. Laat een review achter of neem contact op, het helpt meer dan je denkt.
+Feedback is welkom.
 
 Gebruiksvoorwaarden: https://ashellz.github.io/habitt_v2/tos.html
+Privacybeleid: https://ashellz.github.io/habitt_v2/privacy.html
 
-De interface van de app is momenteel beschikbaar in het Engels, Duits, Spaans, Italiaans en Bosnisch. Meer talen volgen.
+De app is beschikbaar in het Engels, Duits, Spaans, Frans, Italiaans, Portugees, Turks en Bosnisch.

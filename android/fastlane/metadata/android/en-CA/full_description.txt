@@ -33,13 +33,13 @@ Steps, sleep, exercise, mindful minutes and calories come straight from Health C
 Sync and backup, your way
 Habitt stores everything on your device and needs no internet or account. When you want a copy or want your habits on more than one device, choose what suits you:
 • Your own storage, no Habitt account: connect your Google account and Habitt saves an encrypted backup to your own Google Drive. Your data is encrypted on your device with AES-256 before it is ever transferred. We can't read it, and neither can anyone else.
-• Habitt Sync, the simple and fast option: real-time sync across your devices within seconds. Habits are end-to-end encrypted, so neither Habitt nor Google can read them. Sign in with Google, Apple or email to turn it on.
+• Habitt Sync, the simple and fast option: real-time sync across your devices within seconds. Habits are end-to-end encrypted, so neither Habitt nor Google can read them. Sign in with Google, Apple or email to turn it on. Part of Habitt Plus.
 Both are optional, and the app works fully without either.
 
 Quick start
 Import your habits from other habit tracking apps such as HabitKit, or pick a premade template: wake up early, go to bed early, gym, running, walking, drink water, brush teeth, skin care, nutrition, studying, reading, medications, productivity sessions, and more.
 
 Made by one developer
-Habitt is built and maintained by a single developer. There is no limit on how many habits you can track, and you get dark and light mode and accent themes. Subscriptions are optional and support the app's continued development. Every subscriber genuinely makes a difference.
+Habitt is built and maintained by a single developer. There is no limit on how many habits you can track, and you get dark and light mode and accent themes. Tracking, widgets and backup are free. Habitt Plus is an optional upgrade with Habitt Sync and Insights: a monthly or yearly subscription that renews until canceled, or a one-time lifetime purchase.
 
 Feedback, ideas, or bug reports are welcome. Leave a review or get in touch, it helps more than you think.

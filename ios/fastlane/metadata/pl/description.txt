@@ -33,17 +33,18 @@ Kroki, sen, ćwiczenia, minuty uważności i kalorie trafiają prosto z Apple Zd
 Synchronizacja i kopia zapasowa po Twojemu
 Habitt przechowuje wszystko na Twoim urządzeniu i nie wymaga internetu ani konta. Jeśli chcesz mieć kopię lub nawyki na wielu urządzeniach, wybierz to, co Ci odpowiada:
 • Własne miejsce na dane, bez konta Habitt: włącz kopię w iCloud, a Habitt zapisze zaszyfrowaną kopię w Twoim iCloud, z kluczem w pęku kluczy iCloud. Dane są szyfrowane na urządzeniu algorytmem AES-256, zanim zostaną przesłane. My ich nie odczytamy, nikt inny też nie.
-• Habitt Sync, prosta i szybka opcja: synchronizacja w czasie rzeczywistym między Twoimi urządzeniami w kilka sekund. Nawyki są szyfrowane end-to-end, więc ani Habitt, ani Google nie mogą ich odczytać. Zaloguj się przez Apple, Google lub e-mail, aby ją włączyć.
+• Habitt Sync, prosta i szybka opcja: synchronizacja w czasie rzeczywistym między Twoimi urządzeniami w kilka sekund. Nawyki są szyfrowane end-to-end, więc ani Habitt, ani Google nie mogą ich odczytać. Zaloguj się przez Apple, Google lub e-mail, aby ją włączyć. Część Habitt Plus.
 Obie są opcjonalne, a aplikacja działa w pełni bez żadnej z nich.
 
 Szybki start
 Zaimportuj nawyki z innych aplikacji, takich jak HabitKit, albo wybierz gotowy szablon: wczesne wstawanie, wczesne chodzenie spać, siłownia, bieganie, spacery, picie wody, mycie zębów, pielęgnacja skóry, odżywianie, nauka, czytanie, leki, sesje produktywności i więcej.
 
 Stworzone przez jednego dewelopera
-Habitt jest tworzony i rozwijany przez jednego dewelopera. Liczba śledzonych nawyków nie jest ograniczona, a do tego masz tryb ciemny i jasny oraz motywy kolorystyczne. Subskrypcje są opcjonalne i wspierają dalszy rozwój aplikacji. Każdy subskrybent naprawdę robi różnicę.
+Habitt jest tworzony i rozwijany przez jednego dewelopera. Liczba śledzonych nawyków nie jest ograniczona, a do tego masz tryb ciemny i jasny oraz motywy kolorystyczne. Śledzenie, widżety i kopie zapasowe są darmowe. Habitt Plus to opcjonalne rozszerzenie z Habitt Sync i Analizami: subskrypcja miesięczna lub roczna, odnawiana do anulowania, albo jednorazowy zakup na zawsze.
 
 Opinie, pomysły i zgłoszenia błędów są mile widziane. Zostaw recenzję lub napisz do nas, to pomaga bardziej, niż myślisz.
 
 Warunki korzystania: https://ashellz.github.io/habitt_v2/tos.html
+Prywatność: https://ashellz.github.io/habitt_v2/privacy.html
 
-Interfejs aplikacji jest obecnie dostępny w językach angielskim, niemieckim, hiszpańskim, włoskim i bośniackim. Kolejne języki w drodze.
+Interfejs aplikacji jest dostępny po angielsku, niemiecku, hiszpańsku, francusku, włosku, portugalsku, turecku i bośniacku.

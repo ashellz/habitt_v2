@@ -33,13 +33,13 @@ Passi, sonno, esercizio, minuti di consapevolezza e calorie arrivano direttament
 Sincronizzazione e backup, a modo tuo
 Habitt conserva tutto sul tuo dispositivo e non richiede internet né un account. Se vuoi una copia o le tue abitudini su più dispositivi, scegli ciò che fa per te:
 • Il tuo spazio di archiviazione, senza account Habitt: collega il tuo account Google e Habitt salva un backup cifrato sul tuo Google Drive. I tuoi dati vengono cifrati sul dispositivo con AES-256 prima di essere trasferiti. Noi non possiamo leggerli, e nemmeno nessun altro.
-• Habitt Sync, l'opzione semplice e veloce: sincronizzazione in tempo reale tra i tuoi dispositivi in pochi secondi. Le tue abitudini sono cifrate end-to-end, quindi né Habitt né Google possono leggerle. Accedi con Google, Apple o email per attivarla.
+• Habitt Sync, l'opzione semplice e veloce: sincronizzazione in tempo reale tra i tuoi dispositivi in pochi secondi. Le tue abitudini sono cifrate end-to-end, quindi né Habitt né Google possono leggerle. Accedi con Google, Apple o email per attivarla. Incluso in Habitt Plus.
 Entrambe sono facoltative, e l'app funziona perfettamente anche senza.
 
 Avvio rapido
 Importa le tue abitudini da altre app di monitoraggio come HabitKit, oppure scegli un modello pronto: svegliarsi presto, andare a letto presto, palestra, corsa, camminata, bere acqua, lavarsi i denti, cura della pelle, alimentazione, studio, lettura, farmaci, sessioni di produttività e altro ancora.
 
 Creato da un solo sviluppatore
-Habitt è creato e mantenuto da un singolo sviluppatore. Non c'è alcun limite al numero di abitudini che puoi monitorare, e hai modalità scura e chiara e temi colore. Gli abbonamenti sono facoltativi e sostengono lo sviluppo continuo dell'app. Ogni abbonato fa davvero la differenza.
+Habitt è creato e mantenuto da un singolo sviluppatore. Non c'è alcun limite al numero di abitudini che puoi monitorare, e hai modalità scura e chiara e temi colore. Monitoraggio, widget e backup sono gratis. Habitt Plus è un extra facoltativo con Habitt Sync e Analisi: abbonamento mensile o annuale che si rinnova finché non lo annulli, o acquisto unico a vita.
 
 Feedback, idee o segnalazioni di bug sono i benvenuti. Lascia una recensione o contattaci, aiuta più di quanto pensi.
