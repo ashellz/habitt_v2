@@ -114,6 +114,41 @@ void main() {
     expect(log.calls, ['not now Read']);
   });
 
+  testWidgets('one value is left after an answer, both again after Undo', (
+    tester,
+  ) async {
+    await open(tester);
+    final chart = find.byType(GoalDaysChart).last;
+    double shown(String text) => tester
+        .widgetList<Opacity>(
+          find.ancestor(
+            of: find.descendant(of: chart, matching: find.text(text)),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .fold(1.0, (o, w) => o * w.opacity);
+
+    // Push-ups, 20 now and 25 suggested
+    for (final (answer, gone, left) in [
+      ('Raise', '20', '25'),
+      ('Keep 20', '25', '20'),
+    ]) {
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+      expect(shown(gone), closeTo(0, 1e-9));
+      expect(shown(left), closeTo(1, 1e-9));
+      expect(
+        find.text('Raised'),
+        answer == 'Raise' ? findsOneWidget : findsNothing,
+      );
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(shown('20'), 1);
+      expect(shown('25'), 1);
+    }
+  });
+
   testWidgets('Apply all answers every open one', (tester) async {
     final log = await open(tester);
     await tester.tap(find.text('Apply all'));

@@ -136,7 +136,7 @@ class GoalSuggestionCard extends StatelessWidget {
                 isLower ? loc.goalCheckInLowered : loc.goalCheckInRaised,
             // never a warning red
             changeColor: isLower ? cp.mid : cp.progressGreen,
-            applied: status == GoalCardStatus.applied,
+            status: status,
             semanticLabel:
                 '${loc.current}: ${fmt(suggestion.currentValue)}, '
                 '${loc.suggested}: ${fmt(suggestion.suggestedValue)}',
