@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/util/whats_new.dart';
+import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/dialogs/whats_new_dialog.dart';
 import 'package:habitt/widgets/whats_new/plus_badge.dart';
 import 'package:habitt/widgets/whats_new/whats_new_optional_graphic.dart';
@@ -101,6 +102,32 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(find.text('Next'), findsOneWidget);
+  });
+
+  testWidgets('swiping keeps a gap and the main button', (tester) async {
+    await _pump(tester);
+    Element button(String label) => tester.element(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byType(NewDefaultButton),
+      ),
+    );
+    final main = button('Next');
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PageView)),
+    );
+    await gesture.moveBy(const Offset(-40, 0));
+    await gesture.moveBy(const Offset(-180, 0));
+    await tester.pump();
+    expect(
+      tester.getRect(find.byType(WhatsNewPlusGraphic)).left -
+          tester.getRect(find.byType(WhatsNewOptionalGraphic)).right,
+      closeTo(32, .5),
+    );
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(button('See Insights'), same(main));
   });
 
   testWidgets('syncing without Plus: until when, or for now', (tester) async {

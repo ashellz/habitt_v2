@@ -158,8 +158,11 @@ class NewDefaultDialog extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             spacing: 8,
             children: [
+              // Keyed: without keys a secondary button that appears takes
+              // over the main one's state and both fade between colours.
               if (showSecondaryButton)
                 Expanded(
+                  key: const ValueKey('secondary'),
                   child: NewDefaultButton.secondary(
                     enabled: !primaryButtonLoading,
                     onPressed: () {
@@ -173,6 +176,7 @@ class NewDefaultDialog extends StatelessWidget {
                   ),
                 ),
               Expanded(
+                key: const ValueKey('primary'),
                 child: NewDefaultButton.primary(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   enabled: primaryButtonEnabled,

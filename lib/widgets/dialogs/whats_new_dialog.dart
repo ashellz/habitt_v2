@@ -34,6 +34,9 @@ class WhatsNewDialog extends StatefulWidget {
 
 class _WhatsNewDialogState extends State<WhatsNewDialog> {
   static const int _count = 2;
+
+  /// The dialog's own side padding.
+  static const double _pageInset = 16;
   static const Duration _pageDuration = Duration(milliseconds: 350);
 
   final PageController _controller = PageController();
@@ -84,13 +87,24 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
             builder:
                 (context, constraints) => SizedBox(
                   height: WhatsNewScene.heightFor(constraints.maxWidth),
-                  child: PageView(
-                    controller: _controller,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    children: const [
-                      WhatsNewOptionalGraphic(),
-                      WhatsNewPlusGraphic(),
-                    ],
+                  // Pages reach the card's edges, so there is a gap between
+                  // the pictures while swiping.
+                  child: OverflowBox(
+                    maxWidth: constraints.maxWidth + 2 * _pageInset,
+                    child: PageView(
+                      controller: _controller,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      children: const [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: _pageInset),
+                          child: WhatsNewOptionalGraphic(),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: _pageInset),
+                          child: WhatsNewPlusGraphic(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
           ),
