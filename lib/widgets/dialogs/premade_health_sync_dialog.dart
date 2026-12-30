@@ -37,7 +37,7 @@ class PremadeHealthSyncDialog extends StatelessWidget {
         children: [
           // same graphic and frame as the 2.5.0 What's new dialog
           const SizedBox(
-            height: WhatsNewGraphicFrame.height,
+            height: WhatsNewGraphicFrame.defaultHeight,
             child: WhatsNewHealthGraphic(),
           ),
           Text.rich(

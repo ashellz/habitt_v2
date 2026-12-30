@@ -3548,44 +3548,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get ok => 'U redu';
 
   @override
-  String get whatsNewTitle => 'Šta je novo u 2.5.0';
-
-  @override
-  String get whatsNewHealthTitle => 'Sinhronizacija zdravlja';
-
-  @override
-  String get whatsNewHealthDesc =>
-      'Poveži naviku s koracima, snom, treninzima, minutama svjesnosti ili kalorijama i Habitt automatski unosi tvoj napredak.';
-
-  @override
-  String get whatsNewAlarmsTitle => 'Alarmi za navike';
-
-  @override
-  String get whatsNewAlarmsDesc =>
-      'Uključi Alarm za naviku i zvonit će dok ga ne isključiš. Savršeno za lijekove i sve što ne smiješ propustiti.';
-
-  @override
-  String get whatsNewPlanTitle => 'Dnevni plan';
-
-  @override
-  String get whatsNewPlanDesc =>
-      'Prebaci početni ekran na Dnevni plan da vidiš svoje navike raspoređene kroz dan.';
-
-  @override
-  String get whatsNewStrengthTitle => 'Snaga kroz vrijeme';
-
-  @override
-  String get whatsNewStrengthDesc =>
-      'Prati kako svaka navika jača, s grafikonom odmah u njenim detaljima.';
-
-  @override
-  String get whatsNewThemesTitle => 'Nove boje tema';
-
-  @override
-  String get whatsNewThemesDesc =>
-      'Učini Habitt svojim s novim bojama naglaska.';
-
-  @override
   String get scheduleReminderTitle => 'Ažurirati podsjetnik?';
 
   @override
@@ -5154,10 +5116,6 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get plusThanksDesc =>
-      'Tvoja podrška sada uključuje Habitt Plus: sinhronizaciju u stvarnom vremenu i naprednu statistiku.';
-
-  @override
   String get plusOnPhone =>
       'Pretplati se u Habittu na svom iPhoneu ili Android telefonu s istim nalogom i sinhronizacija se nastavlja ovdje.';
 
@@ -5833,4 +5791,50 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get ideasMissed => 'Često propušteno';
+
+  @override
+  String get whatsNewHeading => 'Šta je novo';
+
+  @override
+  String get whatsNewOptionalTitle => 'Opcionalno danima koje izabereš';
+
+  @override
+  String get whatsNewOptionalDesc =>
+      'Navika sada može biti opcionalna samo nekim danima, npr. vikendom.';
+
+  @override
+  String get whatsNewOptionalWeekends => 'Opcionalno vikendom';
+
+  @override
+  String get whatsNewMeditation => 'Meditacija';
+
+  @override
+  String whatsNewPlusTitle(String plus) {
+    return 'Upoznaj $plus';
+  }
+
+  @override
+  String whatsNewPlusYoursTitle(String plus) {
+    return '$plus je tvoj';
+  }
+
+  @override
+  String get whatsNewPlusDesc =>
+      'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Sve ostalo ostaje besplatno.';
+
+  @override
+  String whatsNewPlusSyncUntilDesc(String date) {
+    return 'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je besplatna do $date.';
+  }
+
+  @override
+  String get whatsNewPlusSyncNowDesc =>
+      'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je zasad besplatna.';
+
+  @override
+  String get whatsNewPlusYoursDesc =>
+      'Hvala ti što podržavaš Habitt! Uvidi i sinhronizacija su uključeni.';
+
+  @override
+  String get whatsNewSeeInsights => 'Uvidi';
 }

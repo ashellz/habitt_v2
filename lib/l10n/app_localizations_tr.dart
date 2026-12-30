@@ -3555,44 +3555,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ok => 'Tamam';
 
   @override
-  String get whatsNewTitle => '2.5.0\'daki yenilikler';
-
-  @override
-  String get whatsNewHealthTitle => 'Sağlık senkronizasyonu';
-
-  @override
-  String get whatsNewHealthDesc =>
-      'Bir alışkanlığı adımlar, uyku, antrenmanlar, farkındalık dakikaları veya kaloriyle bağla, Habitt ilerlemeni otomatik olarak doldursun.';
-
-  @override
-  String get whatsNewAlarmsTitle => 'Alışkanlık alarmları';
-
-  @override
-  String get whatsNewAlarmsDesc =>
-      'Bir alışkanlık için Alarmı açtığında, sen kapatana kadar çalar. İlaçlar ve kaçırmak istemediğin diğer şeyler için mükemmel.';
-
-  @override
-  String get whatsNewPlanTitle => 'Günlük Plan';
-
-  @override
-  String get whatsNewPlanDesc =>
-      'Alışkanlıklarını gün boyunca dağılmış halde görmek için ana ekranı Günlük Plan\'a çevir.';
-
-  @override
-  String get whatsNewStrengthTitle => 'Zaman içinde güç';
-
-  @override
-  String get whatsNewStrengthDesc =>
-      'Her alışkanlığın detaylarında bir grafikle nasıl güçlendiğini izle.';
-
-  @override
-  String get whatsNewThemesTitle => 'Yeni tema renkleri';
-
-  @override
-  String get whatsNewThemesDesc =>
-      'Yeni vurgu renkleriyle Habitt\'i sana özel yap.';
-
-  @override
   String get scheduleReminderTitle => 'Hatırlatıcını güncelleyelim mi?';
 
   @override
@@ -5152,10 +5114,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get plusThanksDesc =>
-      'Desteğin artık Habitt Plus’ı da içeriyor: gerçek zamanlı senkronizasyon ve gelişmiş istatistikler.';
-
-  @override
   String get plusOnPhone =>
       'iPhone veya Android telefonundaki Habitt’te aynı hesapla abone ol, senkronizasyon burada devam etsin.';
 
@@ -5828,4 +5786,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ideasMissed => 'Sık kaçırılanlar';
+
+  @override
+  String get whatsNewHeading => 'Yenilikler';
+
+  @override
+  String get whatsNewOptionalTitle => 'Seçtiğin günlerde isteğe bağlı';
+
+  @override
+  String get whatsNewOptionalDesc =>
+      'Bir alışkanlık artık hafta sonları gibi yalnızca bazı günlerde isteğe bağlı olabilir.';
+
+  @override
+  String get whatsNewOptionalWeekends => 'Hafta sonları isteğe bağlı';
+
+  @override
+  String get whatsNewMeditation => 'Meditasyon';
+
+  @override
+  String whatsNewPlusTitle(String plus) {
+    return '$plus ile tanış';
+  }
+
+  @override
+  String whatsNewPlusYoursTitle(String plus) {
+    return '$plus artık senin';
+  }
+
+  @override
+  String get whatsNewPlusDesc =>
+      'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Diğer her şey ücretsiz kalıyor.';
+
+  @override
+  String whatsNewPlusSyncUntilDesc(String date) {
+    return 'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Eşitlemen $date tarihine kadar ücretsiz.';
+  }
+
+  @override
+  String get whatsNewPlusSyncNowDesc =>
+      'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Eşitlemen şimdilik ücretsiz.';
+
+  @override
+  String get whatsNewPlusYoursDesc =>
+      'Habitt\'i desteklediğin için teşekkürler! İçgörüler ve eşitleme dahil.';
+
+  @override
+  String get whatsNewSeeInsights => 'İçgörüler';
 }

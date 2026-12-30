@@ -31,12 +31,16 @@ class WhatsNewGraphicFrame extends StatelessWidget {
     super.key,
     required this.child,
     this.glows = const [],
+    this.height = defaultHeight,
   });
 
   final Widget child;
   final List<WhatsNewGlow> glows;
 
-  static const double height = 244;
+  /// Null to fill what is around it.
+  final double? height;
+
+  static const double defaultHeight = 244;
 
   @override
   Widget build(BuildContext context) {

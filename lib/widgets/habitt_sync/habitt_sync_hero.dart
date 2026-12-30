@@ -14,6 +14,21 @@ import 'package:provider/provider.dart';
 
 const _mark = 'assets/images/new-svg/habitt-sync.svg';
 
+/// The Habitt logo gradient, and what darkens it towards the bottom.
+const habittSyncGradient = LinearGradient(
+  // a little beyond the corners
+  begin: Alignment(-1.22, -1.22),
+  end: Alignment(1.24, 1.24),
+  colors: [Color(0xFF1473E1), Color(0xFF0184C0), Color(0xFF00D683)],
+  stops: [0, 0.38, 1],
+);
+const habittSyncShade = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0x00033282), Color(0x75033282)],
+  stops: [0.3, 1],
+);
+
 /// The big card that offers Habitt Sync, and leads on when it isn't finished
 /// being set up.
 class HabittSyncHero extends StatelessWidget {
@@ -240,26 +255,13 @@ class _GradientCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            // a little beyond the corners
-            begin: Alignment(-1.22, -1.22),
-            end: Alignment(1.24, 1.24),
-            colors: [Color(0xFF1473E1), Color(0xFF0184C0), Color(0xFF00D683)],
-            stops: [0, 0.38, 1],
-          ),
+          gradient: habittSyncGradient,
         ),
         child: Stack(
           children: [
             const Positioned.fill(
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00033282), Color(0x75033282)],
-                    stops: [0.3, 1],
-                  ),
-                ),
+                decoration: BoxDecoration(gradient: habittSyncShade),
               ),
             ),
             Positioned(

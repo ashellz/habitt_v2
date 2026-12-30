@@ -12,7 +12,6 @@ import 'package:habitt/services/billing_service.dart';
 import 'package:habitt/services/color_service.dart';
 import 'package:habitt/services/plus_store.dart';
 import 'package:habitt/util/paywall_navigator.dart';
-import 'package:habitt/util/plus_thanks_flow.dart';
 import 'package:habitt/util/plus_welcome.dart';
 import 'package:habitt/widgets/default/new_default_button.dart';
 import 'package:habitt/widgets/paywall/breathing_opacity.dart';
@@ -106,7 +105,6 @@ class _PaywallPageState extends State<PaywallPage> {
   Future<void> _closeWhenUnlocked() async {
     if (_closed || _welcomed || !mounted || !_store.plus.value) return;
     _welcomed = true;
-    skipPlusThanks().ignore();
     // over the paywall, so what comes after it waits for the thank-you
     await showPlusWelcome(context);
     _close();

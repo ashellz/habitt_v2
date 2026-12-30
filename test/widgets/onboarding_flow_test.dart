@@ -6,6 +6,7 @@ import 'package:habitt/models/plus_plan.dart';
 import 'package:habitt/models/schedule_type.dart';
 import 'package:habitt/pages/onboarding/onboarding_pages.dart';
 import 'package:habitt/pages/other_pages/paywall_page.dart';
+import 'package:habitt/util/whats_new.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_progress.dart';
 import 'package:habitt/widgets/main_page/habits/habit_widget/new_habit_widget.dart';
 
@@ -133,6 +134,7 @@ void main() {
     expect(finished, 1);
     expect(harness.liveHabits, isEmpty);
     expect(harness.prefs.getBool('didOnboard'), isTrue);
+    expect(harness.prefs.getString('last_seen_version'), kWhatsNewVersion);
     expect(services.reminderRequests, 0);
   });
 
@@ -148,6 +150,7 @@ void main() {
     expect(finished, 0);
     // closing the app here must not start onboarding again
     expect(harness.prefs.getBool('didOnboard'), isTrue);
+    expect(harness.prefs.getString('last_seen_version'), kWhatsNewVersion);
     expect(find.text('Already subscribed? Log in'), findsNothing);
 
     await text(tester, 'Not now');
@@ -225,6 +228,7 @@ void main() {
     expect(read.categoryId, 2);
     expect(read.timeIntervalEnabled, isFalse);
     expect(harness.prefs.getBool('didOnboard'), isTrue);
+    expect(harness.prefs.getString('last_seen_version'), kWhatsNewVersion);
 
     // holding the circle completes at once
     await tester.longPress(

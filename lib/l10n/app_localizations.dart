@@ -5989,72 +5989,6 @@ abstract class AppLocalizations {
   /// **'Ok'**
   String get ok;
 
-  /// No description provided for @whatsNewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s new in 2.5.0'**
-  String get whatsNewTitle;
-
-  /// No description provided for @whatsNewHealthTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Health sync'**
-  String get whatsNewHealthTitle;
-
-  /// No description provided for @whatsNewHealthDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Link a habit to steps, sleep, workouts, mindful minutes or calories and Habitt fills in your progress automatically.'**
-  String get whatsNewHealthDesc;
-
-  /// No description provided for @whatsNewAlarmsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit alarms'**
-  String get whatsNewAlarmsTitle;
-
-  /// No description provided for @whatsNewAlarmsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on Alarm for a habit and it rings until you dismiss it. Perfect for medicine and other things you can\'t miss.'**
-  String get whatsNewAlarmsDesc;
-
-  /// No description provided for @whatsNewPlanTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Plan'**
-  String get whatsNewPlanTitle;
-
-  /// No description provided for @whatsNewPlanDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch your home screen to the Daily Plan to see your habits laid out across the day.'**
-  String get whatsNewPlanDesc;
-
-  /// No description provided for @whatsNewStrengthTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Strength over time'**
-  String get whatsNewStrengthTitle;
-
-  /// No description provided for @whatsNewStrengthDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch each habit grow stronger with a chart right in its details.'**
-  String get whatsNewStrengthDesc;
-
-  /// No description provided for @whatsNewThemesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New theme colors'**
-  String get whatsNewThemesTitle;
-
-  /// No description provided for @whatsNewThemesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Make Habitt yours with new accent colors.'**
-  String get whatsNewThemesDesc;
-
   /// No description provided for @scheduleReminderTitle.
   ///
   /// In en, this message translates to:
@@ -8491,12 +8425,6 @@ abstract class AppLocalizations {
   /// **'Ends {date}'**
   String plusEndsOn(String date);
 
-  /// Shown once to people who already supported Habitt with a subscription
-  ///
-  /// In en, this message translates to:
-  /// **'Your support now includes Habitt Plus: real-time sync and advanced stats.'**
-  String get plusThanksDesc;
-
   /// On computers, where Habitt Plus cannot be bought
   ///
   /// In en, this message translates to:
@@ -9384,6 +9312,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Often missed'**
   String get ideasMissed;
+
+  /// Title of the popup after an update, without a version
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewHeading;
+
+  /// What's new popup: title of the screen about habits that are optional on some weekdays
+  ///
+  /// In en, this message translates to:
+  /// **'Optional on the days you choose'**
+  String get whatsNewOptionalTitle;
+
+  /// What's new popup: text of the optional days screen
+  ///
+  /// In en, this message translates to:
+  /// **'A habit can now be optional on just some days, like weekends.'**
+  String get whatsNewOptionalDesc;
+
+  /// In a small picture, below the name of an example habit. One line
+  ///
+  /// In en, this message translates to:
+  /// **'Optional on weekends'**
+  String get whatsNewOptionalWeekends;
+
+  /// Name of an example habit in a picture. Goes into driverGoesWith
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get whatsNewMeditation;
+
+  /// What's new popup: introduces the paid tier. {plus} is a badge with the name Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Meet {plus}'**
+  String whatsNewPlusTitle(String plus);
+
+  /// What's new popup, for people who already have Habitt Plus. {plus} is a badge with the name Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'{plus} is yours'**
+  String whatsNewPlusYoursTitle(String plus);
+
+  /// What's new popup: what Habitt Plus adds. Everything outside of Habitt Plus is free
+  ///
+  /// In en, this message translates to:
+  /// **'Insights into your habits, and sync on all your devices. Everything else stays free.'**
+  String get whatsNewPlusDesc;
+
+  /// Like whatsNewPlusDesc, for people who sync without Habitt Plus
+  ///
+  /// In en, this message translates to:
+  /// **'Insights into your habits, and sync on all your devices. Your sync stays free until {date}.'**
+  String whatsNewPlusSyncUntilDesc(String date);
+
+  /// Like whatsNewPlusSyncUntilDesc, while the date isn't known
+  ///
+  /// In en, this message translates to:
+  /// **'Insights into your habits, and sync on all your devices. Your sync stays free for now.'**
+  String get whatsNewPlusSyncNowDesc;
+
+  /// What's new popup, for people who already have Habitt Plus, most of them earlier supporters
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for supporting Habitt! Insights and sync are included.'**
+  String get whatsNewPlusYoursDesc;
+
+  /// Button label: opens Insights. Half the width, so one short verb where it is longer
+  ///
+  /// In en, this message translates to:
+  /// **'See Insights'**
+  String get whatsNewSeeInsights;
 }
 
 class _AppLocalizationsDelegate
