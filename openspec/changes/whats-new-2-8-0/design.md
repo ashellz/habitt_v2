@@ -36,10 +36,11 @@ Both are 276 high (`WhatsNewGraphicFrame.height`), nothing in them reacts to tap
 **`WhatsNewPlusGraphic`**, the same with and without Plus. One scene on the blue to green Habitt Sync gradient (`_GradientCard` in `habitt_sync_hero.dart`: share its colours, don't copy them), the same in light and dark:
 - **Insights, on top, slightly tilted:** the driver card as it looks in the app: tinted by its emoji, "What drives your days", "Better days go with Meditation", the emoji stack and "3 habits are done more often on days with it". Use `EmojiStack` and the existing strings. No percentages.
 - **Connections, over the card's lower corner:** two habits joined by the link badge (`LinkedHabits`), in a white pill tilted the other way.
-- **Habitt Sync, at the bottom:** two phones cut off by the edge with the same habits checked, and between them the sync mark in a white circle with dots leading to both.
+- **A weekday, bottom left, cut off by the lower edge below its letters:** "Your Saturdays" for Running, with the seven bars of `_WeekdayBars`: Saturday short and bright, the rest pale, no percentages. It follows on from screen 1: Insights finds the day worth making optional.
+- **Habitt Sync, bottom right:** the sync mark in a circle and the name (`habittSyncTitle`), in a white pill like the connection's. No phones (owner).
 - Two thin rings and a few small dots behind it, nothing more.
-- **Motion, once when the screen opens:** card and pill settle in, the third habit gets its check on the left phone, the dots light up through the sync mark, then the right phone gets the check. About 1.5 seconds, no loop. With reduced motion the finished scene stands still.
-- Long languages: the card's text may wrap to two lines, then scales down. It must never reach the phones.
+- **Motion, once when the screen opens:** the cards and pills settle in one after the other, the bars grow, and the sync mark makes one turn. About 1.5 seconds, no loop. With reduced motion the finished scene stands still.
+- Long languages: the card's text may wrap to two lines, then scales down. It must not cover the weekday card's title, and the sync pill must not cover the bars.
 
 **`PlusBadge`**, inside the title of screen 2: a pill with the blue to green gradient, the gem on the left with the small white star from the Plus card on the profile, "Habitt Plus" in white bold, a soft glow. White text needs 4.5:1 at the green end too, so that end is darker than the brand green. There is no other Plus pill on the picture.
 
