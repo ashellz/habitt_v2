@@ -15,6 +15,7 @@ import 'package:habitt/providers/preferences_provider.dart';
 import 'package:habitt/util/onboarding_draft.dart';
 import 'package:habitt/util/onboarding_services.dart';
 import 'package:habitt/util/paywall_navigator.dart';
+import 'package:habitt/util/whats_new.dart';
 import 'package:habitt/widgets/onboarding/answer_step.dart';
 import 'package:habitt/widgets/onboarding/first_step.dart';
 import 'package:habitt/widgets/onboarding/name_step.dart';
@@ -267,6 +268,10 @@ class _OnboardingPagesState extends State<OnboardingPages> {
   }
 
   Future<void> _setDidOnboard(bool value) async {
+    if (value) {
+      // nothing is new to a new user
+      context.read<PreferencesProvider>().setLastSeenVersion(kWhatsNewVersion);
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('didOnboard', value);
   }

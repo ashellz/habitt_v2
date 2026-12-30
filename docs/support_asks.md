@@ -30,6 +30,7 @@ and the pure [`AskBudget`](../lib/services/ask_budget.dart). Surfaces live in
 | **Review prompt** (native) | after the celebration, or at launch/resume | first perfect-days streak of 7 **or** 7 days of use and 10 completions, 90-day guard, native review available | yes |
 | **Milestone support card** | inside the streak celebration dialog | the celebration shows and the streak crossed 7 or 30 | yes |
 | **Main-page banner** | end of the habit list (list view) | 7 days of use, 10 completions, dismiss schedule, budget free | no, it yields |
+| **What's new popup without Plus** | over Home, at launch/resume after the streak moment | once after the update to 2.8.0; waits for a day without another ask (with Plus it asks for nothing and doesn't wait) | yes, without Plus |
 | **Insights card without Plus** | above the habits on Home | a new recap, budget free, Insights on (see [advanced_stats.md](advanced_stats.md)) | no, it yields |
 | **Support sheet** | opening cloud backup setup | at most every 30 days | no, user-initiated |
 | **"Support Habitt" row** | bottom of the backup sheet (the theme picker has none) | always, unless hidden | no |
@@ -43,7 +44,8 @@ subscription when the page closes.
 `SupportProvider.asksHidden = donated || isSupporter || !platformSupportsAsks`.
 `isSupporter` means Habitt Plus is active; `donated` unlocks nothing. It hides the banner, the milestone card, the sheet and the rows. It does **not**
 suppress the review prompt: that is not a support ask, though it still takes
-part in the budget.
+part in the budget. The What's new popup isn't one either: it is news, without a
+price.
 
 - `isSupporter` reads `BillingService.hasPlus`, refreshed on resume and after the
   support page closes (`refreshSupporter`). Billing is injected into the provider
@@ -56,7 +58,7 @@ part in the budget.
 [`AskBudget`](../lib/services/ask_budget.dart) allows one unprompted ask per
 calendar day. There are two kinds of ask:
 
-- **Interruptive** (`AskKind.review`, `AskKind.milestoneBanner`) claim the day.
+- **Interruptive** (`AskKind.review`, `AskKind.milestoneBanner`, `AskKind.whatsNew`) claim the day.
   `tryClaim` succeeds if nothing claimed today, or if the same kind claims again
   (re-evaluating one ask is harmless). A second, different ask the same day is
   refused, so the review never shares a day with another ask.

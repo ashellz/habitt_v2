@@ -263,6 +263,7 @@ ends a miss without counting it.
 | Habit details, before the connections | `HabitWeekdaySection` | The weekday or weekend on which this habit clearly fails. Only with Plus, no room without one |
 | Habit details, before Strength over time | `ConnectionsSection` | The habit's connections, or why there are none. **See all** opens Insights, also without Plus; the unlock button goes to the paywall |
 | Insights | `InsightsPage` | Latest recap ("New" until opened), focus, driver (see Focus for the order; its waiting note after the weekday), going well, slipping, goals to adjust, reminder after a miss (habits that aren't slipping), weekday, connections (3), forecast, recaps (12, the rest on a tap), past focus results |
+| What's new popup of 2.8.0, once | `WhatsNewDialog` | **See Insights** opens Insights, also without Plus. Its picture shows made-up habits, never the user's |
 | Driver | `DriverPage` | Both numbers, the habits it carries as ten dots each (pale: done without it too, bright: on top with it), "Make it my focus" (disabled during another focus) |
 | Other ideas | `FocusIdeasPage` | From the button next to this week's suggestion. Grouped by why |
 | Your focus | `FocusPage` | The running focus: how far it is, its days, and the habit and everything else in percent, each with the 4 weeks before |

@@ -1,28 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
+import 'package:habitt/util/whats_new.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
-import 'package:habitt/widgets/whats_new/whats_new_alarm_graphic.dart';
-import 'package:habitt/widgets/whats_new/whats_new_graphic_frame.dart';
-import 'package:habitt/widgets/whats_new/whats_new_health_graphic.dart';
-import 'package:habitt/widgets/whats_new/whats_new_pager_controls.dart';
-import 'package:habitt/widgets/whats_new/whats_new_plan_graphic.dart';
-import 'package:habitt/widgets/whats_new/whats_new_strength_graphic.dart';
-import 'package:habitt/widgets/whats_new/whats_new_themes_graphic.dart';
+import 'package:habitt/widgets/whats_new/plus_badge.dart';
+import 'package:habitt/widgets/whats_new/whats_new_dots.dart';
+import 'package:habitt/widgets/whats_new/whats_new_optional_graphic.dart';
+import 'package:habitt/widgets/whats_new/whats_new_plus_graphic.dart';
+import 'package:habitt/widgets/whats_new/whats_new_scene.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-/// One-time tour of the main new things in 2.5.0, shown by `maybeShowWhatsNew`.
-/// Each feature is a graphic with its description underneath, paged with the
-/// arrows or by swiping.
+/// One-time popup with the news of 2.8.0, shown by `maybeShowWhatsNew`: days a
+/// habit is optional on, then Habitt Plus. Closes with true when Insights
+/// should open.
 class WhatsNewDialog extends StatefulWidget {
-  const WhatsNewDialog({super.key});
+  const WhatsNewDialog({
+    super.key,
+    required this.variant,
+    this.syncFreeUntil,
+    this.canSeeInsights = true,
+  });
+
+  final WhatsNewVariant variant;
+
+  /// With [WhatsNewVariant.offerSyncing]. Null while it isn't known.
+  final DateTime? syncFreeUntil;
+  final bool canSeeInsights;
 
   @override
   State<WhatsNewDialog> createState() => _WhatsNewDialogState();
 }
 
 class _WhatsNewDialogState extends State<WhatsNewDialog> {
-  static const int _count = 5;
+  static const int _count = 2;
   static const Duration _pageDuration = Duration(milliseconds: 350);
 
   final PageController _controller = PageController();
@@ -34,9 +45,13 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
     super.dispose();
   }
 
-  void _goTo(int index) {
+  void _next() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(_index + 1);
+      return;
+    }
     _controller.animateToPage(
-      index,
+      _index + 1,
       duration: _pageDuration,
       curve: Curves.easeInOutCubic,
     );
@@ -45,48 +60,41 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final cp = context.watch<ColorProvider>();
-
-    final features = [
-      (title: loc.whatsNewHealthTitle, desc: loc.whatsNewHealthDesc),
-      (title: loc.whatsNewAlarmsTitle, desc: loc.whatsNewAlarmsDesc),
-      (title: loc.whatsNewPlanTitle, desc: loc.whatsNewPlanDesc),
-      (title: loc.whatsNewStrengthTitle, desc: loc.whatsNewStrengthDesc),
-      (title: loc.whatsNewThemesTitle, desc: loc.whatsNewThemesDesc),
-    ];
-    final feature = features[_index];
+    final last = _index == _count - 1;
+    final insights = last && widget.canSeeInsights;
 
     return NewDefaultDialog(
-      title: loc.whatsNewTitle,
-      showSecondaryButton: false,
-      primaryButtonLabel: loc.gotIt,
-      onPrimaryButtonPressed: () => Navigator.pop(context),
+      title: loc.whatsNewHeading,
+      showSecondaryButton: insights,
+      secondaryButtonLabel: loc.gotIt,
+      primaryButtonLabel:
+          insights
+              ? loc.whatsNewSeeInsights
+              : last
+              ? loc.gotIt
+              : loc.next,
+      onPrimaryButtonPressed:
+          last ? () => Navigator.pop(context, insights) : _next,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
-          // ─── Graphics ─────────────────────────────────────
-          SizedBox(
-            height: WhatsNewGraphicFrame.height,
-            child: PageView(
-              controller: _controller,
-              onPageChanged: (i) => setState(() => _index = i),
-              children: [
-                for (final graphic in [
-                  const WhatsNewHealthGraphic(),
-                  const WhatsNewAlarmGraphic(),
-                  WhatsNewPlanGraphic(active: _index == 2),
-                  const WhatsNewStrengthGraphic(),
-                  const WhatsNewThemesGraphic(),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: graphic,
+          // ─── Pictures ─────────────────────────────────────
+          LayoutBuilder(
+            builder:
+                (context, constraints) => SizedBox(
+                  height: WhatsNewScene.heightFor(constraints.maxWidth),
+                  child: PageView(
+                    controller: _controller,
+                    onPageChanged: (i) => setState(() => _index = i),
+                    children: const [
+                      WhatsNewOptionalGraphic(),
+                      WhatsNewPlusGraphic(),
+                    ],
                   ),
-              ],
-            ),
+                ),
           ),
-          // ─── Description ──────────────────────────────────
+          // ─── Text ─────────────────────────────────────────
           AnimatedSize(
             duration: _pageDuration,
             curve: Curves.easeInOutCubic,
@@ -98,42 +106,74 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
                     alignment: Alignment.topLeft,
                     children: [...previous, if (current != null) current],
                   ),
-              child: Column(
-                key: ValueKey(_index),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
-                children: [
-                  Text(
-                    feature.title,
-                    style: TextStyle(
-                      color: cp.text,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    feature.desc,
-                    style: TextStyle(
-                      color: cp.greyText,
-                      fontSize: 16,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
+              child: KeyedSubtree(
+                key: ValueKey((_index, widget.variant)),
+                child: _text(loc),
               ),
             ),
           ),
-          // ─── Controls ─────────────────────────────────────
-          WhatsNewPagerControls(
-            index: _index,
-            count: _count,
-            onPrevious: () => _goTo(_index - 1),
-            onNext: () => _goTo(_index + 1),
-            previousLabel: loc.back,
-            nextLabel: loc.next,
-          ),
+          WhatsNewDots(index: _index, count: _count),
         ],
       ),
     );
   }
+
+  Widget _text(AppLocalizations loc) {
+    final cp = context.watch<ColorProvider>();
+    final thanks = widget.variant == WhatsNewVariant.thanks;
+    final titleStyle = TextStyle(
+      color: cp.text,
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        if (_index == 0)
+          Text(loc.whatsNewOptionalTitle, style: titleStyle)
+        else
+          _plusTitle(
+            thanks ? loc.whatsNewPlusYoursTitle : loc.whatsNewPlusTitle,
+            titleStyle.copyWith(fontSize: 22),
+          ),
+        Text(
+          _index == 0 ? loc.whatsNewOptionalDesc : _plusDesc(loc),
+          style: TextStyle(color: cp.greyText, fontSize: 16, height: 1.35),
+        ),
+      ],
+    );
+  }
+
+  /// [title] with the badge where the language puts the name.
+  Widget _plusTitle(String Function(String plus) title, TextStyle style) {
+    const slot = '\u{FFFC}';
+    final parts = title(slot).split(slot);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: parts.first),
+          const WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: PlusBadge(),
+          ),
+          TextSpan(text: parts.last),
+        ],
+      ),
+      semanticsLabel: title(PlusBadge.label),
+      style: style,
+    );
+  }
+
+  String _plusDesc(AppLocalizations loc) => switch (widget.variant) {
+    WhatsNewVariant.thanks => loc.whatsNewPlusYoursDesc,
+    WhatsNewVariant.offer => loc.whatsNewPlusDesc,
+    WhatsNewVariant.offerSyncing => switch (widget.syncFreeUntil) {
+      final date? => loc.whatsNewPlusSyncUntilDesc(
+        DateFormat.yMMMd(loc.localeName).format(date),
+      ),
+      null => loc.whatsNewPlusSyncNowDesc,
+    },
+  };
 }

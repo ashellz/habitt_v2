@@ -33,9 +33,9 @@ Both are 276 high (`WhatsNewGraphicFrame.height`), nothing in them reacts to tap
 
 **`WhatsNewOptionalGraphic`:** a small habit card, the Never / Some days / Every day selector on "Some days", and the seven day circles in the look of `SelectableWeekdays`. When the screen opens, Saturday and Sunday fill in one after the other.
 
-**`WhatsNewPlusGraphic`**, the same with and without Plus. One scene on the blue to green Habitt Sync gradient (`_GradientCard` in `habitt_sync_hero.dart`: share its colours, don't copy them), the same in light and dark:
-- **Insights, on top, slightly tilted:** the driver card as it looks in the app: tinted by its emoji, "What drives your days", "Better days go with Meditation", the emoji stack and "3 habits are done more often on days with it". Use `EmojiStack` and the existing strings. No percentages.
-- **Connections, over the card's lower corner:** two habits joined by the link badge (`LinkedHabits`), in a white pill tilted the other way.
+**`WhatsNewPlusGraphic`**, the same with and without Plus. One scene on the blue to green Habitt Sync gradient (`habittSyncGradient`). The gradient is the same in light and dark, the cards on it follow the theme:
+- **Insights, on top, slightly tilted:** the driver card as it looks in the app: in a fixed lavender (the emoji's own gold is dull on the gradient), "What drives your days", "Better days go with Meditation", the emoji stack and "3 habits are done more often on days with it". Use `EmojiStack` and the existing strings. No percentages.
+- **Connections, right above the Habitt Sync pill, filling the room next to the weekday card (owner):** two habits joined by the link badge (`LinkedHabits`), in a pill tilted the other way.
 - **A weekday, bottom left, cut off by the lower edge below its letters:** "Your Saturdays" for Running, with the seven bars of `_WeekdayBars`: Saturday short and bright, the rest pale, no percentages. It follows on from screen 1: Insights finds the day worth making optional.
 - **Habitt Sync, bottom right:** the sync mark in a circle and the name (`habittSyncTitle`), in a white pill like the connection's. No phones (owner).
 - Two thin rings and a few small dots behind it, nothing more.
@@ -57,7 +57,7 @@ Today supporters get a small popup once ("Thank you for supporting Habitt. Your 
 Delete `plus_thanks_flow.dart`, its two calls in `home_page.dart`, `skipPlusThanks` in `paywall_page.dart` and the key `plusThanksDesc`. A supporter who reinstalls is no longer thanked, since new installs skip the popup.
 
 ### D6. Who sees it
-`setLastSeenVersion(kWhatsNewVersion)` when onboarding is finished (`_setDidOnboard(true)`), so new users and reinstalls, who just had the paywall in onboarding, are skipped. `kWhatsNewCutoff` and the join-date check go. *Why:* the cutoff needs the release date in advance and skips people who joined 2.7.1 after it.
+`setLastSeenVersion(kWhatsNewVersion)` together with `_setDidOnboard(true)`, as soon as the habits exist, so new users and reinstalls, who just had the paywall in onboarding, are skipped. `kWhatsNewCutoff` and the join-date check go. *Why:* the cutoff needs the release date in advance and skips people who joined 2.7.1 after it.
 
 `kWhatsNewVersion` becomes `2.8.0` and `kWhatsNewEnabled` true. Turn it off again in the first release whose news it no longer describes.
 
@@ -73,7 +73,7 @@ The Plus variant is read when it opens, and follows `BillingService.plus` while 
 People who switched on "I already donated" get the same screens: it is news, with no price and no buy button.
 
 ### D8. Who counts as syncing without Plus
-No Plus, `HabittSyncProvider.stage == ready` and not `BackupProvider.habittSyncEnded`. The date is `BackupProvider.habittSyncFreeUntil`; null means "for now". When sync has ended the line is left out, because its own dialog explains that.
+No Plus, `BackupProvider.isHabittSyncActive` and not `BackupProvider.habittSyncEnded`. The date is `BackupProvider.habittSyncFreeUntil`; null means "for now". When sync has ended the line is left out, because its own dialog explains that.
 
 ## Risks
 

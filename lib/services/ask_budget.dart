@@ -1,7 +1,8 @@
 import 'package:habitt/util/date_key.dart';
 
-// kinds are: native review dialog and a banner on streak celebration milestones
-enum AskKind { review, milestoneBanner }
+// kinds are: native review dialog, a banner on streak celebration milestones
+// and the What's new popup while it introduces Habitt Plus
+enum AskKind { review, milestoneBanner, whatsNew }
 
 /// Which ask gets a streak moment when several are possible, first wins. The
 /// review goes first; the support card then first shows up at the 30-day

@@ -3569,44 +3569,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get whatsNewTitle => 'Novidades na 2.5.0';
-
-  @override
-  String get whatsNewHealthTitle => 'Sincronização de saúde';
-
-  @override
-  String get whatsNewHealthDesc =>
-      'Vincule um hábito a passos, sono, treinos, minutos de mindfulness ou calorias e o Habitt preenche seu progresso automaticamente.';
-
-  @override
-  String get whatsNewAlarmsTitle => 'Alarmes de hábitos';
-
-  @override
-  String get whatsNewAlarmsDesc =>
-      'Ative o Alarme para um hábito e ele toca até você dispensar. Perfeito para remédios e outras coisas que você não pode esquecer.';
-
-  @override
-  String get whatsNewPlanTitle => 'Plano Diário';
-
-  @override
-  String get whatsNewPlanDesc =>
-      'Mude sua tela inicial para o Plano Diário e veja seus hábitos distribuídos ao longo do dia.';
-
-  @override
-  String get whatsNewStrengthTitle => 'Força ao longo do tempo';
-
-  @override
-  String get whatsNewStrengthDesc =>
-      'Acompanhe cada hábito ficando mais forte com um gráfico nos detalhes dele.';
-
-  @override
-  String get whatsNewThemesTitle => 'Novas cores de tema';
-
-  @override
-  String get whatsNewThemesDesc =>
-      'Deixe o Habitt com a sua cara com novas cores de destaque.';
-
-  @override
   String get scheduleReminderTitle => 'Atualizar seu lembrete?';
 
   @override
@@ -5176,10 +5138,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get plusThanksDesc =>
-      'Seu apoio agora inclui o Habitt Plus: sincronização em tempo real e estatísticas avançadas.';
-
-  @override
   String get plusOnPhone =>
       'Assine no Habitt do seu iPhone ou celular Android com a mesma conta e a sincronização continuará aqui.';
 
@@ -5853,4 +5811,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ideasMissed => 'Muitas vezes perdidos';
+
+  @override
+  String get whatsNewHeading => 'What\'s new';
+
+  @override
+  String get whatsNewOptionalTitle => 'Optional on the days you choose';
+
+  @override
+  String get whatsNewOptionalDesc =>
+      'A habit can now be optional on just some days, like weekends.';
+
+  @override
+  String get whatsNewOptionalWeekends => 'Optional on weekends';
+
+  @override
+  String get whatsNewMeditation => 'Meditation';
+
+  @override
+  String whatsNewPlusTitle(String plus) {
+    return 'Meet $plus';
+  }
+
+  @override
+  String whatsNewPlusYoursTitle(String plus) {
+    return '$plus is yours';
+  }
+
+  @override
+  String get whatsNewPlusDesc =>
+      'Insights into your habits, and sync on all your devices. Everything else stays free.';
+
+  @override
+  String whatsNewPlusSyncUntilDesc(String date) {
+    return 'Insights into your habits, and sync on all your devices. Your sync stays free until $date.';
+  }
+
+  @override
+  String get whatsNewPlusSyncNowDesc =>
+      'Insights into your habits, and sync on all your devices. Your sync stays free for now.';
+
+  @override
+  String get whatsNewPlusYoursDesc =>
+      'Thank you for supporting Habitt! Insights and sync are included.';
+
+  @override
+  String get whatsNewSeeInsights => 'See Insights';
 }

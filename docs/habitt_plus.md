@@ -42,7 +42,7 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 | Profile card | `lib/widgets/profile/habitt_plus_card.dart` |
 | Manage subscription (profile card button) | `lib/services/manage_subscription.dart`, `SubscriptionsBridge` in `ios/Runner/AppDelegate.swift` |
 | Thank-you right after Plus becomes active | `lib/util/plus_welcome.dart` (debug builds can preview it under Preferences) |
-| One-time thank-you for earlier supporters | `lib/util/plus_thanks_flow.dart` |
+| One-time news of 2.8.0: introduces Plus, or thanks those who have it | `lib/util/whats_new_flow.dart`, `lib/widgets/dialogs/whats_new_dialog.dart` |
 
 - To gate something: `if (!await openPaywall(context, PaywallReason.x)) return;`. It
   returns true right away with Plus, and when Plus was bought on the paywall.
@@ -53,6 +53,12 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 - Where there is no store (web, desktop) nothing local is locked. Habitt Sync is still
   decided by the server there.
 - `--dart-define=PREVIEW_PLUS=true` unlocks everything local in non-release builds.
+
+**The What's new popup** shows once to people who updated, never after onboarding. Its second
+screen says what Plus adds (or thanks who has it, or says until when sync stays free), and its
+button opens Insights, never the paywall. It says that everything outside of Plus stays free,
+so locking anything else makes that text wrong. It waits until the store account was read.
+Turn `kWhatsNewEnabled` off in the first release whose news it no longer describes.
 
 **The paywall** shows once as the last onboarding step, and after that only when it is
 asked for. The onboarding step is skipped when no plans could be loaded. It can always be

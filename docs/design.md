@@ -159,7 +159,9 @@ Reuse these before drawing something new.
 Gradient cards are for the few moments that deserve it: the streak card (orange) and
 Plus or Habitt Sync (blue to green, white text, one large faint icon cut off at the
 edge). They look the same in light and dark. White text needs a dark enough part of
-the gradient behind it. New features don't get a gradient of their own.
+the gradient behind it. New features don't get a gradient of their own. The Plus screen of the What's
+new popup reuses the Habitt Sync gradient (`habittSyncGradient`); `PlusBadge` is a darker
+version of it, so that white text on it keeps 4.5:1.
 
 The recap card (`HabitRecapCard`: Calendar, Insights and the recap page) and the Home
 insight card are the exceptions: they belong to a habit, so their gradient is made from
