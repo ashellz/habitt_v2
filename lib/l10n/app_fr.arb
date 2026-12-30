@@ -1501,5 +1501,17 @@
   "focusStopText": "Les jours terminés restent. Tu n'auras simplement pas de résultat après les deux semaines.",
   "ideasFallingMost": "Plus fortes baisses",
   "ideasFallingLittle": "Légère baisse",
-  "ideasMissed": "Souvent manquées"
+  "ideasMissed": "Souvent manquées",
+  "whatsNewHeading": "Nouveautés",
+  "whatsNewOptionalTitle": "Facultative les jours de ton choix",
+  "whatsNewOptionalDesc": "Une habitude peut maintenant être facultative certains jours seulement, comme le week-end.",
+  "whatsNewOptionalWeekends": "Facultative le week-end",
+  "whatsNewMeditation": "Méditation",
+  "whatsNewPlusTitle": "Voici {plus}",
+  "whatsNewPlusYoursTitle": "{plus} est à toi",
+  "whatsNewPlusDesc": "Des analyses de tes habitudes et la synchro sur tous tes appareils. Tout le reste reste gratuit.",
+  "whatsNewPlusSyncUntilDesc": "Des analyses de tes habitudes et la synchro sur tous tes appareils. Ta synchro reste gratuite jusqu'au {date}.",
+  "whatsNewPlusSyncNowDesc": "Des analyses de tes habitudes et la synchro sur tous tes appareils. Ta synchro reste gratuite pour l'instant.",
+  "whatsNewPlusYoursDesc": "Merci de soutenir Habitt ! Les analyses et la synchro sont incluses.",
+  "whatsNewSeeInsights": "Analyses"
 }

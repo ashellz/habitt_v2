@@ -5788,48 +5788,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ideasMissed => 'Sık kaçırılanlar';
 
   @override
-  String get whatsNewHeading => 'What\'s new';
+  String get whatsNewHeading => 'Yenilikler';
 
   @override
-  String get whatsNewOptionalTitle => 'Optional on the days you choose';
+  String get whatsNewOptionalTitle => 'Seçtiğin günlerde isteğe bağlı';
 
   @override
   String get whatsNewOptionalDesc =>
-      'A habit can now be optional on just some days, like weekends.';
+      'Bir alışkanlık artık hafta sonları gibi yalnızca bazı günlerde isteğe bağlı olabilir.';
 
   @override
-  String get whatsNewOptionalWeekends => 'Optional on weekends';
+  String get whatsNewOptionalWeekends => 'Hafta sonları isteğe bağlı';
 
   @override
-  String get whatsNewMeditation => 'Meditation';
+  String get whatsNewMeditation => 'Meditasyon';
 
   @override
   String whatsNewPlusTitle(String plus) {
-    return 'Meet $plus';
+    return '$plus ile tanış';
   }
 
   @override
   String whatsNewPlusYoursTitle(String plus) {
-    return '$plus is yours';
+    return '$plus artık senin';
   }
 
   @override
   String get whatsNewPlusDesc =>
-      'Insights into your habits, and sync on all your devices. Everything else stays free.';
+      'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Diğer her şey ücretsiz kalıyor.';
 
   @override
   String whatsNewPlusSyncUntilDesc(String date) {
-    return 'Insights into your habits, and sync on all your devices. Your sync stays free until $date.';
+    return 'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Eşitlemen $date tarihine kadar ücretsiz.';
   }
 
   @override
   String get whatsNewPlusSyncNowDesc =>
-      'Insights into your habits, and sync on all your devices. Your sync stays free for now.';
+      'Alışkanlıkların hakkında içgörüler ve tüm cihazlarında eşitleme. Eşitlemen şimdilik ücretsiz.';
 
   @override
   String get whatsNewPlusYoursDesc =>
-      'Thank you for supporting Habitt! Insights and sync are included.';
+      'Habitt\'i desteklediğin için teşekkürler! İçgörüler ve eşitleme dahil.';
 
   @override
-  String get whatsNewSeeInsights => 'See Insights';
+  String get whatsNewSeeInsights => 'İçgörüler';
 }

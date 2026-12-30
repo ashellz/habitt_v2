@@ -1830,5 +1830,17 @@
   "focusStopText": "Završeni dani ostaju. Samo nećeš dobiti rezultat nakon dvije sedmice.",
   "ideasFallingMost": "Najveći pad",
   "ideasFallingLittle": "Blagi pad",
-  "ideasMissed": "Često propušteno"
+  "ideasMissed": "Često propušteno",
+  "whatsNewHeading": "Šta je novo",
+  "whatsNewOptionalTitle": "Opcionalno danima koje izabereš",
+  "whatsNewOptionalDesc": "Navika sada može biti opcionalna samo nekim danima, npr. vikendom.",
+  "whatsNewOptionalWeekends": "Opcionalno vikendom",
+  "whatsNewMeditation": "Meditacija",
+  "whatsNewPlusTitle": "Upoznaj {plus}",
+  "whatsNewPlusYoursTitle": "{plus} je tvoj",
+  "whatsNewPlusDesc": "Uvidi u tvoje navike i sinhronizacija na svim uređajima. Sve ostalo ostaje besplatno.",
+  "whatsNewPlusSyncUntilDesc": "Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je besplatna do {date}.",
+  "whatsNewPlusSyncNowDesc": "Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je zasad besplatna.",
+  "whatsNewPlusYoursDesc": "Hvala ti što podržavaš Habitt! Uvidi i sinhronizacija su uključeni.",
+  "whatsNewSeeInsights": "Uvidi"
 }

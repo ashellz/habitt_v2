@@ -1838,5 +1838,17 @@
   "focusStopText": "Los días que completaste se quedan. Solo que no tendrás un resultado tras las dos semanas.",
   "ideasFallingMost": "Lo que más baja",
   "ideasFallingLittle": "Baja un poco",
-  "ideasMissed": "A menudo sin hacer"
+  "ideasMissed": "A menudo sin hacer",
+  "whatsNewHeading": "Novedades",
+  "whatsNewOptionalTitle": "Opcional los días que elijas",
+  "whatsNewOptionalDesc": "Ahora un hábito puede ser opcional solo algunos días, como los fines de semana.",
+  "whatsNewOptionalWeekends": "Opcional los fines de semana",
+  "whatsNewMeditation": "Meditación",
+  "whatsNewPlusTitle": "Descubre {plus}",
+  "whatsNewPlusYoursTitle": "{plus} es tuyo",
+  "whatsNewPlusDesc": "Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Todo lo demás sigue siendo gratis.",
+  "whatsNewPlusSyncUntilDesc": "Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Tu sincronización sigue siendo gratis hasta el {date}.",
+  "whatsNewPlusSyncNowDesc": "Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Tu sincronización sigue siendo gratis por ahora.",
+  "whatsNewPlusYoursDesc": "¡Gracias por apoyar a Habitt! Las estadísticas y la sincronización están incluidas.",
+  "whatsNewSeeInsights": "Estadísticas"
 }

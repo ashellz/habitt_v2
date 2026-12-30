@@ -5793,48 +5793,48 @@ class AppLocalizationsBs extends AppLocalizations {
   String get ideasMissed => 'Često propušteno';
 
   @override
-  String get whatsNewHeading => 'What\'s new';
+  String get whatsNewHeading => 'Šta je novo';
 
   @override
-  String get whatsNewOptionalTitle => 'Optional on the days you choose';
+  String get whatsNewOptionalTitle => 'Opcionalno danima koje izabereš';
 
   @override
   String get whatsNewOptionalDesc =>
-      'A habit can now be optional on just some days, like weekends.';
+      'Navika sada može biti opcionalna samo nekim danima, npr. vikendom.';
 
   @override
-  String get whatsNewOptionalWeekends => 'Optional on weekends';
+  String get whatsNewOptionalWeekends => 'Opcionalno vikendom';
 
   @override
-  String get whatsNewMeditation => 'Meditation';
+  String get whatsNewMeditation => 'Meditacija';
 
   @override
   String whatsNewPlusTitle(String plus) {
-    return 'Meet $plus';
+    return 'Upoznaj $plus';
   }
 
   @override
   String whatsNewPlusYoursTitle(String plus) {
-    return '$plus is yours';
+    return '$plus je tvoj';
   }
 
   @override
   String get whatsNewPlusDesc =>
-      'Insights into your habits, and sync on all your devices. Everything else stays free.';
+      'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Sve ostalo ostaje besplatno.';
 
   @override
   String whatsNewPlusSyncUntilDesc(String date) {
-    return 'Insights into your habits, and sync on all your devices. Your sync stays free until $date.';
+    return 'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je besplatna do $date.';
   }
 
   @override
   String get whatsNewPlusSyncNowDesc =>
-      'Insights into your habits, and sync on all your devices. Your sync stays free for now.';
+      'Uvidi u tvoje navike i sinhronizacija na svim uređajima. Tvoja sinhronizacija je zasad besplatna.';
 
   @override
   String get whatsNewPlusYoursDesc =>
-      'Thank you for supporting Habitt! Insights and sync are included.';
+      'Hvala ti što podržavaš Habitt! Uvidi i sinhronizacija su uključeni.';
 
   @override
-  String get whatsNewSeeInsights => 'See Insights';
+  String get whatsNewSeeInsights => 'Uvidi';
 }

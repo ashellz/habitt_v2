@@ -1501,5 +1501,17 @@
   "focusStopText": "Os dias concluídos ficam. Você só não terá um resultado após as duas semanas.",
   "ideasFallingMost": "Maiores quedas",
   "ideasFallingLittle": "Queda leve",
-  "ideasMissed": "Muitas vezes perdidos"
+  "ideasMissed": "Muitas vezes perdidos",
+  "whatsNewHeading": "Novidades",
+  "whatsNewOptionalTitle": "Opcional nos dias que você escolher",
+  "whatsNewOptionalDesc": "Agora um hábito pode ser opcional só em alguns dias, como nos fins de semana.",
+  "whatsNewOptionalWeekends": "Opcional nos fins de semana",
+  "whatsNewMeditation": "Meditação",
+  "whatsNewPlusTitle": "Conheça o {plus}",
+  "whatsNewPlusYoursTitle": "O {plus} é seu",
+  "whatsNewPlusDesc": "Insights sobre seus hábitos e sincronização em todos os seus dispositivos. Todo o resto continua grátis.",
+  "whatsNewPlusSyncUntilDesc": "Insights sobre seus hábitos e sincronização em todos os seus dispositivos. Sua sincronização continua grátis até {date}.",
+  "whatsNewPlusSyncNowDesc": "Insights sobre seus hábitos e sincronização em todos os seus dispositivos. Sua sincronização continua grátis por enquanto.",
+  "whatsNewPlusYoursDesc": "Obrigado por apoiar o Habitt! Insights e sincronização estão incluídos.",
+  "whatsNewSeeInsights": "Ver Insights"
 }

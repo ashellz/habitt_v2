@@ -5813,48 +5813,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ideasMissed => 'A menudo sin hacer';
 
   @override
-  String get whatsNewHeading => 'What\'s new';
+  String get whatsNewHeading => 'Novedades';
 
   @override
-  String get whatsNewOptionalTitle => 'Optional on the days you choose';
+  String get whatsNewOptionalTitle => 'Opcional los días que elijas';
 
   @override
   String get whatsNewOptionalDesc =>
-      'A habit can now be optional on just some days, like weekends.';
+      'Ahora un hábito puede ser opcional solo algunos días, como los fines de semana.';
 
   @override
-  String get whatsNewOptionalWeekends => 'Optional on weekends';
+  String get whatsNewOptionalWeekends => 'Opcional los fines de semana';
 
   @override
-  String get whatsNewMeditation => 'Meditation';
+  String get whatsNewMeditation => 'Meditación';
 
   @override
   String whatsNewPlusTitle(String plus) {
-    return 'Meet $plus';
+    return 'Descubre $plus';
   }
 
   @override
   String whatsNewPlusYoursTitle(String plus) {
-    return '$plus is yours';
+    return '$plus es tuyo';
   }
 
   @override
   String get whatsNewPlusDesc =>
-      'Insights into your habits, and sync on all your devices. Everything else stays free.';
+      'Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Todo lo demás sigue siendo gratis.';
 
   @override
   String whatsNewPlusSyncUntilDesc(String date) {
-    return 'Insights into your habits, and sync on all your devices. Your sync stays free until $date.';
+    return 'Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Tu sincronización sigue siendo gratis hasta el $date.';
   }
 
   @override
   String get whatsNewPlusSyncNowDesc =>
-      'Insights into your habits, and sync on all your devices. Your sync stays free for now.';
+      'Estadísticas de tus hábitos y sincronización en todos tus dispositivos. Tu sincronización sigue siendo gratis por ahora.';
 
   @override
   String get whatsNewPlusYoursDesc =>
-      'Thank you for supporting Habitt! Insights and sync are included.';
+      '¡Gracias por apoyar a Habitt! Las estadísticas y la sincronización están incluidas.';
 
   @override
-  String get whatsNewSeeInsights => 'See Insights';
+  String get whatsNewSeeInsights => 'Estadísticas';
 }
