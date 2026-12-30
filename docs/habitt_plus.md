@@ -50,8 +50,6 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
   read; Habitt Sync goes by that one, so being offline never pauses a subscriber.
 - Who synced before Plus came keeps syncing until `config/sync.freeUntil`, see
   [realtime_sync.md](realtime_sync.md#access-habitt-plus).
-- Where there is no store (web, desktop) nothing local is locked. Habitt Sync is still
-  decided by the server there.
 - `--dart-define=PREVIEW_PLUS=true` unlocks everything local in non-release builds.
 
 **The paywall** shows once as the last onboarding step, and after that only when it is

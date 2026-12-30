@@ -10,7 +10,7 @@ Decisions and phase notes live in `openspec/changes/add-habitt-sync/` (`design.m
 
 ## Feature flag
 
-`kHabittSyncEnabled` (`lib/config/feature_flags.dart`, `--dart-define=HABITT_SYNC=false` turns it off, default on). Off: no Firestore/App Check start-up, the provider isn't registered, nothing shows. Web can't use it yet (`gzip` from `dart:io`).
+`kHabittSyncEnabled` (`lib/config/feature_flags.dart`, `--dart-define=HABITT_SYNC=false` turns it off, default on). Off: no Firestore/App Check start-up, the provider isn't registered, nothing shows.
 
 ## Code map
 
@@ -78,7 +78,7 @@ Decisions never raise it either. "Keep both" merges them, "Habitt Sync" replaces
 Habitt Sync is part of [Habitt Plus](habitt_plus.md). Who had it set up before keeps it without Plus until `config/sync.freeUntil`.
 
 - **App:** starting with it (signed out or no vault, and switching from Drive/iCloud) opens the paywall first (`openHabittSync`, `switchToHabittSync`). A set-up account stays reachable without Plus, to turn it off or delete it. When the store surely reports no Plus (`SyncAccess.isLocked`), a run first looks at `freeUntil` (read at most once an hour, `_isPausedWithoutPlus`). Before that date it syncs as usual; `showHabittSyncFreeUntilDialog` says the date once (`habitt_sync_free_notice` keeps which one) and the card shows it. After it, the run stops: listeners off, state idle, `habitt_sync_ended` set. Offline or unknown never counts as "no Plus".
-- **Told once:** `habitt_sync_ended_dialog.dart`, then a line on the status card (`habitt_sync_hero.dart`). Both lead to the paywall. Computers have no store, so there the text says to subscribe on the phone. The pref clears when a write succeeds.
+- **Told once:** `habitt_sync_ended_dialog.dart`, then a line on the status card (`habitt_sync_hero.dart`). Both lead to the paywall. The pref clears when a write succeeds.
 - **Server:** `hasSyncAccess(uid)` in both rules files lets writes through while `users/{uid}/meta/access` is active (one hour of slack after `expiresAt`) **or** `config/sync.freeUntil` is missing or in the future. App versions from before Plus have no notice and show "Update Habitt to continue using it" once writes are rejected after that date. **That date is what ends free sync, and what starts the time to deletion for everyone without Plus.**
 - **Just bought:** the app calls `refreshPlusAccess`, then syncs. A rejected write while the store says Plus is active does the same and retries with the usual backoff; the user only hears about it after three failures.
 - **Afterwards:** the daily job `dailyRetention` deletes the synced data 30 days after access ended (90 for who ever paid) and emails about it first; see [habitt_plus.md](habitt_plus.md#deleting-synced-data-and-the-emails). The app reads the date from `users/{uid}/meta/notices` (`readDeleteAt`). A device that comes back later finds no vault and sets sync up again from its local data.

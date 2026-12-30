@@ -7,7 +7,7 @@ The full technical design (data model, security rules text, Cloud Functions pseu
 ## Goals / Non-Goals
 
 **Goals:**
-- Changes on one open device visible on the user's other open devices in about 2–3 s, across iOS, Android, macOS and web.
+- Changes on one open device visible on the user's other open devices in about 2–3 s, across iOS and Android.
 - We (and Google) cannot read habit data: end-to-end encryption, keys only on the user's devices or wrapped by their Recovery Code.
 - Reuse the existing sync engine and backup formats; Drive and iCloud behave exactly as before.
 - Paid subscription after a free launch period, with no loss of local data.
@@ -30,7 +30,7 @@ The full technical design (data model, security rules text, Cloud Functions pseu
 
 **D5. Firebase region `europe-west1`, Blaze plan.** Done by owner (2026-12-10): project is on Blaze; Firestore `(default)` database is Native mode in `europe-west1` (an empty Datastore-mode database in `eur3` was replaced); defaults kept (no scheduled backups, PITR off, Google-managed key). Storage uses the existing `habit-tracker-df84b.appspot.com` bucket, which is in the **EU multi-region**: kept as is, no new bucket. Cloud Functions deploy to `europe-west1`. Budget alert currently $10 (alerts at $5/$9/$10) for development; raise it before the beta (Phase 3).
 
-**D6. Pairing: QR and 8-char code + 6-digit check both in Phase 1**, so desktop and web work from day one.
+**D6. Pairing: QR and 8-char code + 6-digit check both in Phase 1**, so a phone whose camera can't be used works from day one.
 
 **D7. Removed devices — keep it simple.** Removing a device deletes its device document (list cleanup). We do not add extra security-rule checks to block a removed device that is still signed in. Accepted trade-off for a habit tracker; revisit only if users ask. (The optional "Rotate encryption key" action from the plan is also out of v1.)
 
@@ -101,7 +101,7 @@ Each phase ends with its exit check passed. Phases 0–2 are code/infra; the own
 | **1. Sign-in, keys, pairing** (~1.5–2 wks) | `HabittAuthService`, `HabittKeyManager`, pairing UI | Google (identity only) / Apple / email sign-in, linking, password reset, re-auth; key bundle generation; Recovery Code screen, wrap/unwrap; QR pairing + short code with 6-digit check; iCloud Keychain convenience (D3); crypto unit tests with fixed vectors | iPhone + Android pair by QR and by code; Recovery Code restore works; tampered pairing rejected |
 | **2. Sync engine** (~2–2.5 wks) | `HabittSyncAdapter`, `BackupProvider` integration, UI | `CloudStorageAdapter` extensions (`watchRemoteChanges`, capability flags, `deleteBatch`, `countDeltas`); adapter with listeners, server-time cursor, 750 KiB spill to Storage, gzip, compaction lease + skip; `BackupBackend.habittSync`, `SyncMode.realtimeDelta`, 1.5 s debounce, no overlay for live deltas, listener detach/attach on pause/resume; backend switching; paired devices sheet; redesign of the Phase 1 screens (D10, `ui.md`); Delete account; l10n keys appended to all 8 ARB files | Toggle on iPhone shows on Android in < 3 s; offline edits merge; compaction and restore dialog verified; `flutter test` + `flutter analyze` green; Drive and iCloud regression pass |
 | **3. Docs, legal, beta** (~1–1.5 wks + 2 wks beta) | Everything needed before strangers use it | `docs/realtime_sync.md` (+ maintenance rule in `CLAUDE.md`), `docs/backup_system.md`; `privacy.md`, `tos.md`, website copy, `delete-account.html`; feature flag (`kHabittSyncEnabled` + Remote Config); TestFlight + Play internal beta (50–200 testers) | 2+ weeks beta, sync error rate < 0.5 %, App Check verified traffic > 99 %, real usage close to cost estimate |
-| **4. GA (free period)** (~1 wk incl. review) | Public launch | Enforce App Check; App Store privacy labels + Play Data Safety updated; set `freeUntil` 3–6 months out; ship the "update to continue" message for rejected writes after it; gradual rollout 10 → 50 → 100 % | Stable on iOS, Android, macOS, web; billing within alerts |
+| **4. GA (free period)** (~1 wk incl. review) | Public launch | Enforce App Check; App Store privacy labels + Play Data Safety updated; set `freeUntil` 3–6 months out; ship the "update to continue" message for rejected writes after it; gradual rollout 10 → 50 → 100 % | Stable on iOS and Android; billing within alerts |
 | **5. Subscription** (must ship ≥ 30 days before `freeUntil`) | Paid access | Store products + RevenueCat entitlement; `Purchases.logIn(uid)`; RevenueCat webhook → Cloud Function writes `users/{uid}/access`; rules check access; paywall (D13), shown to sync users when access ends; scheduled function deleting data 30 days after access ends; update `docs/support_asks.md`, `CLAUDE.md`, `tos.md` (auto-renew terms) | Test subscriber syncs after `freeUntil`; test non-subscriber sees the access-ended paywall, is blocked, and is deleted after grace in a test project |
 | *Later* | Not v1 | FCM wake pushes (D2), Shared Habits, optional "stronger privacy" mode for Drive, key rotation, removed-device blocking (D7) | — |
 
@@ -118,7 +118,7 @@ Where the Phase 0 code differs from the plan (§4, §8, §9) beyond decisions D2
 
 ## Phase 1 notes (2026-12-12)
 
-Everything is behind the compile-time flag `kHabittSyncEnabled` (`lib/config/feature_flags.dart`), on by default since the owner's test week, always off on the web (2.18). Leave it out with `--dart-define=HABITT_SYNC=false`. With it off, no Firestore / App Check start-up runs, the provider isn't registered and nothing shows in the app.
+Everything is behind the compile-time flag `kHabittSyncEnabled` (`lib/config/feature_flags.dart`), on by default since the owner's test week. Leave it out with `--dart-define=HABITT_SYNC=false`. With it off, no Firestore / App Check start-up runs, the provider isn't registered and nothing shows in the app.
 
 **Where things are:** `lib/services/habitt_auth_service.dart`, `lib/services/habitt_key_manager.dart`, `lib/services/habitt_sync/` (crypto, Recovery Code, vault and pairing stores, pairing roles), `lib/providers/habitt_sync_provider.dart` (which step this device is at), `lib/widgets/habitt_sync/` (sheets). Entry point: a row in the Backup & Sync sheet.
 

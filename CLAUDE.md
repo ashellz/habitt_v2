@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Habitt v2** is a privacy-first, local-first habit tracking Flutter app (iOS, Android, web, desktop). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. Optional Habitt Sync (end-to-end encrypted, our own Firebase backend, part of Habitt Plus) is the only feature that stores data on our servers, and only with an account. No analytics.
+**Habitt v2** is a privacy-first, local-first habit tracking Flutter app for iOS and Android (there is no web or desktop version). All habit data is stored on-device via Hive; Google Drive and iCloud backup are opt-in and client-side encrypted, and a manual local (on-device file) backup/restore option is also available. Optional Habitt Sync (end-to-end encrypted, our own Firebase backend, part of Habitt Plus) is the only feature that stores data on our servers, and only with an account. No analytics.
 
 - **App ID:** `com.shellz.habitt`
 - **Version:** 2.8.0+140
@@ -57,7 +57,6 @@ flutter test test/services/goal_check_in_analyzer_test.dart
 # Build
 flutter build apk --release      # Android
 flutter build ios --release       # iOS
-flutter build web                 # Web
 ```
 
 ## Architecture

@@ -3,6 +3,8 @@
 > **Scope:** Design plan only (no code changes). Target repository: `habitt_v2` (v2.6.1+122, Firebase project `habit-tracker-df84b`).
 > **Status:** Owner decisions taken 2026-12-10. The implementation plan, decisions and phases live in [`openspec/changes/add-habitt-sync/`](../openspec/changes/add-habitt-sync/design.md) and override this document where they differ. Summary: gzip yes; FCM pushes deferred; iCloud Keychain key sync in Phase 1 if small; free launch period (1–3 months) then subscription with 30-day grace and server data deletion; `europe-west1`; QR + short code both in Phase 1; no server-side blocking of removed devices; in-app deletion plus a public deletion page; no PIN for Habitt Sync.
 
+> **Platforms:** Habitt is iPhone and Android only. Wherever this plan mentions web, macOS, Windows or Linux, read it as a possible far-future version, not something that exists.
+
 ---
 
 ## 1. Summary and Recommendation
