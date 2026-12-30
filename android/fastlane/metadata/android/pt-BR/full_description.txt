@@ -33,17 +33,18 @@ Passos, sono, exercício, minutos de atenção plena e calorias vêm direto do H
 Sincronização e backup, do seu jeito
 O Habitt guarda tudo no seu dispositivo e não precisa de internet nem de conta. Se quiser uma cópia ou seus hábitos em mais de um dispositivo, escolha o que combina com você:
 • Seu próprio armazenamento, sem conta do Habitt: conecte sua conta Google e o Habitt salva um backup criptografado no seu próprio Google Drive. Seus dados são criptografados no dispositivo com AES-256 antes de serem transferidos. Nós não podemos lê-los, e ninguém mais também.
-• Habitt Sync, a opção simples e rápida: sincronização em tempo real entre seus dispositivos em poucos segundos. Seus hábitos têm criptografia de ponta a ponta, então nem o Habitt nem o Google podem lê-los. Entre com Google, Apple ou e-mail para ativar.
+• Habitt Sync, a opção simples e rápida: sincronização em tempo real entre seus dispositivos em poucos segundos. Seus hábitos têm criptografia de ponta a ponta, então nem o Habitt nem o Google podem lê-los. Entre com Google, Apple ou e-mail para ativar. Faz parte do Habitt Plus.
 Ambas são opcionais, e o app funciona totalmente sem nenhuma delas.
 
 Comece rápido
 Importe seus hábitos de outros apps de acompanhamento, como o HabitKit, ou use um modelo pronto: acordar cedo, dormir cedo, academia, corrida, caminhada, beber água, escovar os dentes, cuidados com a pele, alimentação, estudos, leitura, medicamentos, sessões de produtividade e mais.
 
 Feito por um desenvolvedor
-O Habitt é criado e mantido por um único desenvolvedor. Não há limite de hábitos que você pode acompanhar, e você tem modo escuro e claro e temas de cor. As assinaturas são opcionais e apoiam o desenvolvimento contínuo do app. Cada assinante faz uma diferença real.
+O Habitt é criado e mantido por um único desenvolvedor. Não há limite de hábitos que você pode acompanhar, e você tem modo escuro e claro e temas de cor. Registro, widgets e backup são grátis. O Habitt Plus é opcional e inclui o Habitt Sync e as Análises: assinatura mensal ou anual, renovada até o cancelamento, ou compra única vitalícia.
 
 Feedback, ideias e relatos de bugs são bem-vindos. Deixe uma avaliação ou entre em contato, isso ajuda mais do que você imagina.
 
 Termos de Uso: https://ashellz.github.io/habitt_v2/tos.html
+Privacidade: https://ashellz.github.io/habitt_v2/privacy.html
 
-A interface do app está atualmente disponível em inglês, alemão, espanhol, italiano e bósnio. Mais idiomas em breve.
+A interface do app está disponível em inglês, alemão, espanhol, francês, italiano, português, turco e bósnio.
