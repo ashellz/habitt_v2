@@ -138,7 +138,7 @@ Reuse these before drawing something new.
 | Lighter goals for several habits | `LighterEveningCard`: border without a fill, 42 emoji circle, name 16 with the Optional tag, the habit card's line ("18m / 30m", also "0m / 40m"; the usual goal in `main` only once today's is lowered), `LighterDayGoalSelector`, then a grey line on the left and one 44 button on the right |
 | Two rates to compare | `RatePair`: a bar in `main`, the one below faded |
 | Days of a focus | `FocusDays`: rounded cells, `main` done, orange partly, grey missed, outlined ahead, always with a legend |
-| Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new |
+| Logged values against a goal | `GoalDaysChart`: a bar per day, dashed line for the old goal, solid for the new; answering moves one onto the other, leaving one solid line |
 | A total to be proud of | `CountUp`: counts up once, stands still with reduced motion |
 
 - **Habits are shown with their emoji** in a circle, everywhere. Don't replace it with
