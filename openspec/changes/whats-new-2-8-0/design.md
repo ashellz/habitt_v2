@@ -14,25 +14,34 @@ Picture of all screens: [`mockup.png`](mockup.png). It shows layout and tone; si
 ### D1. Two screens (owner)
 Insights is the main reason to get Plus, so separate Insights and Plus screens would say the same thing twice. Vendor data on product tours points to shorter ones being finished more often, but it is mixed and not about popups like this.
 
-### D2. The texts (English draft)
+### D2. The texts (English draft, short on purpose: the pictures explain)
 
-Popup title: **What's new**, without a version.
+Popup title: **What's new**, without a version. `[Habitt Plus]` is the badge from D3.
 
 | Screen | Title | Text |
 |---|---|---|
-| 1, everyone | Optional on the days you choose | A habit can now be optional on just some days, like weekends. Missing it then won't hurt your perfect days streak. |
-| 2, without Plus | Meet Habitt Plus | Insights shows which habit your good days go with, what slips, and one habit to focus on. Plus also syncs your devices in real time. Everything else stays free. |
-| 2, syncs without Plus | the same | the same, then: Your sync stays free until {date}. / Your sync stays free for now. |
-| 2, with Plus | Habitt Plus is yours | Thank you for supporting Habitt! You now have Insights: which habit your good days go with, what slips, and one habit to focus on. Real-time sync is included too. |
+| 1, everyone | Optional on the days you choose | A habit can now be optional on just some days, like weekends. |
+| 2, without Plus | Meet [Habitt Plus] | Insights into your habits, and sync on all your devices. Everything else stays free. |
+| 2, syncs without Plus | Meet [Habitt Plus] | Insights into your habits, and sync on all your devices. Your sync stays free until {date}. / Your sync stays free for now. |
+| 2, with Plus | [Habitt Plus] is yours | Thank you for supporting Habitt! Insights and sync are included. |
 
-- "Go with", never "because of": Insights describes, it doesn't explain (`docs/design.md`, Words).
-- "Won't hurt your perfect days streak" is exact: a missed optional day still counts for the habit's own streak, so don't shorten it to "your streak".
+- How a missed optional day counts isn't explained here; the habit sheet says it where the choice is made (`optionalHint`).
+- The titles are one string each with a `{plus}` placeholder, so every language can put the badge where it belongs.
 
 ### D3. Pictures are drawn from widgets, as in 2.5.0 (owner)
-Both use `WhatsNewGraphicFrame`.
-- **`WhatsNewOptionalGraphic`:** a small habit card, the Never / Some days / Every day selector on "Some days", and the seven day circles in the look of `SelectableWeekdays`. When the screen opens, Saturday and Sunday fill in one after the other. With reduced motion they are filled from the start. Nothing reacts to taps.
-- **`WhatsNewInsightsGraphic`:** a "What drives your days" card with a habit, three habits with a pale and a bright bar, and a Plus pill. An illustration without numbers, so it can't be taken for the user's own data.
-- Both are hidden from screen readers; the title and text say it all.
+Both are 276 high (`WhatsNewGraphicFrame.height`), nothing in them reacts to taps, and both are hidden from screen readers.
+
+**`WhatsNewOptionalGraphic`:** a small habit card, the Never / Some days / Every day selector on "Some days", and the seven day circles in the look of `SelectableWeekdays`. When the screen opens, Saturday and Sunday fill in one after the other.
+
+**`WhatsNewPlusGraphic`**, the same with and without Plus. One scene on the blue to green Habitt Sync gradient (`_GradientCard` in `habitt_sync_hero.dart`: share its colours, don't copy them), the same in light and dark:
+- **Insights, on top, slightly tilted:** the driver card as it looks in the app: tinted by its emoji, "What drives your days", "Better days go with Meditation", the emoji stack and "3 habits are done more often on days with it". Use `EmojiStack` and the existing strings. No percentages.
+- **Connections, over the card's lower corner:** two habits joined by the link badge (`LinkedHabits`), in a white pill tilted the other way.
+- **Habitt Sync, at the bottom:** two phones cut off by the edge with the same habits checked, and between them the sync mark in a white circle with dots leading to both.
+- Two thin rings and a few small dots behind it, nothing more.
+- **Motion, once when the screen opens:** card and pill settle in, the third habit gets its check on the left phone, the dots light up through the sync mark, then the right phone gets the check. About 1.5 seconds, no loop. With reduced motion the finished scene stands still.
+- Long languages: the card's text may wrap to two lines, then scales down. It must never reach the phones.
+
+**`PlusBadge`**, inside the title of screen 2: a pill with the blue to green gradient, the gem on the left with the small white star from the Plus card on the profile, "Habitt Plus" in white bold, a soft glow. White text needs 4.5:1 at the green end too, so that end is darker than the brand green. There is no other Plus pill on the picture.
 
 ### D4. Buttons
 Screen 1: **Next**. Screen 2: **Got it** (secondary) and **See Insights** (main), which closes the popup and calls `openInsights`. Swiping between screens works, the dots stay, the arrow buttons go because Next replaces them. Swiping down or tapping outside closes it at any time.
@@ -41,11 +50,10 @@ Without Insights (`InsightsProvider` not registered) there is only Got it.
 
 "See Insights" stands in half the width: translate it with one short verb where it doesn't fit (German "Ansehen").
 
-### D5. Screen 2 replaces the thank-you popup (open, recommended)
-Today supporters get a small popup once: "Thank you for supporting Habitt. Your support now includes Habitt Plus: real-time sync and advanced stats." With both, a supporter gets two popups about the same news, one right after the other. Screen 2 for people with Plus says the same thank-you, shows what they got and leads there.
+### D5. Screen 2 replaces the thank-you popup (owner agreed, if the new design looks better)
+Today supporters get a small popup once ("Thank you for supporting Habitt. Your support now includes Habitt Plus..."). With both they would get two popups with the same news. Screen 2 with Plus says the same thank-you, shows what they got and leads there.
 
-- **If yes:** delete `plus_thanks_flow.dart`, its two calls in `home_page.dart` and `skipPlusThanks` in `paywall_page.dart`, and the key `plusThanksDesc`. A supporter who reinstalls is no longer thanked, since new installs skip the popup.
-- **If no:** keep both, drop the thank-you from screen 2, and show the thank-you popup on a later day than What's new.
+Delete `plus_thanks_flow.dart`, its two calls in `home_page.dart`, `skipPlusThanks` in `paywall_page.dart` and the key `plusThanksDesc`. A supporter who reinstalls is no longer thanked, since new installs skip the popup.
 
 ### D6. Who sees it
 `setLastSeenVersion(kWhatsNewVersion)` when onboarding is finished (`_setDidOnboard(true)`), so new users and reinstalls, who just had the paywall in onboarding, are skipped. `kWhatsNewCutoff` and the join-date check go. *Why:* the cutoff needs the release date in advance and skips people who joined 2.7.1 after it.

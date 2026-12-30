@@ -2,7 +2,7 @@
 
 ## 1. Decision
 
-- [ ] 1.1 Owner answers D5 (replace the thank-you popup or keep both); update design D5, the proposal and task 3.4 to match
+- [ ] 1.1 Owner approves the redesigned screens in `mockup.png`, which also settles D5
 
 ## 2. When and who
 
@@ -14,9 +14,9 @@
 ## 3. Screens
 
 - [ ] 3.1 Build the optional days picture (D3); verify with a widget test, including reduced motion
-- [ ] 3.2 Build the Insights picture (D3); verify with a widget test
+- [ ] 3.2 Build the Plus picture and `PlusBadge` (D3); verify with widget tests: reduced motion, German and large text stay clear of the phones, contrast of the badge text
 - [ ] 3.3 Rebuild the dialog with two screens and its buttons (D4); delete the five 2.5.0 pictures and the arrows; verify each variant and that See Insights opens Insights
-- [ ] 3.4 With D5: remove the thank-you popup and its calls; verify that no reference is left
+- [ ] 3.4 Remove the thank-you popup and its calls; verify that no reference is left
 - [ ] 3.5 Add the strings at the bottom of the ARB file, remove the unused ones, translate with the `arb-translate` skill; verify that no text or button is cut off in German at 320 wide and with large text, in light and dark
 
 ## 4. Finish
