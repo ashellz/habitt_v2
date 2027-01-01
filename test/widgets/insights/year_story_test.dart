@@ -286,11 +286,21 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Sound'));
     await tester.pump();
     expect(made, 1);
+    expect(sounds.musicOn, isTrue);
+
+    // holding the story holds the music
+    final hold = await tester.startGesture(const Offset(200, 400));
+    await tester.pump(const Duration(seconds: 1));
+    expect(sounds.musicOn, isFalse);
+    await hold.up();
+    await tester.pump();
+    expect(sounds.musicOn, isTrue);
     await _next(tester);
     await tester.pump(const Duration(seconds: 1));
     expect(sounds.played.length, greaterThan(2));
     await tester.tap(find.bySemanticsLabel('Sound'));
     await tester.pump();
+    expect(sounds.musicOn, isFalse);
     final count = sounds.played.length;
     await _next(tester);
     await tester.pump(const Duration(seconds: 1));
@@ -452,9 +462,13 @@ void main() {
 class _FakeSounds extends StorySounds {
   final List<StorySound> played = [];
   bool gone = false;
+  bool musicOn = false;
 
   @override
   void prepare() {}
+
+  @override
+  Future<void> music(bool on) async => musicOn = on;
 
   @override
   Future<void> play(StorySound sound) async => played.add(sound);

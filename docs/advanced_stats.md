@@ -153,8 +153,10 @@ What happened is free, what it says about the user is part of Plus:
   lose their tick below 23 px.
 - **Sound** (`StorySounds`, `assets/sound/story/`) is off until the speaker is tapped, and off
   again the next time. Each effect belongs to a vibration (`StoryCue`). It mixes with other
-  audio and follows the silent switch. Made for Habitt, so there is no licence to credit.
-  There is no music yet.
+  audio and follows the silent switch. `music.m4a` loops under it
+  (`StorySounds.music`): it fades out while the story is held, the app is away or the paywall
+  is open, and with the page. All of it was generated for Habitt, so there is no licence to
+  credit.
 - It plays by itself. **Next** or a tap goes on, a tap on the left third goes back, holding
   pauses and the cross skips to the page. It waits while the app is in the background.
 - With reduced motion every scene stands still, nothing vibrates, there is no speaker, and it waits for

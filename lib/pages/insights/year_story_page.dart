@@ -152,7 +152,12 @@ class _YearStoryPageState extends State<YearStoryPage>
     super.initState();
     final insights = context.read<InsightsProvider>();
     _parts = StoryPart.of(widget.recap, insights, reveal: widget.reveal);
-    if (_soundOn) _sounds = StorySounds.create()..prepare();
+    if (_soundOn) {
+      _sounds =
+          StorySounds.create()
+            ..prepare()
+            ..music(true);
+    }
     _plays = [
       for (final (i, part) in _parts.indexed)
         AnimationController(
@@ -247,11 +252,13 @@ class _YearStoryPageState extends State<YearStoryPage>
   }
 
   void _pause() {
+    _sounds?.music(false);
     _lead?.cancel();
     _play.stop();
   }
 
   void _resume() {
+    if (_soundOn && !_done && !_asking) _sounds?.music(true);
     if (_still || _done || _asking || _play.isCompleted) return;
     // it may have been stopped before the first scene began
     _lead == null ? _play.forward() : _start();
@@ -325,10 +332,15 @@ class _YearStoryPageState extends State<YearStoryPage>
   void _toggleSound() {
     HapticFeedback.selectionClick();
     setState(() => _soundOn = !_soundOn);
-    if (!_soundOn) return;
+    if (!_soundOn) {
+      _sounds?.music(false);
+      return;
+    }
     final sounds = _sounds ??= StorySounds.create()..prepare();
     // so that the tap is heard too
-    sounds.play(StorySound.pop);
+    sounds
+      ..play(StorySound.pop)
+      ..music(true);
   }
 
   void _tap(TapUpDetails details) {
