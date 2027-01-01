@@ -426,7 +426,7 @@ void main() {
       await loader.load();
     });
 
-    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'tr', 'zh']) {
       testWidgets(lang, (tester) async {
         for (final plus in [true, false]) {
           // no routes of the round before
