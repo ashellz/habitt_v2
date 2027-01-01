@@ -1,0 +1,3 @@
+New: your year in habits now plays as a story, with music. Open your yearly recap in Insights.
+
+Also: Habitt now speaks Simplified Chinese and Hindi, plus small fixes.
