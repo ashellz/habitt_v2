@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -375,7 +376,7 @@ class _StreakCalendarState extends State<StreakCalendar> {
   ) {
     final locale = Localizations.localeOf(context);
     final monthLabel = _capitalizeFirstLetter(
-      DateFormat('MMMM yyyy', locale.toString()).format(focusedDay),
+      monthYearFormat(locale.toString()).format(focusedDay),
     );
 
     final previousMonth = DateTime(focusedDay.year, focusedDay.month - 1, 1);

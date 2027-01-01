@@ -265,7 +265,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get habitNotFoundInDayEntry => '当日记录中找不到该习惯';
 
   @override
-  String get habits => '个习惯';
+  String get habits => '习惯';
 
   @override
   String get hello => '你好';

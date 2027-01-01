@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'package:flutter/material.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -85,7 +86,9 @@ class InsightText {
   }
 
   String longPeriod(RecapPeriod p) =>
-      p.isYear ? '${p.year}' : DateFormat('LLLL yyyy', _locale).format(p.from);
+      p.isYear
+          ? '${p.year}'
+          : monthYearFormat(_locale, pattern: 'LLLL yyyy').format(p.from);
 
   /// "June to November" for the days from [from] up to [to].
   String range(DateTime from, DateTime to) {
@@ -94,7 +97,7 @@ class InsightText {
     if (from.year == last.year) {
       return _loc.insightsRange(month(from), month(last));
     }
-    final f = DateFormat('LLLL yyyy', _locale);
+    final f = monthYearFormat(_locale, pattern: 'LLLL yyyy');
     return _loc.insightsRange(f.format(from), f.format(last));
   }
 }

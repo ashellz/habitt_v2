@@ -1,9 +1,9 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'dart:math' as math;
 
 import 'package:confetti/confetti.dart';
 import 'package:habitt/l10n/app_localizations.dart';
 import 'package:habitt/util/get_capitalized_first.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -335,7 +335,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     }
 
     final locale = Localizations.localeOf(context).toString();
-    final formatted = DateFormat('EEE, d MMM', locale).format(selectedDay);
+    final formatted = weekdayDayMonthFormat(locale).format(selectedDay);
     final parts = formatted.split(', ');
     if (parts.length != 2) {
       return capitalizeFirst(formatted);
