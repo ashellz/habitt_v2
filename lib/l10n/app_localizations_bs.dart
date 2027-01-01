@@ -5843,83 +5843,84 @@ class AppLocalizationsBs extends AppLocalizations {
   String get whatsNewSeeInsights => 'Uvidi';
 
   @override
-  String get recapStoryStart => 'Let’s look back';
+  String get recapStoryStart => 'Pogledajmo unazad';
 
   @override
   String recapStoryCompleted(String year) {
-    return 'Habits you completed in $year';
+    return 'Završene navike u $year.';
   }
 
   @override
   String recapStoryPerDay(String count) {
-    return 'About $count a day';
+    return 'Oko $count dnevno';
   }
 
   @override
-  String get recapStoryDays => 'Days you showed up';
+  String get recapStoryDays => 'Dani kada se nisi predao';
 
   @override
   String recapStoryPerfectDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perfect days',
-      one: '1 perfect day',
+      other: '$count savršenih dana',
+      few: '$count savršena dana',
+      one: '$count savršen dan',
     );
     return '$_temp0';
   }
 
   @override
-  String get recapStoryMost => 'What you did most';
+  String get recapStoryMost => 'Najčešće si radio ovo';
 
   @override
-  String get recapStoryEnd => 'That was your year';
+  String get recapStoryEnd => 'To je bila tvoja godina';
 
   @override
-  String get recapStoryEndText => 'There’s more in your recap';
+  String get recapStoryEndText => 'U tvom pregledu ima još';
 
   @override
-  String get recapStoryOpen => 'See recap';
+  String get recapStoryOpen => 'Vidi pregled';
 
   @override
-  String get recapStoryPlay => 'Play';
+  String get recapStoryPlay => 'Pusti';
 
   @override
-  String get recapBestWeekday => 'Best weekday';
+  String get recapBestWeekday => 'Najbolji dan u sedmici';
 
   @override
-  String get recapPerfectStreak => 'Longest perfect day streak';
+  String get recapPerfectStreak => 'Najduži niz savršenih dana';
 
   @override
-  String get recapStoryWhichOne => 'Which one is it?';
+  String get recapStoryWhichOne => 'Koja je to?';
 
   @override
   String recapStoryStrongest(String year) {
-    return 'It was your strongest habit in $year';
+    return 'Bila je tvoja najjača navika u $year.';
   }
 
   @override
-  String get recapStoryFindOut => 'Get Plus to find out';
+  String get recapStoryFindOut => 'Saznaj uz Plus';
 
   @override
   String recapStoryMore(String year) {
-    return 'There’s more to your $year';
+    return 'Tvoja $year. krije još';
   }
 
   @override
-  String get recapStoryMoreText => 'It’s already worked out. Plus opens it.';
+  String get recapStoryMoreText => 'Sve je već izračunato. Plus to otključava.';
 
   @override
-  String get recapStoryWentUp => 'Habits that went up';
+  String get recapStoryWentUp => 'Navike u porastu';
 
   @override
-  String get recapStoryWentDown => 'Habits that slipped';
+  String get recapStoryWentDown => 'Navike u padu';
 
   @override
   String recapFullReady(String year) {
-    return 'Your full $year is ready';
+    return 'Tvoja cijela $year. je spremna';
   }
 
   @override
-  String get recapStorySound => 'Sound';
+  String get recapStorySound => 'Zvuk';
 }

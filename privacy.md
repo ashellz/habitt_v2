@@ -9,12 +9,32 @@
 - **No Tracking, Not Sold:** We don’t use any data to track you, we never sell it or share it for advertising, and we store only what is needed for Habitt Sync to work.
 - **Habitt Plus:** If you buy it, payment is handled by Apple or Google, and RevenueCat manages the status. We never see your card details.
 
+### WHAT LEAVES YOUR DEVICE
+
+You don't have to take our word for it: Habitt's [source code is public](https://github.com/ashellz/habitt_v2).
+
+**Without an account, backup or a purchase, your habits stay on your device.** The app still talks to these services:
+
+- **RevenueCat**, from the moment the app starts, to check whether you have Habitt Plus. It gets a random ID and basic technical details, such as the platform and app version, and like any server it sees your IP address.
+- **Google (Firebase)**, whose libraries start with the app. Its App Check may contact Google to confirm that the app is genuine.
+
+**Only if you use the feature:**
+
+- **Habitt Sync:** your end-to-end encrypted habits and the account details in Section 4, to Google Cloud.
+- **Google Drive or iCloud backup:** an encrypted backup file, to your own cloud.
+- **Signing in:** your email address and account ID (Google, Apple or email).
+- **Buying Habitt Plus:** the purchase, through Apple or Google and RevenueCat.
+- **Watch apps:** today's habits, between your phone and your watch.
+- **Links, support emails and bug reports:** only what you open or send yourself.
+
+Section 4 has the details.
+
 ---
 
 ### FULL PRIVACY POLICY
 
 **Effective Date:** May 9, 2026  
-**Last Updated:** December 30, 2026
+**Last Updated:** January 1, 2027
 
 **1. INTRODUCTION**  
 Habitt ("the App") is published by ThinkingApp (Legal Entity: Ibrahim Bećirović), based in Pordenone, Italy. We are committed to a "privacy-by-design" approach. This policy explains how we handle the very limited data involved in your use of the App.

@@ -5883,83 +5883,83 @@ class AppLocalizationsFr extends AppLocalizations {
   String get whatsNewSeeInsights => 'Analyses';
 
   @override
-  String get recapStoryStart => 'Let’s look back';
+  String get recapStoryStart => 'Retour sur ton année';
 
   @override
   String recapStoryCompleted(String year) {
-    return 'Habits you completed in $year';
+    return 'Habitudes accomplies en $year';
   }
 
   @override
   String recapStoryPerDay(String count) {
-    return 'About $count a day';
+    return 'Environ $count par jour';
   }
 
   @override
-  String get recapStoryDays => 'Days you showed up';
+  String get recapStoryDays => 'Jours où tu as répondu présent';
 
   @override
   String recapStoryPerfectDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perfect days',
-      one: '1 perfect day',
+      other: '$count jours parfaits',
+      one: '1 jour parfait',
     );
     return '$_temp0';
   }
 
   @override
-  String get recapStoryMost => 'What you did most';
+  String get recapStoryMost => 'Ce que tu as fait le plus';
 
   @override
-  String get recapStoryEnd => 'That was your year';
+  String get recapStoryEnd => 'C\'était ton année';
 
   @override
-  String get recapStoryEndText => 'There’s more in your recap';
+  String get recapStoryEndText => 'Ton bilan t\'en réserve encore';
 
   @override
-  String get recapStoryOpen => 'See recap';
+  String get recapStoryOpen => 'Voir le bilan';
 
   @override
-  String get recapStoryPlay => 'Play';
+  String get recapStoryPlay => 'Lire';
 
   @override
-  String get recapBestWeekday => 'Best weekday';
+  String get recapBestWeekday => 'Meilleur jour de la semaine';
 
   @override
-  String get recapPerfectStreak => 'Longest perfect day streak';
+  String get recapPerfectStreak => 'Plus longue série de jours parfaits';
 
   @override
-  String get recapStoryWhichOne => 'Which one is it?';
+  String get recapStoryWhichOne => 'Laquelle est-ce ?';
 
   @override
   String recapStoryStrongest(String year) {
-    return 'It was your strongest habit in $year';
+    return 'C\'était ton habitude la plus forte en $year';
   }
 
   @override
-  String get recapStoryFindOut => 'Get Plus to find out';
+  String get recapStoryFindOut => 'Découvrir avec Plus';
 
   @override
   String recapStoryMore(String year) {
-    return 'There’s more to your $year';
+    return 'Ton année $year n\'a pas tout dit';
   }
 
   @override
-  String get recapStoryMoreText => 'It’s already worked out. Plus opens it.';
+  String get recapStoryMoreText => 'Tout est déjà calculé. Plus te l\'ouvre.';
 
   @override
-  String get recapStoryWentUp => 'Habits that went up';
+  String get recapStoryWentUp => 'Habitudes en hausse';
 
   @override
-  String get recapStoryWentDown => 'Habits that slipped';
+  String get recapStoryWentDown => 'Habitudes en baisse';
 
   @override
   String recapFullReady(String year) {
-    return 'Your full $year is ready';
+    return 'Ton année $year complète est prête';
   }
 
   @override
-  String get recapStorySound => 'Sound';
+  String get recapStorySound => 'Son';
 }

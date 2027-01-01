@@ -5838,83 +5838,83 @@ class AppLocalizationsTr extends AppLocalizations {
   String get whatsNewSeeInsights => 'İçgörüler';
 
   @override
-  String get recapStoryStart => 'Let’s look back';
+  String get recapStoryStart => 'Geriye bir bakalım';
 
   @override
   String recapStoryCompleted(String year) {
-    return 'Habits you completed in $year';
+    return '$year yılında tamamladığın alışkanlıklar';
   }
 
   @override
   String recapStoryPerDay(String count) {
-    return 'About $count a day';
+    return 'Günde yaklaşık $count';
   }
 
   @override
-  String get recapStoryDays => 'Days you showed up';
+  String get recapStoryDays => 'Boş geçmediğin günler';
 
   @override
   String recapStoryPerfectDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perfect days',
-      one: '1 perfect day',
+      other: '$count mükemmel gün',
+      one: '1 mükemmel gün',
     );
     return '$_temp0';
   }
 
   @override
-  String get recapStoryMost => 'What you did most';
+  String get recapStoryMost => 'En çok yaptıkların';
 
   @override
-  String get recapStoryEnd => 'That was your year';
+  String get recapStoryEnd => 'İşte senin yılın';
 
   @override
-  String get recapStoryEndText => 'There’s more in your recap';
+  String get recapStoryEndText => 'Özetinde dahası var';
 
   @override
-  String get recapStoryOpen => 'See recap';
+  String get recapStoryOpen => 'Özeti gör';
 
   @override
-  String get recapStoryPlay => 'Play';
+  String get recapStoryPlay => 'Oynat';
 
   @override
-  String get recapBestWeekday => 'Best weekday';
+  String get recapBestWeekday => 'Haftanın en iyi günü';
 
   @override
-  String get recapPerfectStreak => 'Longest perfect day streak';
+  String get recapPerfectStreak => 'En uzun mükemmel günler serisi';
 
   @override
-  String get recapStoryWhichOne => 'Which one is it?';
+  String get recapStoryWhichOne => 'Hangisi?';
 
   @override
   String recapStoryStrongest(String year) {
-    return 'It was your strongest habit in $year';
+    return '$year yılının en güçlü alışkanlığıydı';
   }
 
   @override
-  String get recapStoryFindOut => 'Get Plus to find out';
+  String get recapStoryFindOut => 'Plus ile öğren';
 
   @override
   String recapStoryMore(String year) {
-    return 'There’s more to your $year';
+    return '$year yılında dahası var';
   }
 
   @override
-  String get recapStoryMoreText => 'It’s already worked out. Plus opens it.';
+  String get recapStoryMoreText => 'Her şey hesaplandı. Plus ile açılır.';
 
   @override
-  String get recapStoryWentUp => 'Habits that went up';
+  String get recapStoryWentUp => 'Yükselen alışkanlıklar';
 
   @override
-  String get recapStoryWentDown => 'Habits that slipped';
+  String get recapStoryWentDown => 'Gerileyen alışkanlıklar';
 
   @override
   String recapFullReady(String year) {
-    return 'Your full $year is ready';
+    return '$year yılının tamamı hazır';
   }
 
   @override
-  String get recapStorySound => 'Sound';
+  String get recapStorySound => 'Ses';
 }

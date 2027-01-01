@@ -5550,83 +5550,83 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whatsNewSeeInsights => '查看洞察';
 
   @override
-  String get recapStoryStart => 'Let’s look back';
+  String get recapStoryStart => '一起回顾一下';
 
   @override
   String recapStoryCompleted(String year) {
-    return 'Habits you completed in $year';
+    return '$year 年完成的习惯';
   }
 
   @override
   String recapStoryPerDay(String count) {
-    return 'About $count a day';
+    return '平均每天约 $count 个';
   }
 
   @override
-  String get recapStoryDays => 'Days you showed up';
+  String get recapStoryDays => '你坚持打卡的天数';
 
   @override
   String recapStoryPerfectDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perfect days',
-      one: '1 perfect day',
+      other: '$count 个完美天',
+      one: '1 个完美天',
     );
     return '$_temp0';
   }
 
   @override
-  String get recapStoryMost => 'What you did most';
+  String get recapStoryMost => '你做得最多的事';
 
   @override
-  String get recapStoryEnd => 'That was your year';
+  String get recapStoryEnd => '这就是你的这一年';
 
   @override
-  String get recapStoryEndText => 'There’s more in your recap';
+  String get recapStoryEndText => '总结里还有更多内容';
 
   @override
-  String get recapStoryOpen => 'See recap';
+  String get recapStoryOpen => '查看总结';
 
   @override
-  String get recapStoryPlay => 'Play';
+  String get recapStoryPlay => '播放';
 
   @override
-  String get recapBestWeekday => 'Best weekday';
+  String get recapBestWeekday => '一周中表现最好的一天';
 
   @override
-  String get recapPerfectStreak => 'Longest perfect day streak';
+  String get recapPerfectStreak => '最长完美天数连续记录';
 
   @override
-  String get recapStoryWhichOne => 'Which one is it?';
+  String get recapStoryWhichOne => '是哪一个？';
 
   @override
   String recapStoryStrongest(String year) {
-    return 'It was your strongest habit in $year';
+    return '它是你 $year 年最稳的习惯';
   }
 
   @override
-  String get recapStoryFindOut => 'Get Plus to find out';
+  String get recapStoryFindOut => '开通 Plus 揭晓';
 
   @override
   String recapStoryMore(String year) {
-    return 'There’s more to your $year';
+    return '你的 $year 年还有更多';
   }
 
   @override
-  String get recapStoryMoreText => 'It’s already worked out. Plus opens it.';
+  String get recapStoryMoreText => '都已经算好了，Plus 即可查看。';
 
   @override
-  String get recapStoryWentUp => 'Habits that went up';
+  String get recapStoryWentUp => '进步的习惯';
 
   @override
-  String get recapStoryWentDown => 'Habits that slipped';
+  String get recapStoryWentDown => '下滑的习惯';
 
   @override
   String recapFullReady(String year) {
-    return 'Your full $year is ready';
+    return '你的 $year 年完整总结已就绪';
   }
 
   @override
-  String get recapStorySound => 'Sound';
+  String get recapStorySound => '声音';
 }
