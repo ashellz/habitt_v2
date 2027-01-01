@@ -12,6 +12,7 @@ import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
+import 'package:habitt/widgets/insights/year_recap/year_recap_card.dart';
 import 'package:provider/provider.dart';
 
 /// Blue to green, where no habit gives its colours.
@@ -22,7 +23,8 @@ const List<Color> kRecapBrandColors = [
 ];
 
 /// The headline of a recap on Calendar and Insights: its habit of the month,
-/// or how much was completed when there is none or without Plus.
+/// or how much was completed when there is none or without Plus. A year has its
+/// own card, which is about the year itself.
 class RecapCard extends StatelessWidget {
   const RecapCard({super.key, required this.recap, this.tag, this.onTap});
 
@@ -36,6 +38,14 @@ class RecapCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final insights = context.watch<InsightsProvider>();
+    if (recap.period.isYear) {
+      return YearRecapCard(
+        recap: recap,
+        tag: tag ?? (insights.hasPlus ? null : loc.insightsPlus),
+        locked: !insights.hasPlus,
+        onTap: onTap ?? () {},
+      );
+    }
     final text = InsightText(context, insights);
     final title = capitalized(
       loc.insightsRecapShort(text.period(recap.period)),
@@ -47,10 +57,7 @@ class RecapCard extends StatelessWidget {
           emojis: [text.emoji(best.habitId)],
           title: title,
           headline: text.habit(best.habitId),
-          text:
-              recap.period.isYear
-                  ? loc.insightsHabitOfYear
-                  : loc.insightsHabitOfMonth,
+          text: loc.insightsHabitOfMonth,
           tag: tag,
           onTap: onTap,
         );

@@ -52,4 +52,16 @@ void main() {
     now = DateTime(2026, 12, 20);
     expect(store.cardAllowed('recap:2026-11'), isFalse);
   });
+
+  test('a yearly story is remembered for its year only', () {
+    expect(store.storySeen(2026), isFalse);
+    store.markStorySeen(2026);
+    final restarted = InsightsStore(prefs, clock: () => now);
+    expect(restarted.storySeen(2026), isTrue);
+    expect(restarted.storySeen(2027), isFalse);
+    expect(restarted.storyRevealed(2026), isFalse);
+    store.markStoryRevealed(2026);
+    expect(restarted.storyRevealed(2026), isTrue);
+    expect(restarted.storyRevealed(2027), isFalse);
+  });
 }

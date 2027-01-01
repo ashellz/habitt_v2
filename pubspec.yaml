@@ -139,6 +139,7 @@ flutter:
     - assets/images/apps/
     - assets/images/
     - assets/sound/
+    - assets/sound/story/
   
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -12,9 +12,13 @@ enum PaywallReason { general, onboarding, sync, syncEnded, insights }
 
 /// Opens the paywall unless Plus is active already. True when the feature can
 /// be used afterwards.
+///
+/// After buying, the user is offered to sign in, for their other devices. With
+/// [onOffer] the caller gets that offer to show when it suits.
 Future<bool> openPaywall(
   BuildContext context, [
   PaywallReason reason = PaywallReason.general,
+  void Function(VoidCallback offer)? onOffer,
 ]) async {
   if (!BillingService.plusLocked) return true;
   // the root navigator, so it also covers an open sheet
@@ -31,8 +35,15 @@ Future<bool> openPaywall(
   if (unlocked && !signsInNext && navigator.mounted) {
     // the paywall can log in as well, to get Plus from the other store
     final loggedInThere = !hadAccount && sync?.account != null;
-    (loggedInThere ? offerHabittSync : showPlusDevicesSheet)(navigator.context)
-        .ignore();
+    void offer() {
+      if (!navigator.mounted) return;
+      (loggedInThere ? offerHabittSync : showPlusDevicesSheet)(
+            navigator.context,
+          )
+          .ignore();
+    }
+
+    onOffer == null ? offer() : onOffer(offer);
   }
   return unlocked;
 }

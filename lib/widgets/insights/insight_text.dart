@@ -35,6 +35,10 @@ class InsightText {
   String shortMonth(DateTime date) =>
       capitalized(DateFormat('LLL', _locale).format(date));
 
+  /// 1 is Monday. 1 January 2024 was one.
+  String weekday(int weekday) =>
+      DateFormat('cccc', _locale).format(DateTime(2024, 1, weekday));
+
   String day(DateTime date) => DateFormat.MMMMd(_locale).format(date);
 
   String number(int n) => NumberFormat.decimalPattern(_locale).format(n);
@@ -61,6 +65,14 @@ class InsightText {
   /// "24 November to 7 December" for the days from [from] up to [to].
   String days(DateTime from, DateTime to) =>
       _loc.insightsRange(day(from), day(addCalendarDays(to, -1)));
+
+  /// [days] with the years when it began in an earlier one.
+  String run(DateTime from, DateTime to) {
+    final last = addCalendarDays(to, -1);
+    if (from.year == last.year) return days(from, to);
+    final f = DateFormat.yMMMMd(_locale);
+    return _loc.insightsRange(f.format(from), f.format(last));
+  }
 
   /// The months compared: from the first day stored to the last month used.
   String compared(DateTime from, DateTime to) {

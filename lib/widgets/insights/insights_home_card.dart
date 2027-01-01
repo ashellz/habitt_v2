@@ -12,6 +12,7 @@ import 'package:habitt/widgets/insights/insight_text.dart';
 import 'package:habitt/widgets/insights/linked_habits.dart';
 import 'package:habitt/widgets/insights/tap_card.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
+import 'package:habitt/widgets/insights/year_recap/year_recap_card.dart';
 import 'package:provider/provider.dart';
 
 /// What the Home card would show right now, or null: only while today is
@@ -62,17 +63,17 @@ class _InsightsHomeCardState extends State<InsightsHomeCard> {
       );
     }
 
+    final card =
+        news == null
+            ? const SizedBox(width: double.infinity)
+            : _Card(news: news, insights: insights);
+    // AnimatedSize can't take a duration of zero
+    if (MediaQuery.disableAnimationsOf(context)) return card;
     return AnimatedSize(
-      duration:
-          MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOut,
       alignment: Alignment.topCenter,
-      child:
-          news == null
-              ? const SizedBox(width: double.infinity)
-              : _Card(news: news, insights: insights),
+      child: card,
     );
   }
 }
@@ -87,6 +88,17 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, insights);
+
+    if (news case RecapNews(:final recap) when recap.period.isYear) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: YearRecapCard(
+          recap: recap,
+          compact: true,
+          onTap: () => openRecap(context, recap.period),
+        ),
+      );
+    }
 
     // the card is a deep colour in both themes, so everything on it is white
     final background = Colors.white.withValues(alpha: .18);
@@ -106,9 +118,6 @@ class _Card extends StatelessWidget {
         title = capitalized(loc.insightsRecapTitle(text.period(recap.period)));
         line = switch (best) {
           null => loc.insightsHabitsCompleted(recap.completed),
-          final b when recap.period.isYear => loc.insightsIsHabitOfYear(
-            text.habit(b.habitId),
-          ),
           final b => loc.insightsIsHabitOfMonth(text.habit(b.habitId)),
         };
       case FocusResultNews(:final result):

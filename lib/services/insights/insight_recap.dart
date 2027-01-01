@@ -1,3 +1,5 @@
+import 'package:habitt/providers/stats_provider.dart'
+    show DayCompletionStatus, kStreakMissTolerance;
 import 'package:habitt/services/insights/insight_history.dart';
 import 'package:habitt/util/date_key.dart';
 
@@ -104,6 +106,34 @@ class TrendMonth {
   final int? percent;
 }
 
+/// The weekday on which the most gets done.
+class BestWeekday {
+  const BestWeekday(this.weekday, this.percent);
+
+  /// 1 is Monday.
+  final int weekday;
+
+  /// Share of the day's required habits done, on average.
+  final int percent;
+}
+
+/// The longest streak of perfect days, with the days in between that don't
+/// count but didn't end it either.
+class PerfectRun {
+  const PerfectRun(this.from, this.days);
+
+  /// A perfect day, as is the last one.
+  final DateTime from;
+
+  /// Every day of it, true for a perfect one.
+  final List<bool> days;
+
+  int get count => days.where((d) => d).length;
+
+  /// The day after the last one.
+  DateTime get to => addCalendarDays(from, days.length);
+}
+
 class Recap {
   const Recap({
     required this.period,
@@ -118,6 +148,9 @@ class Recap {
     required this.habitOfPeriod,
     required this.habitOfPeriodBefore,
     required this.mostDone,
+    required this.top,
+    required this.bestWeekday,
+    required this.perfectRun,
     required this.longestStreakHabitId,
     required this.longestStreak,
     required this.streakStillGoing,
@@ -153,6 +186,15 @@ class Recap {
   /// The same habit in the period before, when [comparable].
   final HabitPeriodStats? habitOfPeriodBefore;
   final HabitPeriodStats? mostDone;
+
+  /// Year only: the habits completed most often, [mostDone] first.
+  final List<HabitPeriodStats> top;
+
+  /// Year only, null when no weekday stands out.
+  final BestWeekday? bestWeekday;
+
+  /// Year only, null without a perfect day.
+  final PerfectRun? perfectRun;
   final int? longestStreakHabitId;
   final int longestStreak;
 
@@ -177,6 +219,13 @@ class Recap {
   /// Year only: months without a logged day, between used ones or after the
   /// first.
   final List<DateTime> unusedMonths;
+
+  /// Year only: whether Plus adds something to its story.
+  bool get hasReveal =>
+      period.isYear && (habitOfPeriod != null || top.length > 1);
+
+  /// Completed habits on a day that counts.
+  double get perDay => totalDays == 0 ? 0 : completed / totalDays;
 
   int? get percentChange =>
       comparable && percent != null && previousPercent != null
@@ -216,6 +265,12 @@ class RecapAnalyzer {
   static const int maxChanges = 3;
   static const int trendMonths = 6;
   static const int minMonthsForBest = 3;
+  static const int maxTop = 5;
+
+  /// How many of a weekday are needed to compare it, and how far above the
+  /// average of all it has to be.
+  static const int minWeekdays = 8;
+  static const int minWeekdayPoints = 5;
 
   final Map<RecapPeriod, _PeriodStats> _stats = {};
 
@@ -301,6 +356,9 @@ class RecapAnalyzer {
       habitOfPeriodBefore:
           comparable && best != null ? before.habits[best.habitId] : null,
       mostDone: mostDone,
+      top: p.isYear ? _top(s) : const [],
+      bestWeekday: p.isYear ? _bestWeekday(s) : null,
+      perfectRun: p.isYear ? _perfectRun(p) : null,
       longestStreakHabitId: streakId,
       longestStreak: streak,
       streakStillGoing: stillGoing,
@@ -342,6 +400,76 @@ class RecapAnalyzer {
       }
     }
     return best;
+  }
+
+  List<HabitPeriodStats> _top(_PeriodStats s) {
+    // sort() isn't stable, so equal habits keep the habit order explicitly
+    final order = history.habits.keys.toList();
+    final done =
+        s.habits.values.where((h) => h.completions > 0).toList()..sort((a, b) {
+          final byCount = b.completions.compareTo(a.completions);
+          if (byCount != 0) return byCount;
+          return order.indexOf(a.habitId).compareTo(order.indexOf(b.habitId));
+        });
+    return done.take(maxTop).toList();
+  }
+
+  /// From the days something was required on, unused months left out.
+  BestWeekday? _bestWeekday(_PeriodStats s) {
+    final rates = <int, List<double>>{};
+    for (final d in s.plannedDays) {
+      (rates[d.weekday] ??= []).add(s.dayRates[d]!);
+    }
+    if (rates.length < 2) return null;
+    if (rates.values.any((r) => r.length < minWeekdays)) return null;
+    double average(Iterable<double> r) => r.reduce((a, b) => a + b) / r.length;
+    final averages = {for (final e in rates.entries) e.key: average(e.value)};
+    final best = averages.entries.reduce((a, b) => b.value > a.value ? b : a);
+    final all = average(rates.values.expand((r) => r));
+    if ((best.value - all) * 100 < minWeekdayPoints) return null;
+    return BestWeekday(best.key, (best.value * 100).round());
+  }
+
+  /// By the rule of the app's perfect days streak. The longest one that was
+  /// running in [p], counted from its first day even when that is earlier.
+  PerfectRun? _perfectRun(RecapPeriod p) {
+    final start = history.start;
+    if (start == null) return null;
+    final days = history.between(start, p.to);
+    final perfect = <bool>[];
+    var best = 0, bestFrom = 0, bestTo = 0;
+    var count = 0, from = 0, misses = 0;
+    for (final (i, day) in days.indexed) {
+      final status = _statusOf(day);
+      perfect.add(status == DayCompletionStatus.perfect);
+      if (perfect.last) {
+        if (count == 0) from = i;
+        count++;
+        misses = 0;
+        if (count > best && !day.date.isBefore(p.from)) {
+          best = count;
+          bestFrom = from;
+          bestTo = i + 1;
+        }
+      } else if (status == DayCompletionStatus.miss &&
+          ++misses > kStreakMissTolerance) {
+        count = 0;
+      }
+    }
+    return best == 0
+        ? null
+        : PerfectRun(days[bestFrom].date, perfect.sublist(bestFrom, bestTo));
+  }
+
+  static DayCompletionStatus _statusOf(InsightDay day) {
+    final required = day.records.values.where(
+      (r) => !r.optional && (r.planned || r.hasProgress),
+    );
+    if (required.isEmpty) return DayCompletionStatus.none;
+    if (required.every((r) => r.completed)) return DayCompletionStatus.perfect;
+    return required.every((r) => r.completed || r.hasProgress)
+        ? DayCompletionStatus.partial
+        : DayCompletionStatus.miss;
   }
 
   List<HabitTotal> _totals(_PeriodStats s, _PeriodStats? before) => [
@@ -481,6 +609,9 @@ class _PeriodStats {
   final List<InsightDay> days = [];
   final Map<int, HabitPeriodStats> habits = {};
   final Map<DateTime, double> dayRates = {};
+
+  /// Days on which at least one required habit was due or done.
+  final List<DateTime> plannedDays = [];
   final List<DateTime> unusedMonths = [];
   int loggedDays = 0;
   int completed = 0;
@@ -543,6 +674,7 @@ class _PeriodStats {
       }
       _planned += planned;
       _done += plannedDone;
+      if (required > 0) plannedDays.add(day.date);
       if (required > 0 && done == required) perfectDays++;
       dayRates[day.date] = required == 0 ? 0 : done / required;
     }

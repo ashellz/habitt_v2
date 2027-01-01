@@ -301,8 +301,7 @@ void main() {
     test('optional on some days: left out on those, still in the running', () {
       final r =
           _recaps({
-            insightHabit(1, 'Read', optionalDays: [6, 7]):
-                (d) => d.weekday < 6,
+            insightHabit(1, 'Read', optionalDays: [6, 7]): (d) => d.weekday < 6,
             insightHabit(2, 'Water'): (_) => true,
           }, from: DateTime(2026, 11)).recap(_nov)!;
       expect(r.perfectDays, 30);
@@ -557,6 +556,101 @@ void main() {
       expect(r.neighbour(jul, forward: true), sep);
       expect(r.neighbour(jul, forward: false), isNull);
       expect(r.neighbour(_nov, forward: true), isNull);
+    });
+  });
+
+  group('only in a yearly recap', () {
+    final from = DateTime(2026), today = DateTime(2027);
+    const year = RecapPeriod.year(2026);
+
+    test('the five habits completed most, most first', () {
+      final done = {
+        for (var i = 1; i <= 6; i++) insightHabit(i, 'Habit $i'): _first(i * 2),
+      };
+      final r = _recaps(done, from: from, today: today);
+      expect(r.recap(year)!.top.map((h) => h.habitId), [6, 5, 4, 3, 2]);
+      expect(r.recap(const RecapPeriod.month(2026, 12))!.top, isEmpty);
+    });
+
+    test('the best weekday', () {
+      // every day until July, then only on Tuesdays
+      bool often(DateTime d) => d.month < 7 || d.weekday == 2;
+      final r = _recaps(
+        {insightHabit(1, 'Read'): often, _water: _first(31)},
+        from: from,
+        today: today,
+      );
+      expect(r.recap(year)!.bestWeekday?.weekday, 2);
+      expect(r.recap(const RecapPeriod.month(2026, 12))!.bestWeekday, isNull);
+    });
+
+    test('no best weekday when every day is the same', () {
+      final r = _recaps({_water: _first(31)}, from: from, today: today);
+      expect(r.recap(year)!.bestWeekday, isNull);
+    });
+  });
+
+  group('longest perfect day streak', () {
+    const year = RecapPeriod.year(2026);
+    PerfectRun? run(
+      bool Function(DateTime) done, {
+      DateTime? from,
+      Habit? other,
+      bool Function(DateTime)? otherDone,
+    }) =>
+        _recaps(
+          {insightHabit(1, 'Read'): done, if (other != null) other: otherDone!},
+          from: from ?? DateTime(2026, 11),
+          today: DateTime(2027, 1, 1),
+        ).recap(year)!.perfectRun;
+    bool Function(DateTime) without(Set<int> missed) =>
+        (d) => d.month == 12 ? d.day <= 3 : !missed.contains(d.day);
+
+    test('two misses in a row are forgiven but not counted', () {
+      final r = run(without({10, 11}))!;
+      expect(r.from, DateTime(2026, 11));
+      expect(r.to, DateTime(2026, 12, 4));
+      expect(r.days.length, 33);
+      expect(r.count, 31);
+      expect(r.days[9], isFalse);
+      expect(r.days.last, isTrue);
+    });
+
+    test('three end it', () {
+      final r = run(without({10, 11, 12}))!;
+      expect(r.from, DateTime(2026, 11, 13));
+      expect(r.count, 21);
+      expect(r.days, everyElement(isTrue));
+    });
+
+    test('a day with one habit missing is not perfect', () {
+      final r =
+          run((_) => true, other: _water, otherDone: (d) => d.day.isEven)!;
+      expect(r.days.first, isTrue);
+      expect(r.days[1], isFalse);
+      expect(r.count, r.days.where((d) => d).length);
+    });
+
+    test('counts from its real start, also in an earlier year', () {
+      final going = run((_) => true, from: DateTime(2025, 2, 20))!;
+      expect(going.from, DateTime(2025, 2, 20));
+      expect(going.count, 315 + 365);
+
+      // over before the year began: not part of it
+      final over =
+          run(
+            (d) => d.year == 2025 ? d.month < 12 : d.day <= 5,
+            from: DateTime(2025, 2, 20),
+          )!;
+      expect(over.from.year, 2026);
+      expect(over.count, 5);
+    });
+
+    test('none for a month', () {
+      expect(
+        _recaps({insightHabit(1, 'Read'): (_) => true}).recap(_nov)!.perfectRun,
+        isNull,
+      );
     });
   });
 }

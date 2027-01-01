@@ -7417,11 +7417,11 @@ abstract class AppLocalizations {
   /// **'Habit of the year: {habit}'**
   String insightsIsHabitOfYear(String habit);
 
-  /// How often habits were completed in a month
+  /// No description provided for @insightsHabitsCompleted.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 habit completed} other{{count} habits completed}}'**
-  String insightsHabitsCompleted(int count);
+  String insightsHabitsCompleted(num count);
 
   /// Shown under the number, which is not part of the text
   ///
@@ -9384,6 +9384,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See Insights'**
   String get whatsNewSeeInsights;
+
+  /// Yearly recap, a short animated story: first scene, under the year in very large numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s look back'**
+  String get recapStoryStart;
+
+  /// Above a very large number, such as 1,131
+  ///
+  /// In en, this message translates to:
+  /// **'Habits you completed in {year}'**
+  String recapStoryCompleted(String year);
+
+  /// Completed habits on an average day. count is a number like 3 or 2.5
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} a day'**
+  String recapStoryPerDay(String count);
+
+  /// Days on which at least one habit was done. Above a large number, such as 318
+  ///
+  /// In en, this message translates to:
+  /// **'Days you showed up'**
+  String get recapStoryDays;
+
+  /// Days on which every habit was done
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 perfect day} other{{count} perfect days}}'**
+  String recapStoryPerfectDays(int count);
+
+  /// Title above the habits completed most often in the year
+  ///
+  /// In en, this message translates to:
+  /// **'What you did most'**
+  String get recapStoryMost;
+
+  /// Yearly recap story: last scene, above the year in very large numbers
+  ///
+  /// In en, this message translates to:
+  /// **'That was your year'**
+  String get recapStoryEnd;
+
+  /// Yearly recap story: last scene, above the button that opens the full recap page
+  ///
+  /// In en, this message translates to:
+  /// **'There’s more in your recap'**
+  String get recapStoryEndText;
+
+  /// Button label at the end of the yearly recap story: opens the full recap, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'See recap'**
+  String get recapStoryOpen;
+
+  /// Button label on the yearly recap card: plays the animated story again, one short verb
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get recapStoryPlay;
+
+  /// Label of a small card, above a weekday such as Tuesday: the day of the week on which the most habits get done
+  ///
+  /// In en, this message translates to:
+  /// **'Best weekday'**
+  String get recapBestWeekday;
+
+  /// Above a number of days: the most days in a row on which every habit was done. Use the same words as perfectDaysStreak
+  ///
+  /// In en, this message translates to:
+  /// **'Longest perfect day streak'**
+  String get recapPerfectStreak;
+
+  /// Yearly recap story without Plus: below a large question mark, under the title 'Habit of the year'
+  ///
+  /// In en, this message translates to:
+  /// **'Which one is it?'**
+  String get recapStoryWhichOne;
+
+  /// Below 'Which one is it?'
+  ///
+  /// In en, this message translates to:
+  /// **'It was your strongest habit in {year}'**
+  String recapStoryStrongest(String year);
+
+  /// Button label, full width: opens the paywall. Plus is the paid tier, keep the word
+  ///
+  /// In en, this message translates to:
+  /// **'Get Plus to find out'**
+  String get recapStoryFindOut;
+
+  /// Title above a list of what Plus adds to the yearly recap
+  ///
+  /// In en, this message translates to:
+  /// **'There’s more to your {year}'**
+  String recapStoryMore(String year);
+
+  /// Below 'There’s more to your 2026': the results are calculated, Plus (the paid tier) shows them
+  ///
+  /// In en, this message translates to:
+  /// **'It’s already worked out. Plus opens it.'**
+  String get recapStoryMoreText;
+
+  /// One thing Plus shows: habits done more often than the year before
+  ///
+  /// In en, this message translates to:
+  /// **'Habits that went up'**
+  String get recapStoryWentUp;
+
+  /// One thing Plus shows: habits done less often than the year before. No blame
+  ///
+  /// In en, this message translates to:
+  /// **'Habits that slipped'**
+  String get recapStoryWentDown;
+
+  /// On the yearly recap card after getting Plus: everything about the year can be seen now
+  ///
+  /// In en, this message translates to:
+  /// **'Your full {year} is ready'**
+  String recapFullReady(String year);
+
+  /// Screen reader label of the button that turns the sound of the yearly recap story on and off
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get recapStorySound;
 }
 
 class _AppLocalizationsDelegate

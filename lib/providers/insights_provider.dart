@@ -31,12 +31,16 @@ sealed class InsightNews {
 }
 
 class RecapNews extends InsightNews {
-  const RecapNews(this.recap);
+  const RecapNews(this.recap, {this.full = false});
 
   final Recap recap;
 
+  /// A year whose story was watched without Plus, see
+  /// [InsightsProvider.revealReady].
+  final bool full;
+
   @override
-  String get id => 'recap:${recap.period.key}';
+  String get id => 'recap:${recap.period.key}${full ? ':full' : ''}';
 }
 
 /// A focus is over.
@@ -694,6 +698,10 @@ class InsightsProvider extends ChangeNotifier {
           if (e.key != without) TextIcon.shown(e.value.iconPath),
       }.toList();
 
+  /// The user's habits in their own order, each emoji once. Says nothing about
+  /// which did best, so it may show without Plus.
+  List<String> get habitEmojis => _emojis();
+
   /// Emojis to shuffle on a recap without Plus. Its habit of the month never
   /// comes first, which is all that shows with reduced motion.
   List<String> recapTeaser(Recap recap) {
@@ -852,6 +860,10 @@ class InsightsProvider extends ChangeNotifier {
       if (store.cardAllowed(news.id)) return news;
     }
     if (!plus) return null;
+    if (latestRecap case final recap? when revealReady(recap)) {
+      final news = RecapNews(recap, full: true);
+      if (store.cardAllowed(news.id)) return news;
+    }
     if (newResult case final result?) {
       final news = FocusResultNews(result);
       if (store.cardAllowed(news.id)) return news;
@@ -902,6 +914,23 @@ class InsightsProvider extends ChangeNotifier {
   void markRecapSeen(RecapPeriod period) {
     if (period != recaps.latest || store.recapSeen(period.key)) return;
     store.markRecapSeen(period.key);
+    notifyListeners();
+  }
+
+  /// The film of a yearly recap plays once by itself, then only from its page.
+  bool storySeen(int year) => store.storySeen(year);
+
+  /// Its story was watched without Plus, and now there is more to it.
+  bool revealReady(Recap recap) =>
+      hasPlus &&
+      recap.hasReveal &&
+      storySeen(recap.period.year) &&
+      !store.storyRevealed(recap.period.year);
+
+  void markStorySeen(int year) {
+    store.markStorySeen(year);
+    if (!hasPlus || store.storyRevealed(year)) return;
+    store.markStoryRevealed(year);
     notifyListeners();
   }
 

@@ -109,7 +109,61 @@ Available from the first day after the period.
   "still going". Later days never change an old recap.
 - **What it adds up to:** amounts and times per habit in the app's habit order, next to the
   period before when the unit is the same. Sleep and time-of-day habits are left out.
+- **What you did most** (year only): the five habits with the most completions.
+- **Best weekday** (year only): at least 8 of each weekday, and 5 points above the average
+  of all days, else it isn't shown.
 - In January the yearly recap comes first; December's is in the list.
+
+### The story of a year
+
+The first time a yearly recap is opened (`openRecap`), it plays as a short film
+(`YearStoryPage`) before its page. After that it opens the page, where **Play** shows it
+again. It opens with the login page's glow (`BloomRoute`) and fades into the page.
+
+What happened is free, what it says about the user is part of Plus:
+
+| Scene | Shows | With Plus | Without |
+|---|---|---|---|
+| Opening | the year, one digit up and one down, and the habits | yes | yes |
+| Completed | how many habits were completed, and about how many a day. "+6" in the last circle when more than 15 habits | yes | yes |
+| Days | logged days, perfect days, every day as a square in its month | yes | yes |
+| Most | the three habits done most, with two or more | yes | – |
+| Streak | the longest streak, from 7 days | yes | yes |
+| Perfect days | the longest perfect day streak, from 3 days | yes | yes |
+| Habit of the year | emojis run through and stop at it, and its share next to the year before when that was lower | yes | – |
+| The question | the same, but it stops at "?": **Get Plus to find out** | – | if there is a habit of the year |
+| What waits | what else there is, only what this user really gets: **Unlock with Plus** | – | if there is something |
+| End | the year again, and **See recap** | yes | yes |
+
+- The two scenes that offer Plus never move on by themselves and always have **Next**. They
+  never name a habit as the answer, show a number that is hidden or take its colours. Closing
+  the paywall leaves the story where it was.
+- **After buying there** the glow opens again and only what was missing plays
+  (`YearStoryPage(reveal: true)`): the habit, what was done most, the end. The sign-in offer
+  for other devices waits until the story is over (`onOffer` of `openPaywall`).
+- **Getting Plus elsewhere:** if the story was watched without Plus, the year's card says
+  "Your full 2026 is ready" (`InsightsProvider.revealReady`), on Home too while it is the
+  latest recap. Opening it plays the same part once. Unlocking on the yearly page plays it
+  right away.
+- **Longest perfect day streak** (`PerfectRun`): the rule of the app's streak, two misses in a
+  row are forgiven but not counted, with the same idea of a perfect day as "Perfect days".
+  Like the longest streak it is one that was running in the year, counted from its real
+  start, with the years in its dates when that was earlier. Drawn
+  like the streak calendar (`orange300` on `orange100`); the days shrink until they fit and
+  lose their tick below 23 px.
+- **Sound** (`StorySounds`, `assets/sound/story/`) is off until the speaker is tapped, and off
+  again the next time. Each effect belongs to a vibration (`StoryCue`). It mixes with other
+  audio and follows the silent switch. Made for Habitt, so there is no licence to credit.
+  There is no music yet.
+- It plays by itself. **Next** or a tap goes on, a tap on the left third goes back, holding
+  pauses and the cross skips to the page. It waits while the app is in the background.
+- With reduced motion every scene stands still, nothing vibrates, there is no speaker, and it waits for
+  **Next**. With a screen reader it waits for **Next** too.
+- Each scene lists its vibrations next to its timing (`StoryCue`): a few that grow with the
+  glow, one for each digit, ticks while something counts up, a strong one for the habit of
+  the year.
+- Scenes are drawn on a fixed 390 x 584 canvas and scaled to the screen. The code is in
+  `lib/widgets/insights/year_recap/`.
 
 ## Forecast
 
@@ -295,7 +349,8 @@ pinned to the bottom (`PinnedSheetLayout`): what Plus adds and "Unlock with Plus
 The page scrolls behind it; the back button leaves.
 
 - **Real:** the recap card on Insights and, on the recap page, how much was completed and the
-  completion rate.
+  completion rate. A year also shows what its story does: logged and perfect days, both
+  streaks and every day in its calendar.
 - **Placeholders:** everything else (`PlaceholderBar`, announced as locked through
   `LockedValue`). Dots, bars, chart heights and calendar colours are fixed in code and the
   same for everyone, never taken from the user's data. Locked calendars use shades of grey,
@@ -328,6 +383,8 @@ SharedPreferences:
 | `user_decisions` | all of the above and the goal check-in's answers, as JSON | yes |
 | `user_decisions_upload_marked_at` | when there last was something to send | no |
 | `insights_recap_seen` | latest recap opened | no |
+| `insights_year_stories_seen` | years whose story has played | no |
+| `insights_year_stories_revealed` | years whose story has played with Plus | no |
 | `insights_connections_seen` | connections seen | no |
 | `insights_cards_closed` | Home cards opened, except those about a focus | no |
 | `insights_card_first_shown` | when each of these cards first showed | no |

@@ -151,7 +151,7 @@ Reuse these before drawing something new.
   says that you stay logged in.
 - The user's photo, or without one the first letter of their name, is `ProfileAvatar`.
 - Pages about the account open with the bloom from the button that was tapped
-  (`BloomRoute`).
+  (`BloomRoute`). The story of a year opens with the same glow, nothing else does.
 - Button labels are one short verb and must fit in German (see `CLAUDE.md`).
 
 ### Loud surfaces
@@ -172,6 +172,11 @@ or grey emoji gets the usual blue to green. The name is 32 / 500 (26 or 22 when 
 the emoji 96 (116 on the recap page), without its circle. How the habit improved goes in a
 white chip ("21 → 26 days") with the period it is compared with after it. Without Plus the
 card is blue to green and several emojis take turns.
+
+A yearly recap is about the year, not one habit (`YearRecapCard`: Home, Insights and its
+page). It is always blue to green, with the year in white digits of 132 / 700 (96 on Home),
+one up and one down, and a habit's emoji in a white circle in each gap. Under it on the
+page the habit of the year is flat, in a `HabitTintCard`.
 
 ### Cards that open something
 
@@ -228,6 +233,8 @@ Every screen that shows data needs all of these designed:
 - One lock per section, not one per row. The paywall opens only on a tap (and once at the end
   of onboarding). In a picker each locked choice carries a small lock instead, and what is in
   use is never locked.
+- The story of a year asks a question instead ("?", **Get Plus to find out**), because a
+  blurred emoji can be guessed. At most two such scenes, each with a plain **Next**.
 - An offer that comes to the user counts as an ask: see [`support_asks.md`](support_asks.md).
 
 ## Motion
@@ -236,6 +243,10 @@ Every screen that shows data needs all of these designed:
   number counting up. Curves `easeOut` / `easeOutCubic`.
 - Content blurs and fades in, numbers count up, colours cross-fade in 200.
 - Celebrate only when something was achieved, and never block the next tap.
+- The story of a year (`YearStoryPage`) is the one exception to short: a film of up to eight
+  scenes that only plays by itself once. The glow changes colour with the scene: blue and
+  green, orange for the streak, warm yellow for perfect days, the emoji's colours for the habit of the year. See
+  [`advanced_stats.md`](advanced_stats.md) § "The story of a year".
 - Respect the reduced motion setting.
 
 ## Words

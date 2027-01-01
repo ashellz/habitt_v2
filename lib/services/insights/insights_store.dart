@@ -14,6 +14,8 @@ class InsightsStore {
     : _clock = clock ?? DateTime.now;
 
   static const String _kRecapSeen = 'insights_recap_seen';
+  static const String _kStoriesSeen = 'insights_year_stories_seen';
+  static const String _kStoriesRevealed = 'insights_year_stories_revealed';
   static const String _kConnectionsSeen = 'insights_connections_seen';
   static const String _kCardsClosed = 'insights_cards_closed';
   static const String _kCardFirstShown = 'insights_card_first_shown';
@@ -52,6 +54,16 @@ class InsightsStore {
 
   void markRecapSeen(String recapKey) =>
       _prefs.setString(_kRecapSeen, recapKey);
+
+  /// Whether the story of a yearly recap has played here.
+  bool storySeen(int year) => _set(_kStoriesSeen).contains('$year');
+
+  void markStorySeen(int year) => _add(_kStoriesSeen, ['$year']);
+
+  /// Whether it has played here with what Plus adds.
+  bool storyRevealed(int year) => _set(_kStoriesRevealed).contains('$year');
+
+  void markStoryRevealed(int year) => _add(_kStoriesRevealed, ['$year']);
 
   bool connectionSeen(String pairKey) =>
       _set(_kConnectionsSeen).contains(pairKey);

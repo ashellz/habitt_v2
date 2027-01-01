@@ -13,6 +13,7 @@ server's access check must also update this file.
 | Habitt Sync (real-time sync) | Google Drive, iCloud and local backup |
 | | All themes, light and dark mode |
 | | All notification sounds |
+| The full monthly and yearly recaps | The yearly story and page with what happened: completed, days, both streaks, the calendar |
 | Insights, with the focus and the reminder after a miss | The goal check-in, calendar, streaks, charts and all stats from before Insights |
 
 Customisation (themes, sounds) stays free (owner, 2026-12-29). Always call it "Plus" or
@@ -45,7 +46,9 @@ that keeps supporters from before Plus in (`BillingService.entitlementOf`, `acce
 | One-time news of 2.8.0: introduces Plus, or thanks those who have it | `lib/util/whats_new_flow.dart`, `lib/widgets/dialogs/whats_new_dialog.dart` |
 
 - To gate something: `if (!await openPaywall(context, PaywallReason.x)) return;`. It
-  returns true right away with Plus, and when Plus was bought on the paywall.
+  returns true right away with Plus, and when Plus was bought on the paywall. With `onOffer`
+  the caller shows the sign-in offer for other devices later; the yearly story does, so that
+  nothing gets between buying and the answer.
 - `plusLocked` is for taps. `plusKnownLocked` also needs the store account to have been
   read; Habitt Sync goes by that one, so being offline never pauses a subscriber.
 - Who synced before Plus came keeps syncing until `config/sync.freeUntil`, see

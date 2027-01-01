@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
+import 'package:habitt/pages/insights/year_story_page.dart';
 import 'package:habitt/providers/color_provider.dart';
 import 'package:habitt/providers/insights_provider.dart';
 import 'package:habitt/services/insights/insight_connections.dart';
 import 'package:habitt/services/insights/insight_recap.dart';
 import 'package:habitt/util/paywall_navigator.dart';
 import 'package:habitt/widgets/default/blur_fade.dart';
+import 'package:habitt/widgets/habitt_sync/bloom_route.dart';
 import 'package:habitt/widgets/insights/connection_card.dart';
 import 'package:habitt/widgets/insights/insight_charts.dart';
 import 'package:habitt/widgets/insights/insight_parts.dart';
@@ -16,13 +18,58 @@ import 'package:habitt/widgets/insights/locked_sheet.dart';
 import 'package:habitt/widgets/insights/placeholder_bar.dart';
 import 'package:habitt/widgets/insights/recap_card.dart';
 import 'package:habitt/widgets/insights/totals_section.dart';
+import 'package:habitt/widgets/insights/year_recap/fade_in_route.dart';
+import 'package:habitt/widgets/insights/year_recap/year_overview.dart';
+import 'package:habitt/widgets/insights/year_recap/year_recap_card.dart';
 import 'package:habitt/widgets/stats/stat_card.dart';
 import 'package:provider/provider.dart';
 
-Future<void> openRecap(BuildContext context, RecapPeriod period) =>
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => RecapPage(period: period)));
+/// A year plays its story the first time, then opens its page. Watched without
+/// Plus, it plays once more with what was missing.
+Future<void> openRecap(BuildContext context, RecapPeriod period) {
+  final insights = context.read<InsightsProvider>();
+  final recap = insights.recaps.recap(period);
+  final navigator = Navigator.of(context);
+  final reveal = recap != null && insights.revealReady(recap);
+  if (!period.isYear ||
+      recap == null ||
+      (insights.storySeen(period.year) && !reveal)) {
+    return navigator.push(
+      MaterialPageRoute(builder: (_) => RecapPage(period: period)),
+    );
+  }
+  return navigator.push(
+    BloomRoute(
+      builder:
+          (_) => YearStoryPage(
+            recap: recap,
+            reveal: reveal,
+            onDone:
+                (context) => Navigator.of(context).pushReplacement(
+                  FadeInRoute(builder: (_) => RecapPage(period: period)),
+                ),
+          ),
+    ),
+  );
+}
+
+/// Over the page, and back to it.
+void _replay(
+  BuildContext context,
+  Recap recap, {
+  bool reveal = false,
+  VoidCallback? afterwards,
+}) => Navigator.of(context).push(
+  BloomRoute(
+    builder:
+        (_) => YearStoryPage(
+          recap: recap,
+          reveal: reveal,
+          afterwards: afterwards,
+          onDone: (context) => Navigator.of(context).pop(),
+        ),
+  ),
+);
 
 /// The recap of a month or a year. Previous and next stay on this page, so back
 /// always returns to where it was opened from.
@@ -51,6 +98,22 @@ class _RecapPageState extends State<RecapPage> {
   void _show(RecapPeriod period) {
     setState(() => _period = period);
     _markSeen();
+  }
+
+  /// A year then shows what its story left out, over the page that opens up.
+  Future<void> _unlock(Recap recap) async {
+    VoidCallback? afterwards;
+    final unlocked = await openPaywall(
+      context,
+      PaywallReason.insights,
+      (offer) => afterwards = offer,
+    );
+    if (!unlocked) return;
+    if (mounted && context.read<InsightsProvider>().revealReady(recap)) {
+      _replay(context, recap, reveal: true, afterwards: afterwards);
+    } else {
+      afterwards?.call();
+    }
   }
 
   @override
@@ -108,7 +171,7 @@ class _RecapPageState extends State<RecapPage> {
                   (icon: 'increase', label: loc.insightsLockedChanges),
                   (icon: 'heatmap', label: loc.insightsLockedTogether),
                 ],
-                onUnlock: () => openPaywall(context, PaywallReason.insights),
+                onUnlock: () => _unlock(recap),
               ),
       children: [
         Column(
@@ -169,46 +232,59 @@ class _FullRecap extends StatelessWidget {
           : loc.insightsDownFrom(r.previousPercent!, before);
     }
 
+    final streak = _streakCard(loc, text, r);
+    final perfectDays = _perfectDaysCard(context, loc, r);
+
     final sections = <Widget>[
-      Column(
-        spacing: 16,
-        children: [
-          if (r.habitOfPeriod case final best?)
-            _Hero(best: best, recap: r, before: before),
-          InsightGrid(
-            children: [
-              if (r.mostDone case final most?)
-                StatCard(
-                  title: loc.insightsMostDone,
-                  emoji: text.emoji(most.habitId),
-                  value: loc.insightsTimes(most.completions),
-                  subtitle: text.habit(most.habitId),
-                ),
-              if (r.longestStreakHabitId case final id?)
-                StatCard(
-                  title: loc.longestStreak,
-                  iconPath: insightIcon('longest-streak'),
-                  value: loc.insightsDays(r.longestStreak),
-                  subtitle:
-                      r.streakStillGoing
-                          ? loc.recapStillGoing(text.habit(id))
-                          : text.habit(id),
-                ),
-              _completedCard(loc, text, r),
-              StatCard(
-                title: loc.insightsPerfectDays,
-                iconPath: insightIcon('rate'),
-                iconColor:
-                    context.watch<ColorProvider>().isDark
-                        ? const Color(0xFFFFB82E)
-                        : const Color(0xFFE08A00),
-                value: '${r.perfectDays}',
-                subtitle: loc.insightsOfTotal(r.totalDays),
-              ),
-            ],
-          ),
-        ],
-      ),
+      if (!isYear)
+        Column(
+          spacing: 16,
+          children: [
+            if (r.habitOfPeriod case final best?)
+              _Hero(best: best, recap: r, before: before),
+            InsightGrid(
+              children: [
+                if (r.mostDone case final most?)
+                  StatCard(
+                    title: loc.insightsMostDone,
+                    emoji: text.emoji(most.habitId),
+                    value: loc.insightsTimes(most.completions),
+                    subtitle: text.habit(most.habitId),
+                  ),
+                if (streak != null) streak,
+                _completedCard(loc, text, r),
+                perfectDays,
+              ],
+            ),
+          ],
+        ),
+      if (isYear)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            YearRecapCard(
+              recap: r,
+              plays: true,
+              onTap: () => _replay(context, r),
+            ),
+            YearTotal(recap: r),
+            if (r.habitOfPeriod != null) YearHabitCard(recap: r),
+            InsightGrid(
+              children: [
+                ..._yearCards(context, r),
+                if (r.bestWeekday case final best?)
+                  StatCard(
+                    title: loc.recapBestWeekday,
+                    iconPath: insightIcon('increase'),
+                    value: capitalized(text.weekday(best.weekday)),
+                    subtitle: loc.insightsOfWhatPlanned(best.percent),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      if (isYear && r.top.length > 1) YearTopHabits(top: r.top),
       if (r.totals.isNotEmpty) TotalsSection(recap: r),
       if (r.percent case final percent?)
         InsightSection(
@@ -253,26 +329,64 @@ class _FullRecap extends StatelessWidget {
           title: loc.insightsConnection,
           children: [ConnectionCard(connection: c)],
         ),
-      if (isYear)
-        InsightSection(
-          title: loc.insightsYourYear,
-          children: [
-            RecapYearDays(year: r.period.year, rates: r.dayRates),
-            if (r.unusedMonths.isNotEmpty)
-              InsightCaption(
-                loc.insightsUnusedMonths(
-                  r.unusedMonths.map(text.month).join(', '),
-                ),
-              ),
-          ],
-        )
-      else
-        _DaysSection(recap: r),
+      if (isYear) _YearDaysSection(recap: r) else _DaysSection(recap: r),
     ];
 
     return Column(spacing: 32, children: sections);
   }
 }
+
+/// What happened in a year, the same with and without Plus.
+List<Widget> _yearCards(BuildContext context, Recap r) {
+  final loc = AppLocalizations.of(context)!;
+  final text = InsightText(context, context.watch<InsightsProvider>());
+  return [
+    StatCard(
+      title: loc.recapStoryDays,
+      iconPath: insightIcon('calendar'),
+      value: text.number(r.loggedDays),
+      subtitle: loc.insightsOfTotal(r.totalDays),
+    ),
+    _perfectDaysCard(context, loc, r),
+    if (_streakCard(loc, text, r) case final streak?) streak,
+    if (r.perfectRun case final run?)
+      StatCard(
+        title: loc.recapPerfectStreak,
+        iconPath: insightIcon('streak'),
+        value: loc.insightsDays(run.count),
+        subtitle: text.run(run.from, run.to),
+      ),
+  ];
+}
+
+StatCard? _streakCard(AppLocalizations loc, InsightText text, Recap r) =>
+    switch (r.longestStreakHabitId) {
+      null => null,
+      final id => StatCard(
+        title: loc.longestStreak,
+        iconPath: insightIcon('longest-streak'),
+        value: loc.insightsDays(r.longestStreak),
+        subtitle:
+            r.streakStillGoing
+                ? loc.recapStillGoing(text.habit(id))
+                : text.habit(id),
+      ),
+    };
+
+StatCard _perfectDaysCard(
+  BuildContext context,
+  AppLocalizations loc,
+  Recap r,
+) => StatCard(
+  title: loc.insightsPerfectDays,
+  iconPath: insightIcon('rate'),
+  iconColor:
+      context.watch<ColorProvider>().isDark
+          ? const Color(0xFFFFB82E)
+          : const Color(0xFFE08A00),
+  value: '${r.perfectDays}',
+  subtitle: loc.insightsOfTotal(r.totalDays),
+);
 
 StatCard _completedCard(AppLocalizations loc, InsightText text, Recap r) =>
     StatCard(
@@ -281,6 +395,31 @@ StatCard _completedCard(AppLocalizations loc, InsightText text, Recap r) =>
       value: text.number(r.completed),
       subtitle: loc.insightsHabitsUnit(r.completed),
     );
+
+class _YearDaysSection extends StatelessWidget {
+  const _YearDaysSection({required this.recap});
+
+  final Recap recap;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final text = InsightText(context, context.watch<InsightsProvider>());
+
+    return InsightSection(
+      title: loc.insightsYourYear,
+      children: [
+        RecapYearDays(year: recap.period.year, rates: recap.dayRates),
+        if (recap.unusedMonths.isNotEmpty)
+          InsightCaption(
+            loc.insightsUnusedMonths(
+              recap.unusedMonths.map(text.month).join(', '),
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 class _DaysSection extends StatelessWidget {
   const _DaysSection({required this.recap});
@@ -316,7 +455,6 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final text = InsightText(context, context.watch<InsightsProvider>());
-    final isYear = recap.period.isYear;
     final old = recap.habitOfPeriodBefore;
     final improved =
         old != null && old.done < best.done && old.percent < best.percent;
@@ -324,12 +462,6 @@ class _Hero extends StatelessWidget {
     final RecapChange? change;
     if (!improved) {
       change = null;
-    } else if (isYear) {
-      change = RecapChange(
-        values: '${old.percent}% → ${best.percent}%',
-        since: loc.insightsSince(before),
-        label: '${best.percent}%, ${loc.insightsUpFrom(old.percent, before)}',
-      );
     } else {
       final now =
           best.anyDay
@@ -345,15 +477,9 @@ class _Hero extends StatelessWidget {
     return HabitRecapCard(
       emojis: [text.emoji(best.habitId)],
       emojiSize: 116,
-      title: isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
+      title: loc.insightsHabitOfMonth,
       headline: text.habit(best.habitId),
-      // a number of days says little about a whole year
-      text:
-          change != null
-              ? null
-              : isYear
-              ? loc.insightsOfWhatPlanned(best.percent)
-              : _doneOf(loc, best),
+      text: change != null ? null : _doneOf(loc, best),
       change: change,
     );
   }
@@ -538,8 +664,9 @@ class _QuietRecap extends StatelessWidget {
   }
 }
 
-/// Without Plus: the page as Plus shows it. How much was completed stays, every
-/// other result is a placeholder of a fixed shape.
+/// Without Plus: the page as Plus shows it. How much was completed stays, and
+/// of a year everything its story shows for free. Every other result is a
+/// placeholder of a fixed shape.
 class _LockedRecap extends StatelessWidget {
   const _LockedRecap({required this.recap});
 
@@ -596,34 +723,54 @@ class _LockedRecap extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            HabitRecapCard(
-              emojis: insights.lockedIcons(
-                answers: {if (r.habitOfPeriod case final b?) b.habitId},
+            if (isYear) ...[
+              YearRecapCard(
+                recap: r,
+                plays: true,
+                onTap: () => _replay(context, r),
               ),
-              emojiSize: 116,
-              title:
-                  isYear ? loc.insightsHabitOfYear : loc.insightsHabitOfMonth,
-              headline: '',
-              locked: true,
-              placeholder: true,
-            ),
+              YearTotal(recap: r),
+              InsightGrid(children: _yearCards(context, r)),
+            ] else
+              HabitRecapCard(
+                emojis: insights.lockedIcons(
+                  answers: {if (r.habitOfPeriod case final b?) b.habitId},
+                ),
+                emojiSize: 116,
+                title: loc.insightsHabitOfMonth,
+                headline: '',
+                locked: true,
+                placeholder: true,
+              ),
             InsightGrid(
               children: [
+                if (isYear)
+                  tile(
+                    loc.insightsHabitOfYear,
+                    'sparkle-star',
+                    leading: habit(
+                      {if (r.habitOfPeriod case final b?) b.habitId},
+                      0,
+                      size: 34,
+                    ),
+                  ),
                 tile(
                   loc.insightsMostDone,
                   'completed',
                   leading: habit(most, 2, size: 34),
                 ),
-                tile(loc.longestStreak, 'longest-streak'),
-                _completedCard(loc, text, r),
-                tile(
-                  loc.insightsPerfectDays,
-                  'rate',
-                  color:
-                      cp.isDark
-                          ? const Color(0xFFFFB82E)
-                          : const Color(0xFFE08A00),
-                ),
+                if (!isYear) ...[
+                  tile(loc.longestStreak, 'longest-streak'),
+                  _completedCard(loc, text, r),
+                  tile(
+                    loc.insightsPerfectDays,
+                    'rate',
+                    color:
+                        cp.isDark
+                            ? const Color(0xFFFFB82E)
+                            : const Color(0xFFE08A00),
+                  ),
+                ],
               ],
             ),
           ],
@@ -781,22 +928,7 @@ class _LockedRecap extends StatelessWidget {
         ),
         _connection(context, habit),
         if (isYear)
-          InsightSection(
-            title: loc.insightsYourYear,
-            children: [
-              LockedValue(
-                name: loc.insightsYourYear,
-                child: RecapYearDays(
-                  year: r.period.year,
-                  rates: {
-                    for (var d = 1; d <= 366; d++)
-                      DateTime(r.period.year, 1, d): _shade(d),
-                  },
-                  scale: _greys(cp),
-                ),
-              ),
-            ],
-          )
+          _YearDaysSection(recap: r)
         else
           InsightSection(
             title: loc.insightsYourDays,

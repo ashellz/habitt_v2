@@ -4013,5 +4013,127 @@
   "whatsNewSeeInsights": "See Insights",
   "@whatsNewSeeInsights": {
     "description": "Button label: opens Insights. Half the width, so one short verb where it is longer"
+  },
+  "recapStoryStart": "Let’s look back",
+  "@recapStoryStart": {
+    "description": "Yearly recap, a short animated story: first scene, under the year in very large numbers"
+  },
+  "recapStoryCompleted": "Habits you completed in {year}",
+  "@recapStoryCompleted": {
+    "description": "Above a very large number, such as 1,131",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStoryPerDay": "About {count} a day",
+  "@recapStoryPerDay": {
+    "description": "Completed habits on an average day. count is a number like 3 or 2.5",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStoryDays": "Days you showed up",
+  "@recapStoryDays": {
+    "description": "Days on which at least one habit was done. Above a large number, such as 318"
+  },
+  "recapStoryPerfectDays": "{count, plural, =1{1 perfect day} other{{count} perfect days}}",
+  "@recapStoryPerfectDays": {
+    "description": "Days on which every habit was done",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapStoryMost": "What you did most",
+  "@recapStoryMost": {
+    "description": "Title above the habits completed most often in the year"
+  },
+  "recapStoryEnd": "That was your year",
+  "@recapStoryEnd": {
+    "description": "Yearly recap story: last scene, above the year in very large numbers"
+  },
+  "recapStoryEndText": "There’s more in your recap",
+  "@recapStoryEndText": {
+    "description": "Yearly recap story: last scene, above the button that opens the full recap page"
+  },
+  "recapStoryOpen": "See recap",
+  "@recapStoryOpen": {
+    "description": "Button label at the end of the yearly recap story: opens the full recap, keep it short"
+  },
+  "recapStoryPlay": "Play",
+  "@recapStoryPlay": {
+    "description": "Button label on the yearly recap card: plays the animated story again, one short verb"
+  },
+  "recapBestWeekday": "Best weekday",
+  "@recapBestWeekday": {
+    "description": "Label of a small card, above a weekday such as Tuesday: the day of the week on which the most habits get done"
+  },
+  "@insightsHabitsCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recapPerfectStreak": "Longest perfect day streak",
+  "@recapPerfectStreak": {
+    "description": "Above a number of days: the most days in a row on which every habit was done. Use the same words as perfectDaysStreak"
+  },
+  "recapStoryWhichOne": "Which one is it?",
+  "@recapStoryWhichOne": {
+    "description": "Yearly recap story without Plus: below a large question mark, under the title 'Habit of the year'"
+  },
+  "recapStoryStrongest": "It was your strongest habit in {year}",
+  "@recapStoryStrongest": {
+    "description": "Below 'Which one is it?'",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStoryFindOut": "Get Plus to find out",
+  "@recapStoryFindOut": {
+    "description": "Button label, full width: opens the paywall. Plus is the paid tier, keep the word"
+  },
+  "recapStoryMore": "There’s more to your {year}",
+  "@recapStoryMore": {
+    "description": "Title above a list of what Plus adds to the yearly recap",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStoryMoreText": "It’s already worked out. Plus opens it.",
+  "@recapStoryMoreText": {
+    "description": "Below 'There’s more to your 2026': the results are calculated, Plus (the paid tier) shows them"
+  },
+  "recapStoryWentUp": "Habits that went up",
+  "@recapStoryWentUp": {
+    "description": "One thing Plus shows: habits done more often than the year before"
+  },
+  "recapStoryWentDown": "Habits that slipped",
+  "@recapStoryWentDown": {
+    "description": "One thing Plus shows: habits done less often than the year before. No blame"
+  },
+  "recapFullReady": "Your full {year} is ready",
+  "@recapFullReady": {
+    "description": "On the yearly recap card after getting Plus: everything about the year can be seen now",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "recapStorySound": "Sound",
+  "@recapStorySound": {
+    "description": "Screen reader label of the button that turns the sound of the yearly recap story on and off"
   }
 }
