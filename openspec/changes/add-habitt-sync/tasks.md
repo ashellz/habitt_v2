@@ -48,7 +48,6 @@ Built 2026-12-14, to be confirmed by the owner on two phones. 2.1, 2.2 and 2.4 w
 - [x] 2.16 New Backup & Sync screen with the three sync options (D11, `ui.md`), built 2026-12-14 in style B. Replaces the plain card in 2.7. With the flag off the current screen stays. To be confirmed by the owner on a phone
 - [x] 2.16a Parts of the mockup that need the sync itself: "Everything is up to date" / "last synced" instead of "This device is linked" (2.4), the list of devices (2.7), "Switch sync option" (2.6)
 - [x] 2.17 Removed "Add Google / Apple sign-in" and "Add a password" (owner, 2026-12-13): confusing and not needed. Signing in with a second method that has the same email still connects it by itself
-- [ ] 2.18 Web: `gzip` from `dart:io` does not work in a browser, so Habitt Sync can't sync there yet. Needed before the web version gets it (4)
 - [x] 2.19 Drive's "Delete account" deletes the shared Firebase account and with it the Habitt Sync data: the dialog says so now (only with the flag on)
 - [x] 2.20 After the owner's test (2026-12-14): loading circle inside the dialog buttons (delete, import, PIN, Recovery Code), no separate "Set up" step after logging in, a local import replaces the synced data instead of asking
 - [x] 2.21 Sync speed setting removed (owner, 2026-12-14): Drive and iCloud always upload 5 s after a change and check every 30 s. This one is not behind the flag

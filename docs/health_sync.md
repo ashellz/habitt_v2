@@ -244,7 +244,7 @@ on iOS / Android only when Health is available; not decided yet reads as off.
 decides:
 
 - Template has no Health metric: nothing to ask, nothing changes.
-- Health isn't available (web/desktop, Health Connect missing) or the platform
+- Health isn't available (Health Connect missing) or the platform
   doesn't support the metric (Mindfulness on Android): the sheet opens with sync
   **off**, no dialog, and the setting is left alone.
 - Not decided yet: the dialog.
@@ -370,7 +370,7 @@ share one Apple ID, so one Apple Health already.
 
 ## Editor without Health
 
-`HealthWidget` hides itself on a phone without Health (web, desktop, Android
+`HealthWidget` hides itself on a phone without Health (Android
 without Health Connect, or before the sheet's availability check finished).
 The habit sheet hydrates every Health field from the habit and writes them all
 back on save, so to make sure such a save can never unlink a habit or change
@@ -408,7 +408,7 @@ metric (`checkRestoredHealthHabits`,
   premade-style pills (`HealthRestoreHabitGroups`): the habits that will
   sync, then "Apple Health only" (dimmed, with "These habits are Apple Health
   exclusive…"). Cancel / Sync.
-- **None readable** (no Health Connect, web/desktop, or only iOS-only metrics
+- **None readable** (no Health Connect, or only iOS-only metrics
   on Android): the logo, "{source} unavailable", and that they keep their
   data and can be edited by hand but won't update here.
 

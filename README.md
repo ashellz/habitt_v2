@@ -214,7 +214,6 @@ flutter test test/services/habit_strength_insight_text_service_test.dart
 # Build
 flutter build apk --release   # Android
 flutter build ios --release    # iOS
-flutter build web              # Web
 ```
 
 ---
@@ -225,7 +224,6 @@ flutter build web              # Web
 |---|---|
 | Android | Min SDK 26, Target SDK 36, Compile SDK 36, Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20 |
 | iOS | Deployment target iOS 15.6+, CocoaPods |
-| Web | Supported; splash screen disabled |
 
 Android release builds require a keystore referenced in `android/app/build.gradle.kts`.
 
