@@ -42,9 +42,7 @@ Importeer je gewoontes uit andere gewoonte-apps zoals HabitKit, of kies een kant
 Gemaakt door één ontwikkelaar
 Habitt wordt gebouwd en onderhouden door één ontwikkelaar. Er is geen limiet aan het aantal gewoontes dat je kunt bijhouden, en je krijgt donkere en lichte modus en accentthema's. Bijhouden, widgets en back-up zijn gratis. Habitt Plus is optioneel en voegt Habitt Sync en Inzichten toe: een maand- of jaarabonnement dat doorloopt tot je opzegt, of een eenmalige levenslange aankoop.
 
-Feedback, ideeën of bugmeldingen zijn welkom. Laat een review achter of neem contact op, het helpt meer dan je denkt.
-
 Gebruiksvoorwaarden: https://ashellz.github.io/habitt_v2/tos.html
 Privacybeleid: https://ashellz.github.io/habitt_v2/privacy.html
 
-De app is beschikbaar in het Engels, Duits, Spaans, Frans, Italiaans, Portugees, Turks en Bosnisch.
+De app is beschikbaar in het Engels, Duits, Spaans, Frans, Italiaans, Portugees, Turks, Bosnisch, vereenvoudigd Chinees en Hindi.

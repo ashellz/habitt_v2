@@ -47,4 +47,4 @@ Opinie, pomysły i zgłoszenia błędów są mile widziane. Zostaw recenzję lub
 Warunki korzystania: https://ashellz.github.io/habitt_v2/tos.html
 Prywatność: https://ashellz.github.io/habitt_v2/privacy.html
 
-Interfejs aplikacji jest dostępny po angielsku, niemiecku, hiszpańsku, francusku, włosku, portugalsku, turecku i bośniacku.
+Interfejs aplikacji jest dostępny po angielsku, niemiecku, hiszpańsku, francusku, włosku, portugalsku, turecku, bośniacku, chińsku (uproszczonym) i w hindi.

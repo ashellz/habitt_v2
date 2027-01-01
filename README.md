@@ -89,7 +89,7 @@ Quick-start habits: wake up early, go to bed early, brush teeth, skin care, show
 - Local AES-256-GCM encryption (PBKDF2-HMAC-SHA256, 200 000 iterations), with optional PIN protection on the encryption key
 
 **Localization**
-English, German, Spanish, Italian, French, Portuguese, Turkish, Bosnian
+English, German, Spanish, Italian, French, Portuguese, Turkish, Bosnian, Simplified Chinese, Hindi
 
 **Future features**
 

@@ -1,0 +1,24 @@
+/* Generated from lib/l10n/app_zh.arb by tool/gen_ios_widget_strings.dart. Do not edit. */
+"widgetStreakName" = "连续记录";
+"widgetStreakDescription" = "你的完美天数连续记录及其状态。";
+"widgetStreakWeekName" = "连续记录周视图";
+"widgetStreakWeekDescription" = "连续记录和最近 7 天。";
+"widgetTodayRingName" = "今日圆环";
+"widgetTodayRingDescription" = "今天的习惯合成一个圆环，边做边填满。";
+"widgetUpNextName" = "接下来";
+"widgetUpNextDescription" = "这个时段的习惯和你的连续记录。";
+"youHaventAddedAnyHabitsYet" = "你还没有添加任何习惯";
+"dayStreakLabel" = "天连续";
+"daysStreakLabel" = "天连续";
+"day" = "天";
+"days" = "天";
+"widgetStartStreak" = "完成今天的全部习惯，开启连续记录";
+"premadeHabitBrushTeeth" = "刷牙";
+"premadeHabitShower" = "洗澡";
+"premadeHabitDrinkWater" = "喝水";
+"premadeHabitRead" = "阅读";
+"premadeHabitMindfulness" = "正念";
+"morning" = "上午";
+"afternoon" = "下午";
+"evening" = "晚上";
+"streakPraiseExtra2" = "干得漂亮！";

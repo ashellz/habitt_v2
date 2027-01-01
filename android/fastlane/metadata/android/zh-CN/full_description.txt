@@ -47,4 +47,4 @@ Habitt 由一位开发者开发和维护。可追踪的习惯数量没有限制�
 使用条款: https://ashellz.github.io/habitt_v2/tos.html
 隐私政策: https://ashellz.github.io/habitt_v2/privacy.html
 
-应用界面支持英语、德语、西班牙语、法语、意大利语、葡萄牙语、土耳其语和波斯尼亚语。
+应用界面支持英语、德语、西班牙语、法语、意大利语、葡萄牙语、土耳其语、波斯尼亚语、简体中文和印地语。

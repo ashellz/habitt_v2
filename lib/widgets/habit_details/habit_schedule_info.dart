@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
@@ -10,7 +11,6 @@ import 'package:habitt/util/next_progress_reset.dart';
 import 'package:habitt/util/next_scheduled_label.dart';
 import 'package:habitt/util/show_dialog_sheet.dart';
 import 'package:habitt/widgets/default/new_default_dialog.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 /// Habit details: when the habit is scheduled next, and for weekly / monthly
@@ -88,7 +88,7 @@ class HabitScheduleInfo extends StatelessWidget {
         spacing: 12,
         children: [
           Text(
-            DateFormat('EEE, d MMM', localeTag).format(date),
+            weekdayDayMonthFormat(localeTag).format(date),
             style: TextStyle(color: cp.text, fontSize: 13),
           ),
           SvgPicture.asset('assets/images/new-svg/info.svg', width: 20),

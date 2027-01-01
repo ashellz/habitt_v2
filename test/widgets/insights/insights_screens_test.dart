@@ -628,7 +628,7 @@ void main() {
       await loader.load();
     });
 
-    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'hi']) {
       testWidgets('all advice, 320 px, large text: $lang', (tester) async {
         for (final page in <Widget Function(InsightsApp)>[
           (_) => const InsightsPage(),
@@ -677,7 +677,7 @@ void main() {
       }
     });
 
-    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+    for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'hi']) {
       testWidgets('320 px, large text: $lang', (tester) async {
         for (final plus in [true, false]) {
           for (final page in pages.values) {

@@ -109,7 +109,7 @@ class SelectCategoryWidget extends StatelessWidget {
                     isSelected
                         ? Text(
                           habitsCount
-                              ? "$categoryHabits ${categoryHabits == 1 ? loc.habit : loc.habits}"
+                              ? loc.habittSyncHabitCount(categoryHabits)
                               : loc.selected,
                           style: TextStyle(
                             fontSize: 10,

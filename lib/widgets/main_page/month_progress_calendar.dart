@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/providers/color_provider.dart';
@@ -217,10 +218,7 @@ class _MonthProgressCalendarState extends State<MonthProgressCalendar> {
     DateTime focusedMonth,
   ) {
     final locale = Localizations.localeOf(context);
-    final monthLabel = DateFormat(
-      'MMMM yyyy',
-      locale.toString(),
-    ).format(focusedMonth);
+    final monthLabel = monthYearFormat(locale.toString()).format(focusedMonth);
 
     final previousMonth = DateTime(
       focusedMonth.year,

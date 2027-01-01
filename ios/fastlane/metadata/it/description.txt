@@ -37,12 +37,12 @@ Habitt conserva tutto sul tuo dispositivo e non richiede internet né un account
 Entrambe sono facoltative, e l'app funziona perfettamente anche senza.
 
 Avvio rapido
-Importa le tue abitudini da altre app di monitoraggio come HabitKit, oppure scegli un modello pronto: svegliarsi presto, andare a letto presto, palestra, corsa, camminata, bere acqua, lavarsi i denti, cura della pelle, alimentazione, studio, lettura, farmaci, sessioni di produttività e altro ancora.
+Importa le tue abitudini da altre app di monitoraggio come HabitKit, oppure scegli un modello pronto: svegliarsi presto, andare a letto presto, palestra, corsa, camminata, bere acqua, alimentazione, studio, lettura, farmaci e altro ancora.
 
 Creato da un solo sviluppatore
 Habitt è creato e mantenuto da un singolo sviluppatore. Non c'è alcun limite al numero di abitudini che puoi monitorare, e hai modalità scura e chiara e temi colore. Monitoraggio, widget e backup sono gratis. Habitt Plus è un extra facoltativo con Habitt Sync e Analisi: abbonamento mensile o annuale che si rinnova finché non lo annulli, o acquisto unico a vita.
 
-Feedback e segnalazioni sono i benvenuti.
-
 Termini di servizio: https://ashellz.github.io/habitt_v2/tos.html
 Privacy: https://ashellz.github.io/habitt_v2/privacy.html
+
+L'app è disponibile in inglese, tedesco, spagnolo, francese, italiano, portoghese, turco, bosniaco, cinese semplificato e hindi.

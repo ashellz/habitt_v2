@@ -46,3 +46,5 @@ Povratne informacije, ideje i prijave grešaka su dobrodošle. Ostavi recenziju 
 
 Uvjeti korištenja: https://ashellz.github.io/habitt_v2/tos.html
 Privatnost: https://ashellz.github.io/habitt_v2/privacy.html
+
+Aplikacija je dostupna na engleskom, njemačkom, španjolskom, francuskom, talijanskom, portugalskom, turskom, bosanskom, pojednostavljenom kineskom i hindskom jeziku.

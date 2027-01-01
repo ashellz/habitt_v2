@@ -46,7 +46,7 @@ class HabitsStatus extends StatelessWidget {
           ],
         ),
         Text(
-          "$numberOfHabits ${numberOfHabits == 1 ? loc.habit : loc.habits}",
+          loc.habittSyncHabitCount(numberOfHabits),
           style: TextStyle(
             color: textColor,
             fontWeight: FontWeight.bold,

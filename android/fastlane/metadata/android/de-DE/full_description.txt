@@ -41,3 +41,5 @@ Von einem Entwickler gemacht
 Ein einzelner Entwickler baut Habitt. Beliebig viele Gewohnheiten, Dunkel- und Hellmodus, Akzentthemen. Tracking, Widgets und Backup sind kostenlos. Habitt Plus ist optional und bietet Habitt Sync und Einblicke: als Monats- oder Jahresabo (verlängert sich bis zur Kündigung) oder als Einmalkauf auf Lebenszeit.
 
 Feedback, Ideen oder Fehlerberichte sind willkommen.
+
+Die App gibt es auf Englisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Türkisch, Bosnisch, vereinfachtem Chinesisch und Hindi.

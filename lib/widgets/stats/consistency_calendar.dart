@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:habitt/l10n/app_localizations.dart';
@@ -257,10 +258,7 @@ class _ConsistencyCalendarState extends State<ConsistencyCalendar> {
     DateTime focusedDay,
   ) {
     final locale = Localizations.localeOf(context);
-    final monthLabel = DateFormat(
-      'MMMM yyyy',
-      locale.toString(),
-    ).format(focusedDay);
+    final monthLabel = monthYearFormat(locale.toString()).format(focusedDay);
 
     final previousMonth = DateTime(focusedDay.year, focusedDay.month - 1, 1);
     final nextMonth = DateTime(focusedDay.year, focusedDay.month + 1, 1);

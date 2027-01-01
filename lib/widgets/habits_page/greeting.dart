@@ -92,8 +92,8 @@ class _GreetingState extends State<Greeting> {
     final trimmed = greeting.trimRight();
     if (trimmed.isEmpty) return trimmed;
     final last = trimmed[trimmed.length - 1];
-    if (last == '?' || last == '!' || last == ',') return trimmed;
-    return '$trimmed,';
+    if ('?!,？！，'.contains(last)) return trimmed;
+    return _sessionLocale == 'zh' ? '$trimmed，' : '$trimmed,';
   }
 
   String _dayPeriodGreeting(AppLocalizations l, _DayPeriod period) {

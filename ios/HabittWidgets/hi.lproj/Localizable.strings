@@ -1,0 +1,24 @@
+/* Generated from lib/l10n/app_hi.arb by tool/gen_ios_widget_strings.dart. Do not edit. */
+"widgetStreakName" = "स्ट्रीक";
+"widgetStreakDescription" = "आपकी परफ़ेक्ट दिनों की स्ट्रीक और उसका हाल।";
+"widgetStreakWeekName" = "स्ट्रीक सप्ताह";
+"widgetStreakWeekDescription" = "पिछले 7 दिनों के साथ आपकी स्ट्रीक।";
+"widgetTodayRingName" = "आज की रिंग";
+"widgetTodayRingDescription" = "आज की आदतें एक रिंग में, जो करते-करते भरती है।";
+"widgetUpNextName" = "अगला";
+"widgetUpNextDescription" = "दिन के इस हिस्से की आदतें और आपकी स्ट्रीक।";
+"youHaventAddedAnyHabitsYet" = "आपने अभी कोई आदत नहीं जोड़ी";
+"dayStreakLabel" = "दिन की स्ट्रीक";
+"daysStreakLabel" = "दिन की स्ट्रीक";
+"day" = "दिन";
+"days" = "दिन";
+"widgetStartStreak" = "स्ट्रीक शुरू करने के लिए आज की हर आदत पूरी करें";
+"premadeHabitBrushTeeth" = "दाँत साफ़ करना";
+"premadeHabitShower" = "नहाना";
+"premadeHabitDrinkWater" = "पानी पीना";
+"premadeHabitRead" = "पढ़ना";
+"premadeHabitMindfulness" = "माइंडफ़ुलनेस";
+"morning" = "सुबह";
+"afternoon" = "दोपहर";
+"evening" = "शाम";
+"streakPraiseExtra2" = "शाबाश आपको!";

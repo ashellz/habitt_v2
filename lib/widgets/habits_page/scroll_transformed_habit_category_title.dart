@@ -45,7 +45,7 @@ class _OriginalHabitCategoryTitleContent extends StatelessWidget {
             ),
           ),
           Text(
-            "$categoryHabits ${categoryHabits == 1 ? loc.habit : loc.habits}",
+            loc.habittSyncHabitCount(categoryHabits),
             style: TextStyle(
               color: isFirst ? tp.primaryTextColor : tp.secondaryTextColor,
             ),

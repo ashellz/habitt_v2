@@ -157,7 +157,7 @@ void main() {
     expect(find.text('All set for this week'), findsOneWidget);
   });
 
-  for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr']) {
+  for (final lang in ['bs', 'de', 'en', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'hi']) {
     testWidgets('fits a small phone with large text: $lang', (tester) async {
       await open(
         tester,

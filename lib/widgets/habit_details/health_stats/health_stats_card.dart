@@ -1,3 +1,4 @@
+import 'package:habitt/util/date_patterns.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -16,7 +17,6 @@ import 'package:habitt/widgets/default/health_override_tag.dart';
 import 'package:habitt/widgets/habit_details/health_stats/health_sessions_list.dart';
 import 'package:habitt/widgets/habit_details/health_stats/health_week_chart.dart';
 import 'package:habitt/widgets/default/health_connect_icon.dart';
-import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
@@ -265,7 +265,7 @@ class _Header extends StatelessWidget {
     final when =
         isToday
             ? '${loc.today}, $time'
-            : '${DateFormat('d MMM', Localizations.localeOf(context).toString()).format(synced)}, $time';
+            : '${dayMonthFormat(Localizations.localeOf(context).toString()).format(synced)}, $time';
     return loc.lastSynced(when);
   }
 }

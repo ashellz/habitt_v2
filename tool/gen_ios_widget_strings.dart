@@ -5,7 +5,8 @@
 //
 //   dart run tool/gen_ios_widget_strings.dart
 //
-// Writes ios/HabittWidgets/<lang>.lproj/Localizable.strings and
+// Writes ios/HabittWidgets/<lang>.lproj/Localizable.strings (`zh` goes to
+// `zh-Hans.lproj`) and
 // ios/HabittWatch/<lang>.lproj/Localizable.strings, keyed by the ARB key
 // names. ARB placeholders (`{name}`) become `%@`. Languages missing a key fall
 // back to the English value. See docs/home_widgets.md and docs/watch_app.md.
@@ -59,6 +60,9 @@ const watchKeys = [
 ];
 
 const _template = 'en';
+
+/// ARB languages whose `.lproj` folder has another name.
+const _lprojNames = {'zh': 'zh-Hans'};
 const _outputs = {
   'ios/HabittWidgets': widgetKeys,
   'ios/HabittWatch': watchKeys,
@@ -104,7 +108,8 @@ void main() {
         buffer.writeln('"$key" = "${_escape(_placeholders(value))}";');
       }
 
-      final dir = Directory('$out/$lang.lproj')..createSync(recursive: true);
+      final dir = Directory('$out/${_lprojNames[lang] ?? lang}.lproj')
+        ..createSync(recursive: true);
       File(
         '${dir.path}/Localizable.strings',
       ).writeAsStringSync(buffer.toString());

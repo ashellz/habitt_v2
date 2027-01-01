@@ -43,3 +43,5 @@ Napravio jedan developer
 Habitt gradi i održava jedan developer. Broj navika koje možeš pratiti nije ograničen, a imaš tamni i svijetli način rada te teme boja. Praćenje, widgeti i sigurnosna kopija su besplatni. Habitt Plus je dodatak po izboru s Habitt Syncom i Uvidima: mjesečna ili godišnja pretplata koja se obnavlja do otkazivanja ili jednokratna doživotna kupnja.
 
 Povratne informacije, ideje i prijave grešaka su dobrodošle. Ostavi recenziju ili nam se javi, pomaže više nego što misliš.
+
+Aplikacija je dostupna na engleskom, njemačkom, španjolskom, francuskom, talijanskom, portugalskom, turskom, bosanskom, pojednostavljenom kineskom i hindskom jeziku.
