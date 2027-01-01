@@ -1,1 +1,3 @@
-Corrections de bugs et améliorations concernant les habitudes supprimées.
+Nouveau : votre année d’habitudes se regarde désormais comme une story, en musique. Ouvrez votre bilan annuel dans Analyses.
+
+Aussi : Habitt parle maintenant chinois simplifié et hindi, avec de petites corrections.

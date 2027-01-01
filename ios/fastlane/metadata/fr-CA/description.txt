@@ -17,7 +17,7 @@ Voyez vos progrès
 • Carte de chaleur et calendrier de réussite par habitude
 • Historique des séries et statistiques
 • Score de force avec analyse des tendances
-• Analyses (Habitt Plus) : l’habitude de vos meilleurs jours et un focus de deux semaines
+• Analyses (Habitt Plus) : meilleurs jours, focus et bilan de l’année
 
 Rappels et alarmes
 Ajoutez plusieurs rappels à chaque habitude, aux jours et heures qu'il vous faut. Pour les habitudes à ne pas manquer, comme un médicament, activez une alarme qui sonne jusqu'à ce que vous l'arrêtiez. Choisissez un son de notification pour chaque habitude.

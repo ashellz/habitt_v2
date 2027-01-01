@@ -95,6 +95,30 @@
     "recapStorySound"
   ],
 
+  "hi": [
+    "recapStoryStart",
+    "recapStoryCompleted",
+    "recapStoryPerDay",
+    "recapStoryDays",
+    "recapStoryPerfectDays",
+    "recapStoryMost",
+    "recapStoryEnd",
+    "recapStoryEndText",
+    "recapStoryOpen",
+    "recapStoryPlay",
+    "recapBestWeekday",
+    "recapPerfectStreak",
+    "recapStoryWhichOne",
+    "recapStoryStrongest",
+    "recapStoryFindOut",
+    "recapStoryMore",
+    "recapStoryMoreText",
+    "recapStoryWentUp",
+    "recapStoryWentDown",
+    "recapFullReady",
+    "recapStorySound"
+  ],
+
   "it": [
     "recapStoryStart",
     "recapStoryCompleted",
@@ -144,6 +168,30 @@
   ],
 
   "tr": [
+    "recapStoryStart",
+    "recapStoryCompleted",
+    "recapStoryPerDay",
+    "recapStoryDays",
+    "recapStoryPerfectDays",
+    "recapStoryMost",
+    "recapStoryEnd",
+    "recapStoryEndText",
+    "recapStoryOpen",
+    "recapStoryPlay",
+    "recapBestWeekday",
+    "recapPerfectStreak",
+    "recapStoryWhichOne",
+    "recapStoryStrongest",
+    "recapStoryFindOut",
+    "recapStoryMore",
+    "recapStoryMoreText",
+    "recapStoryWentUp",
+    "recapStoryWentDown",
+    "recapFullReady",
+    "recapStorySound"
+  ],
+
+  "zh": [
     "recapStoryStart",
     "recapStoryCompleted",
     "recapStoryPerDay",

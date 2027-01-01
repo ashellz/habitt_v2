@@ -1,9 +1,3 @@
-Novo: Habitt Plus, nadogradnja po izboru.
+Novo: vaša godina navika sada se prikazuje kao priča, uz glazbu. Otvorite godišnji pregled u Uvidima.
 
-• Uvidi: pogledaj što ide dobro, što popušta i koja navika prati tvoje bolje dane. Zatim se dva tjedna fokusiraj na jednu.
-• Habitt Sync sada je dio Plusa. Već sinkroniziraš? Ostaje besplatan do datuma prikazanog u aplikaciji.
-• Već nas podržavaš u aplikaciji? Plus je tvoj.
-
-Uz to: navike neobavezne na odabrane dane, poput vikenda, bolji dizajn, pouzdanije sigurnosne kopije i ispravci.
-
-Praćenje, teme, widgeti, kopije i sve ostalo ostaje besplatno.
+Također: Habitt sada podržava pojednostavljeni kineski i hindski, uz manje popravke.

@@ -1,1 +1,3 @@
-Ispravci grešaka i poboljšanja vezana uz izbrisane navike.
+Novo: vaša godina navika sada se prikazuje kao priča, uz glazbu. Otvorite godišnji pregled u Uvidima.
+
+Također: Habitt sada podržava pojednostavljeni kineski i hindski, uz manje popravke.

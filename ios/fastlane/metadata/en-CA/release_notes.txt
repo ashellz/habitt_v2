@@ -1,9 +1,3 @@
-New: Habitt Plus, an optional upgrade.
+New: your year in habits now plays as a story, with music. Open your yearly recap in Insights.
 
-• Insights: see what's going well, what's slipping and which habit your better days go with. Then focus on one for two weeks.
-• Habitt Sync is now part of Plus. Already syncing? It stays free until the date shown in the app.
-• Already supporting us in the app? Plus is yours.
-
-Also: make habits optional on chosen days, like weekends, plus design improvements, more reliable backups and fixes.
-
-Tracking, themes, widgets, backup and everything else stays free.
+Also: Habitt now speaks Simplified Chinese and Hindi, plus small fixes.

@@ -1,1 +1,3 @@
-Corrección de errores y mejoras relacionadas con los hábitos eliminados.
+Novedad: tu año de hábitos ahora se ve como una historia, con música. Abre tu resumen anual en Análisis.
+
+Además: Habitt ya está en chino simplificado e hindi, con pequeñas correcciones.

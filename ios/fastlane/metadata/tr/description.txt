@@ -18,7 +18,7 @@ Alışkanlık Gücü son dönemdeki tutarlılığını izler ve kişisel bir ko�
 • Her alışkanlık için ısı haritası ve tamamlama takvimi
 • Seri geçmişi ve istatistikler
 • Trend analizli güç puanı
-• Habitt Plus ile İçgörüler: Daha iyi günlerine hangi alışkanlığın eşlik ettiğini gör ve iki hafta tek bir alışkanlığa odaklan
+• İçgörüler (Habitt Plus): iyi günlerin, 2 haftalık odak ve hikâye gibi yılın
 
 Hatırlatıcılar ve alarmlar
 Her alışkanlığa birden fazla hatırlatıcı ekle, tam ihtiyacın olan gün ve saatlerde. İlaç gibi kaçıramayacağın alışkanlıklar için, sen kapatana kadar çalan bir alarm aç. Her alışkanlık için ayrı bir bildirim sesi seç.

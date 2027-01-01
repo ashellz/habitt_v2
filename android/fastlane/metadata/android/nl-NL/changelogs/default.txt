@@ -1,1 +1,3 @@
-Bugfixes en verbeteringen met betrekking tot verwijderde gewoontes.
+Nieuw: je jaar vol gewoontes speelt nu af als een verhaal, met muziek. Open je jaaroverzicht in Inzichten.
+
+Ook: Habitt is er nu in vereenvoudigd Chinees en Hindi, plus kleine oplossingen.
