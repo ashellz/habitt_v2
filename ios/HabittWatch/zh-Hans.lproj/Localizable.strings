@@ -1,0 +1,14 @@
+/* Generated from lib/l10n/app_zh.arb by tool/gen_ios_widget_strings.dart. Do not edit. */
+"watchOpenOnIPhone" = "在 iPhone 上打开 Habitt";
+"watchOpenOnIPhoneBody" = "同步后，你的习惯会显示在这里。";
+"watchUpdateNeeded" = "请更新 Habitt";
+"watchUpdateNeededBody" = "请在 iPhone 和 Apple Watch 上更新 Habitt 以继续同步。";
+"watchHealthNote" = "由 iPhone 上的 Apple 健康更新";
+"watchLogOnIPhone" = "请在 iPhone 上记录";
+"watchShowHabits" = "显示习惯";
+"watchOfTarget" = "/%@";
+"watchCompleteHabit" = "完成 %@";
+"watchUncompleteHabit" = "将 %@ 标记为未完成";
+"watchLess" = "减少";
+"watchMore" = "增加";
+"today" = "今天";

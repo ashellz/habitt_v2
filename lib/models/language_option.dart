@@ -10,7 +10,9 @@ enum LanguageOption {
     'Português (Brasil)',
     'assets/images/new-svg/languages/br.svg',
   ),
-  turkish('tr', 'Türkçe', 'assets/images/new-svg/languages/tr.svg');
+  turkish('tr', 'Türkçe', 'assets/images/new-svg/languages/tr.svg'),
+  chinese('zh', '简体中文', 'assets/images/new-svg/languages/cn.svg'),
+  hindi('hi', 'हिन्दी', 'assets/images/new-svg/languages/in.svg');
 
   final String languageCode;
   final String displayName;

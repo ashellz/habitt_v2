@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from lib/l10n/app_zh.arb by tool/gen_android_widget_strings.dart. Do not edit. -->
+<resources>
+    <string name="widget_streak_name">连续记录</string>
+    <string name="widget_streak_description">你的完美天数连续记录及其状态。</string>
+    <string name="widget_streak_week_name">连续记录周视图</string>
+    <string name="widget_streak_week_description">连续记录和最近 7 天。</string>
+    <string name="widget_today_ring_name">今日圆环</string>
+    <string name="widget_today_ring_description">今天的习惯合成一个圆环，边做边填满。</string>
+    <string name="widget_up_next_name">接下来</string>
+    <string name="widget_up_next_description">这个时段的习惯和你的连续记录。</string>
+    <string name="widget_no_habits">你还没有添加任何习惯</string>
+    <string name="widget_day_streak">天连续</string>
+    <string name="widget_days_streak">天连续</string>
+    <string name="widget_day">天</string>
+    <string name="widget_days">天</string>
+    <string name="widget_start_streak">完成今天的全部习惯，开启连续记录</string>
+</resources>

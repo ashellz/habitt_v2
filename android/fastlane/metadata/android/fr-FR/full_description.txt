@@ -45,4 +45,4 @@ Vos retours sont les bienvenus.
 Conditions d'utilisation : https://ashellz.github.io/habitt_v2/tos.html
 Confidentialité: https://ashellz.github.io/habitt_v2/privacy.html
 
-L'interface de l'application est disponible en anglais, allemand, espagnol, français, italien, portugais, turc et bosniaque.
+L'interface de l'application est disponible en anglais, allemand, espagnol, français, italien, portugais, turc, bosniaque, chinois simplifié et hindi.

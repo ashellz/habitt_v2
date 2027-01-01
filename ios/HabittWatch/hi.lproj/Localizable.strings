@@ -1,0 +1,14 @@
+/* Generated from lib/l10n/app_hi.arb by tool/gen_ios_widget_strings.dart. Do not edit. */
+"watchOpenOnIPhone" = "अपने iPhone पर Habitt खोलें";
+"watchOpenOnIPhoneBody" = "सिंक होते ही आपकी आदतें यहाँ दिखेंगी।";
+"watchUpdateNeeded" = "Habitt अपडेट करें";
+"watchUpdateNeededBody" = "सिंक जारी रखने के लिए iPhone और Apple Watch पर Habitt अपडेट करें।";
+"watchHealthNote" = "iPhone के Apple Health से अपडेट होता है";
+"watchLogOnIPhone" = "इसे iPhone पर दर्ज करें";
+"watchShowHabits" = "आदतें दिखाएँ";
+"watchOfTarget" = "/%@";
+"watchCompleteHabit" = "%@ पूरा करें";
+"watchUncompleteHabit" = "%@ को अधूरा करें";
+"watchLess" = "कम";
+"watchMore" = "ज़्यादा";
+"today" = "आज";

@@ -47,4 +47,4 @@ Geri bildirim, fikir ve hata raporları memnuniyetle karşılanır. Bir yorum b�
 Kullanım Koşulları: https://ashellz.github.io/habitt_v2/tos.html
 Gizlilik: https://ashellz.github.io/habitt_v2/privacy.html
 
-Uygulama arayüzü İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Türkçe ve Boşnakça olarak sunulur.
+Uygulama arayüzü İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Türkçe, Boşnakça, Basitleştirilmiş Çince ve Hintçe olarak sunulur.

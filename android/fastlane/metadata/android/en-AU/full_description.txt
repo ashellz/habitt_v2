@@ -43,3 +43,5 @@ Made by one developer
 Habitt is built and maintained by a single developer. There is no limit on how many habits you can track, and you get dark and light mode and accent themes. Tracking, widgets and backup are free. Habitt Plus is an optional upgrade with Habitt Sync and Insights: a monthly or yearly subscription that renews until canceled, or a one-time lifetime purchase.
 
 Feedback, ideas, or bug reports are welcome. Leave a review or get in touch, it helps more than you think.
+
+The app is available in English, German, Spanish, French, Italian, Portuguese, Turkish, Bosnian, Simplified Chinese and Hindi.

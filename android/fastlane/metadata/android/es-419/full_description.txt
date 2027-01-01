@@ -42,7 +42,7 @@ Importa tus hábitos desde otras apps de seguimiento de hábitos como HabitKit, 
 Creado por un solo desarrollador
 Habitt está creado y mantenido por un único desarrollador. No hay límite de hábitos que puedas registrar, y tienes modo oscuro y claro y temas de color. El registro, los widgets y la copia de seguridad son gratis. Habitt Plus es una mejora opcional con Habitt Sync y el análisis Insights: suscripción mensual o anual que se renueva hasta cancelarla, o compra única de por vida.
 
-Los comentarios, ideas e informes de errores son bienvenidos. Deja una reseña o ponte en contacto, ayuda más de lo que crees.
-
 Términos de servicio: https://ashellz.github.io/habitt_v2/tos.html
 Privacidad: https://ashellz.github.io/habitt_v2/privacy.html
+
+La app está disponible en inglés, alemán, español, francés, italiano, portugués, turco, bosnio, chino simplificado e hindi.

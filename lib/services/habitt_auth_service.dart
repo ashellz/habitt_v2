@@ -138,7 +138,11 @@ class HabittAuthService {
   /// Matches the language of verification and reset emails to the app's.
   /// Firebase has no Bosnian templates; Croatian is the closest.
   Future<void> setLanguage(String languageCode) => _guard(
-    () => _auth.setLanguageCode(languageCode == 'bs' ? 'hr' : languageCode),
+    () => _auth.setLanguageCode(switch (languageCode) {
+      'bs' => 'hr',
+      'zh' => 'zh-CN',
+      _ => languageCode,
+    }),
   );
 
   // --- Sign-in -------------------------------------------------------------

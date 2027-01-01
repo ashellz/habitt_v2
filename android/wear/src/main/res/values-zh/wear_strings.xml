@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from lib/l10n/app_zh.arb by tool/gen_android_widget_strings.dart. Do not edit. -->
+<resources>
+    <string name="wear_today">今天</string>
+    <string name="wear_any_time">任意时间</string>
+    <string name="wear_morning">上午</string>
+    <string name="wear_afternoon">下午</string>
+    <string name="wear_evening">晚上</string>
+    <string name="wear_optional">可选</string>
+    <string name="wear_open_on_phone">在手机上打开 Habitt</string>
+    <string name="wear_open_on_phone_body">同步后，你的习惯会显示在这里。</string>
+    <string name="wear_update_needed">请更新 Habitt</string>
+    <string name="wear_update_needed_body">请在手机和手表上更新 Habitt 以继续同步。</string>
+    <string name="wear_health_note">由手机上的 Health Connect 更新</string>
+    <string name="wear_log_on_phone">请在手机上记录</string>
+    <string name="wear_show_habits">显示习惯</string>
+    <string name="wear_of_target">/%1$s</string>
+    <string name="wear_complete_habit">完成 %1$s</string>
+    <string name="wear_uncomplete_habit">将 %1$s 标记为未完成</string>
+    <string name="wear_less">减少</string>
+    <string name="wear_more">增加</string>
+    <string name="wear_no_habits">你还没有添加任何习惯</string>
+    <string name="wear_nothing_today">今天没有计划</string>
+</resources>

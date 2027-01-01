@@ -43,3 +43,5 @@ Creato da un solo sviluppatore
 Habitt è creato e mantenuto da un singolo sviluppatore. Non c'è alcun limite al numero di abitudini che puoi monitorare, e hai modalità scura e chiara e temi colore. Monitoraggio, widget e backup sono gratis. Habitt Plus è un extra facoltativo con Habitt Sync e Analisi: abbonamento mensile o annuale che si rinnova finché non lo annulli, o acquisto unico a vita.
 
 Feedback, idee o segnalazioni di bug sono i benvenuti. Lascia una recensione o contattaci, aiuta più di quanto pensi.
+
+L'app è disponibile in inglese, tedesco, spagnolo, francese, italiano, portoghese, turco, bosniaco, cinese semplificato e hindi.

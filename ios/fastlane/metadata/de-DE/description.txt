@@ -20,7 +20,7 @@ Sieh deinen Fortschritt
 • Einblicke (Habitt Plus): was gute Tage begleitet, und zwei Wochen Fokus
 
 Erinnerungen und Wecker
-Füge jeder Gewohnheit mehrere Erinnerungen hinzu, genau an den Tagen und zu den Zeiten, die du brauchst. Für Gewohnheiten, die du nicht verpassen darfst, etwa Medikamente, aktivierst du einen Wecker, der klingelt, bis du ihn beendest. Wähle für jede Gewohnheit einen eigenen Benachrichtigungston.
+Füge jeder Gewohnheit mehrere Erinnerungen hinzu, genau an den Tagen und zu den Zeiten, die du brauchst. Für Gewohnheiten, die du nicht verpassen darfst, etwa aktivierst du einen Wecker, der klingelt, bis du ihn beendest. Wähle für jede Gewohnheit einen eigenen Benachrichtigungston.
 
 Widgets und Apple Watch
 • Widgets für den Startbildschirm: deine Serie, deine Woche, der heutige Fortschritt und was als Nächstes ansteht
@@ -35,12 +35,12 @@ Habitt speichert alles auf deinem Gerät und braucht weder Internet noch Konto. 
 • Habitt Sync, die einfache und schnelle Option: Synchronisierung in Echtzeit über deine Geräte hinweg, innerhalb von Sekunden. Deine Gewohnheiten sind Ende-zu-Ende-verschlüsselt, daher können weder Habitt noch Google sie lesen. Melde dich mit Apple, Google oder E-Mail an, um es zu aktivieren. Teil von Habitt Plus.
 
 Schnellstart
-Importiere deine Gewohnheiten aus anderen Gewohnheits-Apps wie HabitKit oder wähle eine fertige Vorlage: früh aufstehen, früh schlafen gehen, Fitnessstudio, Laufen, Spazierengehen, Wasser trinken, Zähne putzen, Hautpflege, Ernährung, Lernen, Lesen, Medikamente, Produktivitätssitzungen und mehr.
+Importiere deine Gewohnheiten aus anderen Gewohnheits-Apps wie HabitKit oder wähle eine fertige Vorlage: früh aufstehen, früh schlafen gehen, Fitnessstudio, Laufen, Wasser trinken, Zähne putzen, Hautpflege, Ernährung, Lernen, Lesen, Medikamente, Produktivitätssitzungen und mehr.
 
 Von einem Entwickler gemacht
 Ein einzelner Entwickler baut Habitt. Beliebig viele Gewohnheiten, Dunkel- und Hellmodus, Akzentthemen. Tracking, Widgets und Backup sind kostenlos. Habitt Plus ist optional und bietet Habitt Sync und Einblicke: als Monats- oder Jahresabo (verlängert sich bis zur Kündigung) oder als Einmalkauf auf Lebenszeit.
 
-Feedback, Ideen oder Fehlerberichte sind willkommen.
-
 Nutzungsbedingungen: https://ashellz.github.io/habitt_v2/tos.html
 Datenschutz: https://ashellz.github.io/habitt_v2/privacy.html
+
+Die App gibt es auf Englisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Türkisch, Bosnisch, vereinfachtem Chinesisch und Hindi.

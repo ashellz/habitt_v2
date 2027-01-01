@@ -46,3 +46,5 @@ Feedback, ideas, or bug reports are welcome. Leave a review or get in touch, it 
 
 Terms of Service: https://ashellz.github.io/habitt_v2/tos.html
 Privacy Policy: https://ashellz.github.io/habitt_v2/privacy.html
+
+The app is available in English, German, Spanish, French, Italian, Portuguese, Turkish, Bosnian, Simplified Chinese and Hindi.

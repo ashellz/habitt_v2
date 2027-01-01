@@ -209,7 +209,7 @@ void main() {
     expect(find.text('2 / 8 glasses'), findsOneWidget);
   });
 
-  for (final code in ['en', 'bs', 'de', 'es', 'fr', 'it', 'pt', 'tr']) {
+  for (final code in ['en', 'bs', 'de', 'es', 'fr', 'it', 'pt', 'tr', 'zh', 'hi']) {
     testWidgets('fits a narrow screen with large text in $code', (
       tester,
     ) async {

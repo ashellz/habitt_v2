@@ -40,9 +40,7 @@ Importez vos habitudes depuis d'autres applications comme HabitKit, ou choisisse
 Créé par un seul développeur
 Habitt est conçu et maintenu par un seul développeur. Suivez autant d'habitudes que vous voulez, en mode sombre ou clair, avec des thèmes de couleur. Le suivi, les widgets et la sauvegarde sont gratuits. Habitt Plus, en option, ajoute Habitt Sync et les Analyses : abonnement mensuel ou annuel renouvelé jusqu'à résiliation, ou achat unique à vie.
 
-Vos retours sont les bienvenus.
-
 Conditions d'utilisation : https://ashellz.github.io/habitt_v2/tos.html
 Confidentialité: https://ashellz.github.io/habitt_v2/privacy.html
 
-L'interface de l'application est disponible en anglais, allemand, espagnol, français, italien, portugais, turc et bosniaque.
+L'interface de l'application est disponible en anglais, allemand, espagnol, français, italien, portugais, turc, bosniaque, chinois simplifié et hindi.

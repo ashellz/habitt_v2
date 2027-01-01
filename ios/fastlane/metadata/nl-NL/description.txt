@@ -47,4 +47,4 @@ Feedback is welkom.
 Gebruiksvoorwaarden: https://ashellz.github.io/habitt_v2/tos.html
 Privacybeleid: https://ashellz.github.io/habitt_v2/privacy.html
 
-De app is beschikbaar in het Engels, Duits, Spaans, Frans, Italiaans, Portugees, Turks en Bosnisch.
+De app is beschikbaar in het Engels, Duits, Spaans, Frans, Italiaans, Portugees, Turks, Bosnisch, vereenvoudigd Chinees en Hindi.

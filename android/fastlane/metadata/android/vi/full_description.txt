@@ -48,3 +48,5 @@ Rất hoan nghênh phản hồi, ý tưởng hoặc báo lỗi. Hãy để lại
 Quyền riêng tư: https://ashellz.github.io/habitt_v2/privacy.html
 
 Giao diện ứng dụng có tiếng Anh, Đức, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Thổ Nhĩ Kỳ và Bosnia.
+
+Ứng dụng có tiếng Anh, Đức, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Thổ Nhĩ Kỳ, Bosnia, Trung giản thể và Hindi.
